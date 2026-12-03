@@ -201,13 +201,18 @@ public abstract class Builder {
 
 		//cap it to a valid connection point for most rooms
 		if (direction == Room.TOP || direction == Room.BOTTOM) {
-			start.x = (int) GameMath.gate(prev.left + 1, start.x, prev.right - 1);
+			start.x = (int) GameMath.gate(prev.left+1,start.x,prev.right-1);
 		} else {
-			start.y = (int) GameMath.gate(prev.top + 1, start.y, prev.bottom - 1);
+			start.y = (int) GameMath.gate(prev.top+1,start.y,prev.bottom-1);
 		}
 
 		//space checking
-		Rect space = findFreeSpace(start, collision, Math.max(next.maxWidth(), next.maxHeight()));
+		//旧：maxSize 只取下一间房自己的最大尺寸。窗口小，过密时放不下 → placeRoom 失败 → build 重试死循环
+		//Rect space = findFreeSpace(start, collision, Math.max(next.maxWidth(), next.maxHeight()));
+		//房间数量限制优化
+		//新：扫描整个地图剩余空间（不少于 64 格，覆盖实际地图），不再因窗口不足退化
+		int maxSize = Math.max(Math.max(next.maxWidth(), next.maxHeight()) * 4, 64);
+		Rect space = findFreeSpace(start, collision, maxSize);
 		if (!next.setSizeWithLimit(space.width()+1, space.height()+1)){
 			return -1;
 		}

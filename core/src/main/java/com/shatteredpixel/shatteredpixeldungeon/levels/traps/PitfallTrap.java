@@ -51,11 +51,11 @@ public class PitfallTrap extends Trap {
 	public void activate() {
 		
 		if( Dungeon.bossLevel() || Dungeon.depth > 25 || Dungeon.branch != 0){
-			GLog.w(Messages.get(this, "no_pit"));
+			GLog.w(Messages.get(this,"no_pit"));
 			return;
 		}
 
-		DelayedPit p = Buff.append(Dungeon.hero, DelayedPit.class, 1);
+		DelayedPit p = Buff.新增(Dungeon.hero, DelayedPit.class, 1);
 		p.depth = Dungeon.depth;
 		p.branch = Dungeon.branch;
 
@@ -69,9 +69,9 @@ public class PitfallTrap extends Trap {
 		p.setPositions(positions);
 
 		if (pos == Dungeon.hero.pos){
-			GLog.n(Messages.get(this, "triggered_hero"));
+			GLog.n(Messages.get(this,"triggered_hero"));
 		} else if (Dungeon.level.heroFOV[pos]){
-			GLog.n(Messages.get(this, "triggered"));
+			GLog.n(Messages.get(this,"triggered"));
 		}
 
 	}
@@ -124,7 +124,7 @@ public class PitfallTrap extends Trap {
 						}
 						heap.sprite.kill();
 						GameScene.discard(heap);
-						heap.sprite.drop();
+						heap.sprite().drop();
 						Dungeon.level.heaps.remove(cell);
 					}
 

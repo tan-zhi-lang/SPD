@@ -21,12 +21,16 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.painters;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.BlacksmithRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.StandardRoom;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTileSheet;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -122,8 +126,19 @@ public class CavesPainter extends RegularPainter {
 				if (map[i-w] == Terrain.WALL) {
 					n++;
 				}
-				if (Random.Int( 6 ) <= n) {
+				if (Random.Int( 6 ) <= n) {//装饰地板
 					map[i] = Terrain.EMPTY_DECO;
+				}
+			}
+			if (!Dungeon.bossLevel()&&map[i]==Terrain.EMPTY) {
+				int n = 0;
+				for (int ip : PathFinder.NEIGHBOURS8)
+				if (map[i+ip] == Terrain.EMPTY) {
+					n++;
+				}
+				if (n>=8) {//装饰地板
+					if(level.heaps.get(i)==null&&Actor.findChar(i)==null)
+					map[i] = Terrain.BARRICADE;
 				}
 			}
 		}
@@ -141,6 +156,7 @@ public class CavesPainter extends RegularPainter {
 			if (map[i] == Terrain.WALL &&
 					DungeonTileSheet.floorTile(map[i + w])
 					&& Random.Int( 4 ) == 0) {
+				if(算法.概率学(1/12f))//秘银装饰墙体
 				map[i] = Terrain.WALL_DECO;
 			}
 		}

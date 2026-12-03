@@ -32,8 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -58,7 +57,7 @@ public class CursingTrap extends Trap {
 		Heap heap = Dungeon.level.heaps.get( pos );
 		if (heap != null){
 			for (Item item : heap.items){
-				if (item.isUpgradable() && !(item instanceof MissileWeapon))
+				if (item.isUpgradable())
 					curse(item);
 			}
 		}
@@ -74,25 +73,22 @@ public class CursingTrap extends Trap {
 		//items the trap can curse if nothing else is available.
 		ArrayList<Item> canCurse = new ArrayList<>();
 
-		KindOfWeapon weapon = hero.belongings.weapon();
-		if (weapon instanceof Weapon && !(weapon instanceof MagesStaff)){
-			if (((Weapon) weapon).enchantment == null) {
-				priorityCurse.add(weapon);
-			} else {
-				canCurse.add(weapon);
-			}
+		KindOfWeapon weapon1 = hero.belongings.weapon1();
+		KindOfWeapon weapon2 = hero.belongings.weapon2();
+		if (weapon1 instanceof Weapon && !(weapon1 instanceof MagesStaff)){
+			if (((Weapon) weapon1).enchantment == null)
+				priorityCurse.add(weapon1);
+			else
+				canCurse.add(weapon1);
+		}
+		if (weapon2 instanceof Weapon && !(weapon2 instanceof MagesStaff)){
+			if (((Weapon) weapon2).enchantment == null)
+				priorityCurse.add(weapon2);
+			else
+				canCurse.add(weapon2);
 		}
 
-		weapon = hero.belongings.secondWep();
-		if (weapon instanceof Weapon && !(weapon instanceof MagesStaff)){
-			if (((Weapon) weapon).enchantment == null) {
-				priorityCurse.add(weapon);
-			} else {
-				canCurse.add(weapon);
-			}
-		}
-
-		Armor armor = hero.belongings.armor();
+		Armor armor = hero.belongings.armorDR();
 		if (armor != null){
 			if (armor.glyph == null) {
 				priorityCurse.add(armor);
@@ -110,7 +106,7 @@ public class CursingTrap extends Trap {
 		}
 
 		EquipableItem.equipCursed(hero);
-		GLog.n( Messages.get(CursingTrap.class, "curse") );
+		GLog.n(Messages.get(CursingTrap.class,"curse"));
 	}
 
 	private static void curse(Item item){
@@ -118,15 +114,11 @@ public class CursingTrap extends Trap {
 
 		if (item instanceof Weapon){
 			Weapon w = (Weapon) item;
-			if (w.enchantment == null){
-				w.enchant(Weapon.Enchantment.randomCurse());
-			}
+			w.cursed=true;
 		}
 		if (item instanceof Armor){
 			Armor a = (Armor) item;
-			if (a.glyph == null){
-				a.inscribe(Armor.Glyph.randomCurse());
-			}
+			a.cursed=true;
 		}
 		Item.updateQuickslot();
 	}

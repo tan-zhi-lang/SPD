@@ -66,9 +66,8 @@ public abstract class Trap implements Bundlable {
 	
 	public boolean canBeHidden = true;
 	public boolean canBeSearched = true;
-
 	//whether this trap should avoid being placed in enclosed areas like hallways
-	public boolean avoidsClosedSpaces = false;
+	public boolean avoidsClosedSpaces= false; //whether this trap should avoid being placed in hallways
 
 	public Trap set(int pos){
 		this.pos = pos;
@@ -115,7 +114,7 @@ public abstract class Trap implements Bundlable {
 	//If the trap is part of the level, it should use the true depth
 	//If it's not part of the level (e.g. effect from reclaim trap), use scaling depth
 	protected int scalingDepth(){
-		return (reclaimed || Dungeon.level.traps.get(pos) != this) ? Dungeon.scalingDepth() : Dungeon.depth;
+		return (reclaimed || Dungeon.level.traps.get(pos) != this) ? Dungeon.相对层数() : Dungeon.相对层数();
 	}
 
 	public String name(){
@@ -124,9 +123,9 @@ public abstract class Trap implements Bundlable {
 
 	public String desc() {
 		String desc = "";
-		if (!active){
-			desc += Messages.get(WndInfoTrap.class, "inactive") + "\n\n";
-		}
+//		if (!active){
+//			desc +=Messages.get(WndInfoTrap.class,"inactive")+"\n\n";
+//		}
 		desc += Messages.get(this, "desc");
 		return desc;
 	}

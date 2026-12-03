@@ -46,7 +46,7 @@ public class DisintegrationTrap extends Trap {
 		shape = CROSSHAIR;
 		
 		canBeHidden = false;
-		avoidsClosedSpaces = true;
+		avoidsClosedSpaces= true;
 	}
 
 	@Override
@@ -56,7 +56,7 @@ public class DisintegrationTrap extends Trap {
 		//find the closest char that can be aimed at
 		//can't target beyond view distance, with a min of 6 (torch range)
 		//add 0.5 for better consistency with vision radius shape
-		float range = Math.max(6, Dungeon.level.viewDistance)+0.5f;
+		float range =Math.max(6, Dungeon.level.视野范围)+0.5f;
 		if (target == null){
 			float closestDist = Float.MAX_VALUE;
 			for (Char ch : Actor.chars()){
@@ -94,7 +94,7 @@ public class DisintegrationTrap extends Trap {
 				if (!hero.isAlive()){
 					Badges.validateDeathFromGrimOrDisintTrap();
 					Dungeon.fail( this );
-					GLog.n( Messages.get(this, "ondeath") );
+					GLog.n(Messages.get(this,"ondeath"));
 					if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 				}
 			}

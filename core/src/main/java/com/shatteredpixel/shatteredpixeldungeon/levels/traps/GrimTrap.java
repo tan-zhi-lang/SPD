@@ -46,7 +46,7 @@ public class GrimTrap extends Trap {
 		shape = LARGE_DOT;
 		
 		canBeHidden = false;
-		avoidsClosedSpaces = true;
+		avoidsClosedSpaces= true;
 	}
 
 	@Override
@@ -67,7 +67,7 @@ public class GrimTrap extends Trap {
 				//find the closest char that can be aimed at
 				//can't target beyond view distance, with a min of 6 (torch range)
 				//add 0.5 for better consistency with vision radius shape
-				float range = Math.max(6, Dungeon.level.viewDistance)+0.5f;
+				float range =Math.max(6, Dungeon.level.视野范围)+0.5f;
 				if (target == null){
 					float closestDist = Float.MAX_VALUE;
 					for (Char ch : Actor.chars()){
@@ -93,11 +93,11 @@ public class GrimTrap extends Trap {
 					}
 					final Char finalTarget = target;
 					//instant kill, use a mix of current HP and max HP, just like psi blast (for resistances)
-					int damage = Math.round(finalTarget.HT/2f + finalTarget.HP/2f);
+					int damage = Math.round(finalTarget.HT/2f+finalTarget.HP/2f);
 
 					//can't do more than 90% HT for the hero specifically
 					if (finalTarget == Dungeon.hero){
-						damage = (int)Math.min(damage, finalTarget.HT*0.9f);
+						damage = (int)Math.min(damage,finalTarget.HT*0.9f);
 					}
 
 					final int finalDmg = damage;
@@ -115,7 +115,7 @@ public class GrimTrap extends Trap {
 											if (!finalTarget.isAlive()) {
 												Badges.validateDeathFromGrimOrDisintTrap();
 												Dungeon.fail( GrimTrap.this );
-												GLog.n( Messages.get(GrimTrap.class, "ondeath") );
+												GLog.n(Messages.get(GrimTrap.class,"ondeath"));
 												if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 											}
 										} else {

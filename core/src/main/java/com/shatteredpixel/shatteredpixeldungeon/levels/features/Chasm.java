@@ -21,16 +21,22 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.features;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invulnerability;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Levitation;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.ElixirOfFeatherFall;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.重锤;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
@@ -43,6 +49,8 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MobSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
@@ -55,14 +63,26 @@ public class Chasm implements Hero.Doom {
 	private static int heroPos;
 	
 	public static void heroJump( final Hero hero ) {
+		if(Dungeon.更改玩法(更改玩法.塔防地牢))
+			return;
+
 		heroPos = hero.pos;
+		float 按时;
+		if(SPDSettings.安全行走())按时=1.6f;
+		else{
+			按时=0.2f;
+		}
+		float Bleeding=hero.HT/(6f+(6f*(hero.HP/hero.HT)));
+		float 受伤=Math.max(hero.HP/2f,Random.NormalFloat(hero.HP/2f,hero.HT/4f))-hero.护甲;
+
 		Game.runOnRenderThread(new Callback() {
 			@Override
 			public void call() {
 				GameScene.show(
 						new WndOptions( new Image(Dungeon.level.tilesTex(), 176, 16, 16, 16),
 								Messages.get(Chasm.class, "chasm"),
-								Messages.get(Chasm.class, "jump"),
+								Messages.get(Chasm.class, "jump")+(isABoolean(Dungeon.hero)?"":(
+										"会受到"+kw2(受伤)+"摔落伤害"+kw2(Bleeding)+"流血伤害。")),
 								Messages.get(Chasm.class, "yes"),
 								Messages.get(Chasm.class, "no") ) {
 
@@ -76,18 +96,21 @@ public class Chasm implements Hero.Doom {
 
 							@Override
 							public void hide() {
-								if (elapsed > 0.2f){
+								if (elapsed > 按时){
 									super.hide();
 								}
 							}
 
 							@Override
 							protected void onSelect( int index ) {
-								if (index == 0 && elapsed > 0.2f) {
+								if (index == 0 && elapsed > 按时) {
 									if (Dungeon.hero.pos == heroPos) {
 										jumpConfirmed = true;
 										hero.resume();
+										Chasm.heroFall(heroPos);
 									}
+								}else if(index==1){
+									super.hide();
 								}
 							}
 						}
@@ -98,6 +121,7 @@ public class Chasm implements Hero.Doom {
 	
 	public static void heroFall( int pos ) {
 		
+		Badges.解锁灵猫();
 		jumpConfirmed = false;
 				
 		Sample.INSTANCE.play( Assets.Sounds.FALLING );
@@ -125,7 +149,7 @@ public class Chasm implements Hero.Doom {
 		Badges.validateDeathFromFalling();
 
 		Dungeon.fail( Chasm.class );
-		GLog.n( Messages.get(Chasm.class, "ondeath") );
+		GLog.n(Messages.get(Chasm.class,"ondeath"));
 	}
 
 	public static void heroLand() {
@@ -143,18 +167,40 @@ public class Chasm implements Hero.Doom {
 		PixelScene.shake( 4, 1f );
 
 		Dungeon.level.occupyCell(hero );
+		if(hero.符文("坠入深渊"))
+		Buff.prolong(hero,Invulnerability.class,Dungeon.相对层数());
+
+		if(hero.belongings.hasItem(重锤.class))
+			hero.belongings.getItem(重锤.class).猛击=3;
+
+		if(isABoolean(hero)){
+			return;
+		}
+		
+		
+		
 		Buff.prolong( hero, Cripple.class, Cripple.DURATION );
 
 		//The lower the hero's HP, the more bleed and the less upfront damage.
 		//Hero has a 50% chance to bleed out at 66% HP, and begins to risk instant-death at 25%
-		Buff.affect( hero, Bleeding.class).set( Math.round(hero.HT / (6f + (6f*(hero.HP/(float)hero.HT)))), Chasm.class);
-		hero.damage( Math.max( hero.HP / 2, Random.NormalIntRange( hero.HP / 2, hero.HT / 4 )), new Chasm() );
+
+		float Bleeding=hero.HT/(6f+(6f*(hero.HP/hero.HT)));
+		float 受伤=Math.max(hero.HP/2f,Random.NormalFloat(hero.HP/2f,hero.HT/4f));
+
+		受伤=hero.护甲伤害(受伤);
+		
+		Buff.affect( hero, Bleeding.class).set(Bleeding, Chasm.class);
+		hero.damage( 受伤, new Chasm() );
+	}
+
+	private static boolean isABoolean(Hero hero){
+		return hero.flying||算法.isDebug()||hero.hasbuff(Invulnerability.class)||hero.hasbuff(Levitation.class);
 	}
 
 	public static void mobFall( Mob mob ) {
 		if (mob.isAlive()) {
 			Buff.prolong(mob, Trap.HazardAssistTracker.class, Trap.HazardAssistTracker.DURATION);
-			mob.die( Chasm.class );
+			mob.die(Chasm.class);
 		}
 		
 		if (mob.sprite != null) ((MobSprite)mob.sprite).fall();

@@ -268,12 +268,12 @@ public abstract class RegularPainter extends Painter {
 				//unlocked entrance doors on floor 1 are hidden during tutorial
 				//unlocked entrance doors on floor 2 are hidden if the player hasn't picked up 2nd guidebook page
 				if (d.type == Room.Door.Type.UNLOCKED && (r.isEntrance() || n.isEntrance())){
-					if ((Dungeon.depth == 1 && SPDSettings.intro())
+						if ((Dungeon.depth == 1 && SPDSettings.intro())
 							|| (Dungeon.depth == 2 && !Document.ADVENTURERS_GUIDE.isPageFound(Document.GUIDE_SEARCHING))) {
 						d.type = Room.Door.Type.HIDDEN;
 					}
 				}
-
+				
 				switch (d.type) {
 					case EMPTY:
 						l.map[door] = Terrain.EMPTY;
@@ -465,19 +465,25 @@ public abstract class RegularPainter extends Painter {
 			}
 		}
 
-		//no more than one trap every 5 valid tiles.
-		nTraps = Math.min(nTraps, validCells.size()/5);
+		nTraps/=2;//陷阱数量/2
+		if(l.feeling == Level.Feeling.TRAPS)nTraps*=5;
+
+		if(Dungeon.hero()){
+			nTraps=Math.max(Math.round(nTraps*Dungeon.hero.幸运值()),1);
+			//no more than one trap every 5 valid tiles.
+			nTraps = Math.min(nTraps, validCells.size()/5);
+		}
 
 		float revealedChance = TrapMechanism.revealHiddenTrapChance();
 		float revealInc = 0;
 
 		//5x traps on traps level feeling, but the extra traps are all visible
-		for (int i = 0; i < (l.feeling == Level.Feeling.TRAPS ? 5*nTraps : nTraps); i++) {
+		for (int i = 0; i < nTraps; i++) {
 
 			Trap trap = Reflection.newInstance(trapClasses[Random.chances( trapChances )]);
 
 			Integer trapPos;
-			if (trap.avoidsClosedSpaces && !validOpenSpace.isEmpty()){
+			if (trap.avoidsClosedSpaces&&!validOpenSpace.isEmpty()){
 				trapPos = Random.element(validOpenSpace);
 			} else {
 				trapPos = Random.element(validCells);
@@ -485,11 +491,6 @@ public abstract class RegularPainter extends Painter {
 			//removes the integer object, not at the index
 			validCells.remove(trapPos);
 			validOpenSpace.remove(trapPos);
-
-			//open space traps cannot be adjacent
-			for (int j = 0; j < PathFinder.CIRCLE4.length; j++) {
-				validOpenSpace.remove((Integer) (trapPos + PathFinder.CIRCLE4[j]));
-			}
 
 			revealInc += revealedChance;
 			if (i >= nTraps || revealInc >= 1) {

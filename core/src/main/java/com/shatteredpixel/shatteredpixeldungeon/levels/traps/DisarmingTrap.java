@@ -31,7 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -64,7 +64,7 @@ public class DisarmingTrap extends Trap{
 				if (item instanceof Honeypot.ShatteredPot){
 					((Honeypot.ShatteredPot)item).movePot(pos, cell);
 				}
-				for (int i : PathFinder.NEIGHBOURS9) Dungeon.level.visited[cell+i] = true;
+				for (int i : PathFinder.NEIGHBOURS9)Dungeon.level.visited[cell+i] = true;
 				GameScene.updateFog();
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 				CellEmitter.get(pos).burst(Speck.factory(Speck.LIGHT), 4);
@@ -79,9 +79,9 @@ public class DisarmingTrap extends Trap{
 
 		if (Dungeon.hero.pos == pos && !Dungeon.hero.flying){
 			Hero hero = Dungeon.hero;
-			KindOfWeapon weapon = hero.belongings.weapon;
+			Weapon weapon = hero.belongings.weaponDPS();
 
-			if (weapon != null && !weapon.cursed) {
+			if (weapon != null && !weapon.cursed&&weapon.缴械) {
 
 				int cell;
 				int tries = 50;
@@ -97,7 +97,7 @@ public class DisarmingTrap extends Trap{
 				}
 
 				hero.belongings.weapon = null;
-				Dungeon.quickslot.clearItem(weapon);
+				Dungeon.quickslot.alphaItem(weapon,true);
 				weapon.updateQuickslot();
 
 				Dungeon.level.drop(weapon, cell).seen = true;
@@ -106,7 +106,7 @@ public class DisarmingTrap extends Trap{
 				}
 				GameScene.updateFog(cell, 1);
 
-				GLog.w( Messages.get(this, "disarm") );
+				GLog.w(Messages.get(this,"disarm"));
 
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 				CellEmitter.get(pos).burst(Speck.factory(Speck.LIGHT), 4);

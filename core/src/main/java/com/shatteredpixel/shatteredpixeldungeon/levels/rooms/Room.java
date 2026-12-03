@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms;
 
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -49,7 +50,24 @@ public abstract class Room extends Rect implements Graph.Node, Bundlable {
 	public Room( Rect other ){
 		super(other);
 	}
-	
+
+
+	/** 整间内区先铺空地板，再居中贴入地形表内圈（跳过外圈墙）；
+	 *  房间大于地形表时多出的部分自然是空地板，与贴入区连成一片，门落在任何边界都能通行 */
+	public void 铺地图连通(Level level, short[] 数组, int w) {
+		Painter.fill(level, this, Terrain.WALL);
+		Painter.fill(level, this, 1, Terrain.EMPTY);
+		int lw = level.width();
+		int iw = w - 2, ih = 数组.length / w - 2;
+		int ox = left + (width() - iw) / 2;
+		int oy = top + (height() - ih) / 2;
+		for (int i = 0; i < 数组.length; i++) {
+			int ax = i % w, ay = i / w;
+			if (ax == 0 || ax == w - 1 || ay == 0 || ay == ih + 1) continue; //外圈是墙，交给房间边界
+			Painter.set(level, (ox + ax - 1) + (oy + ay - 1) * lw, 数组[i]);
+		}
+	}
+
 	public Room set( Room other ) {
 		super.set( other );
 		for (Room r : other.neigbours){
@@ -161,7 +179,24 @@ public abstract class Room extends Rect implements Graph.Node, Bundlable {
 				(left + right) / 2 + (((right - left) % 2) == 1 ? Random.Int( 2 ) : 0),
 				(top + bottom) / 2 + (((bottom - top) % 2) == 1 ? Random.Int( 2 ) : 0) );
 	}
-	
+	// 四个角点（向内收缩一格）
+	public Point topLeft() {
+		return new Point(left + 1, top + 1);
+	}
+
+	public Point topRight() {
+		return new Point(right - 1, top + 1);
+	}
+
+	public Point bottomLeft() {
+		return new Point(left + 1, bottom - 1);
+	}
+
+	public Point bottomRight() {
+		return new Point(right - 1, bottom - 1);
+	}
+
+
 	
 	// **** Connection logic ****
 	
@@ -442,7 +477,10 @@ public abstract class Room extends Rect implements Graph.Node, Bundlable {
 	public static class Door extends Point implements Bundlable {
 		
 		public enum Type {
-			EMPTY, TUNNEL, WATER, REGULAR, UNLOCKED, HIDDEN, BARRICADE, LOCKED, CRYSTAL, WALL
+			EMPTY, TUNNEL, WATER,
+			REGULAR, UNLOCKED, HIDDEN,
+			BARRICADE,//木墙
+			LOCKED, CRYSTAL, WALL
 		}
 		public Type type = Type.EMPTY;
 		
