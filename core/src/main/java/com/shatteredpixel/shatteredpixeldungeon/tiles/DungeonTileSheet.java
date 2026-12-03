@@ -129,9 +129,9 @@ public class DungeonTileSheet {
 	public static int stitchChasmTile(int above){
 		//alt region deco has different visuals per region, but most commonly FLOOR_SP
 		if (above == Terrain.REGION_DECO_ALT){
-			if (Dungeon.depth <= 5)     return CHASM_FLOOR_SP;
-			if (Dungeon.depth <= 10)    return CHASM;
-			if (Dungeon.depth <= 20)    return CHASM_FLOOR_SP;
+			if (Dungeon.相对层数() <= 5)     return CHASM_FLOOR_SP;
+			if (Dungeon.相对层数() <= 10)    return CHASM;
+			if (Dungeon.相对层数() <= 20)    return CHASM_FLOOR_SP;
 			else                        return CHASM_FLOOR;
 		}
 		return chasmStitcheable.get(above, CHASM);
@@ -159,7 +159,7 @@ public class DungeonTileSheet {
 	public static boolean waterStitcheable(int tile){
 		//alt region deco has different visuals per region, is stitcheable in demon halls
 		if (tile == Terrain.REGION_DECO_ALT){
-			if (Dungeon.depth <= 20)    return false;
+			if (Dungeon.相对层数() <= 20)    return false;
 			else                        return true;
 		}
 		return waterStitcheable.contains(tile);
@@ -525,7 +525,7 @@ public class DungeonTileSheet {
 
 	public static void updateAltVariants(){
 		if (Dungeon.level instanceof MiningLevel){
-			if (Blacksmith.Quest.Type() == Blacksmith.Quest.CRYSTAL){
+			if (Blacksmith.Quest.Type()==Blacksmith.Quest.CRYSTAL){
 				tileAltVisuals.put(FLAT_MINE_CRYSTAL,       new tileAlt(new float[]{66.7f, 33.3f}, FLAT_MINE_CRYSTAL_ALT, FLAT_MINE_CRYSTAL_ALT_2));
 				tileAltVisuals.put(RAISED_MINE_CRYSTAL_BLUE_1,     new tileAlt(new float[]{83.3f, 66.7f, 50f, 33.3f, 16.7f},
 						RAISED_MINE_CRYSTAL_BLUE_2, RAISED_MINE_CRYSTAL_GREEN_1, RAISED_MINE_CRYSTAL_GREEN_2, RAISED_MINE_CRYSTAL_RED_1, RAISED_MINE_CRYSTAL_RED_2));
@@ -550,7 +550,7 @@ public class DungeonTileSheet {
 				}
 			}
 		}
-		return visual;
+			return visual;
 	}
 
 }

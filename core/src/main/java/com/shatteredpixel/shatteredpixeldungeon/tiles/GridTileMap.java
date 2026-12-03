@@ -38,7 +38,7 @@ public class GridTileMap extends DungeonTilemap {
 
 	@Override
 	public synchronized void updateMap() {
-		gridSetting = SPDSettings.visualGrid();
+		gridSetting = SPDSettings.网格可视度();
 		super.updateMap();
 	}
 

@@ -66,8 +66,8 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 			return plants.get(pos).image + 7*16;
 		}
 
-		int stage = (Dungeon.depth-1)/5;
-		if (Dungeon.depth == 21 && Dungeon.level instanceof LastShopLevel) stage--;
+		int stage = (Dungeon.相对层数()-1)/5;
+		if (Dungeon.相对层数() == 21 && Dungeon.level instanceof LastShopLevel) stage--;
 		stage = Math.min(stage, 4);
 		if (tile == Terrain.HIGH_GRASS){
 			if (DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.RAISED_HIGH_GRASS, pos) == DungeonTileSheet.RAISED_HIGH_GRASS_ALT){
@@ -102,16 +102,6 @@ public class TerrainFeaturesTilemap extends DungeonTilemap {
 		} else if (tile == Terrain.REGION_DECO_ALT) {
 			return 138 + 16 * stage;
 
-		} else if (DungeonTileSheet.doorTile(tile) && wall(pos-1) && wall(pos+1)) {
-			if (tile == Terrain.DOOR){
-				return 139 + 16*stage;
-			} else if (tile == Terrain.LOCKED_DOOR || tile == Terrain.HERO_LKD_DR){
-				return 140 + 16*stage;
-			} else if (tile == Terrain.CRYSTAL_DOOR){
-				return 141 + 16*stage;
-			} else {
-				return -1;
-			}
 		} else if (tile == Terrain.EMBERS) {
 			if (DungeonTileSheet.getVisualWithAlts(DungeonTileSheet.EMBERS, pos) == DungeonTileSheet.EMBERS_ALT){
 				return 208 + 1;

@@ -33,34 +33,69 @@ import java.util.ArrayList;
 public class FogOfWar extends Image {
 
 	//first index is visibility type, second is brightness level
+	//亮度列0~3：0最暗(全黑) -> 3最亮，与SPDSettings.亮度()的0~3选择一一对应
 	private static final int FOG_COLORS[][] = new int[][]{{
-			//visible
-			0x00000000, //default and reduced brightness
-			0x00000000, //+1  brightness
-			0x00000000, //+2  brightness
-	}, {
-			//visited
-			0x99000000,
-			0x77000000,
-			0x55000000
-	}, {
-			//mapped
-			0x99193366,
-			0x77193366,
-			0x55193366,
-	}, {
-			//invisible
+			//visible看见了 视野内
+			0x00000000, //0  brightness
+			0x00000000, //1  brightness
+			0x00000000, //2  brightness
+			0x00000000  //3  brightness
+			}, {
+			//visited探索过不在视野 视野外
+			0xB5000000, //0  brightness
+			0x85000000, //1  brightness
+			0x55000000, //2  brightness
+			0x25000000  //3  brightness
+			}, {
+			//mapped地图透视
+			0x303399FF, //0  brightness
+			0x203399FF, //1  brightness
+			0x203399FF, //2  brightness
+			0x103399FF  //3  brightness
+			}, {
+			//invisible完全没探索
+			0xFF000000,
 			0xFF000000,
 			0xFF000000,
 			0xFF000000
 	}};
 
-	private static final int VISIBLE    =   0x00000000;
-	private static final int INVISIBLE  =   0xFF000000;
+	//视野类型索引，对应 FOG_COLORS 的第一维
+	private static final int VISIBLE    =   0;
+	private static final int VISITED    =   1;
+	private static final int MAPPED     =   2;
+	private static final int INVISIBLE  =   3;
 
-	//these two can be adjusted by brightness level
-	private static int VISITED    =   0x99000000;
-	private static int MAPPED     =   0x99193366;
+	//记录上一次应用的颜色设置，切换（视野红绿/亮度）时自动整图重绘，无需重启游戏
+	private boolean last红绿 = SPDSettings.视野红绿();
+	private int lastBrightness = SPDSettings.亮度();
+
+	//视野红绿模式配色：视野内绿色（不随亮度变化）；视野外红色随亮度四档递减（与mapped行同款梯度）
+	private static final int[] 红绿视野内 = {
+			0x2544FF44, //0  brightness 最暗
+			0x2044FF44, //1  brightness
+			0x1544FF44, //2  brightness
+			0x1044FF44  //3  brightness 最亮
+	};
+	private static final int[] 红绿视野外 = {
+			0x25FF4444, //0  brightness 最暗
+			0x20FF4444, //1  brightness
+			0x15FF4444, //2  brightness
+			0x10FF4444  //3  brightness 最亮
+	};
+
+	//视野红绿模式：视野内绿色提示、视野外红色提示（随亮度档递增递减）；关闭时按常规亮度配色
+	private int fogColor( int type ){
+		int brightness = Math.max(0, Math.min(3, SPDSettings.亮度()));
+		if (SPDSettings.视野红绿()){
+			if (type == VISIBLE) {
+				return 红绿视野内[brightness];
+			} else if(type == VISITED){
+				return 红绿视野外[brightness];
+			}
+		}
+		return FOG_COLORS[type][brightness];
+	}
 
 	private int mapWidth;
 	private int mapHeight;
@@ -175,16 +210,6 @@ public class FogOfWar extends Image {
 
 		moveToUpdating();
 
-		int brightness = SPDSettings.brightness();
-		if (brightness <= 0){
-			VISITED = 0x99000000;
-			MAPPED = 0x99193366;
-		} else if (brightness >= 1){
-			//fog of war is lightening if brightness is increased, to improve visibility
-			VISITED = 0x77000000;
-			MAPPED = 0x77193388;
-		}
-
 		boolean fullUpdate = false;
 		if (updating.size() == 1){
 			Rect update = updating.get(0);
@@ -210,7 +235,7 @@ public class FogOfWar extends Image {
 						//we skip filling cells here if it isn't a full update
 						// because they must already be dark
 						if (fullUpdate)
-							fillCell(fog, j, i, INVISIBLE);
+							fillCell(fog, j, i, fogColor(INVISIBLE));
 						cell++;
 						continue;
 					}
@@ -220,7 +245,7 @@ public class FogOfWar extends Image {
 						
 						//always dark if nothing is beneath them
 						if (cell + mapWidth >= mapLength) {
-							fillCell(fog, j, i, INVISIBLE);
+							fillCell(fog, j, i, fogColor(INVISIBLE));
 							
 						//internal wall tiles, need to check both the left and right side,
 						// to account for only one half of them being seen
@@ -234,17 +259,17 @@ public class FogOfWar extends Image {
 									
 									//if below-left is also a wall, then we should be dark no matter what.
 									if (wall(cell + mapWidth - 1)) {
-										fillLeft(fog, j, i, INVISIBLE);
+										fillLeft(fog, j, i, fogColor(INVISIBLE));
 									} else {
-										fillLeft(fog, j, i, getCellFog(cell, cell + mapWidth - 1, cell - 1));
+										fillLeft(fog, j, i, fogColor(Math.max(getCellFog(cell), Math.max(getCellFog(cell + mapWidth - 1), getCellFog(cell - 1)))));
 									}
 									
 								} else {
-									fillLeft(fog, j, i, getCellFog(cell, cell - 1));
+									fillLeft(fog, j, i, fogColor(Math.max(getCellFog(cell), getCellFog(cell - 1))));
 								}
 								
 							} else {
-								fillLeft(fog, j, i, INVISIBLE);
+								fillLeft(fog, j, i, fogColor(INVISIBLE));
 							}
 							
 							//right side
@@ -255,28 +280,28 @@ public class FogOfWar extends Image {
 									
 									//if below-right is also a wall, then we should be dark no matter what.
 									if (wall(cell + mapWidth + 1)) {
-										fillRight(fog, j, i, INVISIBLE);
+										fillRight(fog, j, i, fogColor(INVISIBLE));
 									} else {
-										fillRight(fog, j, i, getCellFog(cell, cell + mapWidth + 1, cell + 1));
+										fillRight(fog, j, i, fogColor(Math.max(getCellFog(cell), Math.max(getCellFog(cell + mapWidth + 1), getCellFog(cell + 1)))));
 									}
 									
 								} else {
-									fillRight(fog, j, i, getCellFog(cell, cell + 1));
+									fillRight(fog, j, i, fogColor(Math.max(getCellFog(cell), getCellFog(cell + 1))));
 								}
 								
 							} else {
-								fillRight(fog, j, i, INVISIBLE);
+								fillRight(fog, j, i, fogColor(INVISIBLE));
 							}
 							
 						//camera-facing wall tiles
 						//darkest between themselves and the tile below them
 						} else {
-							fillCell(fog, j, i, getCellFog(cell, cell + mapWidth));
+							fillCell(fog, j, i, fogColor(Math.max(getCellFog(cell), getCellFog(cell + mapWidth))));
 						}
 						
 					//other tiles, just their direct value
 					} else {
-						fillCell(fog, j, i, getCellFog(cell));
+						fillCell(fog, j, i, fogColor(getCellFog(cell)));
 					}
 					
 					cell++;
@@ -291,18 +316,6 @@ public class FogOfWar extends Image {
 	
 	private boolean wall(int cell) {
 		return DungeonTileSheet.wallStitcheable(Dungeon.level.map[cell]);
-	}
-
-	//if multiple cells are referenced, we pick the darkest value between them.
-	private int getCellFog( int... cells){
-		int result = VISIBLE;
-		for (int cell : cells){
-			int value = getCellFog(cell);
-			if (value == INVISIBLE)                         return INVISIBLE; //just return it right away
-			if (value == MAPPED)                            result = MAPPED;
-			else if (value == VISITED && result == VISIBLE) result = VISITED;
-		}
-		return result;
 	}
 
 	private int getCellFog( int cell ){
@@ -334,14 +347,25 @@ public class FogOfWar extends Image {
 
 	@Override
 	public void draw() {
+		refreshTexture();
+		super.draw();
+	}
+
+	//把当前视野状态刷进雾贴图
+	public void refreshTexture() {
+
+		//视野红绿/亮度设置变化时，整图重绘一次使切换立即生效（无需重启或移动）
+		if (SPDSettings.视野红绿() != last红绿 || SPDSettings.亮度() != lastBrightness){
+			last红绿 = SPDSettings.视野红绿();
+			lastBrightness = SPDSettings.亮度();
+			updateFog();
+		}
 
 		if (!toUpdate.isEmpty()){
 			updateTexture(Dungeon.level.heroFOV, Dungeon.level.visited, Dungeon.level.mapped);
 		}
-
-		super.draw();
 	}
-	
+
 	@Override
 	public void destroy() {
 		super.destroy();
