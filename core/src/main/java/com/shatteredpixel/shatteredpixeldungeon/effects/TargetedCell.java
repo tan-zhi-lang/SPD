@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
@@ -30,7 +31,7 @@ import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
-public class TargetedCell extends Image implements Bundlable {
+public class TargetedCell extends Image implements Bundlable{
 
 	public int pos;
 	public float time;
@@ -63,9 +64,10 @@ public class TargetedCell extends Image implements Bundlable {
 	@Override
 	public void update() {
 		alpha -= Game.elapsed;
-		if (time >= Actor.now()){
+		if (time>=Actor.now()){
 			alpha = Math.max(alpha, 0.6f);
 		}
+		visible = SPDSettings.辅助格子();
 		if (alpha > 0) {
 			alpha( alpha );
 			scale.set( (float)Math.pow(alpha, 0.33f) );

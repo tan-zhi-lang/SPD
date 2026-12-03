@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.effects;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
@@ -30,24 +31,23 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Daze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Momentum;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.ArmoredStatue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PrismaticImage;
-import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.幽灵;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.暗影替身;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.白猫;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.老婆;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Stone;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.磐石;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfAccuracy;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEvasion;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.FerretTuft;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Quarterstaff;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Scimitar;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
@@ -67,8 +67,23 @@ import java.util.HashMap;
 
 public class FloatingText extends RenderedTextBlock {
 
-	private static final float LIFESPAN	= 1f;
+	public static float LIFESPAN(){
+		return switch(SPDSettings.文字寿命()){
+			default ->1;
+			case 0->0.25f;
+			case 1->0.5f;
+			case 2->0.75f;
+			case 3->1;
+			case 4->2;
+			case 5->3;
+			case 6->4;
+
+		};
+	}
 	private static final float DISTANCE	= DungeonTilemap.SIZE;
+
+	public static int HEALING   = 18;
+	public static int SHIELDING = 19;
 
 	public static final int ICON_WIDTH = 7;
 	public static final int ICON_HEIGHT = 8;
@@ -77,35 +92,40 @@ public class FloatingText extends RenderedTextBlock {
 	public static int NO_ICON   = -1;
 
 	//combat damage icons
-	public static int PHYS_DMG          = 0;
-	public static int PHYS_DMG_NO_BLOCK = 1;
-	public static int MAGIC_DMG         = 2;
-	public static int PICK_DMG          = 3;
+	public static int 物理伤害= 0;
+	public static int 魔法伤害= 1;
+	public static int PHYS_DMG_NO_BLOCK = 2;
 
 	//debuff/dot damage icons
-	public static int HUNGER    = 5;
-	public static int BURNING   = 6;
-	public static int SHOCKING  = 7;
-	public static int FROST     = 8;
-	public static int WATER     = 9;
-	public static int BLEEDING  = 10;
+	public static int 饥饿伤害= 3;
+	public static int 火焰伤害= 4;
+	public static int 灵焰伤害= 5;
+	public static int 火毒伤害= 6;
+	public static int 电伤害  = 7;
+	public static int 冰伤害     = 8;
+	public static int 水伤害     = 9;
+	public static int 流血伤害  = 10;
 	public static int TOXIC     = 11;
 	public static int CORROSION = 12;
 	public static int POISON    = 13;
 	public static int OOZE      = 14;
 	public static int DEFERRED  = 15;
+
 	public static int CORRUPTION= 16;
 	public static int AMULET    = 17;
 
 	//positive icons
-	public static int HEALING   = 18;
-	public static int SHIELDING = 19;
-	public static int EXPERIENCE= 20;
-	public static int STRENGTH  = 21;
+	public static int 回血数值= 18;
+	public static int 护盾护甲数值= 19;
+	public static int 经验数值= 20;
+	public static int 力量数值= 21;
 
 	//currency icons
 	public static int GOLD      = 23;
 	public static int ENERGY    = 24;
+	public static int 跃动泉    = 25;
+	public static int 玄武泉    = 26;
+	public static int 智慧泉    = 27;
 
 	//hit reason icons
 	public static int HIT_WEP   = 36;
@@ -158,10 +178,10 @@ public class FloatingText extends RenderedTextBlock {
 			if ((timeLeft -= Game.elapsed) <= 0) {
 				kill();
 			} else {
-				float p = timeLeft / LIFESPAN;
+				float p = timeLeft / LIFESPAN();
 				alpha( p > 0.5f ? 1 : p * 2 );
 				
-				float yMove = (DISTANCE / LIFESPAN) * Game.elapsed;
+				float yMove = (DISTANCE / LIFESPAN()) * Game.elapsed;
 				y -= yMove;
 				for (RenderedText t : words){
 					t.y -= yMove;
@@ -241,7 +261,7 @@ public class FloatingText extends RenderedTextBlock {
 			PixelScene.align( Camera.main, y - height())
 		);
 		
-		timeLeft = LIFESPAN;
+		timeLeft = LIFESPAN();
 	}
 	
 	/* STATIC METHODS */
@@ -289,7 +309,7 @@ public class FloatingText extends RenderedTextBlock {
 						above.setPos(above.left(), below.top() - above.height() - 4);
 
 						//reduce remaining time on texts being nudged up, to prevent spam
-						above.timeLeft = Math.min(above.timeLeft, LIFESPAN-(numBelow/5f));
+						above.timeLeft = Math.min(above.timeLeft, LIFESPAN()-(numBelow/5f));
 						above.timeLeft = Math.max(above.timeLeft, 0);
 						
 						below = above;
@@ -309,201 +329,187 @@ public class FloatingText extends RenderedTextBlock {
 	// perform acc/eva calculation, we check and 'unwind' the modifiers from the final rolls.
 	// This results in a lot of duplicated logic/numbers and awkward workarounds.
 	// It does work though... mostly.
+	public static int getHitReasonIcon(Char attacker, float accRoll, Char defender, float defRoll) {
+		if (accRoll == Char.INFINITE && attacker.invisible > 0) return HIT_SUPR;
+		if (defRoll == 0 && defender instanceof Mob && ((Mob) defender).surprisedBy(attacker)) return HIT_SUPR;
+		if (accRoll == Char.INFINITE && attacker.buff(Talent.PreciseAssaultTracker.class) != null) return HIT_PRES;
+		if (accRoll == Char.INFINITE && attacker.buff(Talent.LiquidAgilACCTracker.class) != null) return HIT_LIQ;
 
-	public static int getHitReasonIcon(Char attacker, float accRoll, Char defender, float defRoll){
+		Weapon wep = getAttackerWeapon(attacker);
+		Armor arm = getDefenderArmor(defender);
+
+		if (defRoll == 0 && arm != null && arm.hasGlyph(磐石.class, defender)) return HIT_ARM;
+
 		HashMap<Integer, Float> hitReasons = new HashMap<>();
 
-		//go through some guaranteed hit interactions first
-		if (defRoll == 0 && defender.buff(GuidingLight.Illuminated.class) != null){
-			return HIT_BLS;
-		}
-		if (accRoll == Char.INFINITE_ACCURACY && attacker.invisible > 0){
-			return HIT_SUPR;
-		}
-		if (defRoll == 0 && defender instanceof Mob && ((Mob) defender).surprisedBy(attacker)){
-			return HIT_SUPR;
-		}
-		if (accRoll == Char.INFINITE_ACCURACY
-				&& attacker.buff(Talent.PreciseAssaultTracker.class) != null){
-			return HIT_PRES;
-		}
-		if (accRoll == Char.INFINITE_ACCURACY
-				&& attacker.buff(Talent.LiquidAgilACCTracker.class) != null){
-			return HIT_LIQ;
+		if (wep != null) {
+			float f = wep.accuracyFactor(attacker, defender);
+			if (f > 1) hitReasons.put(HIT_WEP, f);
 		}
 
-		KindOfWeapon wep = null;
-		if (attacker instanceof Hero) wep = ((Hero) attacker).belongings.attackingWeapon();
-		if (attacker instanceof MirrorImage) wep = Dungeon.hero.belongings.weapon();
-		if (attacker instanceof Statue) wep = ((Statue)attacker).weapon();
-		if (attacker instanceof DriedRose.GhostHero) wep = ((DriedRose.GhostHero)attacker).weapon();
-
-		Armor arm = null;
-		if (defender instanceof Hero) arm = ((Hero) defender).belongings.armor();
-		if (defender instanceof PrismaticImage) arm = Dungeon.hero.belongings.armor();
-		if (defender instanceof ArmoredStatue) arm = ((ArmoredStatue)defender).armor();
-		if (defender instanceof DriedRose.GhostHero) arm = ((DriedRose.GhostHero)defender).armor();
-
-		//one last check
-		if (defRoll == 0 && arm != null && arm.hasGlyph(Stone.class, defender)){
-			return HIT_ARM;
-		}
-
-		//accuracy boosts (always > 1)
-		if (wep != null && wep.accuracyFactor(attacker, defender) > 1){
-			hitReasons.put( HIT_WEP, wep.accuracyFactor(attacker, defender));
-		}
-		float blessBoost = 1; //a few different sources contribute to this icon
-		if (attacker.buff(ChampionEnemy.class) != null
-			&& attacker.buff(ChampionEnemy.class).evasionAndAccuracyFactor() > 1){
-			blessBoost *= attacker.buff(ChampionEnemy.class).evasionAndAccuracyFactor();
+		float blessBoost = 1;
+		ChampionEnemy ce = attacker.buff(ChampionEnemy.class);
+		if (ce != null) {
+			float f = ce.evasionAndAccuracyFactor();
+			if (f > 1) blessBoost *= f;
 		}
 		if (attacker.buff(Bless.class) != null) blessBoost *= 1.25f;
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.BLESS)
-				&& attacker.alignment == Char.Alignment.ALLY){
-			// + 3%/5%
-			blessBoost *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
-		}
 		if (blessBoost > 1f) hitReasons.put(HIT_BLS, blessBoost);
-		if (RingOfAccuracy.accuracyMultiplier(attacker) > 1)    hitReasons.put(HIT_ACC, RingOfAccuracy.accuracyMultiplier(attacker));
-		if (attacker.buff(Scimitar.SwordDance.class) != null)   hitReasons.put(HIT_DANCE, 1.5f);
-		if (!(wep instanceof MissileWeapon)) {
-			if (attacker instanceof Hero && ((Hero) attacker).hasTalent(Talent.PRECISE_ASSAULT) && ((Hero) attacker).heroClass != HeroClass.DUELIST){
-				hitReasons.put(HIT_PRES, 0.1f * Dungeon.hero.pointsInTalent(Talent.PRECISE_ASSAULT));
-			}
-			if (attacker.buff(Talent.PreciseAssaultTracker.class) != null){
-				hitReasons.put(HIT_PRES, Dungeon.hero.pointsInTalent(Talent.PRECISE_ASSAULT) == 2 ? 5f : 2f);
-			} else if (attacker.buff(Talent.LiquidAgilACCTracker.class) != null) {
-				hitReasons.put(HIT_LIQ, 3f);
-			}
-		} else {
-			if (attacker.buff(Momentum.class) != null
-					&& attacker.buff(Momentum.class).freerunning()
-					&& ((Hero)attacker).hasTalent(Talent.PROJECTILE_MOMENTUM)) {
-				hitReasons.put(HIT_MOMEN, 1f + ((Hero) attacker).pointsInTalent(Talent.PROJECTILE_MOMENTUM) / 2f);
-			}
+
+		float accRing = RingOfAccuracy.getBuffedBonus(attacker, RingOfAccuracy.Accuracy.class) * 2f;
+		if (accRing > 0) hitReasons.put(HIT_ACC, accRing);
+
+		if (attacker.buff(Talent.PreciseAssaultTracker.class) != null) {
+			hitReasons.put(HIT_PRES, 1f);
+		} else if (attacker.buff(Talent.LiquidAgilACCTracker.class) != null) {
+			hitReasons.put(HIT_LIQ, 3f);
 		}
 
-		//evasion reductions (always < 1)
-		if (defender.buff(Hex.class) != null)                   hitReasons.put(HIT_HEX, 0.8f);
-		if (defender.buff(Daze.class) != null)                  hitReasons.put(HIT_DAZE, 0.5f);
-		if (RingOfEvasion.evasionMultiplier(defender) < 1)      hitReasons.put(HIT_EVA, RingOfEvasion.evasionMultiplier(defender));
+		if (defender.buff(Hex.class) != null) hitReasons.put(HIT_HEX, 0.8f);
+		if (defender.buff(Daze.class) != null) hitReasons.put(HIT_DAZE, 0.5f);
+
+		float evaRing = RingOfEvasion.getBuffedBonus(defender, RingOfEvasion.Evasion.class) * 2f;
+		if (evaRing > 0) hitReasons.put(HIT_EVA, evaRing);
+
 		if (arm != null && arm.evasionFactor(defender, 100) < 100) {
-			//we express armor's normally flat evasion boost as a %, yes this is very awkward
 			Armor.testingNoArmDefSkill = true;
 			int baseDef = defender.defenseSkill(attacker);
 			Armor.testingNoArmDefSkill = false;
-			hitReasons.put(HIT_ARM, defender.defenseSkill(attacker)/(float)baseDef);
-		}
-		//hero specifically gets 1/2 eva when stunned, for mobs its a guaranteed hit
-		if (defender.paralysed > 0)  {
-			if (defender instanceof Hero)   hitReasons.put(HIT_SUPR, 0.5f);
-			else                            return HIT_SUPR;
+			hitReasons.put(HIT_ARM, defender.defenseSkill(attacker) / (float) baseDef);
 		}
 
-		//sort from largest modifier to smallest one
-		ArrayList<Integer> sortedReasons = new ArrayList<>(hitReasons.keySet());
-		Collections.sort(sortedReasons, new Comparator<Integer>() {
-			@Override
-			public int compare(Integer a, Integer b) {
-				float a1 = hitReasons.get(a) >= 1f ? hitReasons.get(a) : 1 / hitReasons.get(a);
-				float b1 = hitReasons.get(b) >= 1f ? hitReasons.get(b) : 1 / hitReasons.get(b);
-				return (int)Math.signum(b1 - a1);
-			}
-		});
-
-		for (Integer reason : sortedReasons){
-			if (hitReasons.get(reason) >= 1f) {
-				accRoll /= hitReasons.get(reason);
-			} else {
-				defRoll /= hitReasons.get(reason);
-			}
-			if (accRoll < defRoll){
-				return reason;
-			}
+		if (defender.paralysed > 0) {
+			if (defender instanceof Hero) hitReasons.put(HIT_SUPR, 0.5f);
+			else return HIT_SUPR;
 		}
-		return -1;
+
+		return applyReasons(hitReasons, accRoll, defRoll, true);
 	}
 
-	public static int getMissReasonIcon(Char attacker, float accRoll, Char defender, float defRoll){
+	public static int getMissReasonIcon(Char attacker, float accRoll, Char defender, float defRoll) {
+		Weapon wep = getAttackerWeapon(attacker);
+
+		Armor arm = getDefenderArmor(defender);
+
 		HashMap<Integer, Float> missReasons = new HashMap<>();
 
-		//some guaranteed dodged first
-		if (defRoll == Char.INFINITE_EVASION && defender.buff(Talent.LiquidAgilEVATracker.class) != null){
-			return MISS_LIQ;
-		}
-
-		KindOfWeapon wep = null;
-		if (attacker instanceof Hero) wep = ((Hero) attacker).belongings.attackingWeapon();
-		if (attacker instanceof MirrorImage) wep = Dungeon.hero.belongings.weapon();
-		if (attacker instanceof Statue) wep = ((Statue)attacker).weapon();
-		if (attacker instanceof DriedRose.GhostHero) wep = ((DriedRose.GhostHero)attacker).weapon();
-
-		Armor arm = null;
-		if (defender instanceof Hero) arm = ((Hero) defender).belongings.armor();
-		if (defender instanceof PrismaticImage) arm = Dungeon.hero.belongings.armor();
-		if (defender instanceof ArmoredStatue) arm = ((ArmoredStatue)defender).armor();
-		if (defender instanceof DriedRose.GhostHero) arm = ((DriedRose.GhostHero)defender).armor();
-
-		//evasion boosts (always > 1)
-		float blessBoost = 1; //a few different sources contribute to this icon
-		if (defender.buff(ChampionEnemy.class) != null
-				&& defender.buff(ChampionEnemy.class).evasionAndAccuracyFactor() > 1){
-			blessBoost *= defender.buff(ChampionEnemy.class).evasionAndAccuracyFactor();
+		float blessBoost = 1;
+		ChampionEnemy ce = defender.buff(ChampionEnemy.class);
+		if (ce != null) {
+			float f = ce.evasionAndAccuracyFactor();
+			if (f > 1) blessBoost *= f;
 		}
 		if (defender.buff(Bless.class) != null) blessBoost *= 1.25f;
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.BLESS)
-				&& defender.alignment == Char.Alignment.ALLY){
-			// + 3%/5%
-			blessBoost *= 1.01f + 0.02f*Dungeon.hero.pointsInTalent(Talent.BLESS);
-		}
-		if (blessBoost > 1f)                                    missReasons.put(MISS_BLS, blessBoost);
-		if (FerretTuft.evasionMultiplier() > 1)                 missReasons.put(MISS_TUFT, FerretTuft.evasionMultiplier());
-		if (RingOfEvasion.evasionMultiplier(defender) > 1)      missReasons.put(MISS_EVA, RingOfEvasion.evasionMultiplier(defender));
-		if (defender.buff(Quarterstaff.DefensiveStance.class) != null)  missReasons.put(MISS_DEF, 3f);
+		if (blessBoost > 1f) missReasons.put(MISS_BLS, blessBoost);
+
+		float tuft = FerretTuft.evasionMultiplier();
+		if (tuft > 1) missReasons.put(MISS_TUFT, tuft);
+
+		float evaRing = RingOfEvasion.getBuffedBonus(defender, RingOfEvasion.Evasion.class) * 2f;
+		if (evaRing > 0) missReasons.put(MISS_EVA, evaRing);
+
 		if (arm != null && arm.evasionFactor(defender, 100) > 100) {
-			//we express armor's normally flat evasion boost as a %, yes this is very awkward
 			Armor.testingNoArmDefSkill = true;
 			int baseDef = defender.defenseSkill(attacker);
 			Armor.testingNoArmDefSkill = false;
-			if (defender.buff(Momentum.class) != null){
-				//this is cheating a little, as evasion aug gets wrapped into this too
-				missReasons.put(MISS_RUN, defender.defenseSkill(attacker) / (float) baseDef);
-			} else {
-				missReasons.put(MISS_ARM, defender.defenseSkill(attacker) / (float) baseDef);
+			float ratio = defender.defenseSkill(attacker) / (float) baseDef;
+			missReasons.put(defender.buff(Momentum.class) != null ? MISS_RUN : MISS_ARM, ratio);
+		}
+
+		if (wep != null) {
+			float f = wep.accuracyFactor(attacker, defender);
+			if (f < 1) missReasons.put(MISS_WEP, f);
+		}
+
+		if (attacker.buff(Hex.class) != null) missReasons.put(MISS_HEX, 0.8f);
+		if (attacker.buff(Daze.class) != null) missReasons.put(MISS_DAZE, 0.5f);
+
+		float accRing = RingOfAccuracy.getBuffedBonus(attacker, RingOfAccuracy.Accuracy.class) * 2f;
+		if (accRing > 0) missReasons.put(MISS_ACC, accRing);
+
+		return applyReasons(missReasons, accRoll, defRoll, false);
+	}
+
+	private static Weapon getAttackerWeapon(Char attacker) {
+		Weapon wep = null;
+		if (
+				attacker instanceof MirrorImage||
+				attacker instanceof PrismaticImage||
+				attacker instanceof 白猫||
+				attacker instanceof 暗影替身||
+				attacker instanceof 幽灵||
+				attacker instanceof 老婆) {
+			Hero hero = Dungeon.hero;
+			if (hero.belongings.投掷物品() instanceof Weapon w) wep = w;
+			if (wep == null) {
+				if (hero.belongings.weapon1() != null) {
+					wep = hero.belongings.weapon1();
+					if (hero.belongings.weapon2() != null && hero.belongings.weapon2().DPS() > wep.DPS())
+						wep = hero.belongings.weapon2();
+				} else if (hero.belongings.weapon2() != null) {
+					wep = hero.belongings.weapon2();
+				}
 			}
 		}
-		if (defender.buff(Talent.LiquidAgilEVATracker.class) != null)   missReasons.put(MISS_LIQ, 3f);
 
-		//accuracy reductions (always < 1)
-		if (wep != null && wep.accuracyFactor(attacker, defender) < 1){
-			missReasons.put( MISS_WEP, wep.accuracyFactor(attacker, defender));
+		if (attacker instanceof Statue) wep = ((Statue) attacker).weapon();
+		if (attacker instanceof DriedRose.GhostHero) wep = ((DriedRose.GhostHero) attacker).weapon();
+		return wep;
+	}
+
+	private static Armor getDefenderArmor(Char defender) {
+		Armor armor = null;
+		if (defender instanceof Hero||
+			defender instanceof MirrorImage||
+			defender instanceof PrismaticImage||
+			defender instanceof 白猫||
+			defender instanceof 暗影替身||
+			defender instanceof 幽灵||
+			defender instanceof 老婆
+		){
+			Hero hero = Dungeon.hero;
+
+			if (armor == null) {
+				if (hero.belongings.armor1() != null) {
+					armor = hero.belongings.armor1();
+					if (hero.belongings.armor2() != null && hero.belongings.armor2().DR() > armor.DR())
+						armor = hero.belongings.armor2();
+				} else if (hero.belongings.armor2() != null) {
+					armor = hero.belongings.armor2();
+				}
+			}
+			return armor;
 		}
-		if (attacker.buff(Hex.class) != null)                   missReasons.put(MISS_HEX, 0.8f);
-		if (attacker.buff(Daze.class) != null)                  missReasons.put(MISS_DAZE, 0.5f);
-		if (RingOfAccuracy.accuracyMultiplier(attacker) < 1)    missReasons.put(MISS_ACC, RingOfAccuracy.accuracyMultiplier(attacker));
+		if (defender instanceof ArmoredStatue) armor= ((ArmoredStatue) defender).armor();
+		if (defender instanceof DriedRose.GhostHero) armor=  ((DriedRose.GhostHero) defender).armor();
+		return armor;
+	}
 
-		//sort from largest modifier to smallest one
-		ArrayList<Integer> sortedReasons = new ArrayList<>(missReasons.keySet());
-		Collections.sort(sortedReasons, new Comparator<Integer>() {
+	private static ArrayList<Integer> sortReasons(HashMap<Integer, Float> reasons) {
+		ArrayList<Integer> sorted = new ArrayList<>(reasons.keySet());
+		Collections.sort(sorted, new Comparator<Integer>() {
 			@Override
 			public int compare(Integer a, Integer b) {
-				float a1 = missReasons.get(a) >= 1f ? missReasons.get(a) : 1 / missReasons.get(a);
-				float b1 = missReasons.get(b) >= 1f ? missReasons.get(b) : 1 / missReasons.get(b);
-				return (int)Math.signum(b1 - a1);
+				float av = reasons.get(a), bv = reasons.get(b);
+				float a1 = av >= 1f ? av : 1 / av;
+				float b1 = bv >= 1f ? bv : 1 / bv;
+				return (int) Math.signum(b1 - a1);
 			}
 		});
+		return sorted;
+	}
 
-		for (Integer reason : sortedReasons){
-			if (missReasons.get(reason) >= 1f) {
-				defRoll /= missReasons.get(reason);
+	private static int applyReasons(HashMap<Integer, Float> reasons, float accRoll, float defRoll, boolean hit) {
+		for (Integer reason : sortReasons(reasons)) {
+			float v = reasons.get(reason);
+			if (hit) {
+				if (v >= 1f) accRoll /= v;
+				else defRoll /= v;
+				if (accRoll < defRoll) return reason;
 			} else {
-				accRoll /= missReasons.get(reason);
-			}
-			if (defRoll < accRoll){
-				return reason;
+				if (v >= 1f) defRoll /= v;
+				else accRoll /= v;
+				if (defRoll < accRoll) return reason;
 			}
 		}
 		return -1;

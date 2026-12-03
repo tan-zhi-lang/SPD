@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BloodParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.CorrosionParticle;
@@ -45,7 +46,7 @@ import com.watabou.utils.Random;
 
 public class MagicMissile extends Emitter {
 
-	private static final float SPEED	= 200f;
+	private static final float SPEED	= 1;
 	
 	private Callback callback;
 	
@@ -74,6 +75,7 @@ public class MagicMissile extends Emitter {
 	public static final int ELMO            = 15;
 	public static final int POISON          = 16;
 	public static final int LIGHT_MISSILE   = 17;
+	public static final int 毒气   = 18;
 
 	public static final int MAGIC_MISS_CONE = 100;
 	public static final int FROST_CONE      = 101;
@@ -88,7 +90,7 @@ public class MagicMissile extends Emitter {
 	public static final int PURPLE_CONE     = 111;
 	public static final int SPARK_CONE      = 112;
 	public static final int BLOOD_CONE      = 113;
-	public static final int POISON_CONE     = 114;
+	public static final int POISON_CONE       = 114;
 
 	//use SPECK + the constant of the Speck you want. e.g. MagicMissile.SPECK + Speck.TOXIC
 	public static final int SPECK           = 1000;
@@ -125,10 +127,10 @@ public class MagicMissile extends Emitter {
 		height = 0;
 		
 		PointF d = PointF.diff( to, from );
-		PointF speed = new PointF( d ).normalize().scale( SPEED );
+		PointF speed = new PointF( d ).normalize().scale( SPEED*SPDSettings.弹道速度调整());
 		sx = speed.x;
 		sy = speed.y;
-		time = d.length() / SPEED;
+		time = d.length() / SPEED/SPDSettings.弹道速度调整();
 
 		//for now all specks share the same size and volume, this can easily be customized later if needed
 		if (type >= SPECK){
@@ -209,6 +211,10 @@ public class MagicMissile extends Emitter {
 				pour( WhiteParticle.YELLOW, 0.01f );
 				break;
 
+			case 毒气:
+				size( 2 );
+				pour( ShamanParticle.绿, 0.01f );
+				break;
 			case MAGIC_MISS_CONE:
 				size( 10 );
 				pour( WhiteParticle.FACTORY, 0.03f );
@@ -277,7 +283,10 @@ public class MagicMissile extends Emitter {
 	}
 	
 	public void setSpeed( float newSpeed ){
+		//除零保护：newSpeed<=0会让time变成无穷大，回调永远不触发导致卡回合（如守卫法杖bolt.dist为0时）
+		if (newSpeed <= 0) newSpeed = 0.001f;
 		PointF d = PointF.diff( to, new PointF(x, y) );
+		if (d.length() <= 0) return;   //已到达，交给update的判定正常触发回调
 		PointF speed = new PointF( d ).normalize().scale( newSpeed );
 		sx = speed.x;
 		sy = speed.y;
@@ -309,9 +318,28 @@ public class MagicMissile extends Emitter {
 			y += sy * d;
 			if ((time -= d) <= 0) {
 				on = false;
-				if (callback != null ) callback.call();
+				//到达时补started=true：reset里pour(started=true)后又被revive(started=false)清掉，
+				//不补的话autoKill永不触发，每颗魔法弹泄漏一个Emitter和一堆死粒子，组越积越大
+				started = true;
+				//先取出并置空回调再执行，防止后续kill()补发时重复执行
+				Callback c = callback;
+				callback = null;
+				if (c != null) c.call();
 			}
 		}
+	}
+
+	//卡回合保护（与MissileSprite对称）：施法方处于busy状态，飞行结束的回调负责spendAndNext结束回合。
+	//若飞行途中被kill/killAndErase（组清理等），回调将永远不触发，英雄永久卡回合。
+	//kill时补发未触发的回调；正常完成后callback已置空，不会重复执行
+	@Override
+	public void kill() {
+		if (callback != null) {
+			Callback c = callback;
+			callback = null;
+			c.call();
+		}
+		super.kill();
 	}
 	
 	public static class MagicParticle extends PixelParticle {
@@ -376,7 +404,7 @@ public class MagicMissile extends Emitter {
 	}
 	
 	public static class EarthParticle extends PixelParticle.Shrinking {
-		
+
 		public static final Emitter.Factory FACTORY = new Factory() {
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
@@ -459,7 +487,15 @@ public class MagicMissile extends Emitter {
 						.reset( x, y, ColorMath.random(0x6699FF, 0x1A3C80) );
 			}
 		};
-		
+
+		public static final Emitter.Factory 绿 = new Factory() {
+			@Override
+			public void emit( Emitter emitter, int index, float x, float y ) {
+				((ShamanParticle)emitter.recycle( ShamanParticle.class ))
+						.reset( x, y, ColorMath.random(0x99ff34, 0x00802a0) );
+			}
+		};
+
 		public static final Emitter.Factory PURPLE = new Factory() {
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
@@ -532,6 +568,12 @@ public class MagicMissile extends Emitter {
 			}
 		};
 
+		public static final Emitter.Factory 土墙 = new Factory() {
+			@Override
+			public void emit( Emitter emitter, int index, float x, float y ) {
+				((WhiteParticle)emitter.recycle( WhiteParticle.class )).resetWall( x, y,0x8F4E35 );
+			}
+		};
 		public static final Emitter.Factory WALL = new Factory() {
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
@@ -561,11 +603,25 @@ public class MagicMissile extends Emitter {
 			hardlight(1, 1, 1);
 		}
 
+		public void reset( float x, float y, int color ) {
+			reset(x, y);
+			hardlight(color);
+		}
+
 		public void reset( float x, float y, float r, float g, float b ) {
 			reset(x, y);
 			hardlight(r, g, b);
 		}
 
+		public void resetWall( float x, float y, int color ){
+			reset(x, y, color );
+
+			left = lifespan = 2f;
+
+			this.x = Math.round(x/4)*4;
+			this.y = Math.round(y/4)*4 - 6;
+			this.x += Math.round(this.y % 16)/4f - 2;
+		}
 		public void resetWall( float x, float y){
 			reset(x, y);
 
@@ -583,7 +639,6 @@ public class MagicMissile extends Emitter {
 			size( (left / lifespan) * 3 );
 		}
 	}
-
 	public static class SlowParticle extends PixelParticle {
 		
 		private Emitter emitter;

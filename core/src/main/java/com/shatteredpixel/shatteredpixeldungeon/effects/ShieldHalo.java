@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.effects;
 
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Halo;
@@ -32,11 +33,11 @@ public class ShieldHalo extends Halo {
 	private CharSprite target;
 	
 	private float phase;
-	
+	boolean Barrier=true;
 	public ShieldHalo( CharSprite sprite ) {
 		
 		//rectangular sprite to circular radius. Pythagorean theorem
-		super( (float)Math.sqrt(Math.pow(sprite.width()/2f, 2) + Math.pow(sprite.height()/2f, 2)), 0xBBAACC, 1f );
+		super( (float)Math.sqrt(Math.pow(sprite.width()/2f, 2) + Math.pow(sprite.height()/2f, 2)), 0xFFFFFF, 1f );
 		
 		am = -0.33f;
 		aa = +0.33f;
@@ -45,25 +46,59 @@ public class ShieldHalo extends Halo {
 		
 		phase = 1;
 	}
-	
+
+	public ShieldHalo( CharSprite sprite ,int color) {
+
+		//rectangular sprite to circular radius. Pythagorean theorem
+		super( (float)Math.sqrt(Math.pow(sprite.width()/2f, 2) + Math.pow(sprite.height()/2f, 2)), color, 0 );
+
+//		am = -0.33f;
+//		aa = +0.33f;
+		scale=new PointF(16,16);
+		Barrier=false;
+		target = sprite;
+
+		phase = 1;
+	}
+	public ShieldHalo( CharSprite sprite ,int color,int range) {
+
+		//rectangular sprite to circular radius. Pythagorean theorem
+		super( (float)Math.sqrt(Math.pow(sprite.width()/2f, 2) + Math.pow(sprite.height()/2f, 2)), color, 1f );
+
+		am = -0.33f;
+		aa = +0.33f;
+		//半径=range格：刚好盖到最外圈地板的外沿（每格16px，外圈多出半格）
+		float rad = (range + 0.5f) * DungeonTilemap.SIZE;
+		scale.set( rad / (width / 2f), rad / (width / 2f) );
+		Barrier=false;
+		target = sprite;
+
+		phase = 1;
+	}
+
 	@Override
 	public void update() {
 		super.update();
-		
-		if (phase < 1) {
-			if ((phase -= Game.elapsed) <= 0) {
-				killAndErase();
-			} else {
-				scale.set( (2 - phase) * radius / RADIUS );
-				am = phase * (-1);
-				aa = phase * (+1);
+			if(phase<1){
+				if((phase-=Game.elapsed)<=0){
+					killAndErase();
+				}else{
+					scale.set((2-phase)*radius/RADIUS);
+					am=phase*(-1);
+					aa=phase*(+1);
+				}
 			}
-		}
-		
-		if (visible = target.visible) {
-			PointF p = target.center();
-			point( p.x, p.y );
-		}
+
+			if(visible=target.visible){
+				if(!Barrier&&target.ch!=null){
+					//圆心对齐所在格子中心，保证和地板对齐
+					PointF c=DungeonTilemap.tileCenterToWorld(target.ch.pos);
+					point(c.x,c.y);
+				}else{
+					PointF p=target.center();
+					point(p.x,Barrier?p.y:p.y+4.5f);
+				}
+			}
 	}
 	
 	@Override

@@ -42,11 +42,16 @@ public class Pushing extends Actor {
 	private Char ch;
 
 	private Callback callback;
+	private boolean 速度分=true;
 
 	{
 		actPriority = VFX_PRIO+10;
 	}
 	
+	public Pushing(boolean b, Char ch, int from, int to ) {
+		this(ch, from, to);
+		速度分=b;
+	}
 	public Pushing( Char ch, int from, int to ) {
 		this.ch = ch;
 		sprite = ch.sprite;
@@ -55,7 +60,7 @@ public class Pushing extends Actor {
 		this.callback = null;
 
 		if (ch == Dungeon.hero){
-			Camera.main.panFollow(ch.sprite, 20f);
+			Camera.main.panFollow(ch.sprite, 20);
 		}
 	}
 
@@ -99,32 +104,37 @@ public class Pushing extends Actor {
 
 	public class Effect extends Visual {
 
-		private static final float DELAY = 0.15f;
+		private static final float DELAY = 0.45f;
 		
 		private PointF end;
-		
+
 		private float delay;
-		
+
+		//实际持续时间，速度分时缩短，否则动画会飞过头再折返
+		private float duration;
+
 		public Effect() {
 			super( 0, 0, 0, 0 );
-			
+
 			point( sprite.worldToCamera( from ) );
 			end = sprite.worldToCamera( to );
-			
-			speed.set( 2 * (end.x - x) / DELAY, 2 * (end.y - y) / DELAY );
-			acc.set( -speed.x / DELAY, -speed.y / DELAY );
-			
+			duration = DELAY;
+			if(速度分)duration/=3f;
+
+			speed.set( 2 * (end.x - x) / duration, 2 * (end.y - y) / duration );
+			acc.set( -speed.x / duration, -speed.y / duration );
+
 			delay = 0;
 
 			if (sprite.parent != null)
 				sprite.parent.add( this );
 		}
-		
+
 		@Override
 		public void update() {
 			super.update();
-			
-			if ((delay += Game.elapsed) < DELAY) {
+
+			if ((delay += Game.elapsed) < duration) {
 				
 				sprite.x = x;
 				sprite.y = y;
