@@ -34,28 +34,23 @@ public class Repulsion extends Armor.Glyph {
 	private static ItemSprite.Glowing WHITE = new ItemSprite.Glowing( 0xFFFFFF );
 	
 	@Override
-	public int proc( Armor armor, Char attacker, Char defender, int damage) {
+	public float proc( Armor armor, Char attacker, Char defender, float damage) {
+		if(defender!=null){
+			int level=Math.max(0,armor.强化等级());
 
-		int level = Math.max( 0, armor.buffedLvl() );
+			// lvl 0 - 20%
+			// lvl 1 - 33%
+			// lvl 2 - 43%
+			float procChance=(level+1f)/(level+5f)*procChanceMultiplier(defender);
+			if(Dungeon.level.adjacent(attacker.pos,defender.pos)&&Random.Float()<procChance){
 
-		// lvl 0 - 20%
-		// lvl 1 - 33%
-		// lvl 2 - 43%
-		float procChance = (level+1f)/(level+5f) * procChanceMultiplier(defender);
-		if (Dungeon.level.adjacent(attacker.pos, defender.pos) && Random.Float() < procChance){
+				float powerMulti=Math.max(1f,procChance);
 
-			float powerMulti = Math.max(1f, procChance);
-
-			int oppositeHero = attacker.pos + (attacker.pos - defender.pos);
-			Ballistica trajectory = new Ballistica(attacker.pos, oppositeHero, Ballistica.MAGIC_BOLT);
-			WandOfBlastWave.throwChar(attacker,
-					trajectory,
-					Math.round(2 * powerMulti),
-					true,
-					true,
-					this);
+				int oppositeHero=attacker.pos+(attacker.pos-defender.pos);
+				Ballistica trajectory=new Ballistica(attacker.pos,oppositeHero,Ballistica.MAGIC_BOLT);
+				WandOfBlastWave.throwChar(attacker,trajectory,Math.round(2*powerMulti),true,true,this);
+			}
 		}
-		
 		return damage;
 	}
 

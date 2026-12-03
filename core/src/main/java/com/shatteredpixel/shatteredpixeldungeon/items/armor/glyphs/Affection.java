@@ -27,37 +27,25 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Glyph;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite.Glowing;
 import com.watabou.utils.Random;
 
 public class Affection extends Glyph {
-	
-	private static ItemSprite.Glowing PINK = new ItemSprite.Glowing( 0xFF4488 );
-	
+
 	@Override
-	public int proc( Armor armor, Char attacker, Char defender, int damage) {
+	public float proc( Armor armor, Char attacker, Char defender, float damage) {
+		if(defender!=null){
+			float procChance=0.15f*procChanceMultiplier(defender)*defender.glyphLevel(Affection.class);
+			if(Random.Float()<procChance){
 
-		int level = Math.max(0, armor.buffedLvl());
-		
-		// lvl 0 - 20%
-		// lvl 1 ~ 27%
-		// lvl 2 ~ 33%
-		float procChance = (level+2f)/(level+10f) * procChanceMultiplier(defender);
-		if (Random.Float() < procChance) {
+				float powerMulti=Math.max(1f,procChance);
 
-			float powerMulti = Math.max(1f, procChance);
+				Buff.affect(attacker,Charm.class,Charm.DURATION*powerMulti).object=defender.id();
+				attacker.sprite.centerEmitter().start(Speck.factory(Speck.HEART),0.2f,5);
 
-			Buff.affect( attacker, Charm.class, Math.round(Charm.DURATION*powerMulti) ).object = defender.id();
-			attacker.sprite.centerEmitter().start( Speck.factory( Speck.HEART ), 0.2f, 5 );
-
+			}
 		}
-		
 		return damage;
 	}
 
-	@Override
-	public Glowing glowing() {
-		return PINK;
-	}
+
 }

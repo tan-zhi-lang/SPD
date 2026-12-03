@@ -31,29 +31,20 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor.Glyph;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite.Glowing;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 
 public class Viscosity extends Glyph {
-	
-	private static ItemSprite.Glowing PURPLE = new ItemSprite.Glowing( 0x8844CC );
-	
+
 	@Override
-	public int proc( Armor armor, Char attacker, Char defender, int damage ) {
-
-		//we use a tracker so that this glyph can apply after armor
-		Buff.affect(defender, ViscosityTracker.class).level = armor.buffedLvl();
-
+	public float proc( Armor armor, Char attacker, Char defender, float damage ) {
+		if(defender!=null){
+			//we use a tracker so that this glyph can apply after armor
+			Buff.affect(defender,ViscosityTracker.class);
+		}
 		return damage;
 		
-	}
-
-	@Override
-	public Glowing glowing() {
-		return PURPLE;
 	}
 
 	public static class ViscosityTracker extends Buff {
@@ -62,35 +53,25 @@ public class Viscosity extends Glyph {
 			actPriority = Actor.VFX_PRIO;
 		}
 
-		private int level = 0;
 
-		public int deferDamage(int dmg){
+		public float deferDamage(float dmg){
 			//account for icon stomach (just skip the glyph)
 			if (target.buff(Talent.WarriorFoodImmunity.class) != null){
 				return dmg;
 			}
 
-			int level = Math.max( 0, this.level );
+			float percent = 0.3f
+							*genericProcChanceMultiplier(target)
+							*target.glyphLevel(Viscosity.class);
 
-			// lvl 0 - 25%
-			// lvl 1 - 40%
-			// lvl 2 - 50%
-			float percent = (level+1)/(float)(level+4);
-			percent *= genericProcChanceMultiplier(target);
+			float amount= dmg * percent;
 
-			int amount;
-			if (percent > 1f){
-				dmg = Math.round(dmg / percent);
-				amount = dmg;
-			} else {
-				amount = (int)Math.ceil(dmg * percent);
-			}
 
 			if (amount > 0){
 				DeferedDamage deferred = Buff.affect( target, DeferedDamage.class );
 				deferred.extend( amount );
 
-				target.sprite.showStatus( CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", amount) );
+				target.sprite.showStatus(CharSprite.警告橙,Messages.get(Viscosity.class,"deferred",amount));
 			}
 
 			return dmg - amount;
@@ -101,7 +82,7 @@ public class Viscosity extends Glyph {
 			detach();
 			return true;
 		}
-	};
+	}
 	
 	public static class DeferedDamage extends Buff implements Buff.DOTbuff {
 		
@@ -109,7 +90,7 @@ public class Viscosity extends Glyph {
 			type = buffType.NEGATIVE;
 		}
 		
-		protected int damage = 0;
+		protected float damage = 0;
 		
 		private static final String DAMAGE	= "damage";
 		
@@ -123,7 +104,7 @@ public class Viscosity extends Glyph {
 		@Override
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
-			damage = bundle.getInt( DAMAGE );
+			damage = bundle.getFloat( DAMAGE );
 		}
 		
 		public void extend( float damage ) {
@@ -142,21 +123,21 @@ public class Viscosity extends Glyph {
 
 		@Override
 		public String iconTextDisplay() {
-			return Integer.toString(damage);
+			return Float.toString(damage);
 		}
 		
 		@Override
 		public boolean act() {
 			if (target.isAlive()) {
 
-				int damageThisTick = Math.max(1, (int)(damage*0.1f));
+				float damageThisTick = Math.max(1, damage*0.1f);
 				target.damage( damageThisTick, this );
 				if (target == Dungeon.hero && !target.isAlive()) {
 
 					Badges.validateDeathFromFriendlyMagic();
 
 					Dungeon.fail( this );
-					GLog.n( Messages.get(this, "ondeath") );
+					GLog.n(Messages.get(this,"ondeath"));
 				}
 				spend( TICK );
 
@@ -188,7 +169,7 @@ public class Viscosity extends Glyph {
 
 		@Override
 		public int totalIncomingDMG() {
-			return damage;
+			return (int)damage;
 		}
 	}
 }

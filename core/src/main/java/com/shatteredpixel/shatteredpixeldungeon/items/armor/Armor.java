@@ -21,54 +21,49 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.armor;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Momentum;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.ShadowClone;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.AuraOfProtection;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.BodyForm;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWard;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.LifeLinkSpell;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PrismaticImage;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
-import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.AntiEntropy;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Bulk;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Corrosion;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Displacement;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Metabolism;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Multiplicity;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Overgrowth;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.curses.Stench;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Affection;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Brimstone;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Camouflage;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Entanglement;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Flow;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Obfuscation;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Potential;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Repulsion;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Stone;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Swiftness;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Thorns;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.丛生;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.代谢;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.元法;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.冰心;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.同位素;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.守护;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.晦暗;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.涌流;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.磐石;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Viscosity;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.臃肿;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.荆棘;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.虐待;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.轻便;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Swiftness;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Camouflage;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Affection;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfArcana;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ParchmentScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.RunicBlade;
+import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
@@ -76,6 +71,9 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -84,85 +82,125 @@ import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Armor extends EquipableItem {
-
+	{
+		stackable=true;
+	}
+	@Override
+	public boolean isSimilar(Item item) {
+		return super.isSimilar(item)&&
+			   item.真等级()==真等级()&&
+			   ((Armor)item).augment==augment&&
+			   ((Armor)item).curseInfusionBonus==curseInfusionBonus&&
+			   ((Armor)item).神力==神力&&
+			   ((Armor)item).cursed==cursed&&
+			   ((Armor)item).levelKnown==levelKnown&&
+			   ((Armor)item).cursedKnown==cursedKnown&&
+			   ((Armor)item).价值提升==价值提升&&
+			   ((Armor)item).能量提升==能量提升;
+	}
 	protected static final String AC_DETACH       = "DETACH";
-	
+	protected String 换甲 = Assets.Sounds.布甲;
+	public float 防御= 1f;
+
+	public float 防御(){
+		float x=1;
+
+		if(强化等级()>0&&Dungeon.hero()&&isEquipped(Dungeon.hero)&&Dungeon.hero.hasTalent(Talent.套装铠甲))
+			x*=1+Dungeon.hero.pointsInTalent(Talent.套装铠甲,0.05f);
+
+		return x;
+	}
+	public float DR(){
+		Char c=new Rat();
+		return augment.defenseFactor(
+				(
+					((最小防御()+最大防御())>0?(最小防御()+最大防御())/2f:0)
+				)
+								   )
+				;
+	}
 	public enum Augment {
-		EVASION (2f , -1f),
-		DEFENSE (-2f, 1f),
-		NONE	(0f   ,  0f);
+		DEFENSE (1, 1.15f,1),
+		SPEED (1, 1,1.08f),
+		EVASION (1.22f , 1,1),
+		NONE	(1,1,1);
 		
 		private float evasionFactor;
 		private float defenceFactor;
+		private float speedFactor;
 		
-		Augment(float eva, float df){
+		Augment(float eva, float df, float sp){
 			evasionFactor = eva;
 			defenceFactor = df;
+			speedFactor = sp;
 		}
 		
-		public int evasionFactor(int level){
-			return Math.round((2 + level) * evasionFactor);
+		public float evasionFactor(float evasion){
+			return evasion*evasionFactor;
 		}
 		
-		public int defenseFactor(int level){
-			return Math.round((2 + level) * defenceFactor);
+		public float defenseFactor(float defense){
+			return defense*defenceFactor;
+		}
+		public float speedFactor(float speed){
+			return speed*speedFactor;
 		}
 	}
 	
 	public Augment augment = Augment.NONE;
 	
 	public Glyph glyph;
-	public boolean glyphHardened = false;
 	public boolean curseInfusionBonus = false;
-	public boolean masteryPotionBonus = false;
+	public boolean 神力 = false;
 	
-	protected BrokenSeal seal;
+	public BrokenSeal BrokenSeal;
 	
 	public int tier;
-	
+
+	public int tier(){
+		return Math.min(5,tier+(专属&&Dungeon.符文("随行圣衣")?4:0));
+	}
 	private static final int USES_TO_ID = 10;
-	private float usesLeftToID = USES_TO_ID;
-	private float availableUsesToID = USES_TO_ID/2f;
+	public float usesLeftToID = USES_TO_ID;
 	
 	public Armor( int tier ) {
 		this.tier = tier;
 	}
 	
 	private static final String USES_LEFT_TO_ID = "uses_left_to_id";
-	private static final String AVAILABLE_USES  = "available_uses";
 	private static final String GLYPH			= "glyph";
-	private static final String GLYPH_HARDENED	= "glyph_hardened";
 	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
-	private static final String MASTERY_POTION_BONUS = "mastery_potion_bonus";
-	private static final String SEAL            = "seal";
+	private static final String 神力x = "神力";
+	private static final String 荣誉纹章x = "荣誉纹章";
 	private static final String AUGMENT			= "augment";
+	private static final String TIER			= "tier";
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( USES_LEFT_TO_ID, usesLeftToID );
-		bundle.put( AVAILABLE_USES, availableUsesToID );
 		bundle.put( GLYPH, glyph );
-		bundle.put( GLYPH_HARDENED, glyphHardened );
 		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
-		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
-		bundle.put( SEAL, seal);
+		bundle.put( 神力x, 神力 );
+		bundle.put(荣誉纹章x,BrokenSeal);
 		bundle.put( AUGMENT, augment);
+		bundle.put( TIER, tier);
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle(bundle);
 		usesLeftToID = bundle.getInt( USES_LEFT_TO_ID );
-		availableUsesToID = bundle.getInt( AVAILABLE_USES );
 		inscribe((Glyph) bundle.get(GLYPH));
-		glyphHardened = bundle.getBoolean(GLYPH_HARDENED);
 		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
-		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
-		seal = (BrokenSeal)bundle.get(SEAL);
-		
+		神力 = bundle.getBoolean( 神力x );
+		BrokenSeal= (BrokenSeal)bundle.get(荣誉纹章x);
+		tier= bundle.getInt(TIER);
+
 		augment = bundle.getEnum(AUGMENT, Augment.class);
 	}
 
@@ -170,103 +208,226 @@ public class Armor extends EquipableItem {
 	public void reset() {
 		super.reset();
 		usesLeftToID = USES_TO_ID;
-		availableUsesToID = USES_TO_ID/2f;
 		//armor can be kept in bones between runs, the seal cannot.
-		seal = null;
+		BrokenSeal= null;
 	}
 
 	@Override
 	public ArrayList<String> actions(Hero hero) {
 		ArrayList<String> actions = super.actions(hero);
-		if (seal != null) actions.add(AC_DETACH);
+		if (BrokenSeal!=null) actions.add(AC_DETACH);
+		boolean b=false;
+
+		if(!(this instanceof 背心)&&hero.真heroClass(HeroClass.灵猫)){
+			b=true;
+		}else if(!(this instanceof 披风)&&hero.真heroClass(HeroClass.鼠弟)){
+			b=true;
+		}
+
+		if(b)
+		actions.remove(AC_EQUIP);
+
 		return actions;
+	}
+	// 在类中定义静态映射（只需定义一次）
+	private static final Map<Class<?>, HeroClass> ARMOR_RESTRICTIONS = new HashMap<>();
+	static {
+		ARMOR_RESTRICTIONS.put(铠甲.class, HeroClass.WARRIOR);
+		ARMOR_RESTRICTIONS.put(法袍.class, HeroClass.MAGE);
+		ARMOR_RESTRICTIONS.put(风衣.class, HeroClass.盗贼);
+		ARMOR_RESTRICTIONS.put(披风.class, HeroClass.HUNTRESS);
+		ARMOR_RESTRICTIONS.put(胸铠.class, HeroClass.DUELIST);
+		ARMOR_RESTRICTIONS.put(祭服.class, HeroClass.CLERIC);
+		ARMOR_RESTRICTIONS.put(巫服.class, HeroClass.巫女);
+		ARMOR_RESTRICTIONS.put(武服.class, HeroClass.镜魔);
+		ARMOR_RESTRICTIONS.put(道袍.class, HeroClass.道士);
+		ARMOR_RESTRICTIONS.put(战甲.class, HeroClass.近卫);
+		ARMOR_RESTRICTIONS.put(忍服.class, HeroClass.女忍);
+		ARMOR_RESTRICTIONS.put(能袍.class, HeroClass.戒老);
+		ARMOR_RESTRICTIONS.put(勇装.class, HeroClass.逐姝);
+		ARMOR_RESTRICTIONS.put(连裙.class, HeroClass.狼卜);
+		ARMOR_RESTRICTIONS.put(训服.class, HeroClass.学士);
+		ARMOR_RESTRICTIONS.put(背心.class, HeroClass.灵猫);
+		ARMOR_RESTRICTIONS.put(魔披.class, HeroClass.鼠弟);
 	}
 
 	@Override
 	public void execute(Hero hero, String action) {
 
-		super.execute(hero, action);
 
-		if (action.equals(AC_DETACH) && seal != null){
-			BrokenSeal detaching = detachSeal();
-			GLog.i( Messages.get(Armor.class, "detach_seal") );
-			hero.sprite.operate(hero.pos);
-			if (!detaching.collect()){
-				Dungeon.level.drop(detaching, hero.pos);
+		if (action.equals(AC_EQUIP)){
+
+			// 在装备方法中：
+			for (
+					Map.Entry<Class<?>, HeroClass> entry : ARMOR_RESTRICTIONS.entrySet()) {
+				if (entry.getKey().isInstance(this)) {
+					if (!hero.真heroClass(entry.getValue())) {
+						GLog.w("你无法装备他人英雄的防具");
+						return;
+					}
+					break;  // 匹配到对应防具，检查结束
+				}
 			}
+
+			String primaryName = Messages.titleCase(hero.belongings.armor != null ? hero.belongings.armor.trueName() : Messages.get(Armor.class,"empty"));
+			String secondaryName = Messages.titleCase(hero.belongings.armor2 != null ? hero.belongings.armor2.trueName() : Messages.get(Armor.class, "empty"));
+			if (primaryName.length() > 18) primaryName = primaryName.substring(0, 15) + "...";
+			if (secondaryName.length() > 18) secondaryName = secondaryName.substring(0, 15) + "...";
+			GameScene.show(new WndOptions(
+					new ItemSprite(this),
+					Messages.titleCase(name()),
+					Messages.get(Armor.class, "which_equip_msg"),
+					Messages.get(Armor.class, "which_equip_primary", primaryName),
+					Messages.get(Armor.class, "which_equip_secondary", secondaryName)
+			){
+				@Override
+				protected void onSelect(int index) {
+					super.onSelect(index);
+					if (index == 0 || index == 1){
+
+						slotOfUnequipped = -1;
+						if (index == 0) {
+								doEquip(hero);
+						} else {
+
+							if(hero.belongings.armor!=null){
+								equipSecondary(hero);
+							}else
+								doEquip(hero);
+						}
+						updateQuickslot();
+					}
+				}
+
+				@Override
+				protected boolean enabled(int index) {
+					if(index ==0){
+
+					}
+					else
+					{
+						if(hero.belongings.armor==null)return false;
+					}
+					return true;
+				}
+			});
+		}
+		else if (action.equals(AC_DETACH)&&BrokenSeal!=null){
+			BrokenSeal detaching = detachSeal();
+			GLog.i(Messages.get(Armor.class,"detach_seal"));
+			hero.sprite.operate();
+			detaching.collect();
 			updateQuickslot();
+		}else{
+
+			super.execute(hero, action);
 		}
 	}
 
 	@Override
-	public boolean collect(Bag container) {
-		if(super.collect(container)){
-			if (Dungeon.hero != null && Dungeon.hero.isAlive() && isIdentified() && glyph != null){
-				Catalog.setSeen(glyph.getClass());
-				Statistics.itemTypesDiscovered.add(glyph.getClass());
+	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
+
+		boolean second = hero.belongings.armor2 == this;
+		if (second){
+			//do this first so that the item can go to a full inventory
+			hero.belongings.armor2 = null;
+		}
+			if (super.doUnequip( hero, collect, single )) {
+
+				if(首次装备){
+					usesLeftToID-=Talent.鉴定速度(hero,this);
+				}
+//				hero.belongings.armor = null;
+
+				//必须在armor置空后再刷新贴图，否则tier()仍读到旧护甲导致外观不更新
+				if (!second){
+					hero.belongings.armor= null;
+				}
+				((HeroSprite)hero.sprite).updateArmor();
+				return true;
+
+			} else {
+
+				if (second){
+					hero.belongings.armor2 = (Armor)this;
+				}
+				return false;
+
 			}
+	}
+
+	@Override
+	public boolean isEquipped( Hero hero ) {
+		return hero != null &&
+			   (hero.belongings.armor1() == this ||hero.belongings.armor2()==this);
+	}
+
+	public boolean equipSecondary( Hero hero ){
+
+
+		boolean wasInInv = hero.belongings.contains(this);
+		detachAll( hero.belongings.backpack );
+
+		if (hero.belongings.armor2 == null
+			|| hero.belongings.armor2.doUnequip( hero, true )) {
+
+			hero.belongings.armor2 = (Armor)this;
+			activate( hero );
+			Talent.装备时(hero, this);
+			Badges.validateDuelistUnlock();
+			updateQuickslot();
+
+			cursedKnown = true;
+			if (cursed) {
+				equipCursed( hero );
+				GLog.n(Messages.get(Armor.class,"equip_cursed"));
+				Dungeon.hero.sprite.哭泣();
+			}
+
+			hero.spendAndNext( timeToEquip(hero) );
 			return true;
+
 		} else {
+
+			collect( hero.belongings.backpack );
 			return false;
 		}
-	}
-
-	@Override
-	public Item identify(boolean byHero) {
-		if (glyph != null && byHero && Dungeon.hero != null && Dungeon.hero.isAlive()){
-			Catalog.setSeen(glyph.getClass());
-			Statistics.itemTypesDiscovered.add(glyph.getClass());
-		}
-		return super.identify(byHero);
-	}
-
-	public void setIDReady(){
-		usesLeftToID = -1;
-	}
-
-	public boolean readyToIdentify(){
-		return !isIdentified() && usesLeftToID <= 0;
 	}
 
 	@Override
 	public boolean doEquip( Hero hero ) {
 
-		// 15/25% chance
-		if (hero.heroClass != HeroClass.CLERIC && hero.hasTalent(Talent.HOLY_INTUITION)
-				&& cursed && !cursedKnown
-				&& Random.Int(20) < 1 + 2*hero.pointsInTalent(Talent.HOLY_INTUITION)){
-			cursedKnown = true;
-			GLog.p(Messages.get(this, "curse_detected"));
-			return false;
-		}
-
 		detach(hero.belongings.backpack);
 
 		Armor oldArmor = hero.belongings.armor;
-		if (hero.belongings.armor == null || hero.belongings.armor.doUnequip( hero, true, false )) {
-			
+		if (hero.belongings.armor == null
+			|| hero.belongings.armor.doUnequip( hero, true )) {
+
 			hero.belongings.armor = this;
-			
+
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
-				GLog.n( Messages.get(Armor.class, "equip_cursed") );
+				GLog.n(Messages.get(Armor.class,"equip_cursed"));
+				Dungeon.hero.sprite.哭泣();
 			}
-			
+
 			((HeroSprite)hero.sprite).updateArmor();
 			activate(hero);
-			Talent.onItemEquipped(hero, this);
-			hero.spend( timeToEquip( hero ) );
 
-			if (Dungeon.hero.heroClass == HeroClass.WARRIOR && checkSeal() == null){
-				BrokenSeal seal = oldArmor != null ? oldArmor.checkSeal() : null;
+			Talent.装备时(hero, this);
+//			hero.spend( timeToEquip( hero ) );
+			hero.spendAndNext( timeToEquip(hero) );
+
+			if (Dungeon.hero.heroClass(HeroClass.WARRIOR) && checkSeal() == null){
+				BrokenSeal seal =oldArmor!=null ? oldArmor.checkSeal() : null;
 				if (seal != null && (!cursed || (seal.getGlyph() != null && seal.getGlyph().curse()))){
 
-					GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.SEAL),
-							Messages.titleCase(seal.trueName()),
-							Messages.get(Armor.class, "seal_transfer"),
-							Messages.get(Armor.class, "seal_transfer_yes"),
-							Messages.get(Armor.class, "seal_transfer_no")){
+					GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.BrokenSeal),
+												 Messages.titleCase(seal.trueName()),
+												  Messages.get(Armor.class, "seal_transfer"),
+												  Messages.get(Armor.class, "seal_transfer_yes"),
+												  Messages.get(Armor.class, "seal_transfer_no")){
 						@Override
 						protected void onSelect(int index) {
 							super.onSelect(index);
@@ -289,50 +450,99 @@ public class Armor extends EquipableItem {
 				hero.next();
 			}
 			return true;
-			
+
 		} else {
-			
+
 			collect( hero.belongings.backpack );
 			return false;
-			
+
 		}
 	}
 
 	@Override
-	public void activate(Char ch) {
-		if (seal != null) Buff.affect(ch, BrokenSeal.WarriorShield.class).setArmor(this);
+	public boolean collect(Bag container) {
+		if(super.collect(container)){
+			if(首次拾取){
+				usesLeftToID -= Talent.鉴定速度(Dungeon.hero,this);
+			}
+			if (container.owner != null) {
+				activate( container.owner);
+			}
+			if (Dungeon.hero() && Dungeon.hero.isAlive() && isIdentified() && glyph != null){
+				Catalog.setSeen(glyph.getClass());
+				Statistics.itemTypesDiscovered.add(glyph.getClass());
+			}
+			return true;
+		} else {
+			return false;
+		}
 	}
 
-	public void affixSeal(BrokenSeal seal){
-		this.seal = seal;
-		if (seal.level() > 0){
-			//doesn't trigger upgrading logic such as affecting curses/glyphs
-			int newLevel = trueLevel()+1;
-			level(newLevel);
-			Badges.validateItemLevelAquired(this);
+	@Override
+	public Item identify(boolean byHero) {
+		if (glyph != null && byHero && Dungeon.hero() && Dungeon.hero.isAlive()){
+			Catalog.setSeen(glyph.getClass());
+			Statistics.itemTypesDiscovered.add(glyph.getClass());
 		}
+		return super.identify(byHero);
+	}
+
+	public void setIDReady(){
+		usesLeftToID = -1;
+	}
+
+	public boolean readyToIdentify(){
+		return !isIdentified() && usesLeftToID <= 0;
+	}
+	@Override
+	protected float timeToEquip( Hero hero ) {
+		换甲();
+		return hero.attackDelay()*2f;
+	}
+	public void 换甲(){
+		Sample.INSTANCE.play(换甲);
+	}
+
+	@Override
+	public void activate(Char ch) {
+//		if (破损纹章 != null) Buff.施加(ch, 破损纹章.WarriorShield.class).setArmor(this);
+	}
+	@Override
+	public int 强化等级(){
+		//only the hero can be affected by Degradation
+		if (Dungeon.hero() && Dungeon.hero.buff( Degrade.class ) != null
+				&& (isEquipped( Dungeon.hero ) || Dungeon.hero.belongings.contains( this ))) {
+			return Degrade.reduceLevel(level()+(BrokenSeal!=null?
+													   BrokenSeal.level():super.强化等级()));
+		} else {
+			return level()+(BrokenSeal!=null?
+								   BrokenSeal.level():super.强化等级());
+		}
+	}
+	public void affixSeal(BrokenSeal seal){
+		this.BrokenSeal= seal;
 		if (seal.getGlyph() != null){
 			inscribe(seal.getGlyph());
 		}
-		if (isEquipped(Dungeon.hero)){
-			Buff.affect(Dungeon.hero, BrokenSeal.WarriorShield.class).setArmor(this);
-		}
+//		if (isEquipped(Dungeon.hero)){
+//			Buff.施加(Dungeon.hero, 破损纹章.WarriorShield.class).setArmor(this);
+//		}
 	}
 
 	public BrokenSeal detachSeal(){
-		if (seal != null){
+		if (BrokenSeal!=null){
 
-			if (isEquipped(Dungeon.hero)) {
-				BrokenSeal.WarriorShield sealBuff = Dungeon.hero.buff(BrokenSeal.WarriorShield.class);
-				if (sealBuff != null) sealBuff.setArmor(null);
-			}
+//			if (isEquipped(Dungeon.hero)) {
+//				破损纹章.WarriorShield sealBuff = Dungeon.hero.buff(破损纹章.WarriorShield.class);
+//				if (sealBuff != null) sealBuff.setArmor(null);
+//			}
 
-			BrokenSeal detaching = seal;
-			seal = null;
+			BrokenSeal detaching =BrokenSeal;
 
-			if (detaching.level() > 0){
-				degrade();
-			}
+			if(真等级()>0)
+			BrokenSeal.level(Item.转移等级(this,BrokenSeal.最大等级(),BrokenSeal.level()));
+
+			BrokenSeal= null;
 			if (detaching.canTransferGlyph()){
 				inscribe(null);
 			} else {
@@ -345,65 +555,30 @@ public class Armor extends EquipableItem {
 	}
 
 	public BrokenSeal checkSeal(){
-		return seal;
+		return BrokenSeal;
 	}
 
-	@Override
-	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
-		if (super.doUnequip( hero, collect, single )) {
-
-			hero.belongings.armor = null;
-			((HeroSprite)hero.sprite).updateArmor();
-
-			BrokenSeal.WarriorShield sealBuff = hero.buff(BrokenSeal.WarriorShield.class);
-			if (sealBuff != null) sealBuff.setArmor(null);
-
-			return true;
-
-		} else {
-
-			return false;
-
-		}
-	}
-	
-	@Override
-	public boolean isEquipped( Hero hero ) {
-		return hero != null && hero.belongings.armor() == this;
+	public final float 最大防御(){
+		return 最大防御(强化等级());
 	}
 
-	public final int DRMax(){
-		return DRMax(buffedLvl());
-	}
-
-	public int DRMax(int lvl){
+	public float 最大防御(int lvl){
 		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
-			return 1 + tier + lvl + augment.defenseFactor(lvl);
+			return augment.defenseFactor(tier() + lvl)*防御()*防御收益;
 		}
 
-		int max = tier * (2 + lvl) + augment.defenseFactor(lvl);
-		if (lvl > max){
-			return ((lvl - max)+1)/2;
-		} else {
-			return max;
-		}
+		return augment.defenseFactor(tier()*(2+lvl))*防御()*防御收益;
 	}
 
-	public final int DRMin(){
-		return DRMin(buffedLvl());
+	public final float 最小防御(){
+		return 最小防御(强化等级());
 	}
 
-	public int DRMin(int lvl){
-		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
-			return 0;
-		}
-
-		int max = DRMax(lvl);
-		if (lvl >= max){
-			return (lvl - max);
-		} else {
-			return lvl;
-		}
+	public float 最小防御(int lvl){
+//		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
+//			return 0;
+//		}
+		return augment.defenseFactor(tier()+lvl)*防御()*防御收益;
 	}
 
 	//This exists so we can test what a char's base evasion would be without armor affecting it
@@ -413,31 +588,44 @@ public class Armor extends EquipableItem {
 	public float evasionFactor( Char owner, float evasion ){
 		if (testingNoArmDefSkill) return evasion;
 		
-		if (hasGlyph(Stone.class, owner) && !Stone.testingEvasion()){
+		if (hasGlyph(磐石.class,owner)){
 			return 0;
 		}
-		
-		if (owner instanceof Hero){
-			int aEnc = STRReq() - ((Hero) owner).STR();
-			if (aEnc > 0) evasion /= Math.pow(1.5, aEnc);
-			
-			Momentum momentum = owner.buff(Momentum.class);
-			if (momentum != null){
-				evasion += momentum.evasionBonus(((Hero) owner).lvl, Math.max(0, -aEnc));
+
+		if(Dungeon.更改玩法(更改玩法.简单模式)){
+
+		}else{
+			if(owner instanceof Hero hero){
+				float aEnc=strength()-hero.strength();
+				if(aEnc>0)
+					evasion/=Math.pow(1.5,aEnc);
+				if(aEnc<0)
+					evasion*=1-aEnc*owner.属性增幅()/2f;
+
 			}
 		}
-		
-		return evasion + augment.evasionFactor(buffedLvl());
+
+		if(cursed)evasion*=0.8f;
+		if(hasGlyph(轻便.class))
+		evasion*=1.2f*Glyph.genericProcChanceMultiplier(owner)*owner.glyphLevel(轻便.class);
+		return augment.evasionFactor(evasion)*速度收益;
 	}
 	
 	public float speedFactor( Char owner, float speed ){
-		
-		if (owner instanceof Hero) {
-			int aEnc = STRReq() - ((Hero) owner).STR();
-			if (aEnc > 0) speed /= Math.pow(1.2, aEnc);
+
+		if(Dungeon.更改玩法(更改玩法.简单模式)){
+
+		}else{
+			if(owner instanceof Hero hero){
+				float aEnc=strength()-hero.strength();
+				if(aEnc>0)
+					speed/=Math.pow(1.2,aEnc);
+				if(aEnc<0)
+					speed*=1-aEnc*owner.属性增幅()/2f;
+			}
 		}
-		
-		return speed;
+		if(cursed)speed*=0.8f;
+		return augment.speedFactor(speed)*速度收益;
 		
 	}
 	
@@ -451,176 +639,138 @@ public class Armor extends EquipableItem {
 	}
 	
 	@Override
-	public Item upgrade() {
-		return upgrade( false );
+	public Item 升级() {
+		return 升级( false );
 	}
 	
-	public Item upgrade( boolean inscribe ) {
+	public Item 升级(boolean inscribe ) {
 
 		if (inscribe){
 			if (glyph == null){
 				inscribe( Glyph.random() );
 			}
-		} else if (glyph != null) {
-			//chance to lose harden buff is 10/20/40/80/100% when upgrading from +6/7/8/9/10
-			if (glyphHardened) {
-				if (level() >= 6 && Random.Float(10) < Math.pow(2, level()-6)){
-					glyphHardened = false;
-				}
+		}
 
-			//chance to remove curse is a static 33%
-			} else if (hasCurseGlyph()){
-				if (Random.Int(3) == 0) inscribe(null);
+			super.升级();
+		return this;
+	}
 
-			//otherwise chance to lose glyph is 10/20/40/80/100% when upgrading from +4/5/6/7/8
-			} else {
-
-				//the chance from +4/5, and then +6 can be set to 0% with metamorphed runic transference
-				int lossChanceStart = 4;
-				if (Dungeon.hero != null && Dungeon.hero.heroClass != HeroClass.WARRIOR && Dungeon.hero.hasTalent(Talent.RUNIC_TRANSFERENCE)){
-					lossChanceStart += 1+Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE);
-				}
-
-				if (level() >= lossChanceStart && Random.Float(10) < Math.pow(2, level()-4)) {
-					inscribe(null);
-				}
+	public float 防御时(Char attacker, Char defender, float damage ) {
+		
+		if(defender instanceof Hero hero){
+			if(attacker!=null&&首次使用){
+				usesLeftToID-=Talent.鉴定速度(hero,this);
 			}
 		}
-		
-		cursed = false;
-
-		if (seal != null && seal.level() == 0)
-			seal.upgrade();
-
-		return super.upgrade();
-	}
-	
-	public int proc( Char attacker, Char defender, int damage ) {
-
-		if (defender.buff(MagicImmune.class) == null) {
-			Glyph trinityGlyph = null;
-			//only when it's the hero or a char that uses the hero's armor
-			if (Dungeon.hero.buff(BodyForm.BodyFormBuff.class) != null
-					&& (defender == Dungeon.hero || defender instanceof PrismaticImage || defender instanceof ShadowClone.ShadowAlly)){
-				trinityGlyph = Dungeon.hero.buff(BodyForm.BodyFormBuff.class).glyph();
-				if (glyph != null && trinityGlyph != null && trinityGlyph.getClass() == glyph.getClass()){
-					trinityGlyph = null;
-				}
-			}
-
-			if (defender instanceof Hero && isEquipped((Hero) defender)
-					&& defender.buff(HolyWard.HolyArmBuff.class) != null){
-				if (glyph != null &&
-						(((Hero) defender).subClass == HeroSubClass.PALADIN || hasCurseGlyph())){
-					damage = glyph.proc( this, attacker, defender, damage );
-				}
-				if (trinityGlyph != null){
-					damage = trinityGlyph.proc( this, attacker, defender, damage );
-				}
-				int blocking = ((Hero) defender).subClass == HeroSubClass.PALADIN ? 3 : 1;
-				damage -= Math.round(blocking * Glyph.genericProcChanceMultiplier(defender));
-
-			} else {
+		if (attacker!=null&&defender.buff(MagicImmune.class) == null) {
 				if (glyph != null) {
 					damage = glyph.proc(this, attacker, defender, damage);
 				}
-				if (trinityGlyph != null){
-					damage = trinityGlyph.proc( this, attacker, defender, damage );
-				}
-				//so that this effect procs for allies using this armor via aura of protection
-				if (defender.alignment == Dungeon.hero.alignment
-						&& Dungeon.hero.buff(AuraOfProtection.AuraBuff.class) != null
-						&& (Dungeon.level.distance(defender.pos, Dungeon.hero.pos) <= 2 || defender.buff(LifeLinkSpell.LifeLinkSpellBuff.class) != null)
-						&& Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null) {
-					int blocking = Dungeon.hero.subClass == HeroSubClass.PALADIN ? 3 : 1;
-					damage -= Math.round(blocking * Glyph.genericProcChanceMultiplier(defender));
-				}
-			}
 			damage = Math.max(damage, 0);
 		}
 		
-		if (!levelKnown && defender == Dungeon.hero) {
-			float uses = Math.min( availableUsesToID, Talent.itemIDSpeedFactor(Dungeon.hero, this) );
-			availableUsesToID -= uses;
-			usesLeftToID -= uses;
+		if (attacker!=null&&!isIdentified() && defender == Dungeon.hero) {
+			usesLeftToID -= Talent.鉴定速度(Dungeon.hero,this);
 			if (usesLeftToID <= 0) {
 				if (ShardOfOblivion.passiveIDDisabled()){
 					if (usesLeftToID > -1){
-						GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), name());
+						GLog.绿(Messages.get(ShardOfOblivion.class,"identify_ready"),name());
 					}
 					setIDReady();
 				} else {
 					identify();
-					GLog.p(Messages.get(Armor.class, "identify"));
+					GLog.绿(Messages.get(Armor.class,"identify"));
 					Badges.validateItemLevelAquired(this);
 				}
 			}
 		}
-		
+
+		if(attacker!=null&&涂药种类!=null){
+			damage=涂药种类.触发(defender,damage);
+			涂药种类.消耗(this);
+
+		}
 		return damage;
 	}
 	
 	@Override
 	public void onHeroGainExp(float levelPercent, Hero hero) {
-		levelPercent *= Talent.itemIDSpeedFactor(hero, this);
-		if (!levelKnown && isEquipped(hero) && availableUsesToID <= USES_TO_ID/2f) {
-			//gains enough uses to ID over 0.5 levels
-			availableUsesToID = Math.min(USES_TO_ID/2f, availableUsesToID + levelPercent * USES_TO_ID);
-		}
-	}
 	
+	}
+
 	@Override
 	public String name() {
-		if (isEquipped(Dungeon.hero) && !hasCurseGlyph() && Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null
-			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || glyph == null)){
-				return Messages.get(HolyWard.class, "glyph_name", super.name());
-			} else {
 				return glyph != null && (cursedKnown || !glyph.curse()) ? glyph.name( super.name() ) : super.name();
+	}
 
+	@Override
+	public String status() {
+		if (BrokenSeal!=null) {
+			return BrokenSeal.level()+"/"+BrokenSeal.最大等级();
+		} else {
+			return null;
 		}
 	}
-	
 	@Override
 	public String info() {
 		String info = super.info();
-		
+
 		if (levelKnown) {
 
-			info += "\n\n" + Messages.get(Armor.class, "curr_absorb", tier, DRMin(), DRMax(), STRReq());
-			
-			if (Dungeon.hero != null && STRReq() > Dungeon.hero.STR()) {
+			if(Dungeon.更改玩法(更改玩法.简单模式))
+				info += "\n\n" + Messages.get(Armor.class, "简单",kw2(最小防御()),
+											  kw2(最大防御()));
+			else
+			info += "\n\n" + Messages.get(Armor.class, "curr_absorb", kw2(strength()),
+										  tier(),
+										  kw2(最小防御()), kw2(最大防御()),
+										  kw2(DR()));
+			if(Dungeon.更改玩法(更改玩法.简单模式)){
+
+			}else
+			if (Dungeon.hero() && strength() > Dungeon.hero.strength()) {
 				info += " " + Messages.get(Armor.class, "too_heavy");
+				if (!Document.ADVENTURERS_GUIDE.isPageRead(Document.strength)){
+					GameScene.flashForDocument(Document.ADVENTURERS_GUIDE,Document.strength);
+				}
 			}
 		} else {
-			info += "\n\n" + Messages.get(Armor.class, "avg_absorb", tier, DRMin(0), DRMax(0), STRReq(0));
 
-			if (Dungeon.hero != null && STRReq(0) > Dungeon.hero.STR()) {
-				info += " " + Messages.get(Armor.class, "probably_too_heavy");
+			if(Dungeon.更改玩法(更改玩法.简单模式))
+			info += "\n\n" + Messages.get(Armor.class, "简单",kw2(最小防御(0)),
+										  kw2(最大防御(0)));
+			else
+			info += "\n\n" + Messages.get(Armor.class, "absorb", kw2(strength(0)),
+										  tier(),
+									  kw2(最小防御(0)),
+										  kw2(最大防御(0)));
+			if(Dungeon.更改玩法(更改玩法.简单模式)){
+
+			}else
+				if (Dungeon.hero() && strength(0) > Dungeon.hero.strength()) {
+				info += " " + Messages.get(Armor.class, "too_heavy");
+				if (!Document.ADVENTURERS_GUIDE.isPageRead(Document.strength)){
+					GameScene.flashForDocument(Document.ADVENTURERS_GUIDE,Document.strength);
+				}
 			}
 		}
 
 		switch (augment) {
-			case EVASION:
-				info += " " + Messages.get(Armor.class, "evasion");
-				break;
 			case DEFENSE:
-				info += " " + Messages.get(Armor.class, "defense");
+				info += "\n\n" + Messages.get(StoneOfAugmentation.WndAugment.class,"defense");
+				break;
+			case SPEED:
+				info += "\n\n" + Messages.get(StoneOfAugmentation.WndAugment.class, "speed");
+				break;
+			case EVASION:
+				info += "\n\n" + Messages.get(StoneOfAugmentation.WndAugment.class, "evasion");
 				break;
 			case NONE:
 		}
-
-		if (isEquipped(Dungeon.hero) && !hasCurseGlyph() && Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null
-				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || glyph == null)){
-			info += "\n\n" + Messages.capitalize(Messages.get(Armor.class, "inscribed", Messages.get(HolyWard.class, "glyph_name", Messages.get(Glyph.class, "glyph"))));
-			info += " " + Messages.get(HolyWard.class, "glyph_desc");
-		} else if (glyph != null  && (cursedKnown || !glyph.curse())) {
-			info += "\n\n" +  Messages.capitalize(Messages.get(Armor.class, "inscribed", glyph.name()));
-			if (glyphHardened) info += " " + Messages.get(Armor.class, "glyph_hardened");
-			info += " " + glyph.desc();
-		} else if (glyphHardened){
-			info += "\n\n" + Messages.get(Armor.class, "hardened_no_glyph");
+		if (glyph != null) {
+			info += "\n\n" + glyph.desc();
 		}
-		
+
 		if (cursed && isEquipped( Dungeon.hero )) {
 			info += "\n\n" + Messages.get(Armor.class, "cursed_worn");
 		} else if (cursedKnown && cursed) {
@@ -632,17 +782,22 @@ public class Armor extends EquipableItem {
 				info += "\n\n" + Messages.get(Armor.class, "not_cursed");
 			}
 		}
-
-		if (seal != null) {
-			info += "\n\n" + Messages.get(Armor.class, "seal_attached", seal.maxShield(tier, level()));
+		if (涂药种类 != null){
+			info += "\n\n" +"这件防具涂抹了_"+ 涂药种类.name()+"_，效果为"+ 涂药种类.desc();
+			if(涂药种类.涂药次数>0)
+				info += "\n" + Messages.get(Armor.class, "uses_left",涂药种类.涂药次数);
+			//
 		}
-		
+//		if (破损纹章 != null) {
+//			info += "\n\n" + Messages.get(Armor.class, "seal_attached", 破损纹章.maxShield(tier(), 强化等级()));
+//		}
+//
 		return info;
 	}
 
 	@Override
 	public Emitter emitter() {
-		if (seal == null) return super.emitter();
+		if (BrokenSeal==null) return super.emitter();
 		Emitter emitter = new Emitter();
 		emitter.pos(ItemSpriteSheet.film.width(image)/2f + 2f, ItemSpriteSheet.film.height(image)/3f);
 		emitter.fillTarget = false;
@@ -656,10 +811,31 @@ public class Armor extends EquipableItem {
 		//+1: 20% (4/20)
 		//+2: 5%  (1/20)
 		int n = 0;
-		if (Random.Int(4) == 0) {
-			n++;
-			if (Random.Int(5) == 0) {
+		float 概率=1;
+		if(Dungeon.hero()) 概率*=Dungeon.hero.幸运值();
+		if(Dungeon.更改玩法(更改玩法.鬼怨地牢)){
+			if (算法.概率学(概率*1/2)){
 				n++;
+				if (算法.概率学(概率*1/3)){
+					n++;
+					if (算法.概率学(概率*1/4)){
+						n++;
+						if (算法.概率学(概率*1/5)){
+							n++;
+							if (算法.概率学(概率*1/6)){
+								n++;
+							}
+						}
+					}
+				}
+			}
+		
+		}else {
+			if (算法.概率学(概率*1/5)){
+				n++;
+				if (算法.概率学(概率*1/6)){
+					n++;
+				}
 			}
 		}
 		level(n);
@@ -671,67 +847,83 @@ public class Armor extends EquipableItem {
 			//30% chance to be cursed
 			//15% chance to be inscribed
 			float effectRoll = Random.Float();
-			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier()) {
-				inscribe(Glyph.randomCurse());
-				cursed = true;
-			} else if (effectRoll >= 1f - (0.15f * ParchmentScrap.enchantChanceMultiplier())){
-				inscribe();
-			}
+			if(Dungeon.hero()) effectRoll*=Dungeon.hero.幸运值();
+
+				if(effectRoll<0.3f/ParchmentScrap.curseChanceMultiplier()){
+					cursed=true;
+				}else
+					if(effectRoll>=1f-(0.15f*ParchmentScrap.enchantChanceMultiplier())){
+						inscribe();
+					}
 
 		Random.popGenerator();
 
 		return this;
 	}
 
-	public int STRReq(){
-		return STRReq(level());
+	public float strength(){
+		if(Dungeon.更改玩法(更改玩法.简单模式))return 0;
+		return Math.max(0, strength(强化等级()));
 	}
 
-	public int STRReq(int lvl){
-		int req = STRReq(tier, lvl);
-		if (masteryPotionBonus){
-			req -= 2;
+	public float strength(int lvl){
+		if(Dungeon.更改玩法(更改玩法.简单模式))return 0;
+		float req = strength(tier(), lvl);
+		if(Dungeon.hero()){
+            req-=Dungeon.hero.护甲力量;
+        }
+		if (神力){
+			req -= 3;
 		}
-		return req;
+		
+		return Math.max(0, req);
 	}
 
-	protected static int STRReq(int tier, int lvl){
+	protected static float strength(int tier, int lvl){
+		if(Dungeon.更改玩法(更改玩法.简单模式))return 0;
 		lvl = Math.max(0, lvl);
+		float str=0;
+		if(Dungeon.符文("控鹤擒龙")){
+			str-=8;
+		}
 
 		//strength req decreases at +1,+3,+6,+10,etc.
-		return (8 + Math.round(tier * 2)) - (int)(Math.sqrt(8 * lvl + 1) - 1)/2;
+		return Math.max(0, (float)(str+(8+tier*2)-(Math.sqrt(8*lvl+1)-1)/2));
 	}
 	
 	@Override
 	public int value() {
-		if (seal != null) return 0;
+		if (BrokenSeal!=null) return 0;
 
-		int price = 20 * tier;
+		int price = 20 * tier();
 		if (hasGoodGlyph()) {
 			price *= 1.5;
 		}
 		if (cursedKnown && (cursed || hasCurseGlyph())) {
 			price /= 2;
 		}
-		if (levelKnown && level() > 0) {
-			price *= (level() + 1);
+		if (levelKnown&&level()>0) {
+			price *= (level()+1);
 		}
 		if (price < 1) {
 			price = 1;
 		}
 		return price;
 	}
-
+	@Override
+	public int energyVal() {
+		return Math.round(金币提升()*装备能量);
+	}
 	public Armor inscribe( Glyph glyph ) {
 		if (glyph == null || !glyph.curse()) curseInfusionBonus = false;
 		this.glyph = glyph;
 		updateQuickslot();
 		//the hero needs runic transference to actually transfer, but we still attach the glyph here
 		// in case they take that talent in the future
-		if (seal != null){
-			seal.setGlyph(glyph);
+		if (BrokenSeal!=null){
+			BrokenSeal.setGlyph(glyph);
 		}
-		if (glyph != null && isIdentified() && Dungeon.hero != null
+		if (glyph != null && isIdentified() && Dungeon.hero()
 				&& Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(this)){
 			Catalog.setSeen(glyph.getClass());
 			Statistics.itemTypesDiscovered.add(glyph.getClass());
@@ -747,21 +939,17 @@ public class Armor extends EquipableItem {
 		return inscribe( gl );
 	}
 
+	public boolean hasGlyph(Class<?extends Glyph> type) {
+		if (glyph != null) {
+			return glyph.getClass() == type;
+		} else {
+			return false;
+		}
+	}
 	public boolean hasGlyph(Class<?extends Glyph> type, Char owner) {
 		if (owner.buff(MagicImmune.class) != null) {
 			return false;
-		} else if (glyph != null
-				&& !glyph.curse()
-				&& owner instanceof Hero
-				&& isEquipped((Hero) owner)
-				&& owner.buff(HolyWard.HolyArmBuff.class) != null
-				&& ((Hero) owner).subClass != HeroSubClass.PALADIN){
-			return false;
-		} else if (owner.buff(BodyForm.BodyFormBuff.class) != null
-				&& owner.buff(BodyForm.BodyFormBuff.class).glyph() != null
-				&& owner.buff(BodyForm.BodyFormBuff.class).glyph().getClass().equals(type)){
-			return true;
-		} else if (glyph != null) {
+		}else if (glyph != null) {
 			return glyph.getClass() == type;
 		} else {
 			return false;
@@ -769,6 +957,9 @@ public class Armor extends EquipableItem {
 	}
 
 	//these are not used to process specific glyph effects, so magic immune doesn't affect them
+	public boolean hasGlyph(){
+		return glyph != null;
+	}
 	public boolean hasGoodGlyph(){
 		return glyph != null && !glyph.curse();
 	}
@@ -781,52 +972,60 @@ public class Armor extends EquipableItem {
 
 	@Override
 	public ItemSprite.Glowing glowing() {
-		if (isEquipped(Dungeon.hero) && !hasCurseGlyph() && Dungeon.hero.buff(HolyWard.HolyArmBuff.class) != null
-				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || glyph == null)){
-			return HOLY;
-		} else {
 			return glyph != null && (cursedKnown || !glyph.curse()) ? glyph.glowing() : null;
-		}
 	}
 	
 	public static abstract class Glyph implements Bundlable {
-		
-		public static final Class<?>[] common = new Class<?>[]{
-				Obfuscation.class, Swiftness.class, Viscosity.class, Potential.class };
+		public static final Class<?>[] rare = new Class<?>[]{};
 
-		public static final Class<?>[] uncommon = new Class<?>[]{
-				Brimstone.class, Stone.class, Entanglement.class,
-				Repulsion.class, Camouflage.class, Flow.class };
+		public ItemSprite.Glowing 深红= new ItemSprite.Glowing(0xa6001c );
+		public ItemSprite.Glowing 黄= new ItemSprite.Glowing(0xFFFF00 );
+		public ItemSprite.Glowing 棕= new ItemSprite.Glowing(0x4d3d2e );
+		public ItemSprite.Glowing 青= new ItemSprite.Glowing(0x00feff );
+		public ItemSprite.Glowing 蓝= new ItemSprite.Glowing(0x0000FF );
+		public ItemSprite.Glowing 紫= new ItemSprite.Glowing(0x7828f );
+		public ItemSprite.Glowing 绿= new ItemSprite.Glowing(0x50ff60 );
+		public ItemSprite.Glowing 粉= new ItemSprite.Glowing(0xff4cd2 );
+		public ItemSprite.Glowing 白= new ItemSprite.Glowing(0xFFFFFF );
+		public ItemSprite.Glowing 深灰= new ItemSprite.Glowing(0x222222 );
+		public static final Class<?>[] all = new Class<?>[]{
+				晦暗.class,//
+				轻便.class,//
+				丛生.class,//
+				臃肿.class,//
 
-		public static final Class<?>[] rare = new Class<?>[]{
-				Affection.class, AntiMagic.class, Thorns.class };
+				冰心.class,//
+				同位素.class,//
+				荆棘.class,//
+				磐石.class,//
 
-		public static final float[] typeChances = new float[]{
-				50, //12.5% each
-				40, //6.67% each
-				10  //3.33% each
+				Swiftness.class,//
+				元法.class,//
+				虐待.class,//
+				代谢.class,//
+
+				Viscosity.class,//
+				守护.class,//
+				Camouflage.class,//
+				涌流.class,//
+
+				Affection.class//
 		};
 
-		public static final Class<?>[] curses = new Class<?>[]{
-				AntiEntropy.class, Corrosion.class, Displacement.class, Metabolism.class,
-				Multiplicity.class, Stench.class, Overgrowth.class, Bulk.class
-		};
-		
-		public abstract int proc( Armor armor, Char attacker, Char defender, int damage );
+		public abstract float proc( Armor armor, Char attacker, Char defender, float damage );
 
 		protected float procChanceMultiplier( Char defender ){
 			return genericProcChanceMultiplier( defender );
 		}
 
 		public static float genericProcChanceMultiplier( Char defender ){
-			float multi = RingOfArcana.enchantPowerMultiplier(defender);
-
-			if (Dungeon.hero.alignment == defender.alignment
-					&& Dungeon.hero.buff(AuraOfProtection.AuraBuff.class) != null
-					&& (Dungeon.level.distance(defender.pos, Dungeon.hero.pos) <= 2 || defender.buff(LifeLinkSpell.LifeLinkSpellBuff.class) != null)){
-				multi += 0.25f + 0.25f*Dungeon.hero.pointsInTalent(Talent.AURA_OF_PROTECTION);
+			float multi = 1;
+			if(defender!=null)
+			multi*=RingOfArcana.enchantPowerMultiplier(defender);
+			if(defender instanceof Hero hero)
+			if(hero.belongings.weapon(RunicBlade.class)){
+				multi+=3.5f;
 			}
-
 			return multi;
 		}
 		
@@ -844,7 +1043,6 @@ public class Armor extends EquipableItem {
 		public String desc() {
 			return Messages.get(this, "desc");
 		}
-
 		public boolean curse() {
 			return false;
 		}
@@ -857,23 +1055,18 @@ public class Armor extends EquipableItem {
 		public void storeInBundle( Bundle bundle ) {
 		}
 		
-		public abstract ItemSprite.Glowing glowing();
+		public ItemSprite.Glowing glowing(){
+			return 白;
+		};
 
 		@SuppressWarnings("unchecked")
 		public static Glyph random( Class<? extends Glyph> ... toIgnore ) {
-			switch(Random.chances(typeChances)){
-				case 0: default:
-					return randomCommon( toIgnore );
-				case 1:
-					return randomUncommon( toIgnore );
-				case 2:
-					return randomRare( toIgnore );
-			}
+				return randomAll( toIgnore );
 		}
 		
 		@SuppressWarnings("unchecked")
-		public static Glyph randomCommon( Class<? extends Glyph> ... toIgnore ){
-			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(common));
+		public static Glyph randomAll( Class<? extends Glyph> ... toIgnore ){
+			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(all));
 			glyphs.removeAll(Arrays.asList(toIgnore));
 			if (glyphs.isEmpty()) {
 				return random();
@@ -881,39 +1074,31 @@ public class Armor extends EquipableItem {
 				return (Glyph) Reflection.newInstance(Random.element(glyphs));
 			}
 		}
+
+
 		
-		@SuppressWarnings("unchecked")
-		public static Glyph randomUncommon( Class<? extends Glyph> ... toIgnore ){
-			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(uncommon));
-			glyphs.removeAll(Arrays.asList(toIgnore));
-			if (glyphs.isEmpty()) {
-				return random();
-			} else {
-				return (Glyph) Reflection.newInstance(Random.element(glyphs));
-			}
+	}
+	
+	
+	
+	public static class PlaceHolder extends Armor{
+		
+		{
+			image = ItemSpriteSheet.ARMOR_HOLDER;
 		}
 		
-		@SuppressWarnings("unchecked")
-		public static Glyph randomRare( Class<? extends Glyph> ... toIgnore ){
-			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(rare));
-			glyphs.removeAll(Arrays.asList(toIgnore));
-			if (glyphs.isEmpty()) {
-				return random();
-			} else {
-				return (Glyph) Reflection.newInstance(Random.element(glyphs));
-			}
+		public PlaceHolder(){
+			super(0);
 		}
 		
-		@SuppressWarnings("unchecked")
-		public static Glyph randomCurse( Class<? extends Glyph> ... toIgnore ){
-			ArrayList<Class<?>> glyphs = new ArrayList<>(Arrays.asList(curses));
-			glyphs.removeAll(Arrays.asList(toIgnore));
-			if (glyphs.isEmpty()) {
-				return random();
-			} else {
-				return (Glyph) Reflection.newInstance(Random.element(glyphs));
-			}
+		@Override
+		public boolean isSimilar(Item item) {
+			return item instanceof Armor;
 		}
 		
+		@Override
+		public String info() {
+			return "";
+		}
 	}
 }

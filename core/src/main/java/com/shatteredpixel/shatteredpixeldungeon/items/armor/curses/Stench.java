@@ -34,15 +34,14 @@ public class Stench extends Armor.Glyph {
 	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
 
 	@Override
-	public int proc(Armor armor, Char attacker, Char defender, int damage) {
-
-		float procChance = 1/8f * procChanceMultiplier(defender);
-		if ( Random.Float() < procChance ) {
-
-			GameScene.add( Blob.seed( defender.pos, 250, ToxicGas.class ) );
-
+	public float proc(Armor armor, Char attacker, Char defender, float damage) {
+		if(defender!=null){
+			float procChance=1/8f*procChanceMultiplier(defender);
+			if(Random.Float()<procChance){
+				float powerMulti=Math.max(1f,procChance);
+				GameScene.add(Blob.seed(defender.pos,Math.round(250*8*powerMulti),ToxicGas.class));
+			}
 		}
-
 		return damage;
 	}
 

@@ -39,22 +39,23 @@ public class AntiEntropy extends Glyph {
 	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
 	
 	@Override
-	public int proc( Armor armor, Char attacker, Char defender, int damage) {
+	public float proc( Armor armor, Char attacker, Char defender, float damage) {
+		if(defender!=null){
+			float procChance=1/8f*procChanceMultiplier(defender);
+			if(Random.Float()<procChance){
 
-		float procChance = 1/8f * procChanceMultiplier(defender);
-		if ( Random.Float() < procChance ) {
+				for(int i: PathFinder.NEIGHBOURS8){
+					Freezing.affect(defender.pos+i);
+				}
 
-			for (int i : PathFinder.NEIGHBOURS8){
-				Freezing.affect(defender.pos+i);
+				if(!Dungeon.level.water[defender.pos]){
+					float powerMulti=Math.max(1f,procChance);
+					Buff.affect(defender,Burning.class).reignite(defender,4*powerMulti);
+				}
+				defender.sprite.emitter().burst(FlameParticle.FACTORY,5);
+
 			}
-
-			if (!Dungeon.level.water[defender.pos]) {
-				Buff.affect(defender, Burning.class).reignite(defender, 4);
-			}
-			defender.sprite.emitter().burst( FlameParticle.FACTORY, 5 );
-
 		}
-		
 		return damage;
 	}
 

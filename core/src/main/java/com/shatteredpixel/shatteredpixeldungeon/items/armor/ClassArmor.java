@@ -30,10 +30,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.Trinity;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
@@ -57,8 +55,8 @@ abstract public class ClassArmor extends Armor {
 		levelKnown = true;
 		cursedKnown = true;
 		defaultAction = AC_ABILITY;
+		
 
-		bones = false;
 	}
 
 	private Charger charger;
@@ -103,7 +101,7 @@ abstract public class ClassArmor extends Armor {
 			case WARRIOR:
 				classArmor = new WarriorArmor();
 				break;
-			case ROGUE:
+			case 盗贼:
 				classArmor = new RogueArmor();
 				break;
 			case MAGE:
@@ -117,20 +115,18 @@ abstract public class ClassArmor extends Armor {
 				break;
 			case CLERIC:
 				classArmor = new ClericArmor();
-				break;
+				break;//护甲技能
 		}
 		
-		classArmor.level(armor.trueLevel());
+		classArmor.level(armor.真等级());
 		classArmor.tier = armor.tier;
 		classArmor.augment = armor.augment;
 		classArmor.inscribe(armor.glyph);
-		if (armor.seal != null) {
-			classArmor.seal = armor.seal;
+		if (armor.BrokenSeal!=null) {
+			classArmor.BrokenSeal= armor.BrokenSeal;
 		}
-		classArmor.glyphHardened = armor.glyphHardened;
 		classArmor.cursed = armor.cursed;
 		classArmor.curseInfusionBonus = armor.curseInfusionBonus;
-		classArmor.masteryPotionBonus = armor.masteryPotionBonus;
 		if (armor.levelKnown && armor.cursedKnown) {
 			classArmor.identify();
 		} else {
@@ -194,11 +190,11 @@ abstract public class ClassArmor extends Armor {
 			if (hero.armorAbility == null){
 				GameScene.show(new WndChooseAbility(null, this, hero));
 			} else if (!isEquipped( hero )) {
-				usesTargeting = false;
-				GLog.w( Messages.get(this, "not_equipped") );
+
+				GLog.w(Messages.get(this,"not_equipped"));
 			} else if (charge < hero.armorAbility.chargeUse(hero)) {
-				usesTargeting = false;
-				GLog.w( Messages.get(this, "low_charge") );
+
+				GLog.w(Messages.get(this,"low_charge"));
 			} else  {
 				usesTargeting = hero.armorAbility.useTargeting();
 				hero.armorAbility.use(this, hero);
@@ -237,20 +233,20 @@ abstract public class ClassArmor extends Armor {
 										((HeroSprite) hero.sprite).updateArmor();
 									}
 								}
-								level(armor.trueLevel());
+								level(armor.真等级());
 								tier = armor.tier;
 								augment = armor.augment;
 								cursed = armor.cursed;
 								curseInfusionBonus = armor.curseInfusionBonus;
-								masteryPotionBonus = armor.masteryPotionBonus;
+								神力 = armor.神力;
 								if (armor.checkSeal() != null) {
 									inscribe(armor.glyph);
-									seal = armor.checkSeal();
+									BrokenSeal= armor.checkSeal();
 								} else if (checkSeal() != null){
 									//automates the process of detaching the seal manually
 									// and re-affixing it to the new armor
-									if (seal.level() > 0){
-										int newLevel = trueLevel() + 1;
+									if (BrokenSeal.level()>0){
+										int newLevel = 真等级() + 1;
 										level(newLevel);
 										Badges.validateItemLevelAquired(ClassArmor.this);
 									}
@@ -259,11 +255,11 @@ abstract public class ClassArmor extends Armor {
 									// we assume the player wants the glyph on the destination armor
 									// they can always manually detach first if they don't.
 									// otherwise we automate glyph transfer just like upgrades
-									if (armor.glyph == null && seal.canTransferGlyph()){
+									if (armor.glyph == null&&BrokenSeal.canTransferGlyph()){
 										//do nothing, keep our glyph
 									} else {
 										inscribe(armor.glyph);
-										seal.setGlyph(null);
+										BrokenSeal.setGlyph(null);
 									}
 								} else {
 									inscribe(armor.glyph);
@@ -276,8 +272,8 @@ abstract public class ClassArmor extends Armor {
 									cursedKnown = true;
 								}
 
-								GLog.p( Messages.get(ClassArmor.class, "transfer_complete") );
-								hero.sprite.operate(hero.pos);
+								GLog.绿(Messages.get(ClassArmor.class,"transfer_complete"));
+								hero.sprite.operate();
 								hero.sprite.emitter().burst( Speck.factory( Speck.CROWN), 12 );
 								Sample.INSTANCE.play( Assets.Sounds.EVOKE );
 								hero.spend(Actor.TICK);
@@ -296,15 +292,12 @@ abstract public class ClassArmor extends Armor {
 	public String desc() {
 		String desc = super.desc();
 
-		if (Dungeon.hero != null && Dungeon.hero.belongings.contains(this)) {
+		if (Dungeon.hero() && Dungeon.hero.belongings.contains(this)) {
 			ArmorAbility ability = Dungeon.hero.armorAbility;
 			if (ability != null) {
 				desc += "\n\n" + ability.shortDesc();
 				float chargeUse = ability.chargeUse(Dungeon.hero);
 				//trinity has variable charge cost
-				if (!(ability instanceof Trinity)) {
-					desc += " " + Messages.get(this, "charge_use", Messages.decimalFormat("#.##", chargeUse));
-				}
 			} else {
 				desc += "\n\n" + "_" + Messages.get(this, "no_ability") + "_";
 			}
@@ -336,7 +329,7 @@ abstract public class ClassArmor extends Armor {
 		public boolean act() {
 			if (Regeneration.regenOn()) {
 				float chargeGain = 100 / 500f; //500 turns to full charge
-				chargeGain *= RingOfEnergy.rechargeSpeedMultiplier(target);
+
 				charge += chargeGain;
 				updateQuickslot();
 				if (charge > 100) {
