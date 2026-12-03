@@ -29,12 +29,11 @@ import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.MetalShard;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfMight;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.枪械.灵能短弓;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
@@ -45,13 +44,14 @@ public class CurseInfusion extends InventorySpell {
 	
 	{
 		image = ItemSpriteSheet.CURSE_INFUSE;
+		icon = ItemSpriteSheet.Icons.诅咒;
 
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
 	}
 
 	@Override
 	protected boolean usableOnItem(Item item) {
-		return ((item instanceof EquipableItem && item.isUpgradable()) || item instanceof Wand || item instanceof SpiritBow);
+		return ((item instanceof EquipableItem && item.isUpgradable()) || item instanceof Wand || item instanceof 灵能短弓);
 	}
 
 	@Override
@@ -63,34 +63,18 @@ public class CurseInfusion extends InventorySpell {
 		item.cursed = true;
 		if (item instanceof Weapon) {
 			Weapon w = (Weapon) item;
-			if (w.enchantment != null) {
-				//if we are freshly applying curse infusion, don't replace an existing curse
-				if (w.hasGoodEnchant() || w.curseInfusionBonus) {
-					w.enchant(Weapon.Enchantment.randomCurse(w.enchantment.getClass()));
-				}
-			} else {
-				w.enchant(Weapon.Enchantment.randomCurse());
-			}
+			w.cursed=true;
 			w.curseInfusionBonus = true;
 			if (w instanceof MagesStaff){
-				((MagesStaff) w).updateWand(true);
+				((MagesStaff) w).updateWand();
 			}
 		} else if (item instanceof Armor){
 			Armor a = (Armor) item;
-			if (a.glyph != null){
-				//if we are freshly applying curse infusion, don't replace an existing curse
-				if (a.hasGoodGlyph() || a.curseInfusionBonus) {
-					a.inscribe(Armor.Glyph.randomCurse(a.glyph.getClass()));
-				}
-			} else {
-				a.inscribe(Armor.Glyph.randomCurse());
-			}
+			a.cursed=true;
 			a.curseInfusionBonus = true;
 		} else if (item instanceof Wand){
 			((Wand) item).curseInfusionBonus = true;
 			((Wand) item).updateLevel();
-		} else if (item instanceof RingOfMight){
-			curUser.updateHT(false);
 		}
 		Badges.validateItemLevelAquired(item);
 		updateQuickslot();

@@ -56,7 +56,9 @@ public abstract class TargetedSpell extends Spell {
 				callback);
 		Sample.INSTANCE.play( Assets.Sounds.ZAP );
 	}
-
+	protected float timeToCast(){
+		return Actor.TICK;
+	}
 	protected void onSpellused(){
 		detach( curUser.belongings.backpack );
 		Invisibility.dispel();
@@ -64,14 +66,10 @@ public abstract class TargetedSpell extends Spell {
 		curUser.spendAndNext( timeToCast() );
 		Catalog.countUse(getClass());
 		if (Random.Float() < talentChance){
-			Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());
+			Talent.onScrollUsed(curUser,curUser.pos,talentFactor,getClass());
 		}
 	}
 
-	protected float timeToCast(){
-		return Actor.TICK;
-	}
-	
 	private static CellSelector.Listener targeter = new  CellSelector.Listener(){
 		
 		@Override

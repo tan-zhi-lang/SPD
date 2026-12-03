@@ -28,8 +28,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.MetalShard;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
@@ -48,6 +48,7 @@ public class ReclaimTrap extends TargetedSpell {
 	
 	{
 		image = ItemSpriteSheet.RECLAIM_TRAP;
+		icon = ItemSpriteSheet.Icons.陷阱;
 
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
 	}
@@ -72,13 +73,11 @@ public class ReclaimTrap extends TargetedSpell {
 				Bestiary.setSeen(t.getClass());
 				
 			} else {
-				GLog.w(Messages.get(this, "no_trap"));
+				GLog.w(Messages.get(this,"no_trap"));
 			}
-
 			//spell is not consumed, so doesn't count as a full use
-			Invisibility.dispel();
+			Invisibility.notimedispel();
 			curUser.spendAndNext( timeToCast() );
-
 		} else {
 			
 			Trap t = Reflection.newInstance(storedTrap);
@@ -90,6 +89,7 @@ public class ReclaimTrap extends TargetedSpell {
 
 			onSpellused();
 			
+			onSpellused();
 		}
 	}
 	

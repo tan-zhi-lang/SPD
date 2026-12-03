@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.spells;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -40,7 +41,7 @@ public abstract class Spell extends Item {
 	protected float talentChance = 1;
 	
 	{
-		stackable = true;
+		stackable= true;
 		defaultAction = AC_CAST;
 	}
 	
@@ -59,12 +60,13 @@ public abstract class Spell extends Item {
 		if (action.equals( AC_CAST )) {
 			
 			if (curUser.buff(MagicImmune.class) != null){
-				GLog.w( Messages.get(this, "no_magic") );
+				GLog.w(Messages.get(this,"no_magic"));
 				return;
 			}
 			
 			onCast( hero );
-			
+
+
 		}
 	}
 	

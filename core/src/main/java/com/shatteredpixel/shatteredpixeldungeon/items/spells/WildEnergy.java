@@ -44,7 +44,8 @@ public class WildEnergy extends TargetedSpell {
 	{
 		image = ItemSpriteSheet.WILD_ENERGY;
 
-		usesTargeting = true;
+
+		icon = ItemSpriteSheet.Icons.强能;
 
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
 	}
@@ -86,7 +87,7 @@ public class WildEnergy extends TargetedSpell {
 		private static final int OUT_QUANTITY = 5;
 		
 		{
-			inputs =  new Class[]{ScrollOfRecharging.class, MetalShard.class};
+			inputs =  new Class[]{ScrollOfRecharging.class,MetalShard.class};
 			inQuantity = new int[]{1, 1};
 			
 			cost = 4;

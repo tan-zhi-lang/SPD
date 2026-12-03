@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.spells;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -91,14 +90,14 @@ public abstract class InventorySpell extends Spell {
 				if (!(curItem instanceof MagicalInfusion)) {
 					curUser.spend(1f);
 					curUser.busy();
-					(curUser.sprite).operate(curUser.pos);
+					(curUser.sprite).operate();
 
 					Sample.INSTANCE.play(Assets.Sounds.READ);
-					Invisibility.dispel();
+//					Invisibility.dispel();
 
 					Catalog.countUse(curItem.getClass());
 					if (Random.Float() < ((Spell) curItem).talentChance) {
-						Talent.onScrollUsed(curUser, curUser.pos, ((Spell) curItem).talentFactor, curItem.getClass());
+						Talent.onScrollUsed(curUser,curUser.pos,((Spell) curItem).talentFactor,curItem.getClass());
 					}
 				}
 				

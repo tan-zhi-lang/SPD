@@ -21,32 +21,31 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.spells;
 
-import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.幸运之泉;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Transmuting;
-import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.Brew;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.Elixir;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.Runestone;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Pickaxe;
+import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.watabou.utils.Reflection;
 
 public class Recycle extends InventorySpell {
 	
 	{
 		image = ItemSpriteSheet.RECYCLE;
+		icon = ItemSpriteSheet.Icons.转换;
 
 		talentFactor = 2;
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
@@ -54,41 +53,31 @@ public class Recycle extends InventorySpell {
 
 	@Override
 	protected boolean usableOnItem(Item item) {
-		return (item instanceof Potion && !(item instanceof Elixir || item instanceof Brew)) ||
-				item instanceof Scroll ||
-				item instanceof Plant.Seed ||
-				item instanceof Runestone ||
-				item instanceof TippedDart;
+
+		if(item instanceof Bag){
+			return false;
+		}
+		if(!item.嬗变){
+			return false;
+		}
+		if (item instanceof Weapon){
+			//all melee weapons, except pickaxe when in a mining level
+			return !(item instanceof Pickaxe&&Dungeon.level instanceof MiningLevel);
+
+			//all missile weapons except untipped darts
+		} else {
+			return item instanceof Ring||item instanceof Armor||item instanceof Wand;
+		}
 	}
 
 	@Override
 	protected void onItemSelected(Item item) {
-		Item result;
-		do {
-			if (item instanceof Potion) {
-				result = Generator.randomUsingDefaults(Generator.Category.POTION);
-				if (item instanceof ExoticPotion){
-					result = Reflection.newInstance(ExoticPotion.regToExo.get(result.getClass()));
-				}
-			} else if (item instanceof Scroll) {
-				result = Generator.randomUsingDefaults(Generator.Category.SCROLL);
-				if (item instanceof ExoticScroll){
-					result = Reflection.newInstance(ExoticScroll.regToExo.get(result.getClass()));
-				}
-			} else if (item instanceof Plant.Seed) {
-				result = Generator.randomUsingDefaults(Generator.Category.SEED);
-			} else if (item instanceof Runestone) {
-				result = Generator.randomUsingDefaults(Generator.Category.STONE);
-			} else {
-				result = TippedDart.randomTipped(1);
-			}
-		} while (result.getClass() == item.getClass() || Challenges.isItemBlocked(result));
-		
+		Item result=幸运之泉.changeItem(item);
+
 		item.detach(curUser.belongings.backpack);
-		GLog.p(Messages.get(this, "recycled", result.name()));
-		if (!result.collect()){
-			Dungeon.level.drop(result, curUser.pos).sprite.drop();
-		}
+		GLog.绿(Messages.get(this,"recycled",result.name()));
+		result.collect();
+
 		Transmuting.show(curUser, item, result);
 		curUser.sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
 
@@ -110,13 +99,14 @@ public class Recycle extends InventorySpell {
 	
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
 
-		private static final int OUT_QUANTITY = 12;
+		private static final int OUT_QUANTITY = 2;
 		
 		{
-			inputs =  new Class[]{ScrollOfTransmutation.class};
-			inQuantity = new int[]{1};
+			inputs =  new Class[]{ScrollOfTransmutation.class,
+					ScrollOfUpgrade.class};
+			inQuantity = new int[]{1,1};
 			
-			cost = 12;
+			cost = 8;
 			
 			output = Recycle.class;
 			outQuantity = OUT_QUANTITY;

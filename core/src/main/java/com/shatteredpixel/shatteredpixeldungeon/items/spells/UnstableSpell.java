@@ -24,18 +24,18 @@ package com.shatteredpixel.shatteredpixeldungeon.items.spells;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.Runestone;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -50,6 +50,8 @@ public class UnstableSpell extends Spell {
 
 	{
 		image = ItemSpriteSheet.UNSTABLE_SPELL;
+		icon = ItemSpriteSheet.Icons.无序;
+		彩光=true;
 	}
 	
 	private static HashMap<Class<? extends Scroll>, Float> scrollChances = new HashMap<>();
@@ -57,13 +59,13 @@ public class UnstableSpell extends Spell {
 		scrollChances.put( ScrollOfIdentify.class,      3f );
 		scrollChances.put( ScrollOfRemoveCurse.class,   2f );
 		scrollChances.put( ScrollOfMagicMapping.class,  2f );
-		scrollChances.put( ScrollOfMirrorImage.class,   2f );
-		scrollChances.put( ScrollOfRecharging.class,    2f );
-		scrollChances.put( ScrollOfLullaby.class,       2f );
-		scrollChances.put( ScrollOfRetribution.class,   2f );
-		scrollChances.put( ScrollOfRage.class,          2f );
-		scrollChances.put( ScrollOfTeleportation.class, 2f );
-		scrollChances.put( ScrollOfTerror.class,        2f );
+		scrollChances.put(ScrollOfMirrorImage.class,2f);
+		scrollChances.put(ScrollOfRecharging.class,2f);
+		scrollChances.put(ScrollOfLullaby.class,2f);
+		scrollChances.put(ScrollOfRetribution.class,2f);
+		scrollChances.put(ScrollOfRage.class,2f);
+		scrollChances.put(ScrollOfTeleportation.class,2f);
+		scrollChances.put(ScrollOfTerror.class,2f);
 		scrollChances.put( ScrollOfTransmutation.class, 1f );
 	}
 
@@ -72,21 +74,21 @@ public class UnstableSpell extends Spell {
 		nonCombatScrolls.add( ScrollOfIdentify.class );
 		nonCombatScrolls.add( ScrollOfRemoveCurse.class );
 		nonCombatScrolls.add( ScrollOfMagicMapping.class );
-		nonCombatScrolls.add( ScrollOfRecharging.class );
-		nonCombatScrolls.add( ScrollOfLullaby.class );
-		nonCombatScrolls.add( ScrollOfTeleportation.class );
+		nonCombatScrolls.add( ScrollOfRecharging.class);
+		nonCombatScrolls.add( ScrollOfLullaby.class);
+		nonCombatScrolls.add( ScrollOfTeleportation.class);
 		nonCombatScrolls.add( ScrollOfTransmutation.class );
 	}
 
 	private static HashSet<Class<? extends Scroll>> combatScrolls = new HashSet<>();
 	static {
-		combatScrolls.add( ScrollOfMirrorImage.class );
-		combatScrolls.add( ScrollOfRecharging.class );
-		combatScrolls.add( ScrollOfLullaby.class );
-		combatScrolls.add( ScrollOfRetribution.class );
-		combatScrolls.add( ScrollOfRage.class );
-		combatScrolls.add( ScrollOfTeleportation.class );
-		combatScrolls.add( ScrollOfTerror.class );
+		combatScrolls.add( ScrollOfMirrorImage.class);
+		combatScrolls.add( ScrollOfRecharging.class);
+		combatScrolls.add( ScrollOfLullaby.class);
+		combatScrolls.add( ScrollOfRetribution.class);
+		combatScrolls.add( ScrollOfRage.class);
+		combatScrolls.add( ScrollOfTeleportation.class);
+		combatScrolls.add( ScrollOfTerror.class);
 	}
 	
 	@Override
@@ -157,7 +159,7 @@ public class UnstableSpell extends Spell {
 		public Item brew(ArrayList<Item> ingredients) {
 
 			for (Item i : ingredients){
-				i.quantity(i.quantity()-1);
+				i.数量减();
 			}
 
 			return sampleOutput(null);

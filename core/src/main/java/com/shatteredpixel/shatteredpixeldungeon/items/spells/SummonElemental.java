@@ -65,6 +65,7 @@ public class SummonElemental extends Spell {
 
 	{
 		image = ItemSpriteSheet.SUMMON_ELE;
+		icon = ItemSpriteSheet.Icons.唤魔;
 
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
 	}
@@ -92,7 +93,7 @@ public class SummonElemental extends Spell {
 
 		ArrayList<Integer> spawnPoints = new ArrayList<>();
 
-		for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
+		for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
 			int p = hero.pos + PathFinder.NEIGHBOURS8[i];
 			if (Actor.findChar( p ) == null && Dungeon.level.passable[p]) {
 				spawnPoints.add( p );
@@ -103,7 +104,7 @@ public class SummonElemental extends Spell {
 
 			for (Char ch : Actor.chars()){
 				if (ch instanceof Elemental && ch.buff(InvisAlly.class) != null){
-					ScrollOfTeleportation.appear( ch, Random.element(spawnPoints) );
+					ScrollOfTeleportation.appear(ch,Random.element(spawnPoints));
 					((Elemental) ch).state = ((Elemental) ch).HUNTING;
 					curUser.spendAndNext(Actor.TICK);
 					return;
@@ -114,20 +115,20 @@ public class SummonElemental extends Spell {
 			GameScene.add( elemental );
 			Buff.affect(elemental, InvisAlly.class);
 			elemental.setSummonedALly();
-			elemental.HP = elemental.HT;
-			ScrollOfTeleportation.appear( elemental, Random.element(spawnPoints) );
-			Invisibility.dispel(curUser);
-			curUser.sprite.operate(curUser.pos);
+			elemental.HP= elemental.HT;
+			ScrollOfTeleportation.appear(elemental,Random.element(spawnPoints));
+			Invisibility.dispel();
+			curUser.sprite.operate();
 			curUser.spendAndNext(Actor.TICK);
 
 			detach(Dungeon.hero.belongings.backpack);
 			Catalog.countUse(getClass());
 			if (Random.Float() < talentChance){
-				Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());
+				Talent.onScrollUsed(curUser,curUser.pos,talentFactor,getClass());
 			}
 
 		} else {
-			GLog.w(Messages.get(SpiritHawk.class, "no_space"));
+			GLog.w(Messages.get(SpiritHawk.class,"no_space"));
 		}
 
 	}
@@ -223,7 +224,7 @@ public class SummonElemental extends Spell {
 				image = ItemSpriteSheet.SUMMON_ELE_CHAOS;
 			}
 
-			curUser.sprite.operate(curUser.pos);
+			curUser.sprite.operate();
 
 			updateQuickslot();
 		}

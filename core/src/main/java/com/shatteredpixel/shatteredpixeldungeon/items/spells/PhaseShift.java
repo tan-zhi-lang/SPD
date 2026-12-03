@@ -38,8 +38,9 @@ public class PhaseShift extends TargetedSpell {
 	
 	{
 		image = ItemSpriteSheet.PHASE_SHIFT;
+		icon = ItemSpriteSheet.Icons.转移;
 
-		usesTargeting = true;
+
 
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
 	}
@@ -61,7 +62,7 @@ public class PhaseShift extends TargetedSpell {
 				
 			}
 		} else {
-			GLog.w( Messages.get(this, "no_target") );
+			GLog.w(Messages.get(this,"no_target"));
 		}
 		onSpellused();
 	}

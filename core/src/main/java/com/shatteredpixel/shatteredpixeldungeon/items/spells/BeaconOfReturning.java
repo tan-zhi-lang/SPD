@@ -54,6 +54,7 @@ public class BeaconOfReturning extends Spell {
 	
 	{
 		image = ItemSpriteSheet.RETURN_BEACON;
+		icon = ItemSpriteSheet.Icons.返回;
 
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
 	}
@@ -61,6 +62,8 @@ public class BeaconOfReturning extends Spell {
 	//This class has a variety of code for compat with pre-v3.3.0 saves
 	//Previously the destination was an item property, but in 3.3.0 this was changed to use a buff
 	
+	//This class has a variety of code for compat with pre-v3.3.0 saves
+	//Previously the destination was an item property, but in 3.3.0 this was changed to use a buff
 	public int returnDepth	= -1;
 	public int returnBranch	= 0;
 	public int returnPos;
@@ -97,10 +100,10 @@ public class BeaconOfReturning extends Spell {
 	@Override
 	protected void onThrow(int cell) {
 		if (returnDepth != -1) {
-			if (Dungeon.hero.belongings.getItem(getClass()) == null) {
-				Notes.remove(Notes.Landmark.BEACON_LOCATION, returnDepth);
-			}
-			returnDepth = -1;
+		if (Dungeon.hero.belongings.getItem(getClass()) == null){
+			Notes.remove(Notes.Landmark.BEACON_LOCATION, returnDepth);
+		}
+		returnDepth = -1;
 		}
 		super.onThrow(cell);
 	}
@@ -108,8 +111,8 @@ public class BeaconOfReturning extends Spell {
 	@Override
 	public void doDrop(Hero hero) {
 		if (returnDepth != -1) {
-			Notes.remove(Notes.Landmark.BEACON_LOCATION, returnDepth);
-			returnDepth = -1;
+		Notes.remove(Notes.Landmark.BEACON_LOCATION, returnDepth);
+		returnDepth = -1;
 		}
 		super.doDrop(hero);
 	}
@@ -133,7 +136,7 @@ public class BeaconOfReturning extends Spell {
 		hero.spend( 1f );
 		hero.busy();
 		
-		GLog.i( Messages.get(this, "set") );
+		GLog.i(Messages.get(this,"set"));
 		
 		hero.sprite.operate( hero.pos );
 		Sample.INSTANCE.play( Assets.Sounds.BEACON );
@@ -153,7 +156,7 @@ public class BeaconOfReturning extends Spell {
 			tracker.returnBranch = returnBranch;
 			tracker.returnPos = returnPos;
 		}
-		
+
 		if (tracker.returnDepth == Dungeon.depth && tracker.returnBranch == Dungeon.branch) {
 
 			Char existing = Actor.findChar(tracker.returnPos);
@@ -179,12 +182,12 @@ public class BeaconOfReturning extends Spell {
 						Dungeon.level.occupyCell(toPush);
 					}
 				} else {
-					GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+					GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
 					return;
 				}
 			}
-
-			if (ScrollOfTeleportation.teleportToLocation(hero, tracker.returnPos)){
+			
+			if (ScrollOfTeleportation.teleportToLocation(hero,tracker.returnPos)){
 				hero.spendAndNext( 1f );
 			} else {
 				return;
@@ -193,13 +196,13 @@ public class BeaconOfReturning extends Spell {
 		} else {
 
 			if (!Dungeon.interfloorTeleportAllowed()) {
-				GLog.w( Messages.get(this, "preventing") );
+				GLog.w(Messages.get(this,"preventing"));
 				return;
 			}
 
 			//cannot return to mining or vault level
 			if (tracker.returnDepth >= 11 && tracker.returnDepth <= 19 && tracker.returnBranch == 1){
-				GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+				GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
 				return;
 			}
 
@@ -218,7 +221,7 @@ public class BeaconOfReturning extends Spell {
 		detach(hero.belongings.backpack);
 		Catalog.countUse(getClass());
 		if (Random.Float() < talentChance){
-			Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());
+			Talent.onScrollUsed(curUser,curUser.pos,talentFactor,getClass());
 		}
 	}
 	
@@ -230,8 +233,8 @@ public class BeaconOfReturning extends Spell {
 			if (tracker != null){
 				desc += "\n\n" + Messages.get(this, "desc_set", tracker.returnDepth);
 			} else if (returnDepth != -1) {
-				desc += "\n\n" + Messages.get(this, "desc_set", returnDepth);
-			}
+			desc += "\n\n" + Messages.get(this, "desc_set", returnDepth);
+		}
 		}
 		return desc;
 	}
@@ -281,7 +284,7 @@ public class BeaconOfReturning extends Spell {
 	
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
 
-		private static final int OUT_QUANTITY = 5;
+		private static final int OUT_QUANTITY = 3;
 		
 		{
 			inputs =  new Class[]{ScrollOfPassage.class};
@@ -295,7 +298,7 @@ public class BeaconOfReturning extends Spell {
 		
 	}
 
-	public static class BeaconTracker extends Buff {
+	public static class BeaconTracker extends Buff{
 
 		{
 			revivePersists = true;

@@ -28,8 +28,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -46,9 +48,10 @@ public class MagicalInfusion extends InventorySpell {
 	
 	{
 		image = ItemSpriteSheet.MAGIC_INFUSE;
-
-		unique = true;
-
+		
+		
+		
+		icon = ItemSpriteSheet.Icons.注魔;
 		talentFactor = 2;
 	}
 
@@ -59,7 +62,6 @@ public class MagicalInfusion extends InventorySpell {
 
 	@Override
 	protected void onItemSelected( Item item ) {
-
 		GameScene.show(new WndUpgrade(this, item, false));
 
 	}
@@ -77,14 +79,14 @@ public class MagicalInfusion extends InventorySpell {
 	public void useAnimation(){
 		curUser.spend(1f);
 		curUser.busy();
-		(curUser.sprite).operate(curUser.pos);
+		(curUser.sprite).operate();
 
 		Sample.INSTANCE.play(Assets.Sounds.READ);
 		Invisibility.dispel();
 
 		Catalog.countUse(curItem.getClass());
 		if (Random.Float() < ((Spell) curItem).talentChance) {
-			Talent.onScrollUsed(curUser, curUser.pos, ((Spell) curItem).talentFactor, getClass());
+			Talent.onScrollUsed(curUser,curUser.pos,((Spell) curItem).talentFactor,getClass());
 		}
 	}
 
@@ -92,20 +94,20 @@ public class MagicalInfusion extends InventorySpell {
 		ScrollOfUpgrade.upgrade(curUser);
 
 		Degrade.detach( curUser, Degrade.class );
-
-		if (item instanceof Weapon && ((Weapon) item).enchantment != null) {
-			item = ((Weapon) item).upgrade(true);
-		} else if (item instanceof Armor && ((Armor) item).glyph != null) {
-			item = ((Armor) item).upgrade(true);
+		
+		if (item instanceof Weapon) {
+			item = ((Weapon) item).升级(true);
+		} else if (item instanceof Armor) {
+			item = ((Armor) item).升级(true);
 		} else {
 			boolean wasCursed = item.cursed;
 			boolean wasCurseInfused = item instanceof Wand && ((Wand) item).curseInfusionBonus;
-			item = item.upgrade();
+			item = item.升级();
 			if (wasCursed) item.cursed = true;
 			if (wasCurseInfused) ((Wand) item).curseInfusionBonus = true;
 		}
 
-		GLog.p( Messages.get(this, "infuse") );
+		GLog.绿(Messages.get(this,"infuse"));
 		Badges.validateItemLevelAquired(item);
 
 		Catalog.countUse(item.getClass());
@@ -128,8 +130,10 @@ public class MagicalInfusion extends InventorySpell {
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
 		
 		{
-			inputs =  new Class[]{ScrollOfUpgrade.class};
-			inQuantity = new int[]{1};
+			inputs =  new Class[]{ScrollOfUpgrade.class,
+					Stylus.class,
+					StoneOfAugmentation.class,};
+			inQuantity = new int[]{1,1,1};
 			
 			cost = 12;
 			
