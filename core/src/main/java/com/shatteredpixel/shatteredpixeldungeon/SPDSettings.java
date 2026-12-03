@@ -195,7 +195,8 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean systemFont(){
-		return getBoolean(KEY_SYSTEMFONT, Languages.requiresSmoothFont(language()));
+		//只保留中文：所有平台都使用内置 sy 字体，不再读系统字体
+		return false;
 	}
 
 	public static void vibration(boolean value){
