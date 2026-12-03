@@ -17,6 +17,8 @@
 @rem
 
 @if "%DEBUG%"=="" @echo off
+@rem 控制台切到 UTF-8，避免中文日志乱码
+@chcp 65001 >nul
 @rem ##########################################################################
 @rem
 @rem  gradlew startup script for Windows
