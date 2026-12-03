@@ -3,6 +3,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.utils;
 
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.颜色标记;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Signal;
 
@@ -10,19 +11,19 @@ public class GLog2{
 
 	public static final String TAG = "GAME";
 	
-	public static final String 绿色 = "++ ";
-	public static final String 红色 = "** ";
-	public static final String 橙色 = "== ";
-	public static final String 黄色 = "__ ";
+	public static final String 绿色 = 颜色标记.绿 + " ";
+	public static final String 红色 = 颜色标记.红 + " ";
+	public static final String 橙色 = 颜色标记.橙 + " ";
+	public static final String 黄色 = 颜色标记.黄 + " ";
 
-	public static final String 蓝色 = "@@ ";
-	public static final String 粉色 = "^^ ";
-	public static final String 紫色 = "## ";
-	public static final String 灰色 = "-- ";
-	public static final String 黑色 = ",, ";
-	public static final String 棕色 = ";; ";
-	public static final String 青色 = "!! ";
-	public static final String 靛色 = "?? ";
+	public static final String 蓝色 = 颜色标记.蓝 + " ";
+	public static final String 粉色 = 颜色标记.粉 + " ";
+	public static final String 紫色 = 颜色标记.紫 + " ";
+	public static final String 灰色 = 颜色标记.灰 + " ";
+	public static final String 黑色 = 颜色标记.黑 + " ";
+	public static final String 棕色 = 颜色标记.棕 + " ";
+	public static final String 青色 = 颜色标记.青 + " ";
+	public static final String 靛色 = 颜色标记.靛 + " ";
 
 	public static final String NEW_LINE	    = "\n";
 	

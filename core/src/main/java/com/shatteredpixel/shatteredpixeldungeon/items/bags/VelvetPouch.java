@@ -34,7 +34,7 @@ public class VelvetPouch extends Bag {
 	
 	@Override
 	public int value() {
-		return 35;
+		return 30;
 	}
 
 }

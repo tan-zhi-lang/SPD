@@ -638,8 +638,8 @@ abstract public class Weapon extends KindOfWeapon {
 				info += "\n\n" + Messages.get(Weapon.class, "简单", kw2(范围),
 											  kw2(min()),
 											  kw2(max()),
-											  (最小防御()==0&&最大防御()==0?"":"\n防御获得++ "+
-																				kw2(最小防御())+"~"+kw2(最大防御())+"++"),
+											  (最小防御()==0&&最大防御()==0?"":"\n防御获得＋＋ "+
+																				kw2(最小防御())+"~"+kw2(最大防御())+"＋＋"),
 											  kw2(最小扔出伤害()),
 											  kw2(最大扔出伤害()));
 			else
@@ -649,8 +649,8 @@ abstract public class Weapon extends KindOfWeapon {
 										  kw2(min()),
 											  kw2(max()),
 
-										  (最小防御()==0&&最大防御()==0?"":"\n防御获得++"+
-															 kw2(最小防御())+"~"+kw2(最大防御())+"++"),
+										  (最小防御()==0&&最大防御()==0?"":"\n防御获得＋＋"+
+															 kw2(最小防御())+"~"+kw2(最大防御())+"＋＋"),
 
 										  kw2(最小扔出伤害()),
 											  kw2(最大扔出伤害()),
@@ -678,8 +678,8 @@ abstract public class Weapon extends KindOfWeapon {
 			info += "\n\n" + Messages.get(Weapon.class, "简单", kw2(范围),
 										  kw2(min(0)),
 											  kw2(max(0)),
-										  (最小防御()==0&&最大防御(0)==0?"":"\n防御获得++ "+
-															 kw2(最小防御(0))+"~"+kw2(最大防御(0))+"++"),
+										  (最小防御()==0&&最大防御(0)==0?"":"\n防御获得＋＋ "+
+															 kw2(最小防御(0))+"~"+kw2(最大防御(0))+"＋＋"),
 										  kw2(最小扔出伤害(0)),
 													  kw2(最大扔出伤害(0)));
 			else
@@ -688,8 +688,8 @@ abstract public class Weapon extends KindOfWeapon {
 										  kw2(范围),
 										  kw2(min(0)),
 											  kw2(max(0)),
-										  (最小防御()==0&&最大防御(0)==0?"":"\n防御获得++ "+
-															 kw2(最小防御(0))+"~"+kw2(最大防御(0))+"++"),
+										  (最小防御()==0&&最大防御(0)==0?"":"\n防御获得＋＋ "+
+															 kw2(最小防御(0))+"~"+kw2(最大防御(0))+"＋＋"),
 										  kw2(最小扔出伤害(0)),
 													  kw2(最大扔出伤害(0)));
 			if(Dungeon.hero()){
@@ -807,7 +807,7 @@ abstract public class Weapon extends KindOfWeapon {
 		segs.add(!穿透回旋镖()?"":"\n在扔出和飞回来都会造成伤害");
 
 		segs.add(Bleeding()==0?"":"\n攻击施加**"+Math.round(Bleeding()*100)+"%流血伤害**");
-		segs.add(中毒()==0?"":"\n攻击施加++"+Math.round(中毒()*100)+"%中毒伤害++");
+		segs.add(中毒()==0?"":"\n攻击施加＋＋"+Math.round(中毒()*100)+"%中毒伤害＋＋");
 		segs.add(魔法()==0?"":"\n攻击+@@"+Math.round(魔法()*100)+"%魔法伤害@@");
 		segs.add(吸血()==0?"":"\n获得**"+Math.round(吸血()*100)+"%吸血**");
 		segs.add(伏击()==0?"":"\n伏击+##"+Math.round(伏击()*100)+"%伤害##");

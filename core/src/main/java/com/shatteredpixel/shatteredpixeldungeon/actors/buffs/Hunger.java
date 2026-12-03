@@ -143,9 +143,7 @@ public class Hunger extends Buff implements Hero.Doom {
 	public float 饥饿伤害(){
 		if(Dungeon.hero.种族天赋.equals("不死族"))return 0;
 		if(Dungeon.简易轻松(简易轻松.健康饥饿))return 0;
-		float x=0.5f*
-				((float)Math.sqrt(target.HT(0.0005f))+
-				 (float)Math.sqrt(target.已损失生命(0.0005f)));
+		float x=0.1f;
 		return x;
 	}
 	public static float 饥饿速度(){
@@ -242,7 +240,6 @@ public class Hunger extends Buff implements Hero.Doom {
 
 		if(Dungeon.hero.subClass(HeroSubClass.先天饭桶)) energy/=2f;
 
-		if(Dungeon.hero.heroClass(HeroClass.狼卜))energy/=2f;
 		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
 			energy /= 2f;
 		}

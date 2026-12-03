@@ -483,7 +483,7 @@ public class Dungeon {
 	}
 
 	public static int 背包格子() {
-		int x=10;
+		int x=0;
 		if(hero())
 		x+=仓鼠之戒.格子(hero);
 
@@ -816,7 +816,7 @@ public class Dungeon {
 	}
 	public static String 怪物强度名称(int 难度){
 		return switch(难度){
-			case 1->" ++ 简单 ++ ";
+			case 1->" ＋＋ 简单 ＋＋ ";
 			case 2->"普通";
 			case 3->"_困难_";
 			case 4->"^^史诗^^";
@@ -827,9 +827,9 @@ public class Dungeon {
 			case 9->"**神话III**";
 			case 10->"##神话IV##";
 			case 11->"##神话V##";
-			case 12->"--神话VI--";
-			case 13->"--神话VII--";
-			case 14->"--神话VIII--";
+			case 12->"－－神话VI－－";
+			case 13->"－－神话VII－－";
+			case 14->"－－神话VIII－－";
 			case 15->",,神话IX,,";
 			case 16->",,神话X,,";
 			default -> "";

@@ -167,7 +167,7 @@ public class 游戏日志{
 			sb.append("力量/敏捷 ").append(kw2(hero.strength())).append("/").append(kw2(hero.敏捷())).append("\n");
 			sb.append("==攻击伤害/攻击== ").append(kw2(hero.attackProc(null, hero.英雄伤害()) / hero.英雄伤害())).append("倍/")
 					.append(kw2(hero.min())).append("~").append(kw2(hero.max())).append("\n");
-			sb.append("++物理抗性/防御++ ").append(Math.round(1 - hero.防御时(null, 100f) / 100f)).append("%/")
+			sb.append("＋＋物理抗性/防御＋＋ ").append(Math.round(1 - hero.防御时(null, 100f) / 100f)).append("%/")
 					.append(kw2(hero.最小防御())).append("~").append(kw2(hero.drRoll())).append("\n");
 			sb.append("@@元素抗性/魔抗@@ ").append(Math.round(100 * (1 - RingOfElements.抗性(hero)))).append("%/")
 					.append(kw2(hero.最小魔抗())).append("~").append(kw2(hero.最大魔抗())).append("\n");
@@ -180,7 +180,7 @@ public class 游戏日志{
 			sb.append("==穿甲/护甲穿透== ").append(kw2(hero.穿甲())).append("/").append(kw2(hero.护甲穿透() * 100)).append("%\n");
 			sb.append("##法穿/法术穿透## ").append(kw2(hero.法穿())).append("/").append(kw2(hero.法术穿透() * 100)).append("%\n");
 			sb.append("**吸血/全能吸血** ").append(kw2(hero.吸血() * 100)).append("%/").append(kw2(hero.全能吸血() * 100)).append("%\n");
-			sb.append("++治疗护盾/综合属性++ ").append(kw2(hero.治疗护盾())).append("/").append(kw2(hero.综合属性())).append("倍\n");
+			sb.append("＋＋治疗护盾/综合属性＋＋ ").append(kw2(hero.治疗护盾())).append("/").append(kw2(hero.综合属性())).append("倍\n");
 			sb.append("攻击/击杀效果 ").append(kw2(hero.攻击效果())).append("/").append(kw2(new Rat().击杀效果(null))).append("倍\n");
 			sb.append("副武器/防具效果 ").append(kw2(hero.副武器效果())).append("/").append(kw2(hero.副防具效果())).append("倍\n");
 			sb.append("@@附魔/刻印效果@@ ").append(kw2(RingOfArcana.enchantPowerMultiplier(hero))).append("倍\n");
@@ -195,8 +195,8 @@ public class 游戏日志{
 			sb.append("_法杖充能倍_ ").append(kw2(RingOfEnergy.wandChargeMultiplier(hero))).append("倍\n");
 			sb.append("_神器充能倍_ ").append(kw2(RingOfEnergy.artifactChargeMultiplier(hero))).append("倍\n");
 			sb.append("_武器充能倍_ ").append(kw2(RingOfEnergy.weaponChargeMultiplier(hero))).append("倍\n");
-			sb.append("--鉴定速度-- ").append(kw2(Talent.鉴定速度(hero, null) * 100)).append("%\n");
-			sb.append("--吃饭效果-- ").append(kw2(Hunger.吃饭效果())).append("倍\n");
+			sb.append("－－鉴定速度－－ ").append(kw2(Talent.鉴定速度(hero, null) * 100)).append("%\n");
+			sb.append("－－吃饭效果－－ ").append(kw2(Hunger.吃饭效果())).append("倍\n");
 			sb.append("!!刷怪速度/数量!! ").append(kw2(1 / Level.刷怪速度())).append("/").append(kw2(Level.刷怪数量())).append("倍\n");
 			sb.append("变异概率 ").append(kw2(MobSpawner.变异概率() * 100)).append("%\n");
 			sb.append("_商店打折_ ").append(kw2(6000f / Shopkeeper.售价(100))).append("\n");

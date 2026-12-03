@@ -71,6 +71,9 @@ public class StatusPane extends Component {
 	//闪烁
 	private int lastTier = 0;
 
+	private static final int 状态图标尺寸 = 10;
+	private static final int 状态图标间距 = 0;
+
 	//potentially extends the hero portrait space to avoid some cutouts
 	public static float heroPaneExtraWidth = 0;
 	private NinePatch heroPaneCutout;
@@ -298,6 +301,8 @@ public class StatusPane extends Component {
 		add( level );
 
 		buffs = new BuffIndicator( Dungeon.hero);
+		buffs.图标尺寸 = 状态图标尺寸;
+		buffs.图标间距 = 状态图标间距;
 		add( buffs );
 
 		busy = new BusyIndicator();
@@ -431,7 +436,7 @@ public class StatusPane extends Component {
 		day.measure();
 		PixelScene.align(day);
 		
-		buffs.setRect( x + 31+3+1, y + 7+9+ 绿条.height()+1, 50, 8 );
+		buffs.setRect( x + 31+3+1, y + 7+9+ 绿条.height(), 50, 状态图标尺寸 );
 		
 		busy.x = x + 1;
 		busy.y = y + 37;

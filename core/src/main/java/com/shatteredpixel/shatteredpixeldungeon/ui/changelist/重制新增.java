@@ -190,10 +190,6 @@ public class 重制新增{
 		新表情(changeInfos);
 		新杂项(changeInfos);
 	}
-	/**
-	轻便刻印+闪避-防御
-	 头骨棒5，击杀敌人+1最大攻击
-	*/
 
 	private static void 新机制(ArrayList<ChangeInfo> changeInfos) {
 
@@ -220,7 +216,7 @@ public class 重制新增{
 											));
 		changes.addButton( new ChangeButton(new Image(avatar(HeroClass.WARRIOR,tier(HeroClass.WARRIOR))),"杂项机制",
 
-											"新增吸血作用于攻击的伤害百分比恢复生命值，全能吸血作用于大部分的伤害百分比恢复生命值。\n"+//(不过对非Boss仅60%效果)
+											"新增吸血作用于攻击的伤害百分比恢复生命值，全能吸血作用于大部分的伤害百分比恢复生命值。\n"+
 											"新增穿甲(固定值无视防御)，护甲穿透(百分比无视防御)，先x/后+-。",
 
 											"蛇皮走位，正常行动会叠加2层，攻击叠加6层，最多100层。满层时的攻击恢复移速的生命，并清空。\n"+
@@ -231,7 +227,6 @@ public class 重制新增{
 											"并且拥有6%伤害减免，包含爆炸、骷髅死亡爆炸和跳楼受伤(不含流血)。非战斗状态的每30回合修理1护甲。\n" +
 											"击杀敌人施加连杀状态10回合，敌人被发现会施加被发现回合。\n" +
 											"现在英雄会自言自语，说自己的台词"
-											//											"点击目的地会提示框，有敌人和陷阱则是红色，普遍绿色。\n"+
 
 											));
 
@@ -488,7 +483,6 @@ public class 重制新增{
 		ChangeInfo changes = new ChangeInfo("新物品", true, null);
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
-//		changes.addButton(new ChangeButton(new 黑苹(),"。"));
 		changes.addButton(new ChangeButton(new 大便(),"泰拉马桶交互获得。"));
 		changes.addButton(new ChangeButton(new 金苹果(),"替换恶魔血巢的治疗药剂掉落。"));
 		changes.addButton(new ChangeButton(new 金萝卜(),"简单模式转换。"));
@@ -522,7 +516,6 @@ public class 重制新增{
 		changes.addButton(new ChangeButton(new 器灵(),"5阶武器+10能量=器灵"));
 
 		changes.addButton(new ChangeButton(new 护甲修理工具包(),
-				//									   "护盾机制，改成免疫一次伤害，并且可以叠加，也不会随时间流逝。\n\n" +
 										   "巨魔铁匠可以花费人情修复你的护甲。\n" +
 										   "巨魔铁匠可以花费人情升级装备的阶，不超过5。\n" +
 										   "商店会出售1+区域层数量。\n" +

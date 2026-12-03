@@ -6,6 +6,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.windows.Wndinfo;
+import com.shatteredpixel.shatteredpixeldungeon.颜色标记;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.RenderedText;
 
@@ -28,8 +29,8 @@ public class RenderedTextBlock2 extends Button{
 		TERM_EXPLAIN.put("攻击", "==攻击== :正常来说是最小~最大攻击，物理攻击，如果有攻击效果则是空手、武器或武器投掷造成伤害触发\n");
 		TERM_EXPLAIN.put("攻击伤害", "==攻击伤害== :物理攻击额外造成百分比伤害，这个计算还包括一些固定伤害的约值\n");
 		TERM_EXPLAIN.put("狙击", "_狙击_ :敌人受到伤害时距离你大于7\n");
-		TERM_EXPLAIN.put("防御", "++防御++ :正常来说是最小~最大防御，物理防御，在受到物理攻击经过防御减免伤时优先扣护盾>护甲>生命，如果有防御效果则是受到来自敌人的攻击触发\n");
-		TERM_EXPLAIN.put("物理抗性", "++物理抗性++ :在受到物理攻击伤害经过百分比减免，先物理抗性后防御，这个计算还包括一些固定伤害的约值\n");
+		TERM_EXPLAIN.put("防御", "＋＋防御＋＋ :正常来说是最小~最大防御，物理防御，在受到物理攻击经过防御减免伤时优先扣护盾>护甲>生命，如果有防御效果则是受到来自敌人的攻击触发\n");
+		TERM_EXPLAIN.put("物理抗性", "＋＋物理抗性＋＋ :在受到物理攻击伤害经过百分比减免，先物理抗性后防御，这个计算还包括一些固定伤害的约值\n");
 		TERM_EXPLAIN.put("元素抗性", "@@元素抗性@@ : 在受到魔法伤害经过百分比减免，并且大部分负面Buff施加也会百分比减免，先元素抗性后魔抗\n");
 		TERM_EXPLAIN.put("魔抗", "@@魔抗@@ :正常来说是最小~最大防御，魔法防御，在受到魔法伤害经过防御减免\n");
 
@@ -46,8 +47,8 @@ public class RenderedTextBlock2 extends Button{
 		TERM_EXPLAIN.put("副防具", "副防具:防御效果仅副防具倍，主防具和副防具都穿，受到的物理攻击伤害x1.15(内伤)，闪避和移速-15%\n");
 		TERM_EXPLAIN.put("副手套", "副手套:同副武器，但是装备武器时，手套不提供攻击，只提供命中、攻速和攻击效果\n");
 
-		TERM_EXPLAIN.put("综合属性", "++综合属性++ :影响生命和护甲、命中和闪避、攻速和移速\n");
-		TERM_EXPLAIN.put("治疗护盾", "++治疗护盾++ :影响恢复生命、恢复护甲、获得护盾的加成\n");
+		TERM_EXPLAIN.put("综合属性", "＋＋综合属性＋＋ :影响生命和护甲、命中和闪避、攻速和移速\n");
+		TERM_EXPLAIN.put("治疗护盾", "＋＋治疗护盾＋＋ :影响恢复生命、恢复护甲、获得护盾的加成\n");
 		TERM_EXPLAIN.put("全能吸血", "**全能吸血** :敌人受到的大部分伤害为你恢复伤害x全能吸血的生命\n");
 		TERM_EXPLAIN.put("吸血", "**吸血** :造成的物理攻击伤害为你恢复伤害x吸血的生命\n");
 
@@ -59,8 +60,8 @@ public class RenderedTextBlock2 extends Button{
 
 		TERM_EXPLAIN.put("生命", "**生命** :能受到所有伤害的属性，生命为0即死亡\n");
 		TERM_EXPLAIN.put("护甲", "@@护甲@@ :只能受到物理攻击伤害的属性，自带6%伤害减免\n");
-		TERM_EXPLAIN.put("饥饿", "++饥饿++ :大于0生命值自然再生，为0则每回合扣血\n");
-		TERM_EXPLAIN.put("饱腹", "++饱腹++ :吃下超过450饥饿的食物会将其转为饱腹Buff，并且会恢复更多生命\n");
+		TERM_EXPLAIN.put("饥饿", "＋＋饥饿＋＋ :大于0生命值自然再生，为0则每回合扣血\n");
+		TERM_EXPLAIN.put("饱腹", "＋＋饱腹＋＋ :吃下超过450饥饿的食物会将其转为饱腹Buff，并且会恢复更多生命\n");
 		TERM_EXPLAIN.put("吃饭", "吃饭 :每150触发一次，300触发2次，以此类推\n");
 
 		TERM_EXPLAIN.put("攻速", "_攻速_ :每回合能攻击的次数，小数则计算回合差，满1下次行动不消耗回合，并且大部分行动都需要用攻速来判定\n");
@@ -178,49 +179,19 @@ public class RenderedTextBlock2 extends Button{
 		boolean highlighting = false;
 		int currentDynamicColor = -1; // 当前动态颜色，-1表示未激活
 
-		for (String str : expandColorMarkers(tokens)) {
+		for (String str : 颜色标记.拆分(tokens)) {
 
-			// 原有高亮标记 _ 和 ** (切换高亮)
-			if ((str.equals("_")) && highlightingEnabled){
+			if (str.equals(颜色标记.高亮) && highlightingEnabled){
 				highlighting = !highlighting;
 				continue; // 跳过标记本身
-				}
+			}
 
-			// ---- 新增颜色标记 ----
-				if (str.equals("**")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF4444  : -1; // 红色
-					continue;
-				}  if (str.equals("@@")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x3399FF : -1; // 蓝色
-					continue;
-				}  if (str.equals("++")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x00FF00 : -1; // 绿色
-					continue;
-				}  if (str.equals("^^")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF4488 : -1; // 粉色
-					continue;
-				}  if (str.equals("##")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x8800FF : -1; // 紫色
-					continue;
-				}  if (str.equals("--")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x999999 : -1; // 灰色
-					continue;
-				}  if (str.equals(",,")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x000000 : -1; // 黑色
-					continue;
-				}  if (str.equals("==")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF8800 : -1; // 橙色
-					continue;
-				}if (str.equals(";;")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x8F4E35 : -1; // 棕色
-					continue;
-				}if (str.equals("!!")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0xb2f2ff : -1; // 青色
-					continue;
-				}if (str.equals("??")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x2c0d49 : -1; // 靛色
-					continue;
-				}
+			颜色标记 命中标记 = 颜色标记.解析(str);
+			if (命中标记 != null){
+				currentDynamicColor = (currentDynamicColor == 颜色标记.无色)
+						? 命中标记.颜色() : 颜色标记.无色;
+				continue;
+			}
 
 			// 普通文本或换行、空格处理
 		if (str.equals("\n")) {
@@ -249,34 +220,6 @@ public class RenderedTextBlock2 extends Button{
 		}
 	}
 		layout();
-	}
-
-	//把粘连在文本中的颜色标记拆分成独立token，使标记无需用空格分隔也能被识别
-	private static final Pattern MARKER_SPLITTER = Pattern.compile(
-			"(?<=_)|(?=_)|(?<=\\*\\*)|(?=\\*\\*)" +
-					"|(?<===)|(?===)" +
-					"|(?<=\\+\\+)|(?=\\+\\+)" +
-					"|(?<=@@)|(?=@@)" +
-					"|(?<=\\^\\^)|(?=\\^\\^)" +
-					"|(?<=##)|(?=##)" +
-					"|(?<=--)|(?=--)" +
-					"|(?<=,,)|(?=,,)" +
-					"|(?<=;;)|(?=;;)" +
-					"|(?<=!!)|(?=!!)" +
-					"|(?<=\\?\\?)|(?=\\?\\?)");
-
-	private ArrayList<String> expandColorMarkers( String[] tokens ){
-		ArrayList<String> result = new ArrayList<>();
-		for (String token : tokens) {
-			if (token == null || token.length() <= 1) {
-				result.add(token);
-				continue;
-			}
-			for (String part : MARKER_SPLITTER.split(token)){
-				if (!part.isEmpty()) result.add(part);
-			}
-		}
-		return result;
 	}
 
 	public synchronized void zoom(float zoom){

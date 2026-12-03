@@ -113,7 +113,6 @@ public class Food extends Item {
 
 	public float eatingTime(){
 		float x=TIME_TO_EAT;
-		if(Dungeon.hero.heroClass(HeroClass.狼卜))x*=2;
 		if(Dungeon.符文("细嚼慢咽"))x*=1.5f;
 		return x;
 

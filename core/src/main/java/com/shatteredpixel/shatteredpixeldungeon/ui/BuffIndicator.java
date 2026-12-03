@@ -166,6 +166,10 @@ public class BuffIndicator extends Component {
 
 	private boolean large = false;
 
+	//display size of a small icon and the gap between icons, defaults to 7px + 1px gap
+	public int 图标尺寸 = SIZE_SMALL;
+	public int 图标间距 = 1;
+
 	//in some cases we want to limit some rows but not all by just reducing width
 	public float[] rowWidthLimits = new float[9]; //0 = no limit
 	//sometimes we also need to slightly lower a row, to avoid having to cut off width
@@ -211,7 +215,7 @@ public class BuffIndicator extends Component {
 			}
 		}
 
-		int size = large ? SIZE_LARGE : SIZE_SMALL;
+		int 尺寸 = large ? SIZE_LARGE : 图标尺寸;
 
 		//remove any icons no longer present
 		for (Buff buff : buffButtons.keySet().toArray(new Buff[0])){
@@ -242,7 +246,7 @@ public class BuffIndicator extends Component {
 		//add new icons
 		for (Buff buff : newBuffs) {
 			if (!buffButtons.containsKey(buff)) {
-				BuffButton icon = new BuffButton(buff, large);
+				BuffButton icon = new BuffButton(buff, large, 尺寸);
 				add(icon);
 				buffButtons.put( buff, icon );
 			}
@@ -265,17 +269,17 @@ public class BuffIndicator extends Component {
 			icon.topOffset = (row > 1 && !large) ? -1 : 0;
 			icon.updateIcon();
 			//button areas are slightly oversized, especially on small buttons
-			icon.setRect(x + pos * (size + 1), y + rowTop-icon.topOffset, size + 1, size + (large ? 0 : 5));
+			icon.setRect(x + pos * (尺寸 + 图标间距), y + rowTop-icon.topOffset, 尺寸 + 图标间距, 尺寸 + (large ? 0 : 5));
 			PixelScene.align(icon);
 			pos++;
 
 			lastIconRight = icon.right()-1;
 
 			//if we're out of overall width but have more height, or this row has hits its limit
-			if ((rowTop+2*size+2 <= height && (pos * (size + 1) + size > width))
-					|| (rowWidthLimits[row] != 0 && pos * (size + 1) + size > rowWidthLimits[row])){
+			if ((rowTop+2*尺寸+2 <= height && (pos * (尺寸 + 图标间距) + 尺寸 > width))
+					|| (rowWidthLimits[row] != 0 && pos * (尺寸 + 图标间距) + 尺寸 > rowWidthLimits[row])){
 				row++;
-				rowTop += size+1 + rowHeightAdjusts[row];
+				rowTop += 尺寸+1 + rowHeightAdjusts[row];
 				pos = 0;
 			}
 			total++;
@@ -304,7 +308,7 @@ public class BuffIndicator extends Component {
 
 			float leftAdjust = excessWidth/(buttons.size()-1);
 			//can't squish by more than 50%
-			if (leftAdjust >= size*0.48f) leftAdjust = size*0.5f;
+			if (leftAdjust >= 尺寸*0.48f) leftAdjust = 尺寸*0.5f;
 			float cumulativeAdjust = leftAdjust * (buttons.size()-1);
 
 			Collections.reverse(buttons);
@@ -339,10 +343,11 @@ public class BuffIndicator extends Component {
 		public BitmapText text; //only for large
 		private CircleArc counter;
 
-		public BuffButton( Buff buff, boolean large ){
+		public BuffButton( Buff buff, boolean large, int 显示尺寸 ){
 			super( new BuffIcon(buff, large));
 			this.buff = buff;
 			this.large = !large;//之前没有!
+			icon.scale.set((float)显示尺寸 / icon.width, (float)显示尺寸 / icon.height);
 
 			bringToFront(grey);
 			bringToFront(text);

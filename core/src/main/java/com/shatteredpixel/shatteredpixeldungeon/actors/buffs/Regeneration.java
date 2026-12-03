@@ -89,7 +89,7 @@ public class Regeneration extends Buff {
 	public static float 再生生命(){
 		Hero hero=Dungeon.hero;
 
-			float 再生数值=(float)Math.sqrt(hero.HT(0.00045f));
+			float 再生数值=0.1f;
 
 			再生数值+=hero.再生成长;
 

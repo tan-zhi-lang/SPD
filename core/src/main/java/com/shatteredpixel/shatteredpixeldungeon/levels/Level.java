@@ -255,12 +255,7 @@ public abstract class Level implements Bundlable {
 		//TODO maybe just make this part of RegularLevel?
 		if (!Dungeon.bossLevel() && Dungeon.branch == 0) {
 			addItemToSpawn(Generator.random(Generator.Category.FOOD));
-			if (Dungeon.区域层数(3)) {
-				addItemToSpawn(new SmallRation());
-			}
-			if (Dungeon.区域层数(3)) {
-				addItemToSpawn(new PotionOfHealing());
-			}
+
 			if(Dungeon.区域()==3&&Dungeon.区域层数(3)&&!Dungeon.hero.进阶){
 				addItemToSpawn(new 进阶宝典());
 			}

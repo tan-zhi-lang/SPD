@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.永生秘药;
@@ -74,9 +73,6 @@ public class Ankh extends Item {
 		永生秘药 永生秘药 = hero.belongings.getItem(永生秘药.class);
 		if (((Waterskin != null && Waterskin.isFull())||(永生秘药 != null)) && !blessed)
 			actions.add( AC_BLESS );
-		if(!blessed&&Dungeon.hero.heroClass(HeroClass.狼卜))
-			actions.add( AC_吃掉 );
-
 		return actions;
 	}
 
@@ -85,10 +81,6 @@ public class Ankh extends Item {
 
 		super.execute( hero, action );
 
-		if (action.equals( AC_吃掉 )) {
-			detach();
-			new 永生秘药().apply(hero);
-		}
 		if (action.equals( AC_BLESS )) {
 
 			Waterskin Waterskin = hero.belongings.getItem(Waterskin.class);

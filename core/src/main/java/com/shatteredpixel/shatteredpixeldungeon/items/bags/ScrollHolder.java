@@ -73,7 +73,7 @@ public class ScrollHolder extends Bag {
 	
 	@Override
 	public int value() {
-		return 35;
+		return 40;
 	}
 
 }

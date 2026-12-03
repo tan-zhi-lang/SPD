@@ -212,8 +212,4 @@ public class Waterskin extends Item {
 		return Messages.format( TXT_STATUS, volume, MAX_VOLUME );
 	}
 
-	@Override
-	public int value() {
-		return 35;
-	}
 }

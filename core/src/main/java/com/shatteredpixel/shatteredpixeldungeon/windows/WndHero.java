@@ -296,7 +296,7 @@ public class WndHero extends WndTabbed {
 					pos+=GAP;
 				}
 					statSlot("==攻击伤害/攻击==",kw2(hero.attackProc(null,hero.英雄伤害())/hero.英雄伤害())+"倍/"+kw2(hero.min())+"~"+kw2(hero.max()));
-					statSlot("++物理抗性/防御++",Math.round((1-hero.防御时(null,100f)/100f))+"%/"+kw2(hero.最小防御())+"~"+kw2(hero.drRoll()));
+					statSlot("＋＋物理抗性/防御＋＋",Math.round((1-hero.防御时(null,100f)/100f))+"%/"+kw2(hero.最小防御())+"~"+kw2(hero.drRoll()));
 
 					if(Math.round(100*(1-(RingOfElements.抗性(hero))))!=0||hero.最小魔抗()!=0||hero.最大魔抗()!=0)
 					statSlot("@@元素抗性/魔抗@@",Math.round(100*(1-(RingOfElements.抗性(hero))))+"%/"+kw2(hero.最小魔抗())+"~"+kw2(hero.最大魔抗()));
@@ -323,7 +323,7 @@ public class WndHero extends WndTabbed {
 				statSlot("**吸血/全能吸血**",kw2(hero.吸血()*100)+"%"+"/"+kw2(hero.全能吸血()*100)+"%");
 
 				if(hero.治疗护盾()!=1||hero.综合属性()!=1)
-				statSlot("++治疗护盾/综合属性++",kw2(hero.治疗护盾())+"/"+kw2(hero.综合属性())+"倍");
+				statSlot("＋＋治疗护盾/综合属性＋＋",kw2(hero.治疗护盾())+"/"+kw2(hero.综合属性())+"倍");
 
 
 				if(hero.攻击效果()!=1||new Rat().击杀效果(null)!=1)
@@ -453,11 +453,11 @@ public class WndHero extends WndTabbed {
 							 kw2(RingOfEnergy.weaponChargeMultiplier(hero))+"倍"
 							);
 				if(Talent.鉴定速度(hero,null)!=1)
-					statSlot("--鉴定速度--",kw2(Talent.鉴定速度(hero,null)*100)+"%");
+					statSlot("－－鉴定速度－－",kw2(Talent.鉴定速度(hero,null)*100)+"%");
 
 
 				if(Hunger.吃饭效果()!=1)
-					statSlot("--吃饭效果--",kw2(Hunger.吃饭效果())+"倍");
+					statSlot("－－吃饭效果－－",kw2(Hunger.吃饭效果())+"倍");
 
 
 				if(1/Level.刷怪速度()!=1||Level.刷怪数量()!=1)

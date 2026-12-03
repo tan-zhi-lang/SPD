@@ -52,12 +52,8 @@ protected Item 备弹;//备用弹药，枪内弹药表不动
 	public int attackSkill(Char target) {
 		if (匕首 == null) return Dungeon.区域(8);
 		int x=1;
-		if (target!=null&&Dungeon.level.distance(pos,target.pos)>1) {
-			//抵近射击非近距离
-			int 合适距离=Dungeon.level.distance(pos,target.pos)-1;
-			if(合适距离>0){
-					x-=Math.min(0.6f,(合适距离-1)*0.1f);
-			}
+		if (target!=null&&Dungeon.level.adjacent(this,target)) {
+			x/=2f;
 		}
 		return Math.round(Dungeon.区域(8)*x * 匕首.accuracyFactor( this, target )*0.8f);
 	}

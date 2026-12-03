@@ -1964,7 +1964,7 @@ public abstract class Mob extends Char{
 				属性+="##恶魔## ";
 			}
 			if(亡灵()){
-				属性+="--亡灵-- ";
+				属性+="－－亡灵－－ ";
 			}
 
 			if(庞大()){
@@ -1977,7 +1977,7 @@ public abstract class Mob extends Char{
 				属性+="!!海妖!! ";
 			}
 			if(树妖()){
-				属性+="++植物++ ";
+				属性+="＋＋植物＋＋ ";
 			}
 			if(穴居()){
 				属性+="穴居 ";
@@ -1989,7 +1989,7 @@ public abstract class Mob extends Char{
 				属性+="动物 ";
 			}
 			if(酸性()){
-				属性+="++酸性++ ";
+				属性+="＋＋酸性＋＋ ";
 			}
 			if(冰霜()){
 				属性+="@@寒冰@@ ";
@@ -2020,7 +2020,7 @@ public abstract class Mob extends Char{
 			desc+="_暴击率/暴击伤害_:"+kw2(暴击率()*100)+"/"+kw2(暴击伤害()*100)+"%";
 
 				desc+="\n\n";
-				desc+="==攻击=="+"/"+"++防御++"+kw2(min()*Dungeon.难度攻击(this))+"~"+kw2(max()*Dungeon.难度攻击(this));
+				desc+="==攻击=="+"/"+"＋＋防御＋＋"+kw2(min()*Dungeon.难度攻击(this))+"~"+kw2(max()*Dungeon.难度攻击(this));
 				desc+="/"+kw2(最小防御()*Dungeon.难度防御(this))+"~"+kw2(drRoll()*Dungeon.难度防御(this));
 				desc+="\n##元素抗性/魔抗##:"+Math.round(100*(1-(RingOfElements.抗性(this))))+"%/"
 					  +kw2(最小魔抗())+"~"+kw2(最大魔抗());

@@ -1809,7 +1809,7 @@ public class Item implements Bundlable {
 				if(owner instanceof Hero hero&&hero.subClass(HeroSubClass.多面手)){
 
 				}else
-					x-=Math.min(0.6f,(合适距离-owner.攻击范围())*0.1f);
+					x/=2f;
 			}
 		}
 

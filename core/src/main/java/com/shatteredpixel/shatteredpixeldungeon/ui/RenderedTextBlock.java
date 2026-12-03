@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.ArabicUtils;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.颜色标记;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.RenderedText;
 import com.watabou.noosa.ui.Component;
@@ -132,57 +133,17 @@ public class RenderedTextBlock extends Component{
 		boolean highlighting = false;
 		int currentDynamicColor = -1; // 当前动态颜色，-1表示未激活
 
-		for (String str : expandColorMarkers(tokens)) {
+		for (String str : 颜色标记.拆分(tokens)) {
 
-			// 原有高亮标记 _ 和 ** (切换高亮)
-			if ((str.equals("_")) && highlightingEnabled){
+			if (str.equals(颜色标记.高亮) && highlightingEnabled){
 				highlighting = !highlighting;
 				continue; // 跳过标记本身
 			}
 
-			// ---- 新增颜色标记 ----
-			if (str.equals("**")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF4444  : -1; // 红色
-				continue;
-			}
-			if (str.equals("@@")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x3399FF : -1; // 蓝色
-				continue;
-			}
-			if (str.equals("++")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x00FF00 : -1; // 绿色
-				continue;
-			}
-			if (str.equals("^^")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF4488 : -1; // 粉色
-				continue;
-			}
-			if (str.equals("##")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x8800FF : -1; // 紫色
-				continue;
-			}
-			if (str.equals("--")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x999999 : -1; // 灰色
-				continue;
-			}
-			if (str.equals(",,")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x000000 : -1; // 黑色
-				continue;
-			}
-			if (str.equals("==")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF8800 : -1; // 橙色
-				continue;
-			}
-			if (str.equals(";;")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x8F4E35 : -1; // 棕色
-				continue;
-			}
-			if (str.equals("!!")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0xb2f2ff : -1; // 青色
-				continue;
-			}
-			if (str.equals("??")) {
-				currentDynamicColor = (currentDynamicColor == -1) ? 0x2c0d49 : -1; // 靛色
+			颜色标记 命中标记 = 颜色标记.解析(str);
+			if (命中标记 != null){
+				currentDynamicColor = (currentDynamicColor == 颜色标记.无色)
+						? 命中标记.颜色() : 颜色标记.无色;
 				continue;
 			}
 
@@ -213,34 +174,6 @@ public class RenderedTextBlock extends Component{
 			}
 		}
 		layout();
-	}
-
-	//把粘连在文本中的颜色标记拆分成独立token，使标记无需用空格分隔也能被识别
-	private static final Pattern MARKER_SPLITTER = Pattern.compile(
-			"(?<=_)|(?=_)|(?<=\\*\\*)|(?=\\*\\*)" +
-					"|(?<===)|(?===)" +
-					"|(?<=\\+\\+)|(?=\\+\\+)" +
-					"|(?<=@@)|(?=@@)" +
-					"|(?<=\\^\\^)|(?=\\^\\^)" +
-					"|(?<=##)|(?=##)" +
-					"|(?<=--)|(?=--)" +
-					"|(?<=,,)|(?=,,)" +
-					"|(?<=;;)|(?=;;)" +
-					"|(?<=!!)|(?=!!)" +
-					"|(?<=\\?\\?)|(?=\\?\\?)");
-
-	private ArrayList<String> expandColorMarkers( String[] tokens ){
-		ArrayList<String> result = new ArrayList<>();
-		for (String token : tokens) {
-			if (token == null || token.length() <= 1) {
-				result.add(token);
-				continue;
-			}
-			for (String part : MARKER_SPLITTER.split(token)){
-				if (!part.isEmpty()) result.add(part);
-			}
-		}
-		return result;
 	}
 
 	public synchronized void zoom(float zoom){

@@ -299,7 +299,6 @@ public class WndHeroInfo extends WndTabbed {
 					icons = new Image[]{  new ItemSprite(ItemSpriteSheet.BACKPACK),
 							new BuffIcon(BuffIndicator.VULNERABLE, true),
 									  new ItemSprite(ItemSpriteSheet.ANKH),
-							new BuffIcon(BuffIndicator.HEALING, true),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 				case 学士:
@@ -311,14 +310,12 @@ public class WndHeroInfo extends WndTabbed {
 					break;
 				case 灵猫:
 					icons = new Image[]{  new ItemSprite(ItemSpriteSheet.BACKPACK),
-							new ItemSprite(ItemSpriteSheet.ARMOR_HOLDER),
 									  new 白猫动画(),
 									  new RatSprite(),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 					break;
 				case 鼠弟:
 					icons = new Image[]{  new ItemSprite(ItemSpriteSheet.BACKPACK),
-							new ItemSprite(ItemSpriteSheet.ARMOR_HOLDER),
 							new RatSprite(),
 							new ItemSprite(ItemSpriteSheet.锯齿匕首),
 							new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};

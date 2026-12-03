@@ -55,7 +55,7 @@ public class PotionBandolier extends Bag {
 
 	@Override
 	public int value() {
-		return 35;
+		return 40;
 	}
 
 }
