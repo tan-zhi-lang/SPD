@@ -343,7 +343,6 @@ public class WndSettings extends WndTabbed {
 		RedButton btnToolbarSettings;
 		CheckBox chkFlipTags;
 		ColorBlock sep2;
-		CheckBox chkFont;
 		CheckBox chkVibrate;
 
 		@Override
@@ -543,26 +542,7 @@ public class WndSettings extends WndTabbed {
 			sep2 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep2);
 
-			chkFont = new CheckBox(Messages.get(this, "system_font")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					ShatteredPixelDungeon.seamlessResetScene(new Game.SceneChangeCallback() {
-						@Override
-						public void beforeCreate() {
-							SPDSettings.systemFont(checked());
-						}
-
-						@Override
-						public void afterCreate() {
-							//do nothing
-						}
-					});
-				}
-			};
-			chkFont.checked(SPDSettings.systemFont());
-			add(chkFont);
-
+			//只保留中文：字体固定为内置 sy，系统字体开关已移除
 			chkVibrate = new CheckBox(Messages.get(this, "vibration")){
 				@Override
 				protected void onClick() {
@@ -615,16 +595,8 @@ public class WndSettings extends WndTabbed {
 			sep2.size(width, 1);
 			sep2.y = height + GAP;
 
-			if (width > 200) {
-				chkFont.setRect(0, sep2.y + 1 + GAP, width/2-1, BTN_HEIGHT);
-				chkVibrate.setRect(chkFont.right()+2, chkFont.top(), width/2-1, BTN_HEIGHT);
-				height = chkVibrate.bottom();
-
-			} else {
-				chkFont.setRect(0, sep2.y + 1 + GAP, width, BTN_HEIGHT);
-				chkVibrate.setRect(0, chkFont.bottom() + GAP, width, BTN_HEIGHT);
-				height = chkVibrate.bottom();
-			}
+			chkVibrate.setRect(0, sep2.y + 1 + GAP, width, BTN_HEIGHT);
+			height = chkVibrate.bottom();
 		}
 
 	}
