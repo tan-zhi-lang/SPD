@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CircleArc;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -67,6 +68,13 @@ public class StatusPane extends Component {
 	private Image exp;
 	private BitmapText expText;
 
+	//绿条：饥饿度，复用血条贴图改色，框架取自 FSPD 状态栏贴图
+	private NinePatch 饿条框;
+	private Image 饿条;
+	private Image starvingZone;
+	private BitmapText 饿文字;
+	private int 旧饥饿 = -1;
+
 	private int lastLvl = -1;
 
 	private BitmapText level;
@@ -78,6 +86,7 @@ public class StatusPane extends Component {
 	private CircleArc counter;
 
 	private boolean large;
+	private final boolean 显示饥饿;
 
 	//potentially extends the hero portrait space to avoid some cutouts
 	public static float heroPaneExtraWidth = 0;
@@ -92,9 +101,12 @@ public class StatusPane extends Component {
 	public StatusPane( boolean large ){
 		super();
 
-		String asset = Assets.Interfaces.STATUS;
-
 		this.large = large;
+
+		//英雄带饥饿值时才显示绿条，此时换成多一行条形框架的贴图
+		显示饥饿 = true;
+
+		String asset = Assets.Interfaces.STATUS;
 
 		if (large)  bg = new NinePatch( asset, 0, 64, 41, 39, 33, 0, 4, 0 );
 		else        bg = new NinePatch( asset, 0,  0, 82, 38, 32, 0, 5, 0 );
@@ -166,6 +178,38 @@ public class StatusPane extends Component {
 		hpText.alpha(0.6f);
 		add(hpText);
 
+		if (显示饥饿) {
+			if (large) {
+				饿条框 = new NinePatch(asset, 64, 48, 12, 12, 2, 4, 3, 3);
+				add(饿条框);
+
+				饿条 = new Image(asset, 0, 112, 128, 9);
+				饿条.hardlight(0x33CC33);
+				add(饿条);
+
+				starvingZone = new Image(asset, 0, 112, 128, 9);
+				starvingZone.hardlight(0x000000);
+				starvingZone.alpha(0.30f);
+				add(starvingZone);
+			} else {
+				饿条框 = new NinePatch(asset, 0, 52, 53, 8, 1, 1, 1, 1);
+				add(饿条框);
+
+				饿条 = new Image(asset, 0, 44, 50, 4);
+				饿条.hardlight(0x33CC33);
+				add(饿条);
+
+				starvingZone = new Image(asset, 0, 44, 50, 4);
+				starvingZone.hardlight(0x000000);
+				starvingZone.alpha(0.30f);
+				add(starvingZone);
+			}
+
+			饿文字 = new BitmapText(PixelScene.pixelFont);
+			饿文字.alpha(0.6f);
+			add(饿文字);
+		}
+
 		heroInfoOnBar = new Button(){
 			@Override
 			protected void onPointerDown() {
@@ -221,8 +265,13 @@ public class StatusPane extends Component {
 
 		bg.x = x + heroPaneExtraWidth;
 		bg.y = y;
-		if (large)  bg.size( 160, bg.height ); //HP bars must be 128px wide atm
-		else        bg.size(hpBarMaxWidth+32, bg.height ); //default max right is 50px health bar + 32
+		if (large)  bg.size( 160, 39 ); //HP bars must be 128px wide atm
+		else        bg.size(hpBarMaxWidth+32, 38 ); //default max right is 50px health bar + 32
+
+		if (显示饥饿) {
+			if (large)  饿条框.size( 130, 12 );
+			else        饿条框.size( 53, 8 );
+		}
 
 		avatar.x = bg.x - avatar.width / 2f + 15;
 		avatar.y = bg.y - avatar.height / 2f + 16;
@@ -249,6 +298,20 @@ public class StatusPane extends Component {
 			expText.y = exp.y;
 			PixelScene.align(expText);
 
+			if (显示饥饿) {
+				饿条框.x = x + 30;
+				饿条框.y = y + 6;
+				饿条.x = x + 30;
+				饿条.y = y + 8;
+				starvingZone.x = 饿条.x;
+				starvingZone.y = 饿条.y;
+
+				饿文字.x = 饿条.x + (饿条.width - 饿文字.width())/2f;
+				饿文字.y = 饿条.y + (饿条.height - (饿文字.baseLine()+饿文字.scale.y))/2f;
+				饿文字.y -= 0.001f;
+				PixelScene.align(饿文字);
+			}
+
 			heroInfoOnBar.setRect(heroInfo.right(), y + 19, 130, 20);
 
 			//little extra for 14th buff
@@ -258,7 +321,7 @@ public class StatusPane extends Component {
 			busy.y = y + bg.height - 9;
 		} else {
 			exp.x = x+2;
-			exp.y = y+30;
+			exp.y = y + 30;
 
 			if (heroPaneExtraWidth > 0){
 				heroPaneCutout.visible = true;
@@ -299,13 +362,31 @@ public class StatusPane extends Component {
 
 			heroInfoOnBar.setRect(heroInfo.right(), y, 50, 9);
 
+			if (显示饥饿) {
+				饿条框.x = hpleft - 1;
+				饿条框.y = y + 7;
+
+				饿条.x = x + 29;
+				饿条.y = y + 9;
+
+				starvingZone.x = 饿条.x;
+				starvingZone.y = 饿条.y;
+
+				饿文字.scale.set(PixelScene.align(0.5f));
+				饿文字.x = 饿条.x;
+				饿文字.y = 饿条.y + (饿条.height - (饿文字.baseLine()+饿文字.scale.y))/2f;
+				饿文字.y -= 0.001f; //prefer to be slightly higher
+				PixelScene.align(饿文字);
+			}
+
 			if (buffBarRowMaxWidths != null){
 				buffs.rowWidthLimits = buffBarRowMaxWidths;
 			}
 			if (buffBarRowAdjusts != null){
 				buffs.rowHeightAdjusts = buffBarRowAdjusts;
 			}
-			buffs.setRect( x + heroPaneWidth + 1, y + 8, 55, 16 );
+			//饥饿条占住 y+7~y+15，图标下移让开，没有饥饿条时保持原版位置
+			buffs.setRect( x + heroPaneWidth + 1, 显示饥饿 ? y + 15 : y + 8, 55, 16 );
 
 			busy.x = x + 1;
 			busy.y = y + 37;
@@ -369,6 +450,28 @@ public class StatusPane extends Component {
 			oldMax = max;
 		}
 
+		if (显示饥饿) {
+			//绿条：显示饱食度（满格=吃饱），低于 HUNGRY 线的一段压暗表示进入饥饿
+			int 饥饿等级 = (int) Hunger.STARVING;
+			Hunger hunger = Dungeon.hero.buff(Hunger.class);
+			if (hunger != null){
+				饥饿等级 -= hunger.hunger();
+			}
+			float 饥饿占比 = GameMath.gate(0f, 饥饿等级 / Hunger.STARVING, 1f);
+			饿条.scale.x = 饥饿占比;
+			float starvingStart = 1f - Hunger.HUNGRY / Hunger.STARVING;
+			starvingZone.x = 饿条.x;
+			starvingZone.scale.x = Math.max(0f, starvingStart - 饥饿占比);
+
+			if (旧饥饿 != 饥饿等级){
+				饿文字.text(饥饿等级 + "/" + (int) Hunger.STARVING);
+				饿文字.measure();
+				if (large) 饿文字.x = 饿条.x + (饿条.width - 饿文字.width())/2f;
+				else       饿文字.x = 饿条.x + 2;
+				旧饥饿 = 饥饿等级;
+		}
+		}
+
 		if (large) {
 			exp.scale.x = (128 / exp.width) * Dungeon.hero.exp / Dungeon.hero.maxExp();
 
@@ -401,7 +504,7 @@ public class StatusPane extends Component {
 				level.text( Integer.toString( lastLvl ) );
 				level.measure();
 				level.x = x + heroPaneExtraWidth + 25.5f - level.width() / 2f;
-				level.y = y + 31.0f - level.baseLine() / 2f;
+				level.y = y + 31f - level.baseLine() / 2f;
 			}
 			PixelScene.align(level);
 		}
@@ -428,6 +531,12 @@ public class StatusPane extends Component {
 		shieldHP.alpha(value);
 		hp.alpha(value);
 		hpText.alpha(0.6f*value);
+		if (显示饥饿) {
+			饿条框.alpha(value);
+			饿条.alpha(value);
+			starvingZone.alpha(0.30f*value);
+			饿文字.alpha(0.6f*value);
+		}
 		exp.alpha(value);
 		if (expText != null) expText.alpha(0.6f*value);
 		level.alpha(value);
