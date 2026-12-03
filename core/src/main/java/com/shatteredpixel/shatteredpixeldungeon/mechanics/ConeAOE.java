@@ -76,14 +76,14 @@ public class ConeAOE {
 		LinkedHashSet<Integer> outerCells = new LinkedHashSet<>();
 
 		//cast a ray every 0.5 degrees in a clockwise arc, to find cells along the cone's outer arc
-		for (float a = initalAngle+degrees/2f; a >= initalAngle-degrees/2f; a-=0.5f){
+		for (float a = initalAngle+degrees/2f; a >= initalAngle-degrees/2f; a-=0.5f*10){
 			scan.polar(a * PointF.G2R, circleRadius);
 			scan.offset(fromP);
 			scan.x += (fromP.x > scan.x ? +0.5f : -0.5f);
 			scan.y += (fromP.y > scan.y ? +0.5f : -0.5f);
 			scanInt.set(
-					(int)GameMath.gate(0, (int)Math.floor(scan.x), Dungeon.level.width()-1),
-					(int)GameMath.gate(0, (int)Math.floor(scan.y), Dungeon.level.height()-1));
+					(int)GameMath.gate(0,(int)Math.floor(scan.x),Dungeon.level.width()-1),
+					(int)GameMath.gate(0,(int)Math.floor(scan.y),Dungeon.level.height()-1));
 			targetCells.add(Dungeon.level.pointToCell(scanInt));
 			outerCells.add(Dungeon.level.pointToCell(scanInt));
 			//if the cone is large enough, also cast rays to cells just inside of the outer arc
@@ -94,8 +94,8 @@ public class ConeAOE {
 				scan.x += (fromP.x > scan.x ? +0.5f : -0.5f);
 				scan.y += (fromP.y > scan.y ? +0.5f : -0.5f);
 				scanInt.set(
-						(int)GameMath.gate(0, (int)Math.floor(scan.x), Dungeon.level.width()-1),
-						(int)GameMath.gate(0, (int)Math.floor(scan.y), Dungeon.level.height()-1));
+						(int)GameMath.gate(0,(int)Math.floor(scan.x),Dungeon.level.width()-1),
+						(int)GameMath.gate(0,(int)Math.floor(scan.y),Dungeon.level.height()-1));
 				targetCells.add(Dungeon.level.pointToCell(scanInt));
 			}
 		}

@@ -26,10 +26,12 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIcon;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.DeviceCompat;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -39,13 +41,14 @@ public enum Document {
 	ADVENTURERS_GUIDE(ItemSpriteSheet.GUIDE_PAGE, false),
 	ALCHEMY_GUIDE(ItemSpriteSheet.ALCH_PAGE, false),
 
-	INTROS(Icons.STAIRS, true),
+	INTROS(Icons.上楼, true),
 	SEWERS_GUARD(ItemSpriteSheet.SEWER_PAGE, true),
 	PRISON_WARDEN(ItemSpriteSheet.PRISON_PAGE, true),
 	CAVES_EXPLORER(ItemSpriteSheet.CAVES_PAGE, true),
 	CITY_WARLOCK(ItemSpriteSheet.CITY_PAGE, true),
-	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true);
-	
+	HALLS_KING(ItemSpriteSheet.HALLS_PAGE, true),
+	JANE_PAGE(ItemSpriteSheet.JANE_PAGE, true);
+
 	Document( int sprite, boolean lore ){
 		pageIcon = null;
 		pageSprite = sprite;
@@ -182,34 +185,42 @@ public enum Document {
 		} else {
 			//special per-page visuals for guidebook
 			switch (page){
-				case Document.GUIDE_INTRO: default:
+				case GUIDE_INTRO: default:
 					return new ItemSprite(ItemSpriteSheet.MASTERY);
-				case "Examining":
+				case GUIDE_EXAMINING:
 					return Icons.get(Icons.MAGNIFY);
-				case "Surprise_Attacks":
-					return Icons.get(Icons.SNAKE);
-				case "Identifying":
+				case GUIDE_SURPRISE_ATKS:
+					return Icons.get(Icons.命中);
+				case GUIDE_IDING:
 					return new ItemSprite( new ScrollOfIdentify() );
-				case "Food":
+				case GUIDE_FOOD:
 					return new ItemSprite( ItemSpriteSheet.PASTY );
-				case "Alchemy":
+				case GUIDE_ALCHEMY:
 					return new ItemSprite( ItemSpriteSheet.TRINKET_CATA );
-				case "Dieing":
+				case GUIDE_DIEING:
 					return new ItemSprite( ItemSpriteSheet.TOMB );
-				case Document.GUIDE_SEARCHING:
+				case GUIDE_SEARCHING:
 					return Icons.get(Icons.MAGNIFY);
-				case "Strength":
-					return new ItemSprite( ItemSpriteSheet.GREATAXE );
-				case "Upgrades":
+				case strength:
+					return new ItemSprite( ItemSpriteSheet.巨斧);
+				case 装备:
 					return new ItemSprite( ItemSpriteSheet.RING_EMERALD );
-				case "Looting":
+				case 搜索:
 					return new ItemSprite( ItemSpriteSheet.CRYSTAL_KEY );
-				case "Levelling":
+				case 升级:
 					return Icons.get(Icons.TALENT);
-				case "Positioning":
-					return new ItemSprite( ItemSpriteSheet.SPIRIT_BOW );
-				case "Magic":
-					return new ItemSprite( ItemSpriteSheet.WAND_FIREBOLT );
+				case 地势:
+					return new ItemSprite( ItemSpriteSheet.短弓);
+				case 法伤:
+					return new ItemSprite( ItemSpriteSheet.WandOfFireblast);
+				case 护甲:
+					return new ItemSprite( ItemSpriteSheet.护甲修理工具包);
+				case 走位:
+					return new BuffIcon(BuffIndicator.HASTE,true);
+//				case 连招:
+//					return new ItemSprite( 物品表.日炎链刃);
+				case GUIDE_CALENDAR:
+					return Icons.get(Icons.CALENDAR);
 			}
 		}
 	}
@@ -252,12 +263,22 @@ public enum Document {
 	public static final String GUIDE_DIEING         = "Dieing";
 
 	public static final String GUIDE_SEARCHING      = "Searching";
+	public static final String strength= "力量";
+	public static final String 装备= "装备";
+	public static final String 搜索= "搜索";
+	public static final String 升级= "升级";
+	public static final String 地势= "地势";
+	public static final String 法伤= "法伤";
+	public static final String 护甲= "护甲";
+	public static final String 走位= "走位";
+//	public static final String 连招= "连招";
+	public static final String GUIDE_CALENDAR= "calendar";
 
 	public static final String KING_ATTRITION       = "attrition";
 
 	//pages and default states
 	static {
-		boolean debug = DeviceCompat.isDebug();
+		boolean debug =算法.isDebug();//DeviceCompat.isDebug()
 		//hero gets these when guidebook is collected
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_INTRO,          debug ? READ : NOT_FOUND);
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_EXAMINING,      debug ? READ : NOT_FOUND);
@@ -268,24 +289,32 @@ public enum Document {
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_DIEING,         debug ? READ : NOT_FOUND);
 		//given in sewers
 		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_SEARCHING,      debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Strength",           debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Upgrades",           debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Looting",            debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Levelling",          debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Positioning",        debug ? READ : NOT_FOUND);
-		ADVENTURERS_GUIDE.pagesStates.put("Magic",              debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(strength,           debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(装备,           debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(搜索,            debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(升级,          debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(地势,        debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(法伤,              debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(护甲,debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(走位,debug ? READ : NOT_FOUND);
+//		ADVENTURERS_GUIDE.pagesStates.put(连招,debug ? READ : NOT_FOUND);
+		ADVENTURERS_GUIDE.pagesStates.put(GUIDE_CALENDAR,debug ? READ : NOT_FOUND);
 		
 		//given in sewers
-		ALCHEMY_GUIDE.pagesStates.put("Potions",                debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Stones",                 debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Energy_Food",            debug ? READ : NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Potions",                debug ? READ : NOT_FOUND);//0
 		ALCHEMY_GUIDE.pagesStates.put("Exotic_Potions",         debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Exotic_Scrolls",         debug ? READ : NOT_FOUND);
-		//given in prison
-		ALCHEMY_GUIDE.pagesStates.put("Bombs",                  debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Weapons",                debug ? READ : NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Stones",                 debug ? READ : NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Exotic_Scrolls",         debug ? READ : NOT_FOUND);//3
+
+		ALCHEMY_GUIDE.pagesStates.put("Energy_Food",            debug ? READ : NOT_FOUND);//4
 		ALCHEMY_GUIDE.pagesStates.put("Brews_Elixirs",          debug ? READ : NOT_FOUND);
-		ALCHEMY_GUIDE.pagesStates.put("Spells",                 debug ? READ : NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Bombs",                  debug ? READ : NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Spells",                 debug ? READ : NOT_FOUND);//7
+
+		ALCHEMY_GUIDE.pagesStates.put("Items",                debug ? READ : NOT_FOUND);//8
+		ALCHEMY_GUIDE.pagesStates.put("Weapon12",                 debug ? READ : NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Weapon34",                 debug ? READ : NOT_FOUND);
+		ALCHEMY_GUIDE.pagesStates.put("Weapon5",                 debug ? READ : NOT_FOUND);//11
 
 		INTROS.pagesStates.put("Dungeon",                       READ);
 		INTROS.pagesStates.put("Sewers",                        debug ? READ : NOT_FOUND);
@@ -328,6 +357,13 @@ public enum Document {
 		HALLS_KING.pagesStates.put("new_king",                  debug ? READ : NOT_FOUND);
 		HALLS_KING.pagesStates.put("thing",                     debug ? READ : NOT_FOUND);
 		HALLS_KING.pagesStates.put(KING_ATTRITION,              debug ? NOT_FOUND : NOT_FOUND);
+
+		JANE_PAGE.pagesStates.put("a",              debug ? NOT_FOUND : NOT_FOUND);
+		JANE_PAGE.pagesStates.put("b",              debug ? NOT_FOUND : NOT_FOUND);
+		JANE_PAGE.pagesStates.put("c",              debug ? NOT_FOUND : NOT_FOUND);
+		JANE_PAGE.pagesStates.put("d",              debug ? NOT_FOUND : NOT_FOUND);
+		JANE_PAGE.pagesStates.put("e",              debug ? NOT_FOUND : NOT_FOUND);
+		JANE_PAGE.pagesStates.put("f",              debug ? NOT_FOUND : NOT_FOUND);
 
 	}
 	

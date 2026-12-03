@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
 
@@ -49,7 +50,11 @@ public class Journal {
 		Catalog.restore( bundle );
 		Bestiary.restore( bundle );
 		Document.restore( bundle );
-		
+
+		if (算法.isDebug()){
+			Catalog.全部得知();
+		}
+
 		loaded = true;
 	}
 

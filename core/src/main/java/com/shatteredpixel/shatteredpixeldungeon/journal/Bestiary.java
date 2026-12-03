@@ -22,10 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.huntress.SpiritHawk;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.ShadowClone;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.SmokeBomb;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Acidic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Albino;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.ArmoredBrute;
@@ -40,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalGuardian;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalMimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalSpire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalWisp;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM0;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM200;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM201;
@@ -59,7 +56,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollSapper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GnollTrickster;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GoldenMimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Golem;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Goo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.GreatCrab;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Guard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.HermitCrab;
@@ -102,6 +98,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultLaser;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultSentry;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.幽灵;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.暗影替身;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.白猫;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultBossElemental;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultDM100;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultDM200;
@@ -110,11 +109,20 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultGho
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultGolem;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultShaman;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultSkeleton;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.地狱猎犬;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.毒气宝箱怪;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.水蛭;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.矮人官臣;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.石虱;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Goo;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.绿尸寒;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.蟑螂;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.蠕虫;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.超级魔法绵羊;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.骷髅战士;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.魅魔帝女;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.CorpseDust;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SentryRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.AlarmTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.BlazingTrap;
@@ -218,38 +226,48 @@ public enum Bestiary {
 
 	static {
 
-		REGIONAL.addEntities(Rat.class, Snake.class, Gnoll.class, Swarm.class, Crab.class, Slime.class,
-				Skeleton.class, Thief.class, DM100.class, Guard.class, Necromancer.class,
-				Bat.class, Brute.class, Shaman.RedShaman.class, Shaman.BlueShaman.class, Shaman.PurpleShaman.class, Spinner.class, DM200.class,
-				Ghoul.class, Elemental.FireElemental.class, Elemental.FrostElemental.class, Elemental.ShockElemental.class, Warlock.class, Monk.class, Golem.class,
-				RipperDemon.class, DemonSpawner.class, Succubus.class, Eye.class, Scorpio.class);
+		REGIONAL.addEntities(蟑螂.class,水蛭.class,Rat.class,Snake.class,Gnoll.class,Swarm.class,Crab.class,Slime.class,
+							 Skeleton.class,Thief.class,DM100.class,Guard.class,Necromancer.class,
+							 Bat.class,蠕虫.class,石虱.class,Brute.class,Shaman.RedShaman.class,Shaman.BlueShaman.class,Shaman.PurpleShaman.class,Spinner.class,DM200.class,
+							 Ghoul.class,Elemental.FireElemental.class,Elemental.FrostElemental.class,Elemental.ShockElemental.class,Warlock.class,Monk.class,矮人官臣.class,Golem.class,
+							 RipperDemon.class,DemonSpawner.class,Succubus.class,Eye.class,地狱猎犬.class,Scorpio.class);
 
 		BOSSES.addEntities(Goo.class,
 				Tengu.class,
 				Pylon.class, DM300.class,
 				DwarfKing.class,
-				YogDzewa.Larva.class, YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class, YogFist.RustedFist.class,YogFist.BrightFist.class, YogFist.DarkFist.class, YogDzewa.class);
+				YogDzewa.Larva.class,
+			   YogFist.BurningFist.class,YogFist.SoiledFist.class,
+			   YogFist.RottingFist.class,YogFist.RustedFist.class,
+			   YogFist.BrightFist.class,YogFist.DarkFist.class,
+					   YogDzewa.class);
 
-		UNIVERSAL.addEntities(Wraith.class, Piranha.class, Mimic.class, GoldenMimic.class, EbonyMimic.class, Statue.class, GuardianTrap.Guardian.class, SentryRoom.Sentry.class);
 
-		RARE.addEntities(Albino.class, GnollExile.class, HermitCrab.class, CausticSlime.class,
-				Bandit.class, SpectralNecromancer.class,
-				ArmoredBrute.class, DM201.class,
-				Elemental.ChaosElemental.class, Senior.class,
-				Acidic.class,
-				TormentedSpirit.class, PhantomPiranha.class, CrystalMimic.class, ArmoredStatue.class);
+		UNIVERSAL.addEntities(Wraith.class,Piranha.class,Mimic.class,GoldenMimic.class,EbonyMimic.class,
+							  DM0.class,毒气宝箱怪.class,超级魔法绵羊.class,
+							  Statue.class,GuardianTrap.Guardian.class,
+							  SentryRoom.Sentry.class);
 
-		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
-				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
-				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
-				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class);
+		RARE.addEntities(Albino.class,GnollExile.class,HermitCrab.class,CausticSlime.class,
+						 骷髅战士.class,Bandit.class,SpectralNecromancer.class,
+						 ArmoredBrute.class,DM201.class,
+						绿尸寒.class,Elemental.ChaosElemental.class,Senior.class,
+						 Acidic.class,魅魔帝女.class,
+						 TormentedSpirit.class,PhantomPiranha.class,CrystalMimic.class,ArmoredStatue.class);
+
+		QUEST.addEntities(FetidRat.class,GnollTrickster.class,GreatCrab.class,
+						  Elemental.NewbornFireElemental.class,RotLasher.class,RotHeart.class,
+						  CrystalWisp.class,CrystalGuardian.class,CrystalSpire.class,GnollGuard.class,GnollSapper.class,GnollGeomancer.class,
+						  VaultSkeleton.class,VaultDM100.class,VaultShaman.class,VaultDM200.class,VaultSentry.class,VaultLaser.class,VaultBossElemental.class);
 
 		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class);
 
-		ALLY.addEntities(MirrorImage.class, PrismaticImage.class,
-				DriedRose.GhostHero.class,
-				WandOfWarding.Ward.class, WandOfWarding.Ward.WardSentry.class, WandOfLivingEarth.EarthGuardian.class,
-				ShadowClone.ShadowAlly.class, SmokeBomb.NinjaLog.class, SpiritHawk.HawkAlly.class, PowerOfMany.LightAlly.class);
+		ALLY.addEntities(MirrorImage.class,PrismaticImage.class,白猫.class,
+						 暗影替身.class,
+						 幽灵.class
+//						 WandOfWarding.Ward.class,WandOfWarding.Ward.WardSentry.class,WandOfLivingEarth.EarthGuardian.class,
+//						 ShadowClone.ShadowAlly.class,木遁.NinjaLog.class,SpiritHawk.HawkAlly.class
+						);
 
 		TRAP.addEntities(WornDartTrap.class, PoisonDartTrap.class, DisintegrationTrap.class, GatewayTrap.class,
 				ChillingTrap.class, BurningTrap.class, ShockingTrap.class, AlarmTrap.class, GrippingTrap.class, TeleportationTrap.class, OozeTrap.class,
@@ -277,11 +295,18 @@ public enum Bestiary {
 		classConversions.put(TenguDartTrap.class,               PoisonDartTrap.class);
 		classConversions.put(GnollRockfallTrap.class,           RockfallTrap.class);
 
-		classConversions.put(VaultGhoul.class,                  Ghoul.class);
-		classConversions.put(VaultElemental.Fire.class,         Elemental.FireElemental.class);
+		classConversions.put(VaultGhoul.class,Ghoul.class);
+		classConversions.put(VaultElemental.Fire.class,Elemental.FireElemental.class);
 		classConversions.put(VaultElemental.Frost.class,        Elemental.FrostElemental.class);
 		classConversions.put(VaultElemental.Shock.class,        Elemental.ShockElemental.class);
-		classConversions.put(VaultGolem.class,                  Golem.class);
+		classConversions.put(VaultGolem.class,Golem.class);
+
+
+		classConversions.put(DwarfKing.DKSkeleton.class,          矮人官臣.class);
+		classConversions.put(DwarfKing.DKGhoul.class,          Ghoul.class);
+		classConversions.put(DwarfKing.DKWarlock.class,        Warlock.class);
+		classConversions.put(DwarfKing.DKMonk.class,           Monk.class);
+		classConversions.put(DwarfKing.DKGolem.class,          Golem.class);
 
 		classConversions.put(DwarfKing.DKGhoul.class,           Ghoul.class);
 		classConversions.put(DwarfKing.DKWarlock.class,         Warlock.class);

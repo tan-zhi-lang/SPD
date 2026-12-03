@@ -44,21 +44,22 @@ public class Ballistica {
 	public static final int STOP_SOLID = 4;     //ballistica will stop on solid terrain
 	public static final int IGNORE_SOFT_SOLID = 8; //ballistica will ignore soft solid terrain, such as doors and webs
 
-	public static final int PROJECTILE =  	STOP_TARGET	| STOP_CHARS	| STOP_SOLID;
+	public static final int PROJECTILE =  	STOP_TARGET | STOP_CHARS | STOP_SOLID;
 
-	public static final int MAGIC_BOLT =    STOP_CHARS  | STOP_SOLID;
+	public static final int MAGIC_BOLT =    STOP_CHARS | STOP_SOLID;
+	public static final int 穿透_BOLT =    STOP_TARGET | STOP_SOLID;
 
 	public static final int WONT_STOP =     0;
 
 
-	public Ballistica( int from, int to, int params ){
+	public Ballistica(int from, int to, int params) {
 		sourcePos = from;
 		collisionProperties = params;
 		build(from, to,
-				(params & STOP_TARGET) > 0,
-				(params & STOP_CHARS) > 0,
-				(params & STOP_SOLID) > 0,
-				(params & IGNORE_SOFT_SOLID) > 0);
+			  (params & STOP_TARGET) > 0,
+			  (params & STOP_CHARS) > 0,
+			  (params & STOP_SOLID) > 0,
+			  (params & IGNORE_SOFT_SOLID) > 0);
 
 		if (collisionPos != null) {
 			dist = path.indexOf(collisionPos);
@@ -71,7 +72,7 @@ public class Ballistica {
 		}
 	}
 
-	private void build( int from, int to, boolean stopTarget, boolean stopChars, boolean stopTerrain, boolean ignoreSoftSolid ) {
+	private void build(int from, int to, boolean stopTarget, boolean stopChars, boolean stopTerrain, boolean ignoreSoftSolid) {
 		int w = Dungeon.level.width();
 
 		int x0 = from % w;
@@ -116,12 +117,9 @@ public class Ballistica {
 
 			//if we're in solid terrain, and there's no char there, collide with the previous cell.
 			// we don't use solid here because we don't want to stop short of closed doors.
-			if (collisionPos == null
-					&& stopTerrain
-					&& cell != sourcePos
-					&& !Dungeon.level.passable[cell]
-					&& !Dungeon.level.avoid[cell]
-					&& Actor.findChar(cell) == null) {
+			if (collisionPos == null && stopTerrain && cell != sourcePos
+				&& !Dungeon.level.passable[cell] && !Dungeon.level.avoid[cell]
+				&& Actor.findChar(cell) == null) {
 				collide(path.get(path.size() - 1));
 			}
 
@@ -134,10 +132,10 @@ public class Ballistica {
 					collide(cell);
 				}
 			}
-			if (collisionPos == null && cell != sourcePos && stopChars && Actor.findChar( cell ) != null) {
+			if (collisionPos == null && cell != sourcePos && stopChars && Actor.findChar(cell) != null) {
 				collide(cell);
 			}
-			if (collisionPos == null && cell == to && stopTarget){
+			if (collisionPos == null && cell == to && stopTarget) {
 				collide(cell);
 			}
 
@@ -148,8 +146,8 @@ public class Ballistica {
 				err = err - dA;
 				cell = cell + stepB;
 			}
+			}
 		}
-	}
 
 	//we only want to record the first position collision occurs at.
 	private void collide(int cell){

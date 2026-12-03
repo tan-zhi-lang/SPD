@@ -23,11 +23,19 @@ package com.shatteredpixel.shatteredpixeldungeon.journal;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Foliage;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WaterOfAwareness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WaterOfHealth;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.大力之泉;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.天赋之泉;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.幸运之泉;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.智慧之泉;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.玄武之泉;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.跃动之泉;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DemonSpawner;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
@@ -36,11 +44,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ImpShopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.RatKing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
-import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.BeaconOfReturning;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.WeakFloorRoom;
@@ -50,13 +60,14 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.BlacksmithSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ImpSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RatKingSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ShopkeeperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SpawnerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.StatueSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WandmakerSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog2;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Visual;
@@ -67,6 +78,7 @@ import com.watabou.utils.Reflection;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 
 public class Notes {
 	
@@ -79,7 +91,7 @@ public class Notes {
 			return depth;
 		}
 
-		public Image icon() { return Icons.STAIRS.get(); }
+		public Image icon() { return Icons.上楼.get(); }
 
 		public Visual secondIcon() { return null; }
 
@@ -127,6 +139,12 @@ public class Notes {
 		DISTANT_WELL,
 		WELL_OF_HEALTH,
 		WELL_OF_AWARENESS,
+		玄武之泉,
+		大力之泉,
+		跃动之泉,
+		智慧之泉,
+		天赋之泉,
+		幸运之泉,
 		SACRIFICIAL_FIRE,
 		STATUE,
 
@@ -156,7 +174,7 @@ public class Notes {
 		public Image icon(){
 			switch (landmark){
 				default:
-					return Icons.STAIRS.get();
+					return Icons.上楼.get();
 
 				case CHASM_FLOOR:
 					return Icons.STAIRS_CHASM.get();
@@ -250,6 +268,12 @@ public class Notes {
 				case DISTANT_WELL:      return Messages.get(WeakFloorRoom.HiddenWell.class, "desc");
 				case WELL_OF_HEALTH:    return Messages.get(WaterOfHealth.class, "desc");
 				case WELL_OF_AWARENESS: return Messages.get(WaterOfAwareness.class, "desc");
+				case 玄武之泉: return Messages.get(玄武之泉.class,"desc");
+				case 大力之泉: return Messages.get(大力之泉.class,"desc");
+				case 跃动之泉: return Messages.get(跃动之泉.class,"desc");
+				case 智慧之泉: return Messages.get(智慧之泉.class,"desc");
+				case 天赋之泉: return Messages.get(天赋之泉.class,"desc");
+				case 幸运之泉: return Messages.get(幸运之泉.class,"desc");
 				case SACRIFICIAL_FIRE:  return Messages.get(SacrificialFire.class, "desc");
 				case STATUE:            return Messages.get(Statue.class, "desc");
 
@@ -376,6 +400,8 @@ public class Notes {
 		TEXT,
 		DEPTH,
 		ITEM_TYPE,
+		MOB_TYPE,
+		IMAGE_TYPE,
 		SPECIFIC_ITEM
 	}
 
@@ -384,9 +410,11 @@ public class Notes {
 		protected CustomType type;
 
 		protected int ID = -1;
+		protected Class mobClass;
 		protected Class itemClass;
 
 		protected String title;
+		public int image = 0;
 		protected String body;
 
 		public CustomRecord() {}
@@ -404,6 +432,19 @@ public class Notes {
 			body = desc;
 		}
 
+		public CustomRecord(Char c,String title,String desc) {
+			type = CustomType.MOB_TYPE;
+			mobClass= c.getClass();
+			this.title = title;
+			body = desc;
+		}
+		public CustomRecord(boolean b,int items,String title,String desc) {
+			type = CustomType.IMAGE_TYPE;
+			if(b)
+			image= items;
+			this.title = title;
+			body = desc;
+		}
 		public CustomRecord(Class itemCls, String title, String desc) {
 			type = CustomType.ITEM_TYPE;
 			itemClass = itemCls;
@@ -443,11 +484,34 @@ public class Notes {
 				case TEXT: default:
 					return Icons.SCROLL_COLOR.get();
 				case DEPTH:
-					return Icons.STAIRS.get();
+					return Icons.上楼.get();
+				case MOB_TYPE:
+					Mob c = (Mob) Reflection.newInstance(mobClass);
+					return c.sprite();
+				case IMAGE_TYPE:
+					return new ItemSprite(image);
 				case ITEM_TYPE:
-				case SPECIFIC_ITEM:
 					Item i = (Item) Reflection.newInstance(itemClass);
+
+					if(i instanceof Potion&&!i.isIdentified())
+						return new ItemSprite(ItemSpriteSheet.POTION_HOLDER);
+					if(i instanceof Scroll&&!i.isIdentified())
+						return new ItemSprite(ItemSpriteSheet.SCROLL_HOLDER);
+					if(i instanceof Ring&&!i.isIdentified())
+						return new ItemSprite(ItemSpriteSheet.RING_HOLDER);
+
 					return new ItemSprite(i);
+				case SPECIFIC_ITEM:
+					Item i2 = (Item) Reflection.newInstance(itemClass);
+
+					if(i2 instanceof Potion&&!i2.isIdentified())
+						return new ItemSprite(ItemSpriteSheet.POTION_HOLDER);
+					if(i2 instanceof Scroll&&!i2.isIdentified())
+						return new ItemSprite(ItemSpriteSheet.SCROLL_HOLDER);
+					if(i2 instanceof Ring&&!i2.isIdentified())
+						return new ItemSprite(ItemSpriteSheet.RING_HOLDER);
+
+					return new ItemSprite(i2);
 			}
 		}
 
@@ -463,6 +527,7 @@ public class Notes {
 				case ITEM_TYPE:
 				case SPECIFIC_ITEM:
 					Item item = (Item) Reflection.newInstance(itemClass);
+
 					if (item.isIdentified() && item.icon != -1) {
 						Image secondIcon = new Image(Assets.Sprites.ITEM_ICONS);
 						secondIcon.frame(ItemSpriteSheet.Icons.film.get(item.icon));
@@ -500,10 +565,12 @@ public class Notes {
 		private static final String TYPE        = "type";
 		private static final String ID_NUMBER   = "id_number";
 
+		private static final String MOB_CLASS= "mob_class";
 		private static final String ITEM_CLASS   = "item_class";
 
 		private static final String TITLE       = "title";
 		private static final String BODY        = "body";
+		private static final String IMAGE        = "image";
 
 		@Override
 		public void storeInBundle(Bundle bundle) {
@@ -511,8 +578,10 @@ public class Notes {
 			bundle.put(TYPE, type);
 			bundle.put(ID_NUMBER, ID);
 			if (itemClass != null) bundle.put(ITEM_CLASS, itemClass);
+			if (mobClass != null) bundle.put(MOB_CLASS, mobClass);
 			bundle.put(TITLE, title);
 			bundle.put(BODY, body);
+			bundle.put(IMAGE, image);
 		}
 
 		@Override
@@ -525,6 +594,16 @@ public class Notes {
 				itemClass = bundle.getClass(ITEM_CLASS);
 			}
 
+			if (bundle.contains(MOB_CLASS)) {
+				mobClass= bundle.getClass(MOB_CLASS);
+				if (type == CustomType.MOB_TYPE){
+					type = CustomType.MOB_TYPE;
+				}
+			}
+
+
+
+			image = bundle.getInt(IMAGE);
 			title = bundle.getString(TITLE);
 			body = bundle.getString(BODY);
 		}
@@ -682,8 +761,28 @@ public class Notes {
 		return null;
 	}
 
+	public static CustomRecord findCustomRecord( Char c ){
+		for (Record rec : records){
+			if (rec instanceof CustomRecord
+					&& ((CustomRecord) rec).type == CustomType.MOB_TYPE
+					&&((CustomRecord) rec).mobClass==c.getClass()) {
+				return (CustomRecord) rec;
+			}
+		}
+		return null;
+	}
+	public static CustomRecord findCustomRecord( String title ){
+		for (Record rec : records){
+			if (rec instanceof CustomRecord
+					&& ((CustomRecord) rec).title().equals(title)) {
+				return (CustomRecord) rec;
+			}
+		}
+		return null;
+	}
+
 	public static int customRecordLimit(){
-		return 5;
+		return 250;//备注上限 备注数量
 	}
 
 	private static final Comparator<Record> comparator = new Comparator<Record>() {
@@ -692,5 +791,65 @@ public class Notes {
 			return r1.order() - r2.order();
 		}
 	};
-	
+	public static void 层数备注(int 层,String t,String d){
+		Notes.CustomRecord note = new Notes.CustomRecord(层,t,d);
+		Notes.add(note);
+//		note.editText(t,d);
+	}
+	public static void 物品备注(Item i,String t,String d){
+		if(t.equals("使用技巧"))t=i.name()+"的"+t;
+		Notes.CustomRecord note = new Notes.CustomRecord(i,t,d);
+		Notes.add(note);
+//		note.editText(t,d);
+	}
+	public static void 怪物备注(Mob m,String t,String d){
+		if(t.equals("应对技巧"))t=m.name()+"的"+t;
+		Notes.CustomRecord note = new Notes.CustomRecord(m,t,d);
+		Notes.add(note);
+//		note.editText(t,d);
+	}
+	//物品类别备注注册表：物品class -> {原始标题, 描述}，鉴定时自动刷新标题
+	private static final HashMap<Class<? extends Item>, String[]> 类别备注注册表 = new HashMap<>();
+
+	private static String 类别备注标题(Class<? extends Item> cls, String rawT){
+		if (rawT.equals("使用技巧")) {
+			Item fresh = Reflection.newInstance(cls);
+			return fresh.name() + "的" + rawT;
+		}
+		return rawT;
+	}
+
+	public static void 物品类别备注(Item i,String t,String d){
+		类别备注注册表.put(i.getClass(), new String[]{t, d});
+		String title = 类别备注标题(i.getClass(), t);
+		CustomRecord note = findCustomRecord(i.getClass());
+		if (note != null) {
+			//已存在同类备注则原地更新，不重复添加
+			note.editText(title, d);
+		} else {
+			Notes.add(new CustomRecord(i.getClass(), title, d));
+		}
+	}
+
+	//鉴定后调用：按注册表刷新该物品的类别备注标题（药水/卷轴等鉴定后名称变化）
+	public static void 鉴定刷新物品类别备注(Item item){
+		String[] data = 类别备注注册表.get(item.getClass());
+		if (data == null) return;
+		CustomRecord note = findCustomRecord(item.getClass());
+		if (note != null) {
+			note.editText(类别备注标题(item.getClass(), data[0]), data[1]);
+		} else {
+			Notes.add(new CustomRecord(item.getClass(), 类别备注标题(item.getClass(), data[0]), data[1]));
+		}
+	}
+	public static void 备注(String t,String d){
+		Notes.CustomRecord note = new Notes.CustomRecord(t,d);
+		Notes.add(note);
+//		note.editText(t,d);
+	}
+	public static void 备注(int i,String t,String d){
+		Notes.CustomRecord note = new Notes.CustomRecord(true,i,t,d);
+		Notes.add(note);
+//		note.editText(t,d);
+	}
 }
