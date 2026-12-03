@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
@@ -32,20 +34,16 @@ public class ExoticCrystals extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 6(12) -> 8(20) -> 10(30)
+		
 		return 6+2*level();
 	}
 
 	@Override
 	public String statsDesc() {
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc",
-					Messages.decimalFormat("#.##", 100*consumableExoticChance(buffedLvl())),
-					Messages.decimalFormat("#.##", 100*extraConsumableChance(buffedLvl())));
+			return Messages.get(this, "stats_desc",  kw2(100*consumableExoticChance(level())));
 		} else {
-			return Messages.get(this, "typical_stats_desc",
-					Messages.decimalFormat("#.##", 100*consumableExoticChance(0)),
-					Messages.decimalFormat("#.##", 100*extraConsumableChance(0)));
+			return Messages.get(this, "stats_desc",  kw2(100*consumableExoticChance(0)));
 		}
 	}
 
@@ -58,18 +56,6 @@ public class ExoticCrystals extends Trinket {
 			return 0f;
 		} else {
 			return 0.2f + 0.2f*level;
-		}
-	}
-
-	public static float extraConsumableChance(){
-		return extraConsumableChance(trinketLevel(ExoticCrystals.class));
-	}
-
-	public static float extraConsumableChance( int level ){
-		if (level == -1){
-			return 0f;
-		} else {
-			return level/3f; //0/33/67/100&
 		}
 	}
 

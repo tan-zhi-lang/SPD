@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -61,16 +63,16 @@ public class ChaoticCenser extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 6(12) -> 8(20) -> 10(30)
+		
 		return 6+2*level();
 	}
 
 	@Override
 	public String statsDesc() {
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc", averageTurnsUntilGas(buffedLvl()));
+			return Messages.get(this, "stats_desc", kw2(averageTurnsUntilGas(level())));
 		} else {
-			return Messages.get(this, "stats_desc", averageTurnsUntilGas(0));
+			return Messages.get(this, "stats_desc", kw2(averageTurnsUntilGas(0)));
 		}
 	}
 
@@ -199,13 +201,13 @@ public class ChaoticCenser extends Trinket {
 		}
 		float closest = 100;
 		for (int cell : candidateCells.keySet()){
-			float dist = Dungeon.level.distance(cell, targetpos);
+			float dist = Dungeon.level.distance(cell,targetpos);
 			if (dist < closest){
 				closest = dist;
 			}
 		}
 		for (int cell : candidateCells.keySet()){
-			float dist = Dungeon.level.distance(cell, targetpos);
+			float dist = Dungeon.level.distance(cell,targetpos);
 			if (dist - closest == 0) {
 				candidateCells.put(cell, 8f);
 			} else if (dist - closest <= 1) {
@@ -219,9 +221,9 @@ public class ChaoticCenser extends Trinket {
 			Integer targetCell = Random.chances(candidateCells);
 			if (targetCell != null) {
 				Buff.affect(Dungeon.hero, GasSpewer.class, Dungeon.hero.cooldown()).set(targetCell, gasToSpawn, (int)gasQuantity);
-				GLog.w(Messages.get(ChaoticCenser.class, "spew", Messages.titleCase(Messages.get(gasToSpawn, "name")) ));
+				GLog.w(Messages.get(ChaoticCenser.class,"spew",Messages.titleCase(Messages.get(gasToSpawn,"name"))));
 				if (target.sprite != null && target.sprite.parent != null) {
-					GameScene.targetedCell(targetCell, Dungeon.hero.cooldown());
+					GameScene.targetedCell(targetCell);
 				}
 				return true;
 			}
@@ -259,7 +261,7 @@ public class ChaoticCenser extends Trinket {
 
 				//corrosion starts at the same level as potion of corrosive gas
 				if (gasType == CorrosiveGas.class){
-					((CorrosiveGas)Dungeon.level.blobs.get(CorrosiveGas.class)).setStrength( 2 + Dungeon.scalingDepth()/5, ChaoticCenser.class);
+					((CorrosiveGas)Dungeon.level.blobs.get(CorrosiveGas.class)).setStrength( 2 +Dungeon.真层数()/5,ChaoticCenser.class);
 				}
 
 				MagicMissile.boltFromChar(Dungeon.hero.sprite.parent, MISSILE_VFX.get(gasType), Dungeon.hero.sprite, targetCell, null);

@@ -21,12 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Identification;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
@@ -54,16 +55,16 @@ public class ShardOfOblivion extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 6(12) -> 8(20) -> 10(30)
+		
 		return 6+2*level();
 	}
 
 	@Override
 	public String statsDesc() {
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc", buffedLvl()+1);
+			return Messages.get(this, "stats_desc", kw2(level()+1));
 		} else {
-			return Messages.get(this, "stats_desc", 1);
+			return Messages.get(this, "stats_desc", kw2(1));
 		}
 	}
 
@@ -105,19 +106,10 @@ public class ShardOfOblivion extends Trinket {
 			boolean ready = false;
 			if (item instanceof Weapon){
 				ready = ((Weapon) item).readyToIdentify();
-				if (item.isEquipped(curUser) && curUser.pointsInTalent(Talent.ADVENTURERS_INTUITION) == 2){
-					ready = true;
-				}
 			} else if (item instanceof Armor){
 				ready = ((Armor) item).readyToIdentify();
-				if (item.isEquipped(curUser) && curUser.pointsInTalent(Talent.VETERANS_INTUITION) == 2){
-					ready = true;
-				}
 			} else if (item instanceof Ring){
 				ready = ((Ring) item).readyToIdentify();
-				if (item.isEquipped(curUser) && curUser.pointsInTalent(Talent.THIEFS_INTUITION) == 2){
-					ready = true;
-				}
 			} else if (item instanceof Wand){
 				ready = ((Wand) item).readyToIdentify();
 			}
@@ -125,12 +117,12 @@ public class ShardOfOblivion extends Trinket {
 			if (ready){
 				item.identify();
 				Badges.validateItemLevelAquired(item);
-				curUser.sprite.operate(curUser.pos);
+				curUser.sprite.operate();
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 				curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
-				GLog.p(Messages.get(ShardOfOblivion.class, "identify"));
+				GLog.绿(Messages.get(ShardOfOblivion.class,"identify"));
 			} else {
-				GLog.w(Messages.get(ShardOfOblivion.class, "identify_not_yet"));
+				GLog.w(Messages.get(ShardOfOblivion.class,"identify_not_yet"));
 			}
 		}
 	};
@@ -197,19 +189,46 @@ public class ShardOfOblivion extends Trinket {
 		if (level < 0) return 1f;
 
 		int wornUnIDed = 0;
-		if (Dungeon.hero.belongings.weapon() != null && !Dungeon.hero.belongings.weapon().isIdentified()){
+		if (Dungeon.hero.belongings.weapon1() != null && !Dungeon.hero.belongings.weapon1().isIdentified()){
 			wornUnIDed++;
 		}
-		if (Dungeon.hero.belongings.secondWep() != null && !Dungeon.hero.belongings.secondWep().isIdentified()){
+		if (Dungeon.hero.belongings.weapon2() != null && !Dungeon.hero.belongings.weapon2().isIdentified()){
 			wornUnIDed++;
 		}
-		if (Dungeon.hero.belongings.armor() != null && !Dungeon.hero.belongings.armor().isIdentified()){
+		if (Dungeon.hero.belongings.armor1() != null && !Dungeon.hero.belongings.armor1().isIdentified()){
 			wornUnIDed++;
 		}
-		if (Dungeon.hero.belongings.ring() != null && !Dungeon.hero.belongings.ring().isIdentified()){
+		if (Dungeon.hero.belongings.armor2() != null && !Dungeon.hero.belongings.armor2().isIdentified()){
 			wornUnIDed++;
 		}
 		if (Dungeon.hero.belongings.misc() != null && !Dungeon.hero.belongings.misc().isIdentified()){
+			wornUnIDed++;
+		}
+		if (Dungeon.hero.belongings.misc2() != null && !Dungeon.hero.belongings.misc2().isIdentified()){
+			wornUnIDed++;
+		}
+		if (Dungeon.hero.belongings.misc3() != null && !Dungeon.hero.belongings.misc3().isIdentified()){
+			wornUnIDed++;
+		}
+		if (Dungeon.hero.belongings.misc4() != null && !Dungeon.hero.belongings.misc4().isIdentified()){
+			wornUnIDed++;
+		}
+		if (Dungeon.hero.belongings.misc5() != null && !Dungeon.hero.belongings.misc5().isIdentified()){
+			wornUnIDed++;
+		}
+		if (Dungeon.hero.belongings.misc6() != null && !Dungeon.hero.belongings.misc6().isIdentified()){
+			wornUnIDed++;
+		}
+		if (Dungeon.hero.belongings.misc7() != null && !Dungeon.hero.belongings.misc7().isIdentified()){
+			wornUnIDed++;
+		}
+		if (Dungeon.hero.belongings.misc8() != null && !Dungeon.hero.belongings.misc8().isIdentified()){
+			wornUnIDed++;
+		}
+		if (Dungeon.hero.belongings.misc9() != null && !Dungeon.hero.belongings.misc9().isIdentified()){
+			wornUnIDed++;
+		}
+		if (Dungeon.hero.belongings.misc10() != null && !Dungeon.hero.belongings.misc10().isIdentified()){
 			wornUnIDed++;
 		}
 		if (Dungeon.hero.buff(WandUseTracker.class) != null){

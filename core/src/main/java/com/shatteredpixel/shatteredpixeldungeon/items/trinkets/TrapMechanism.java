@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -38,16 +40,20 @@ public class TrapMechanism extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 6(12) -> 8(20) -> 10(30)
+		
 		return 6+2*level();
 	}
 
 	@Override
 	public String statsDesc() {
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc", (int)(100*overrideNormalLevelChance(buffedLvl())), (int)(100*revealHiddenTrapChance(buffedLvl())));
+			return Messages.get(this, "stats_desc",
+								kw2((100*overrideNormalLevelChance(level()))),
+									kw2((100*revealHiddenTrapChance(level()))));
 		} else {
-			return Messages.get(this, "typical_stats_desc", (int)(100*overrideNormalLevelChance(0)), (int)(100*revealHiddenTrapChance(0)));
+			return Messages.get(this, "stats_desc",
+								kw2((100*overrideNormalLevelChance(0))),
+								kw2((100*revealHiddenTrapChance(0))));
 		}
 	}
 

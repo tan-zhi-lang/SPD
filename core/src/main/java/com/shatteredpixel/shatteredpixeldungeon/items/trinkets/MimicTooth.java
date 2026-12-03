@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
@@ -32,7 +34,7 @@ public class MimicTooth extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 6(12) -> 8(20) -> 10(30)
+		
 		return 6+2*level();
 	}
 
@@ -40,12 +42,12 @@ public class MimicTooth extends Trinket {
 	public String statsDesc() {
 		if (isIdentified()){
 			return Messages.get(this, "stats_desc",
-					Messages.decimalFormat("#.##", mimicChanceMultiplier(buffedLvl())),
-					Messages.decimalFormat("#.##", 100*ebonyMimicChance(buffedLvl())));
+								kw2(mimicChanceMultiplier(level())),
+									kw2(100*ebonyMimicChance(level())));
 		} else {
-			return Messages.get(this, "typical_stats_desc",
-					Messages.decimalFormat("#.##", mimicChanceMultiplier(0)),
-					Messages.decimalFormat("#.##", 100*ebonyMimicChance(0)));
+			return Messages.get(this, "stats_desc",
+								kw2(mimicChanceMultiplier(0)),
+								kw2(100*ebonyMimicChance(0)));
 		}
 	}
 

@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
@@ -39,9 +41,13 @@ public class ParchmentScrap extends Trinket {
 	@Override
 	public String statsDesc() {
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc", (int)enchantChanceMultiplier(buffedLvl()), Messages.decimalFormat("#.##", curseChanceMultiplier(buffedLvl())));
+			return Messages.get(this, "stats_desc",
+								kw2(enchantChanceMultiplier(level())),
+									kw2(curseChanceMultiplier(level())));
 		} else {
-			return Messages.get(this, "typical_stats_desc", (int)enchantChanceMultiplier(0), Messages.decimalFormat("#.##", curseChanceMultiplier(0)));
+			return Messages.get(this, "stats_desc",
+								kw2(enchantChanceMultiplier(0)),
+									kw2(curseChanceMultiplier(0)));
 		}
 	}
 

@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
@@ -32,7 +34,7 @@ public class SaltCube extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 6(12) -> 8(20) -> 10(30)
+		
 		return 6+2*level();
 	}
 
@@ -41,13 +43,13 @@ public class SaltCube extends Trinket {
 		if (isIdentified()){
 			return Messages.get(this,
 					"stats_desc",
-					Messages.decimalFormat("#.##", 100*((1f/hungerGainMultiplier(buffedLvl()))-1f)),
-					Messages.decimalFormat("#.##", 100*(1f-healthRegenMultiplier(buffedLvl()))));
+					kw2(100*((1f/hungerGainMultiplier(level()))-1f)),
+						kw2(100*(1f-healthRegenMultiplier(level()))));
 		} else {
 			return Messages.get(this,
-					"typical_stats_desc",
-					Messages.decimalFormat("#.##", 100*((1f/hungerGainMultiplier(0))-1f)),
-					Messages.decimalFormat("#.##", 100*(1f-healthRegenMultiplier(0))));
+					"stats_desc",
+						kw2(100*((1f/hungerGainMultiplier(0))-1f)),
+							kw2(100*(1f-healthRegenMultiplier(0))));
 		}
 	}
 

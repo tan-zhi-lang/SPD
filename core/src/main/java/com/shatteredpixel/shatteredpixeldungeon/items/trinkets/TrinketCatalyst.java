@@ -57,7 +57,8 @@ public class TrinketCatalyst extends Item {
 	{
 		image = ItemSpriteSheet.TRINKET_CATA;
 
-		unique = true;
+		黄底色 = true;
+		
 	}
 
 	@Override
@@ -126,7 +127,7 @@ public class TrinketCatalyst extends Item {
 			TrinketCatalyst newCata = (TrinketCatalyst) ingredients.get(0).duplicate();
 			newCata.collect();
 
-			ingredients.get(0).quantity(0);
+			ingredients.get(0).数量0();
 
 			ShatteredPixelDungeon.scene().addToFront(new WndTrinket(newCata));
 			try {
@@ -146,7 +147,7 @@ public class TrinketCatalyst extends Item {
 	public static class RandomTrinket extends Item {
 
 		{
-			image = ItemSpriteSheet.SOMETHING;
+			image = ItemSpriteSheet.ITEM;
 		}
 
 	}
@@ -228,7 +229,7 @@ public class TrinketCatalyst extends Item {
 								Sample.INSTANCE.play( Assets.Sounds.PUFF );
 
 								if (result.doPickUp(Dungeon.hero)){
-									GLog.p( Messages.capitalize(Messages.get(Hero.class, "you_now_have", item.name())) );
+									GLog.绿(Messages.capitalize(Messages.get(Hero.class,"you_now_have",item.name())));
 								} else {
 									Dungeon.level.drop(result, Dungeon.hero.pos);
 								}

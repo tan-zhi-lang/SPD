@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
@@ -32,16 +34,18 @@ public class RatSkull extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 6(12) -> 8(20) -> 10(30)
+		
 		return 6+2*level();
 	}
 
 	@Override
 	public String statsDesc() {
 		if (isIdentified()){
-			return Messages.get(this, "stats_desc", (int)(exoticChanceMultiplier(buffedLvl())));
+			return Messages.get(this,"stats_desc",
+								kw2(exoticChanceMultiplier(level())),kw2(弱(level())));
 		} else {
-			return Messages.get(this, "typical_stats_desc", (int)(exoticChanceMultiplier(0)));
+			return Messages.get(this, "stats_desc",
+								kw2(exoticChanceMultiplier(0)), kw2(弱(0)));
 		}
 	}
 
@@ -53,7 +57,18 @@ public class RatSkull extends Trinket {
 		if (level == -1){
 			return 1f;
 		} else {
-			return 2f + 1f*level;
+			return 2.5f + 1.5f*level;
+		}
+	}
+	public static float 弱(){
+		return 弱(trinketLevel(RatSkull.class));
+	} 
+
+	public static float 弱( int level ){
+		if (level == -1){
+			return 1f;
+		} else {
+			return 0.75f - 0.25f*level;
 		}
 	}
 

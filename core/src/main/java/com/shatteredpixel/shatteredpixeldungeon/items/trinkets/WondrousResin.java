@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
@@ -40,12 +42,12 @@ public class WondrousResin extends Trinket {
 	public String statsDesc() {
 		if (isIdentified()){
 			return Messages.get(this, "stats_desc",
-					Messages.decimalFormat("#.##", 100*positiveCurseEffectChance(buffedLvl())),
-					Messages.decimalFormat("#.##", 100*extraCurseEffectChance(buffedLvl())));
+								kw2(100*positiveCurseEffectChance(level())),
+									kw2( 100*extraCurseEffectChance(level())));
 		} else {
-			return Messages.get(this, "typical_stats_desc",
-					Messages.decimalFormat("#.##", 100*positiveCurseEffectChance(0)),
-					Messages.decimalFormat("#.##", 100*extraCurseEffectChance(0)));
+			return Messages.get(this, "stats_desc",
+								kw2(100*positiveCurseEffectChance(0)),
+									kw2(100*extraCurseEffectChance(0)));
 		}
 	}
 

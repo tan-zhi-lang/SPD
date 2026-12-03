@@ -21,12 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.时间;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-
-import java.util.Calendar;
-import java.util.GregorianCalendar;
 
 public class DimensionalSundial extends Trinket {
 
@@ -36,7 +37,7 @@ public class DimensionalSundial extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 6(12) -> 8(20) -> 10(30)
+		
 		return 6+2*level();
 	}
 
@@ -45,12 +46,12 @@ public class DimensionalSundial extends Trinket {
 		if (isIdentified()){
 			return Messages.get(this,
 					"stats_desc",
-					(int)(100*(1f - enemySpawnMultiplierDaytime(buffedLvl()))),
-					(int)(100*(enemySpawnMultiplierNighttime(buffedLvl())-1f)));
+								kw2((100*(1f - enemySpawnMultiplierDaytime(level())))),
+									kw2((100*(enemySpawnMultiplierNighttime(level())-1f))));
 		} else {
-			return Messages.get(this, "typical_stats_desc",
-					(int)(100*(1f - enemySpawnMultiplierDaytime(0))),
-					(int)(100*(enemySpawnMultiplierNighttime(0)-1f)));
+			return Messages.get(this, "stats_desc",
+								kw2((100*(1f - enemySpawnMultiplierDaytime(0)))),
+									kw2((100*(enemySpawnMultiplierNighttime(0)-1f))));
 		}
 	}
 
@@ -58,10 +59,9 @@ public class DimensionalSundial extends Trinket {
 
 	public static float spawnMultiplierAtCurrentTime(){
 		if (trinketLevel(DimensionalSundial.class) != -1) {
-			Calendar cal = GregorianCalendar.getInstance();
-			if (cal.get(Calendar.HOUR_OF_DAY) >= 20 || cal.get(Calendar.HOUR_OF_DAY) <= 7) {
+			if (Dungeon.地牢时间>时间(20)||Dungeon.地牢时间<=时间(8)) {
 				if (!sundialWarned){
-					GLog.w(Messages.get(DimensionalSundial.class, "warning"));
+					GLog.w(Messages.get(DimensionalSundial.class,"warning"));
 					sundialWarned = true;
 				}
 				return enemySpawnMultiplierNighttime();
