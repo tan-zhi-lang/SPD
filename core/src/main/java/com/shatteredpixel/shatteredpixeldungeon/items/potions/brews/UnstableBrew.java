@@ -26,18 +26,18 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHaste;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLiquidFlame;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfMindVision;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfParalyticGas;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfPurity;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfPurity;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHaste;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.utils.Random;
@@ -50,6 +50,8 @@ public class UnstableBrew extends Brew {
 
 	{
 		image = ItemSpriteSheet.BREW_UNSTABLE;
+		icon = ItemSpriteSheet.Icons.紊乱;
+		彩光=true;
 	}
 
 	@Override
@@ -67,14 +69,14 @@ public class UnstableBrew extends Brew {
 	private static HashMap<Class<? extends Potion>, Float> potionChances = new HashMap<>();
 	static {
 		potionChances.put(PotionOfHealing.class, 3f);
-		potionChances.put(PotionOfMindVision.class, 2f);
-		potionChances.put(PotionOfFrost.class, 2f);
-		potionChances.put(PotionOfLiquidFlame.class, 2f);
-		potionChances.put(PotionOfToxicGas.class, 2f);
+		potionChances.put(PotionOfMindVision.class,2f);
+		potionChances.put(PotionOfFrost.class,2f);
+		potionChances.put(PotionOfLiquidFlame.class,2f);
+		potionChances.put(PotionOfToxicGas.class,2f);
 		potionChances.put(PotionOfHaste.class, 2f);
-		potionChances.put(PotionOfInvisibility.class, 2f);
-		potionChances.put(PotionOfLevitation.class, 2f);
-		potionChances.put(PotionOfParalyticGas.class, 2f);
+		potionChances.put(PotionOfInvisibility.class,2f);
+		potionChances.put(PotionOfLevitation.class,2f);
+		potionChances.put(PotionOfParalyticGas.class,2f);
 		potionChances.put(PotionOfPurity.class, 2f);
 		potionChances.put(PotionOfExperience.class, 1f);
 	}
@@ -162,7 +164,7 @@ public class UnstableBrew extends Brew {
 		public Item brew(ArrayList<Item> ingredients) {
 
 			for (Item i : ingredients){
-				i.quantity(i.quantity()-1);
+				i.数量减();
 			}
 			
 			return sampleOutput(null);

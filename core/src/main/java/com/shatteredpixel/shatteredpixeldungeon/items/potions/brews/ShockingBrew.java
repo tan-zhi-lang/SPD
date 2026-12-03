@@ -36,6 +36,7 @@ public class ShockingBrew extends Brew {
 	
 	{
 		image = ItemSpriteSheet.BREW_SHOCKING;
+		icon = ItemSpriteSheet.Icons.雷鸣;
 	}
 	
 	@Override

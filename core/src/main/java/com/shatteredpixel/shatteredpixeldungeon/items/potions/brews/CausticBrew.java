@@ -43,6 +43,7 @@ public class CausticBrew extends Brew {
 	
 	{
 		image = ItemSpriteSheet.BREW_CAUSTIC;
+		icon = ItemSpriteSheet.Icons.淤泥;
 	}
 	
 	@Override
@@ -69,7 +70,7 @@ public class CausticBrew extends Brew {
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
 		
 		{
-			inputs =  new Class[]{PotionOfToxicGas.class, GooBlob.class};
+			inputs =  new Class[]{PotionOfToxicGas.class,GooBlob.class};
 			inQuantity = new int[]{1, 1};
 			
 			cost = 1;

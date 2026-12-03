@@ -30,6 +30,7 @@ public class AquaBrew extends Brew {
 
 	{
 		image = ItemSpriteSheet.BREW_AQUA;
+		icon = ItemSpriteSheet.Icons.水爆;
 
 		talentChance = 1/(float)Recipe.OUT_QUANTITY;
 	}

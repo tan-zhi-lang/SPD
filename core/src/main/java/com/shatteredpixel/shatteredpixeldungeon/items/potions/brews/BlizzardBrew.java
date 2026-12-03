@@ -35,6 +35,7 @@ public class BlizzardBrew extends Brew {
 	
 	{
 		image = ItemSpriteSheet.BREW_BLIZZARD;
+		icon = ItemSpriteSheet.Icons.冰暴;
 	}
 	
 	@Override
