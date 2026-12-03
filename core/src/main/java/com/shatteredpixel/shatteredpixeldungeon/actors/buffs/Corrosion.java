@@ -68,7 +68,7 @@ public class Corrosion extends Buff implements Hero.Doom, Buff.DOTbuff {
 		set(duration, damage, null);
 	}
 
-	public void set(float duration, int damage, Class source) {
+	public void set(float duration, float damage, Class source) {
 		this.left = Math.max(duration, left);
 		if (this.damage < damage) this.damage = damage;
 		this.source = source;
@@ -92,19 +92,19 @@ public class Corrosion extends Buff implements Hero.Doom, Buff.DOTbuff {
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString((int)damage);
+		return Math.round(damage)+"";
 	}
 
 	@Override
 	public String desc() {
-		return Messages.get(this, "desc", dispTurns(left), (int)damage);
+		return Messages.get(this, "desc", dispTurns(left), damage);
 	}
 
 	@Override
 	public boolean act() {
 		if (target.isAlive()) {
-			target.damage((int)damage, this);
-			if (damage < (Dungeon.scalingDepth()/2)+2) {
+			target.damage(damage, this);
+			if (damage <(Dungeon.真层数()/2f)+2) {
 				damage++;
 			} else {
 				damage += 0.5f;
@@ -135,7 +135,7 @@ public class Corrosion extends Buff implements Hero.Doom, Buff.DOTbuff {
 		}
 
 		Dungeon.fail( this );
-		GLog.n(Messages.get(this, "ondeath"));
+		GLog.n(Messages.get(this,"ondeath"));
 	}
 
 	@Override

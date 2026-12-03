@@ -42,7 +42,7 @@ public class TimeStasis extends FlavourBuff {
 			target.paralysed++;
 			target.next();
 
-			if (Dungeon.hero != null) {
+			if (Dungeon.hero()) {
 				Dungeon.observe();
 			}
 
@@ -59,7 +59,7 @@ public class TimeStasis extends FlavourBuff {
 		//don't punish the player for going into stasis frequently
 		Hunger hunger = Buff.affect(target, Hunger.class);
 		if (hunger != null && !hunger.isStarving()) {
-			hunger.affectHunger(cooldown(), true);
+			hunger.吃饭(cooldown());
 		}
 	}
 

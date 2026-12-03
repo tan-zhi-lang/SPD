@@ -21,10 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PrismaticImage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
@@ -41,7 +42,8 @@ public class PrismaticGuard extends Buff {
 		type = buffType.POSITIVE;
 	}
 	
-	private float HP;
+	private float 生命;
+	private float 强度=1;
 
 	private float powerOfManyTurns = 0;
 	
@@ -53,18 +55,18 @@ public class PrismaticGuard extends Buff {
 		Mob closest = null;
 		int v = hero.visibleEnemies();
 		for (int i=0; i < v; i++) {
-			Mob mob = hero.visibleEnemy( i );
+			Mob mob = hero.visibleEnemy(i);
 			if ( mob.isAlive() && !mob.isInvulnerable(PrismaticImage.class)
 					&& mob.state != mob.PASSIVE && mob.state != mob.WANDERING && mob.state != mob.SLEEPING && !hero.mindVisionEnemies.contains(mob)
-					&& (closest == null || Dungeon.level.distance(hero.pos, mob.pos) < Dungeon.level.distance(hero.pos, closest.pos))) {
+					&& (closest == null ||Dungeon.level.distance(hero.pos,mob.pos)<Dungeon.level.distance(hero.pos,closest.pos))) {
 				closest = mob;
 			}
 		}
 		
-		if (closest != null && Dungeon.level.distance(hero.pos, closest.pos) < 5){
+		if (closest != null &&Dungeon.level.distance(hero.pos,closest.pos)<5){
 			//spawn guardian
 			int bestPos = -1;
-			for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
+			for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
 				int p = hero.pos + PathFinder.NEIGHBOURS8[i];
 				if (Actor.findChar( p ) == null && Dungeon.level.passable[p]) {
 					if (bestPos == -1 || Dungeon.level.trueDistance(p, closest.pos) < Dungeon.level.trueDistance(bestPos, closest.pos)){
@@ -74,13 +76,11 @@ public class PrismaticGuard extends Buff {
 			}
 			if (bestPos != -1) {
 				PrismaticImage pris = new PrismaticImage();
-				pris.duplicate(hero, (int)Math.floor(HP) );
-				if (powerOfManyTurns > 0){
-					Buff.affect(pris, PowerOfMany.PowerBuff.class, powerOfManyTurns);
-				}
+				pris.duplicate(hero);
+
 				pris.state = pris.HUNTING;
 				GameScene.add(pris, 1);
-				ScrollOfTeleportation.appear(pris, bestPos);
+				ScrollOfTeleportation.appear(pris,bestPos);
 				
 				detach();
 			} else {
@@ -92,8 +92,9 @@ public class PrismaticGuard extends Buff {
 			spend(TICK);
 		}
 		
-		if (HP < maxHP() && Regeneration.regenOn()){
-			HP += 0.1f;
+		if (生命<maxHP()&&Regeneration.regenOn()){
+			if(Dungeon.hero()&&Dungeon.hero.hasbuff(Regeneration.class))
+			生命+= Dungeon.hero.buff(Regeneration.class).再生生命()*强度;
 		}
 		if (powerOfManyTurns > 0){
 			powerOfManyTurns--;
@@ -106,26 +107,23 @@ public class PrismaticGuard extends Buff {
 		return true;
 	}
 	
-	public void set( int HP ){
-		this.HP = HP;
+	public void set( float HP ){
+		this.生命= HP;
 		powerOfManyTurns = 0;
 	}
 
 	public void set( PrismaticImage img){
-		this.HP = img.HP;
-		if (img.buff(PowerOfMany.PowerBuff.class) != null){
-			powerOfManyTurns = img.buff(PowerOfMany.PowerBuff.class).cooldown()+1;
-		} else {
-			powerOfManyTurns = 0;
-		}
+		this.生命= img.HP;
+		this.强度= img.强度();
+		powerOfManyTurns = 0;
 	}
 	
-	public int maxHP(){
+	public float maxHP(){
 		return maxHP((Hero)target);
 	}
 	
-	public static int maxHP( Hero hero ){
-		return 10 + (int)Math.floor(hero.lvl * 2.5f); //half of hero's HP
+	public static float maxHP( Hero hero ){
+		return hero.HT(0.1f); //half of hero's HP
 	}
 
 	public boolean isEmpowered(){
@@ -148,37 +146,40 @@ public class PrismaticGuard extends Buff {
 
 	@Override
 	public float iconFadePercent() {
-		return 1f - HP/(float)maxHP();
+		return 1f-生命/maxHP();
 	}
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString((int)HP);
+		return Math.round(生命)+"";
 	}
 	
 	@Override
 	public String desc() {
-		String desc = Messages.get(this, "desc", (int)HP, maxHP());
+		String desc = Messages.get(this,"desc",kw2(生命),kw2(maxHP()));
 		if (isEmpowered()){
 			desc += "\n\n" + Messages.get(this, "desc_many", (int)powerOfManyTurns);
 		}
 		return desc;
 	}
-	
+
 	private static final String HEALTH = "hp";
+	private static final String 强度x = "强度";
 	private static final String POWER_TURNS = "power_turns";
 	
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
-		bundle.put(HEALTH, HP);
+		bundle.put(HEALTH,生命);
+		bundle.put(强度x,强度);
 		bundle.put(POWER_TURNS, powerOfManyTurns);
 	}
 	
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		HP = bundle.getFloat(HEALTH);
+		生命= bundle.getFloat(HEALTH);
+		强度= bundle.getFloat(强度x);
 		powerOfManyTurns = bundle.getFloat(POWER_TURNS);
 	}
 }

@@ -1,23 +1,4 @@
-/*
- * Pixel Dungeon
- * Copyright (C) 2012-2015 Oleg Dolya
- *
- * Shattered Pixel Dungeon
- * Copyright (C) 2014-2026 Evan Debenham
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>
- */
+
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
@@ -25,6 +6,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroAction;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
@@ -38,12 +21,12 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
-import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 
@@ -77,10 +60,10 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 
 		//1st index is prep level, 2nd is talent level
 		private static final float[][] KOThresholds = new float[][]{
-				{.03f, .04f, .05f, .06f},
-				{.10f, .13f, .17f, .20f},
-				{.20f, .27f, .33f, .40f},
-				{.50f, .67f, .83f, 1.0f}
+				{.05f, .1f, .15f, .2f, .25f},
+				{.1f, .2f, .3f, .4f, .5f},
+				{.15f, .3f, .45f, .6f, .75f},
+				{.2f, .4f, .6f, 0.8f,1.0f}
 		};
 
 		public float KOThreshold(){
@@ -89,10 +72,10 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 
 		//1st index is prep level, 2nd is talent level
 		private static final int[][] blinkRanges = new int[][]{
-				{1, 1, 2, 2},
-				{2, 3, 4, 5},
-				{3, 4, 6, 7},
-				{4, 6, 8, 10}
+				{1, 2, 3, 4,5},
+				{2, 3, 4, 5,6},
+				{3, 4, 5, 6,7},
+				{4, 5, 6, 7,8}
 		};
 
 		public int blinkDistance(){
@@ -102,16 +85,16 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 		public boolean canKO(Char defender){
 			if (defender.properties().contains(Char.Property.MINIBOSS)
 					|| defender.properties().contains(Char.Property.BOSS)){
-				return (defender.HP/(float)defender.HT) < (KOThreshold()/5f);
+				return (defender.HP/(float)defender.HT)<(KOThreshold()/5f);
 			} else {
-				return (defender.HP/(float)defender.HT) < KOThreshold();
+				return (defender.HP/(float)defender.HT)<KOThreshold();
 			}
 		}
 		
-		public int damageRoll( Char attacker ){
-			int dmg = attacker.damageRoll();
+		public float damageRoll( Char attacker ){
+			float dmg = attacker.max();
 			for( int i = 1; i < damageRolls; i++){
-				int newDmg = attacker.damageRoll();
+				float newDmg = attacker.max();
 				if (newDmg > dmg) dmg = newDmg;
 			}
 			return Math.round(dmg * (1f + baseDmgBonus));
@@ -135,6 +118,9 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 	public boolean act() {
 		if (target.invisible > 0){
 			turnsInvis++;
+			if(target instanceof Hero hero&&hero.职业精通()){
+				turnsInvis++;
+			}
 			if (AttackLevel.getLvl(turnsInvis).blinkDistance() > 0 && target == Dungeon.hero){
 				ActionIndicator.setAction(this);
 			}
@@ -155,7 +141,7 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 		return AttackLevel.getLvl(turnsInvis).ordinal()+1;
 	}
 	
-	public int damageRoll( Char attacker ){
+	public float damageRoll( Char attacker ){
 		return AttackLevel.getLvl(turnsInvis).damageRoll(attacker);
 	}
 
@@ -250,8 +236,8 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 	@Override
 	public Visual secondaryVisual() {
 		BitmapText txt = new BitmapText(PixelScene.pixelFont);
-		txt.text(Integer.toString(Math.min(9, turnsInvis)));
-		txt.hardlight(CharSprite.POSITIVE);
+		txt.text(""+Math.round(Math.min(9, turnsInvis)));
+		txt.hardlight(CharSprite.增强绿);
 		txt.measure();
 		return txt;
 	}
@@ -273,7 +259,7 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 			if (cell == null) return;
 			final Char enemy = Actor.findChar( cell );
 			if (enemy == null || Dungeon.hero.isCharmedBy(enemy) || enemy instanceof NPC || !Dungeon.level.heroFOV[cell] || enemy == Dungeon.hero){
-				GLog.w(Messages.get(Preparation.class, "no_target"));
+				GLog.w(Messages.get(Preparation.class,"no_target"));
 			} else {
 
 				//just attack them then!
@@ -306,7 +292,7 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 				}
 
 				if (dest == -1 || PathFinder.distance[dest] == Integer.MAX_VALUE || Dungeon.hero.rooted){
-					GLog.w(Messages.get(Preparation.class, "out_of_reach"));
+					GLog.w(Messages.get(Preparation.class,"out_of_reach"));
 					if (Dungeon.hero.rooted) PixelScene.shake( 1, 1f );
 					return;
 				}
@@ -330,7 +316,7 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 		
 		@Override
 		public String prompt() {
-			return Messages.get(Preparation.class, "prompt", AttackLevel.getLvl(turnsInvis).blinkDistance());
+			return Messages.get(Preparation.class,"prompt",AttackLevel.getLvl(turnsInvis).blinkDistance());
 		}
 	};
 }

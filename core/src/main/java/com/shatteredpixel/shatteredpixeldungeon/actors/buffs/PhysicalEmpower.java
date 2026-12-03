@@ -46,13 +46,13 @@ public class PhysicalEmpower extends Buff {
 
 	@Override
 	public float iconFadePercent() {
-		float max = 1 + Dungeon.hero.pointsInTalent(Talent.STRENGTHENING_MEAL);
+		float max = 1;
 		return Math.max(0, (max-left) / max);
 	}
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString(left);
+		return Math.round(left)+"";
 	}
 
 	@Override

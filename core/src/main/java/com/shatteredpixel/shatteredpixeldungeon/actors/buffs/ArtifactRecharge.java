@@ -48,12 +48,12 @@ public class ArtifactRecharge extends Buff {
 			if (chargeAmount > 0){
 				for (Buff b : target.buffs()) {
 					if (b instanceof Artifact.ArtifactBuff) {
-						if (b instanceof HornOfPlenty.hornRecharge && ignoreHornOfPlenty){
+						if (b instanceof HornOfPlenty.hornRecharge&&ignoreHornOfPlenty){
 							continue;
 						}
-						if (!((Artifact.ArtifactBuff) b).isCursed()) {
-							((Artifact.ArtifactBuff) b).charge((Hero) target, chargeAmount);
-						}
+
+						((Artifact.ArtifactBuff) b).charge((Hero) target, chargeAmount);
+
 					}
 				}
 			}
@@ -100,7 +100,7 @@ public class ArtifactRecharge extends Buff {
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString((int)left+1);
+		return Math.round(left+1)+"";
 	}
 	
 	@Override
@@ -127,8 +127,8 @@ public class ArtifactRecharge extends Buff {
 
 	public static void chargeArtifacts( Hero hero, float turns ){
 		for (Buff b : hero.buffs()){
-			if (b instanceof Artifact.ArtifactBuff && !((Artifact.ArtifactBuff) b).isCursed()){
-				if (!((Artifact.ArtifactBuff) b).isCursed()) ((Artifact.ArtifactBuff) b).charge(hero, turns);
+			if (b instanceof Artifact.ArtifactBuff){
+				((Artifact.ArtifactBuff) b).charge(hero, turns);
 			}
 		}
 	}

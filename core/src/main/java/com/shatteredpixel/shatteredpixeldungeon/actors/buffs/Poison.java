@@ -35,7 +35,7 @@ import com.watabou.utils.Bundle;
 
 public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	
-	protected float left;
+	public float left;
 	
 	private static final String LEFT	= "left";
 
@@ -70,7 +70,6 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	public void delay( float turns ){
 		spend(turns);
 	}
-	
 	@Override
 	public int icon() {
 		return BuffIndicator.POISON;
@@ -82,14 +81,14 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	}
 
 	public String iconTextDisplay(){
-		return Integer.toString((int) left);
+		return Math.round(left)+"";
 	}
 
 	@Override
 	public String desc() {
 		return Messages.get(this, "desc", dispTurns(left));
 	}
-
+	
 	@Override
 	public boolean attachTo(Char target) {
 		if (super.attachTo(target) && target.sprite != null){
@@ -108,11 +107,8 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	@Override
 	public boolean act() {
 		if (target.isAlive()) {
-
-			// effectively reduces dmg by 1 for every 3 duration
-			// 1, 1, 2, 2, 2, 3, 3, 3, 4
-			// 1, 1, 1, 2, 2, 2, 3, 3, 3
-			target.damage( (int)((left-1) / 3) + 1, this );
+			
+			target.damage( (left / 3f) + 1, this );
 			spend( TICK );
 			
 			if ((left -= TICK) <= 0) {
@@ -143,6 +139,6 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 		Badges.validateDeathFromPoison();
 		
 		Dungeon.fail( this );
-		GLog.n( Messages.get(this, "ondeath") );
+		GLog.n(Messages.get(this,"ondeath"));
 	}
 }

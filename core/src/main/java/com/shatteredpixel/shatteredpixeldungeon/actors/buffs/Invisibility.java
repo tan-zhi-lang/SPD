@@ -23,12 +23,13 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -46,10 +47,13 @@ public class Invisibility extends FlavourBuff {
 	public boolean attachTo( Char target ) {
 		if (super.attachTo( target )) {
 			target.invisible++;
-			if (target instanceof Hero && ((Hero) target).subClass == HeroSubClass.ASSASSIN){
+			if(target instanceof Hero hero){
+				if(hero.符文("偷偷变强一鸣惊人"))hero.strength++;
+			}
+			if (target instanceof Hero && ((Hero) target).subClass == HeroSubClass.冥法刺客){
 				Buff.affect(target, Preparation.class);
 			}
-			if (target instanceof Hero && ((Hero) target).hasTalent(Talent.PROTECTIVE_SHADOWS)){
+			if (target instanceof Hero && ((Hero) target).hasTalent(Talent.体生匿影)){
 				Buff.affect(target, Talent.ProtectiveShadowsTracker.class);
 			}
 			return true;
@@ -62,6 +66,9 @@ public class Invisibility extends FlavourBuff {
 	public void detach() {
 		if (target.invisible > 0)
 			target.invisible--;
+		if(target instanceof Mob m){
+			if(Dungeon.符文("我无限回档洞悉所有底牌"))m.诡异=true;
+		}
 		super.detach();
 	}
 	
@@ -92,7 +99,7 @@ public class Invisibility extends FlavourBuff {
 		for ( Buff invis : ch.buffs( Invisibility.class )){
 			invis.detach();
 		}
-		CloakOfShadows.cloakStealth cloakBuff = ch.buff( CloakOfShadows.cloakStealth.class );
+		CloakOfShadows.cloakStealth cloakBuff = ch.buff(CloakOfShadows.cloakStealth.class);
 		if (cloakBuff != null) {
 			cloakBuff.dispel();
 		}
@@ -103,7 +110,7 @@ public class Invisibility extends FlavourBuff {
 			timeFreeze.detach();
 		}
 
-		Preparation prep = ch.buff( Preparation.class );
+		Preparation prep = ch.buff(Preparation.class);
 		if (prep != null){
 			prep.detach();
 		}
@@ -113,9 +120,27 @@ public class Invisibility extends FlavourBuff {
 			bubble.detach();
 		}
 
-		RoundShield.GuardTracker guard = ch.buff(RoundShield.GuardTracker.class);
-		if (guard != null && guard.hasBlocked){
-			guard.detach();
+	}
+
+	public static void notimedispel() {
+		if (Dungeon.hero == null) return;
+
+		notimedispel(Dungeon.hero);
+	}
+	public static void notimedispel(Char ch){
+
+		for ( Buff invis : ch.buffs( Invisibility.class )){
+			invis.detach();
 		}
+		CloakOfShadows.cloakStealth cloakBuff = ch.buff(CloakOfShadows.cloakStealth.class);
+		if (cloakBuff != null) {
+			cloakBuff.dispel();
+		}
+
+		Preparation prep = ch.buff(Preparation.class);
+		if (prep != null){
+			prep.detach();
+		}
+
 	}
 }

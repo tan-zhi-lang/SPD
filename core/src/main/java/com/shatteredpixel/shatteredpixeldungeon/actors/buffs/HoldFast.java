@@ -21,17 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
-import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 public class HoldFast extends Buff {
 
@@ -53,17 +49,7 @@ public class HoldFast extends Buff {
 
 	public int armorBonus(){
 		if (pos == target.pos && target instanceof Hero){
-			int max = 0;
-			if (((Hero) target).heroClass == HeroClass.WARRIOR){
-				max = 6;
-			} else {
-				Armor armor = ((Hero) target).belongings.armor();
-				if (armor != null) {
-					max = armor.tier + armor.buffedLvl();
-				}
-			}
-			int block = Random.NormalIntRange(((Hero) target).pointsInTalent(Talent.HOLD_FAST), 2*((Hero) target).pointsInTalent(Talent.HOLD_FAST));
-			return Math.min(block, max);
+			int max = 0;return Math.min(1, max);
 		} else {
 			detach();
 			return 0;
@@ -73,14 +59,16 @@ public class HoldFast extends Buff {
 	public static float buffDecayFactor(Char target){
 		HoldFast buff = target.buff(HoldFast.class);
 		if (buff != null && target.pos == buff.pos && target instanceof Hero){
-			switch (((Hero) target).pointsInTalent(Talent.HOLD_FAST)){
-				case 1:
-					return 0.5f;
-				case 2:
-					return 0.25f;
-				case 3:
-					return 0;
-			}
+//			switch (){不动如山
+//				case 1:
+//					return 0.75f;
+//				case 2:
+//					return 0.5f;
+//				case 3:
+//					return 0.25f;
+//				case 4:
+//					return 0;
+//			}
 
 		} else if (buff != null) {
 			buff.detach();
@@ -101,9 +89,9 @@ public class HoldFast extends Buff {
 	@Override
 	public String desc() {
 		return Messages.get(this, "desc",
-				Dungeon.hero.pointsInTalent(Talent.HOLD_FAST),
-				2*Dungeon.hero.pointsInTalent(Talent.HOLD_FAST),
-				25 + 25*Dungeon.hero.pointsInTalent(Talent.HOLD_FAST));
+				1,
+				3,
+				25);
 	}
 
 	private static final String POS = "pos";

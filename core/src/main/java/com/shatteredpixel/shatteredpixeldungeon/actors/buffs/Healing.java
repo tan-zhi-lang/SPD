@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -32,10 +31,10 @@ import com.watabou.utils.GameMath;
 
 public class Healing extends Buff {
 
-	private int healingLeft;
+	private float healingLeft;
 	
 	private float percentHealPerTick;
-	private int flatHealPerTick;
+	private float flatHealPerTick;
 
 	private int bloodVialLimitingLevel = -1;
 	
@@ -50,15 +49,14 @@ public class Healing extends Buff {
 	@Override
 	public boolean act(){
 
-		if (target.HP < target.HT) {
-			target.HP = Math.min(target.HT, target.HP + healingThisTick());
+		if (target.HP<target.HT) {
+			target.回血(healingThisTick());
 
-			if (target.HP == target.HT && target instanceof Hero) {
+			if (target.HP==target.HT&&target instanceof Hero) {
 				((Hero) target).resting = false;
 			}
 		}
 
-		target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(healingThisTick()), FloatingText.HEALING);
 		healingLeft -= healingThisTick();
 		
 		if (healingLeft <= 0){
@@ -73,8 +71,8 @@ public class Healing extends Buff {
 		return true;
 	}
 	
-	private int healingThisTick(){
-		int heal = (int)GameMath.gate(1,
+	private float healingThisTick(){
+		float heal = GameMath.gate(1,
 				Math.round(healingLeft * percentHealPerTick) + flatHealPerTick,
 				healingLeft);
 		if (bloodVialLimitingLevel != -1 && heal > VialOfBlood.maxHealPerTurn(bloodVialLimitingLevel)){
@@ -83,11 +81,11 @@ public class Healing extends Buff {
 		return heal;
 	}
 
-	public void setHeal(int amount, float percentPerTick, int flatPerTick){
+	public void setHeal(float amount, float percentPerTick, float flatPerTick){
 		setHeal(amount, percentPerTick, flatPerTick, false);
 	}
 
-	public void setHeal(int amount, float percentPerTick, int flatPerTick, boolean applyVialEffect){
+	public void setHeal(float amount, float percentPerTick, float flatPerTick, boolean applyVialEffect){
 		if (applyVialEffect && VialOfBlood.delayBurstHealing()){
 			amount = Math.round(amount*VialOfBlood.totalHealMultiplier());
 			bloodVialLimitingLevel = VialOfBlood.bloodVialLevel();
@@ -128,7 +126,7 @@ public class Healing extends Buff {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		healingLeft = bundle.getInt(LEFT);
+		healingLeft = bundle.getFloat(LEFT);
 		percentHealPerTick = bundle.getFloat(PERCENT);
 		flatHealPerTick = bundle.getInt(FLAT);
 		//pre-v4.0
@@ -144,7 +142,7 @@ public class Healing extends Buff {
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString(healingLeft);
+		return Math.round(healingLeft)+"";
 	}
 	
 	@Override

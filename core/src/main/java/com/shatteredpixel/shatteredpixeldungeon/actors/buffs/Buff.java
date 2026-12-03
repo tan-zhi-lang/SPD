@@ -23,10 +23,13 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import java.util.HashSet;
@@ -43,7 +46,7 @@ public class Buff extends Actor {
 	}
 
 	//determines how the buff is announced when it is shown.
-	public enum buffType {POSITIVE, NEGATIVE, NEUTRAL}
+	public enum buffType {POSITIVE, NEGATIVE, NEUTRAL, WARNING}
 	public buffType type = buffType.NEUTRAL;
 	
 	//whether or not the buff announces its name
@@ -52,20 +55,35 @@ public class Buff extends Actor {
 	//whether a buff should persist through revive effects or similar (e.g. transmogrify)
 	public boolean revivePersists = false;
 	
-	protected HashSet<Class> resistances = new HashSet<>();
-	
-	public HashSet<Class> resistances() {
-		return new HashSet<>(resistances);
+	protected HashSet<Class> 抗性表= new HashSet<>();
+	public HashSet<Class> 抗性表() {
+		return new HashSet<>(抗性表);
 	}
 	
-	protected HashSet<Class> immunities = new HashSet<>();
-	
+	protected HashSet<Class> immunities= new HashSet<>();
 	public HashSet<Class> immunities() {
 		return new HashSet<>(immunities);
 	}
+
+	protected HashSet<Class> 害怕表 = new HashSet<>();
+	public HashSet<Class> 害怕表() {
+		return new HashSet<>(害怕表);
+	}
+	protected HashSet<Class> 克制表 = new HashSet<>();
+	public HashSet<Class> 克制表() {
+		return new HashSet<>(克制表);
+	}
 	
 	public boolean attachTo( Char target ) {
-
+		if(target instanceof Hero hero&&hero.subClass(HeroSubClass.刑天化身)){
+			if(type==Buff.buffType.NEGATIVE)
+				return false;
+		}
+		if(target instanceof Hero hero){
+			if(hero.符文("免疫学")
+			   &&Random.Int(0,1)==0
+			   &&type==Buff.buffType.NEGATIVE)return false;
+		}
 		if (target.isImmune( getClass() )) {
 			return false;
 		}
@@ -95,6 +113,7 @@ public class Buff extends Actor {
 		return BuffIndicator.NONE;
 	}
 
+
 	//some buffs may want to tint the base texture color of their icon
 	public void tintIcon( Image icon ){
 		//do nothing by default
@@ -107,7 +126,8 @@ public class Buff extends Actor {
 
 	//text to display on large buff icons in the desktop UI
 	public String iconTextDisplay(){
-		return "";
+		if(!ds.equals(""))return ds;
+		return Math.round(visualcooldown())+"";
 	}
 
 	//visual effect usually attached to the sprite of the character the buff is attacked to
@@ -124,11 +144,17 @@ public class Buff extends Actor {
 		}
 	}
 
+	public Buff name( String name ) {
+		this.name=name;
+		return this;
+	}
 	public String name() {
+		if(!name.equals(""))return name;
 		return Messages.get(this, "name");
 	}
 
 	public String desc(){
+		if(!desc.equals(""))return desc;
 		return Messages.get(this, "desc");
 	}
 
@@ -141,13 +167,21 @@ public class Buff extends Actor {
 	public float visualcooldown(){
 		return cooldown()+1f;
 	}
-
+	public String name="";
+	public String desc="";
+	public String ds="";
 	private static final String MNEMONIC_EXTENDED    = "mnemonic_extended";
+	private static final String NAME    = "name";
+	private static final String DESC    = "desc";
+	private static final String DS    = "ds";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		if (mnemonicExtended) bundle.put(MNEMONIC_EXTENDED, mnemonicExtended);
+		bundle.put(NAME, name);
+		bundle.put(DESC, desc);
+		bundle.put(DS, ds);
 	}
 
 	@Override
@@ -156,47 +190,81 @@ public class Buff extends Actor {
 		if (bundle.contains(MNEMONIC_EXTENDED)) {
 			mnemonicExtended = bundle.getBoolean(MNEMONIC_EXTENDED);
 		}
+		name = bundle.getString(NAME);
+		desc = bundle.getString(DESC);
+		ds = bundle.getString(DS);
 	}
 
 	//creates a fresh instance of the buff and attaches that, this allows duplication.
-	public static<T extends Buff> T append( Char target, Class<T> buffClass ) {
+	public static<T extends Buff> T 新增(Char target, Class<T> buffClass ) {//重复
 		T buff = Reflection.newInstance(buffClass);
 		buff.attachTo( target );
 		return buff;
 	}
 
-	public static<T extends FlavourBuff> T append( Char target, Class<T> buffClass, float duration ) {
-		T buff = append( target, buffClass );
-		buff.spend( duration * target.resist(buffClass) );
+	public static<T extends FlavourBuff> T 新增(Char target, Class<T> buffClass, float duration ) {
+		T buff = 新增( target, buffClass );
+		buff.spend( duration * target.抗性计算(buffClass));
 		return buff;
+	}
+	public static<T extends FlavourBuff> T 冷却(Char target, Class<T> buffClass, float duration ,String name) {
+		T buff = target.buff( buffClass,name);
+		if (buff != null) {
+			return buff;
+		} else {
+			buff= 新增( target, buffClass,duration);
+			buff.name(name);
+			return buff;
+		}
 	}
 
 	//same as append, but prevents duplication.
-	public static<T extends Buff> T affect( Char target, Class<T> buffClass ) {
+	public static<T extends Buff> T affect(Char target, Class<T> buffClass ) {//不重复
 		T buff = target.buff( buffClass );
 		if (buff != null) {
 			return buff;
 		} else {
-			return append( target, buffClass );
+			return 新增( target, buffClass );
 		}
 	}
-	
-	public static<T extends FlavourBuff> T affect( Char target, Class<T> buffClass, float duration ) {
+	//affect
+	public static<T extends FlavourBuff> T affect(Char target, Class<T> buffClass, float duration ) {
 		T buff = affect( target, buffClass );
-		buff.spend( duration * target.resist(buffClass) );
+		buff.spend( duration * target.抗性计算(buffClass));
 		return buff;
+	}
+
+	//same as append, but prevents duplication.
+	public static<T extends Buff> T 刷新(Char target, Class<T> buffClass ) {
+		T buff = target.buff( buffClass );
+		if (buff != null) {
+			buff.detach();
+			return affect( target, buffClass );
+		} else {
+			return affect( target, buffClass );
+		}
+	}
+
+	public static<T extends FlavourBuff> T 刷新(Char target, Class<T> buffClass, float duration ) {
+		T buff = target.buff( buffClass );
+		if (buff != null) {
+			buff.detach();
+			return affect( target, buffClass,duration );
+		} else {
+			return affect( target, buffClass,duration );
+		}
 	}
 
 	//postpones an already active buff, or creates & attaches a new buff and delays that.
-	public static<T extends FlavourBuff> T prolong( Char target, Class<T> buffClass, float duration ) {
+	public static<T extends FlavourBuff> T prolong(Char target, Class<T> buffClass, float duration ){
 		T buff = affect( target, buffClass );
-		buff.postpone( duration * target.resist(buffClass) );
+		buff.postpone( duration * target.抗性计算(buffClass));
 		return buff;
 	}
 
-	public static<T extends CounterBuff> T count( Char target, Class<T> buffclass, float count ) {
+	public static<T extends CountBuff> T count(Char target,Class<T> buffclass,float count) {
 		T buff = affect( target, buffclass );
-		buff.countUp( count );
+		buff.set( count );
 		return buff;
 	}
 	

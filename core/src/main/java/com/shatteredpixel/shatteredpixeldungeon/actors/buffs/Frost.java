@@ -1,31 +1,16 @@
-/*
- * Pixel Dungeon
- * Copyright (C) 2012-2015 Oleg Dolya
- *
- * Shattered Pixel Dungeon
- * Copyright (C) 2014-2026 Evan Debenham
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>
- */
+
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TimeStasis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Thief;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.FrozenCarpaccio;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
@@ -34,12 +19,13 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-public class Frost extends FlavourBuff {
+public class Frost extends FlavourBuff  implements Hero.Doom{
 
 	public static final float DURATION	= 10f;
 
@@ -47,16 +33,21 @@ public class Frost extends FlavourBuff {
 		type = buffType.NEGATIVE;
 		announced = true;
 	}
-	
+
+	@Override
+	public void onDeath() {
+
+		Dungeon.fail( this );
+		GLog.n(Messages.get(this,"ondeath"));
+	}
 	@Override
 	public boolean attachTo( Char target ) {
-		Buff.detach( target, Burning.class );
+		Buff.detach(target,Burning.class);
 
 		if (super.attachTo( target )) {
 			
 			target.paralysed++;
-			Buff.detach( target, Chill.class );
-
+			Buff.detach( target, Chill.class);
 			//potions don't shatter in the vault level, as hero cannot access bandolier there
 			if (target instanceof Hero && !(Dungeon.level instanceof VaultLevel)) {
 
@@ -65,7 +56,7 @@ public class Frost extends FlavourBuff {
 				//does not reach inside of containers
 				if (!hero.belongings.lostInventory()) {
 					for (Item i : hero.belongings.backpack.items) {
-						if (!i.unique && (i instanceof Potion || i instanceof MysteryMeat)) {
+						if (i.冻坏()) {
 							freezable.add(i);
 						}
 					}
@@ -73,13 +64,13 @@ public class Frost extends FlavourBuff {
 				
 				if (!freezable.isEmpty()){
 					Item toFreeze = Random.element(freezable).detach( hero.belongings.backpack );
-					GLog.w( Messages.capitalize(Messages.get(this, "freezes", toFreeze.title())) );
+					GLog.w(Messages.capitalize(Messages.get(this,"freezes",toFreeze.title())));
 					if (toFreeze instanceof Potion){
 						((Potion) toFreeze).shatter(hero.pos);
 					} else if (toFreeze instanceof MysteryMeat){
 						FrozenCarpaccio carpaccio = new FrozenCarpaccio();
 						if (!carpaccio.collect( hero.belongings.backpack )) {
-							Dungeon.level.drop( carpaccio, target.pos ).sprite.drop();
+							Dungeon.level.drop( carpaccio, target.pos ).sprite().drop();
 						}
 					}
 				}
@@ -88,11 +79,11 @@ public class Frost extends FlavourBuff {
 
 				Item item = ((Thief) target).item;
 
-				if (item instanceof Potion && !item.unique) {
+				if (item instanceof MysteryMeat){
+					((Thief) target).item = new FrozenCarpaccio();
+				}else if (item != null && item.冻坏()) {
 					((Potion) ((Thief) target).item).shatter(target.pos);
 					((Thief) target).item = null;
-				} else if (item instanceof MysteryMeat){
-					((Thief) target).item = new FrozenCarpaccio();
 				}
 
 			}
@@ -106,6 +97,22 @@ public class Frost extends FlavourBuff {
 	@Override
 	public void detach() {
 		super.detach();
+		float damage = Random.NormalFloat(8,24+Dungeon.真层数()/2f);
+
+		if(Dungeon.hero.符文("wc冰!"))damage+=Dungeon.hero.min()+Dungeon.hero.strength()+Dungeon.hero.max();
+
+		if(Dungeon.hero.符文("冰霜之书")){
+			if(Dungeon.hero.暴击判定(null,1)>1)
+			damage*=Dungeon.hero.暴击伤害();
+			Dungeon.hero.回血(damage);
+		}
+
+		if (target instanceof Hero hero
+			&&target.buff(TimekeepersHourglass.timeStasis.class)==null
+			&&target.buff(TimeStasis.class)==null){
+			if(!Dungeon.更改玩法(更改玩法.塔防地牢))
+			hero.damage(damage,this);
+		}
 		if (target.paralysed > 0)
 			target.paralysed--;
 		if (Dungeon.level.water[target.pos])
@@ -140,7 +147,7 @@ public class Frost extends FlavourBuff {
 
 	{
 		//can't chill what's frozen!
-		immunities.add( Chill.class );
+		immunities.add(Chill.class);
 	}
 
 }

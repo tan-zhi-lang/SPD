@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 
 public class Drowsy extends FlavourBuff {
@@ -45,6 +46,9 @@ public class Drowsy extends FlavourBuff {
 
 	public boolean attachTo(Char target ) {
 		if (!target.isImmune(Sleep.class) && super.attachTo(target)) {
+			if(target instanceof Hero hero){
+				if(hero.符文("梦中悟道"))hero.属性成长+=0.4f;
+			}
 			return true;
 		}
 		return false;

@@ -33,7 +33,7 @@ public class ScrollEmpower extends Buff {
 		type = buffType.POSITIVE;
 	}
 
-	private int left = 0;
+	private int left=0;
 
 	public void reset(int left){
 		this.left = Math.max(this.left, left);
@@ -70,7 +70,7 @@ public class ScrollEmpower extends Buff {
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString(left);
+		return Math.round(left)+"";
 	}
 
 	@Override

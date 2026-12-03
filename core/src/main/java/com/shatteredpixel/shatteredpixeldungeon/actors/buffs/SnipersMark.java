@@ -25,7 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.枪械.灵能短弓;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -50,12 +50,9 @@ public class SnipersMark extends FlavourBuff implements ActionIndicator.Action {
 	public void set(int object, float bonus){
 		this.object = object;
 		this.percentDmgBonus = bonus;
-		SpiritBow bow = Dungeon.hero.belongings.getItem(SpiritBow.class);
-		if (bow != null) {
-			ActionIndicator.setAction(this);
-		}
+		ActionIndicator.setAction(this);
 	}
-
+	
 	@Override
 	public void detach() {
 		super.detach();
@@ -88,14 +85,14 @@ public class SnipersMark extends FlavourBuff implements ActionIndicator.Action {
 
 	@Override
 	public String actionName() {
-		SpiritBow bow = Dungeon.hero.belongings.getItem(SpiritBow.class);
+		灵能短弓 bow = Dungeon.hero.belongings.getItem(灵能短弓.class);
 
 		if (bow == null) return null;
 
 		switch (bow.augment){
 			case NONE: default:
 				return Messages.get(this, "action_name_snapshot");
-			case SPEED:
+			case DELAY:
 				return Messages.get(this, "action_name_volley");
 			case DAMAGE:
 				return Messages.get(this, "action_name_sniper");
@@ -118,22 +115,16 @@ public class SnipersMark extends FlavourBuff implements ActionIndicator.Action {
 		Hero hero = Dungeon.hero;
 		if (hero == null) return;
 		
-		SpiritBow bow = hero.belongings.getItem(SpiritBow.class);
+		灵能短弓 bow = hero.belongings.getItem(灵能短弓.class);
 		if (bow == null) return;
-		
-		SpiritBow.SpiritArrow arrow = bow.knockArrow();
-		if (arrow == null) return;
+
 		
 		Char ch = (Char) Actor.findById(object);
 		if (ch == null) return;
 		
-		int cell = QuickSlotButton.autoAim(ch, arrow);
+		int cell = QuickSlotButton.autoAim(ch, bow);
 		if (cell == -1) return;
-		
-		bow.sniperSpecial = true;
-		bow.sniperSpecialBonusDamage = percentDmgBonus;
-		
-		arrow.cast(hero, cell);
+
 		detach();
 		
 	}

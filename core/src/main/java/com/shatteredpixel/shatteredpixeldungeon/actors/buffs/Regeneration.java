@@ -22,13 +22,19 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.机制.战斗状态;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.机制.静止状态;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.SpiritForm;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.ChaliceOfBlood;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ChaoticCenser;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube;
-import com.watabou.utils.Bundle;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Tmod;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.闪亮石;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 
 public class Regeneration extends Buff {
 	
@@ -38,63 +44,35 @@ public class Regeneration extends Buff {
 		actPriority = HERO_PRIO - 1;
 	}
 
-	private float partialRegen = 0f;
-
-	private static final float REGENERATION_DELAY = 10; //1HP every 10 turns
-	
+	@Override
+	public boolean attachTo( Char target) {
+		if (super.attachTo( target )) {
+			//if we're loading in and the hero has partially spent a turn, delay for 1 turn
+			if (target instanceof Hero hero&&
+				hero == null && cooldown() == 0 && hero.cooldown() > 0) {
+				spend(TICK);
+			}
+			return true;
+		}
+		return false;
+	}
 	@Override
 	public boolean act() {
-		if (target.isAlive()) {
-
+		if (target instanceof Hero hero&&hero.isAlive()) {
+		
 			//if other trinkets ever get buffs like this should probably make the buff attaching
 			// behaviour more like wands/rings/artifacts
 			if (ChaoticCenser.averageTurnsUntilGas() != -1){
-				Buff.affect(Dungeon.hero, ChaoticCenser.CenserGasTracker.class);
+				Buff.affect(hero, ChaoticCenser.CenserGasTracker.class);
 			}
 
-			if (regenOn() && target.HP < regencap() && !((Hero)target).isStarving()) {
-				boolean chaliceCursed = false;
-				int chaliceLevel = -1;
-				if (target.buff(MagicImmune.class) == null) {
-					if (Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class) != null) {
-						chaliceCursed = Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class).isCursed();
-						chaliceLevel = Dungeon.hero.buff(ChaliceOfBlood.chaliceRegen.class).itemLevel();
-					} else if (Dungeon.hero.buff(SpiritForm.SpiritFormBuff.class) != null
-							&& Dungeon.hero.buff(SpiritForm.SpiritFormBuff.class).artifact() instanceof ChaliceOfBlood) {
-						chaliceLevel = SpiritForm.artifactLevel();
-					}
+			if (regenOn() && !hero.满血() && !hero.isStarving()) {
+				
+				if(再生生命() > 0)hero.回血(再生生命());
+
+				if (hero.满血()) {
+					hero.resting = false;
 				}
-
-				float delay = REGENERATION_DELAY;
-				if (chaliceLevel != -1 && target.buff(MagicImmune.class) == null) {
-					if (chaliceCursed) {
-						delay *= 1.5f;
-					} else {
-						//15% boost at +0, scaling to a 500% boost at +10
-						delay -= 1.33f + chaliceLevel*0.667f;
-
-						//affected by recharge speed boosts
-						delay /= Artifact.rechargeSpeedMultiplier(target);
-
-					}
-				}
-
-				//salt cube is turned off while regen is disabled.
-				if (target.buff(LockedFloor.class) == null) {
-					delay /= SaltCube.healthRegenMultiplier();
-				}
-
-				partialRegen += 1f / delay;
-
-				if (partialRegen >= 1) {
-					target.HP += (int)partialRegen;
-					partialRegen -= (int)partialRegen;
-					if (target.HP >= regencap()) {
-						target.HP = regencap();
-						((Hero) target).resting = false;
-					}
-				}
-
 			}
 
 			spend( TICK );
@@ -107,9 +85,72 @@ public class Regeneration extends Buff {
 		
 		return true;
 	}
-	
-	public int regencap(){
-		return target.HT;
+
+	public static float 再生生命(){
+		Hero hero=Dungeon.hero;
+
+			float 再生数值=(float)Math.sqrt(hero.HT(0.00045f));
+
+			再生数值+=hero.再生成长;
+
+			if(hero.hasbuff(静止状态.class))
+			再生数值+= 闪亮石.Regeneration();
+
+			if(hero.符文("光合作用")&&Dungeon.level!=null){
+				int 树=0;
+				for(int i=0;i<Dungeon.level.length();i++){
+					if(Dungeon.level.map[i]==Terrain.HIGH_GRASS||Dungeon.level.map[i]==Terrain.GRASS)
+						树++;
+				}
+				再生数值+=(树+Dungeon.level.plants.size)*0.03f;
+			}
+			if(hero.符文("最大护甲转生命再生")){
+				再生数值+=hero.最大护甲(0.01f);
+			}
+
+			if(hero.buff(ChaliceOfBlood.chaliceRegen.class)!=null){
+				if(hero.符文("升级蓄血圣杯")){
+					再生数值+=hero.已损失生命(0.0225f);
+				}
+				再生数值+=(0.133f+hero.buff(ChaliceOfBlood.chaliceRegen.class).itemLevel()*0.0667f)*1.5f;
+			}
+
+			//salt cube is turned off while regen is disabled.
+			if(hero.buff(LockedFloor.class)==null){
+				再生数值/=SaltCube.healthRegenMultiplier();
+			}
+
+			再生数值*=1+hero.pointsInTalent(Talent.坚韧肌肤,0.5f);
+
+			if(hero.nobuff(战斗状态.class))
+			再生数值*=1+hero.pointsInTalent(Talent.背水一战);
+
+			if(hero.符文("大胃王"))
+				再生数值*=3;
+
+			if(hero.符文("恢复恢复"))
+				再生数值*=3.5f;
+
+			if(hero.nobuff(战斗状态.class)&&hero.heroClass(HeroClass.近卫))
+				再生数值*=3f;
+			if(hero.种族天赋.equals("树妖"))
+				再生数值*=5;
+
+		if(!Dungeon.更改玩法(更改玩法.简单模式))
+			if(hero.hasbuff(Hunger.class)&&hero.buff(Hunger.class).饱腹())
+				再生数值*=3;
+
+		再生数值*=Tmod.Regeneration();
+			if(Dungeon.更改玩法(更改玩法.塔防地牢))
+				再生数值=0;
+
+			if(hero.符文("吸血习性"))
+				再生数值=0;
+
+			if(hero.符文("猩红诅咒"))
+				再生数值=0;
+
+			return 再生数值;
 	}
 
 	public static boolean regenOn(){
@@ -119,18 +160,5 @@ public class Regeneration extends Buff {
 		}
 		return true;
 	}
-
-	public static final String PARTIAL_REGEN = "partial_regen";
-
-	@Override
-	public void storeInBundle(Bundle bundle) {
-		super.storeInBundle(bundle);
-		bundle.put(PARTIAL_REGEN, partialRegen);
-	}
-
-	@Override
-	public void restoreFromBundle(Bundle bundle) {
-		super.restoreFromBundle(bundle);
-		partialRegen = bundle.getFloat(PARTIAL_REGEN);
-	}
+	
 }

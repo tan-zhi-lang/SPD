@@ -27,6 +27,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Bat;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Crab;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Guard;
@@ -35,6 +38,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Thief;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.元素类型;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.noosa.Image;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
@@ -49,7 +54,7 @@ public abstract class ChampionEnemy extends Buff {
 	}
 
 	protected int color;
-	protected int rays;
+	protected int rays=5;
 
 	@Override
 	public int icon() {
@@ -75,11 +80,28 @@ public abstract class ChampionEnemy extends Buff {
 		return false;
 	}
 
-	public float meleeDamageFactor(){
+	public float DamageFactor(){
 		return 1f;
 	}
 
+	public float 攻速(){
+		return 1f;
+	}
+
+
+	public float 暴击率(){
+		return 0;
+	}
+
+	public float 吸血(){
+		return 0;
+	}
+
 	public float damageTakenFactor(){
+		return 1f;
+	}
+
+	public float HT(){
 		return 1f;
 	}
 
@@ -92,34 +114,38 @@ public abstract class ChampionEnemy extends Buff {
 	}
 
 	public static void rollForChampion(Mob m){
+
 		Dungeon.mobsToChampion--;
 
 		//we roll for a champion enemy even if we aren't spawning one to ensure that
 		//mobsToChampion does not affect levelgen RNG (number of calls to Random.Int() is constant)
 		Class<?extends ChampionEnemy> buffCls;
-		switch (Random.Int(6)){
+		switch (Random.Int(6+3)){
 			case 0: default:    buffCls = Blazing.class;      break;
 			case 1:             buffCls = Projecting.class;   break;
 			case 2:             buffCls = AntiMagic.class;    break;
 			case 3:             buffCls = Giant.class;        break;
 			case 4:             buffCls = Blessed.class;      break;
 			case 5:             buffCls = Growing.class;      break;
+
+			case 6:             buffCls = 噩梦.class;      break;
+			case 7:             buffCls = 冰寒.class;      break;
+			case 8:             buffCls = 嗜血.class;      break;
 		}
 
 		if (Dungeon.mobsToChampion <= 0 && Dungeon.isChallenged(Challenges.CHAMPION_ENEMIES)) {
-
 			//we block certain standout enemies on floor <10 from becoming champions
-			if (m instanceof Crab  && Dungeon.scalingDepth() <= 3) return;
-			if (m instanceof Thief && Dungeon.scalingDepth() <= 4) return;
-			if (m instanceof Guard && Dungeon.scalingDepth() <= 7) return;
-			if (m instanceof Bat   && Dungeon.scalingDepth() <= 9) return;
-
+			if (m instanceof Crab&&Dungeon.真层数()<=3) return;
+			if (m instanceof Thief&&Dungeon.真层数()<=4) return;
+			if (m instanceof Guard&&Dungeon.真层数()<=7) return;
+			if (m instanceof Bat&&Dungeon.真层数()<=9) return;
 			Buff.affect(m, buffCls);
 			//numbers of mobs until a champion scales from 1/8 to 1/6 as depths increases
-			Dungeon.mobsToChampion += 8 - Math.min(20, Dungeon.scalingDepth()-1)/10f;
-			if (m.state != m.PASSIVE) {
-				m.state = m.WANDERING;
-			}
+			
+			Dungeon.mobsToChampion += 8 -Math.min(20,Dungeon.真层数()-1)/10f;
+//			if (m.state != m.PASSIVE) {
+//				m.state = m.WANDERING;
+//			}
 		}
 	}
 
@@ -127,7 +153,6 @@ public abstract class ChampionEnemy extends Buff {
 
 		{
 			color = 0xFF8800;
-			rays = 4;
 		}
 
 		@Override
@@ -151,7 +176,7 @@ public abstract class ChampionEnemy extends Buff {
 		}
 
 		@Override
-		public float meleeDamageFactor() {
+		public float DamageFactor() {
 			return 1.25f;
 		}
 
@@ -159,22 +184,46 @@ public abstract class ChampionEnemy extends Buff {
 			immunities.add(Burning.class);
 		}
 	}
+	public static class 冰寒 extends ChampionEnemy {
+
+		{
+			color = 0xb2f2ff;
+		}
+
+		@Override
+		public void onAttackProc(Char enemy) {
+			if (算法.概率学(15)) {
+				算法.修复效果(()->{
+					Buff.affect(enemy,Frost.class,Frost.DURATION*0.15f);
+				});
+			}
+		}
+
+		@Override
+		public float DamageFactor() {
+			return 1.25f;
+		}
+
+		{
+			immunities.add(Chill.class);
+			immunities.add(Frost.class);
+		}
+	}
 
 	public static class Projecting extends ChampionEnemy {
 
 		{
 			color = 0x8800FF;
-			rays = 4;
 		}
 
 		@Override
-		public float meleeDamageFactor() {
+		public float DamageFactor() {
 			return 1.25f;
 		}
 
 		@Override
 		public boolean canAttackWithExtraReach(Char enemy) {
-			if (Dungeon.level.distance( target.pos, enemy.pos ) > 4){
+			if (Dungeon.level.distance(target.pos,enemy.pos)>4){
 				return false;
 			} else {
 				boolean[] passable = BArray.not(Dungeon.level.solid, null);
@@ -194,16 +243,15 @@ public abstract class ChampionEnemy extends Buff {
 
 		{
 			color = 0x00FF00;
-			rays = 5;
 		}
 
 		@Override
-		public float damageTakenFactor() {
-			return 0.5f;
+		public float HT() {
+			return 2;
 		}
 
 		{
-			immunities.addAll(com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic.RESISTS);
+			immunities.addAll(元素类型.RESISTS);
 		}
 
 	}
@@ -213,17 +261,16 @@ public abstract class ChampionEnemy extends Buff {
 
 		{
 			color = 0x0088FF;
-			rays = 5;
 		}
 
 		@Override
-		public float damageTakenFactor() {
-			return 0.25f;
+		public float HT() {
+			return 5;
 		}
 
 		@Override
 		public boolean canAttackWithExtraReach(Char enemy) {
-			if (Dungeon.level.distance( target.pos, enemy.pos ) > 2){
+			if (Dungeon.level.distance(target.pos,enemy.pos)>2){
 				return false;
 			} else {
 				boolean[] passable = BArray.not(Dungeon.level.solid, null);
@@ -243,7 +290,6 @@ public abstract class ChampionEnemy extends Buff {
 
 		{
 			color = 0xFFFF00;
-			rays = 6;
 		}
 
 		@Override
@@ -255,28 +301,26 @@ public abstract class ChampionEnemy extends Buff {
 	public static class Growing extends ChampionEnemy {
 
 		{
-			color = 0xFF2222; //a little white helps it stick out from background
-			rays = 6;
+			color = 0xFFFFFF;
 		}
 
 		private float multiplier = 1.19f;
 
 		@Override
 		public boolean act() {
-			multiplier += 0.01f;
-			//4/5/6/7/8 turns at 1.2/1.5/1.83/2.17/2.5, etc.
-			spend(Math.round(3f*multiplier));
+			multiplier += 0.01f/4f;
+			spend(TICK);
 			return true;
 		}
 
 		@Override
-		public float meleeDamageFactor() {
+		public float DamageFactor() {
 			return multiplier;
 		}
 
 		@Override
-		public float damageTakenFactor() {
-			return 1f/multiplier;
+		public float HT() {
+			return multiplier;
 		}
 
 		@Override
@@ -302,6 +346,43 @@ public abstract class ChampionEnemy extends Buff {
 			super.restoreFromBundle(bundle);
 			multiplier = bundle.getFloat(MULTIPLIER);
 		}
+	}
+
+	public static class 噩梦 extends ChampionEnemy {
+
+		{
+			color = 0x111111;
+		}
+
+
+		@Override
+		public float DamageFactor() {
+			return 1.35f;
+		}
+
+		@Override
+		public float 攻速() {
+			return 1.5f;
+		}
+
+	}
+	public static class 嗜血 extends ChampionEnemy {
+
+		{
+			color = 0xFF2222; //a little white helps it stick out from background
+		}
+
+
+		@Override
+		public float 暴击率() {
+			return 0.3f;
+		}
+
+		@Override
+		public float 吸血() {
+			return 0.1f;
+		}
+
 	}
 
 }

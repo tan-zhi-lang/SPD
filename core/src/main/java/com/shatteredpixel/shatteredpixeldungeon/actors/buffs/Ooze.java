@@ -68,7 +68,7 @@ public class Ooze extends Buff implements Buff.DOTbuff {
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString((int)left);
+		return Math.round(left)+"";
 	}
 
 	@Override
@@ -95,9 +95,9 @@ public class Ooze extends Buff implements Buff.DOTbuff {
 		} else if (target.isAlive()) {
 
 			acted = true;
-			if (Dungeon.scalingDepth() > 5) {
-				target.damage(1 + Dungeon.scalingDepth() / 5, this);
-			} else if (Dungeon.scalingDepth() == 5){
+			if (Dungeon.真层数()>5) {
+				target.damage(1 +Dungeon.真层数()/5f,this);
+			} else if (Dungeon.真层数()==5){
 				target.damage(1, this); //1 dmg per turn vs Goo
 			} else if ((int)left % 2 == 0) {
 				target.damage(1, this); //0.5 dmg per turn in sewers
@@ -105,7 +105,7 @@ public class Ooze extends Buff implements Buff.DOTbuff {
 
 			if (!target.isAlive() && target == Dungeon.hero) {
 				Dungeon.fail( this );
-				GLog.n( Messages.get(this, "ondeath") );
+				GLog.n(Messages.get(this,"ondeath"));
 			}
 			spend( TICK );
 			left -= TICK;

@@ -1,23 +1,4 @@
-/*
- * Pixel Dungeon
- * Copyright (C) 2012-2015 Oleg Dolya
- *
- * Shattered Pixel Dungeon
- * Copyright (C) 2014-2026 Evan Debenham
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>
- */
+
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
@@ -26,10 +7,15 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vulnerable;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DwarfKing;
-import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -58,7 +44,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 		type = buffType.POSITIVE;
 	}
 	
-	private int count = 0;
+	public int count = 0;
 	private float comboTime = 0f;
 	private float initialComboTime = 5f;
 
@@ -84,33 +70,35 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString((int)comboTime);
+		return Math.round(comboTime)+"";
 	}
 	
 	public void hit( Char enemy ) {
-
-		count++;
-		if (comboTime <= 5f) {
-			comboTime = Math.max(comboTime, 5f);
-			initialComboTime = 5f;
-		}
-
-		if (!enemy.isAlive() || (enemy.buff(Corruption.class) != null && enemy.HP == enemy.HT)){
-			comboTime = 15f + 15f*((Hero)target).pointsInTalent(Talent.CLEAVE);
-			initialComboTime = comboTime;
-		}
-
-		if ((getHighestMove() != null)) {
-
-			ActionIndicator.setAction( this );
-			Badges.validateMasteryCombo( count );
-
-			GLog.p( Messages.get(this, "combo", count) );
+		if(target instanceof Hero hero){
+			if(hero.天赋概率(Talent.连战热忱,25)){
+				count++;
+			}
+			count=Math.min(10,count+1);
+			comboTime = Math.max(5+hero.pointsInTalent(Talent.连战热忱,2.5f)+(hero.职业精通()?5:0),5);
 			
+			if(hero.hasTalent(Talent.以战养战)){
+				hero.护甲(hero.最大护甲(hero.pointsInTalent(Talent.以战养战,0.05f)));
+//				Buff.施加(hero,荣誉纹章.WarriorShield.class).reduceCooldown(hero.天赋点数(Talent.以战养战,0.08f));
+			}
+			
+			initialComboTime=comboTime;
+			
+			if((getHighestMove()!=null)){
+				
+				ActionIndicator.setAction(this);
+				Badges.validateMasteryCombo(count);
+				
+				GLog.绿(Messages.get(this,"连击",count));
+				
+			}
+			
+			BuffIndicator.refreshHero(); //refresh the buff visually on-hit
 		}
-
-		BuffIndicator.refreshHero(); //refresh the buff visually on-hit
-
 	}
 
 	public void addTime( float time ){
@@ -125,7 +113,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public boolean act() {
-		comboTime -= TICK * HoldFast.buffDecayFactor(target);
+		comboTime -=TICK*HoldFast.buffDecayFactor(target);
 		spend(TICK);
 		if (comboTime <= 0) {
 			detach();
@@ -183,8 +171,8 @@ public class Combo extends Buff implements ActionIndicator.Action {
 	@Override
 	public Visual secondaryVisual() {
 		BitmapText txt = new BitmapText(PixelScene.pixelFont);
-		txt.text( Integer.toString(count) );
-		txt.hardlight(CharSprite.POSITIVE);
+		txt.text(""+Math.round(count) );
+		txt.hardlight(CharSprite.增强绿);
 		txt.measure();
 		return txt;
 	}
@@ -209,11 +197,11 @@ public class Combo extends Buff implements ActionIndicator.Action {
 	}
 
 	public enum ComboMove {
-		CLOBBER(2, 0x00FF00),
-		SLAM   (4, 0xCCFF00),
-		PARRY  (6, 0xFFFF00),
-		CRUSH  (8, 0xFFCC00),
-		FURY   (10, 0xFF0000);
+		冲击(3,0x00FF00),
+		撞击(3,0xCCFF00),
+		招架(3,0xFFFF00),
+		横扫(3,0xFFCC00),
+		暴雨(3,0xFF0000);
 
 		public int comboReq, tintColor;
 
@@ -228,32 +216,32 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 		public String desc(int count){
 			switch (this){
-				case CLOBBER: default:
-					if (count >= 7 && Dungeon.hero.pointsInTalent(Talent.ENHANCED_COMBO) >= 1){
+				case 冲击: default:
+					if (count >= 6&&Dungeon.hero.职业精通()){
 						return Messages.get(this, name() + ".empower_desc");
 					} else {
 						return Messages.get(this, name() + ".desc");
 					}
-				case SLAM:
-					if (count >= 3 && Dungeon.hero.pointsInTalent(Talent.ENHANCED_COMBO) >= 3){
+				case 撞击:
+					if (count >= 6&&Dungeon.hero.职业精通()){
 						return Messages.get(this, name() + ".empower_desc", count/3, count*20);
 					} else {
 						return Messages.get(this, name() + ".desc", count*20);
 					}
-				case PARRY:
-					if (count >= 9 && Dungeon.hero.pointsInTalent(Talent.ENHANCED_COMBO) >= 2){
+				case 招架:
+					if (count >= 6&&Dungeon.hero.职业精通()){
 						return Messages.get(this, name() + ".empower_desc");
 					} else {
 						return Messages.get(this, name() + ".desc");
 					}
-				case CRUSH:
-					if (count >= 3 && Dungeon.hero.pointsInTalent(Talent.ENHANCED_COMBO) >= 3){
+				case 横扫:
+					if (count >= 6&&Dungeon.hero.职业精通()){
 						return Messages.get(this, name() + ".empower_desc", count/3, count*25);
 					} else {
 						return Messages.get(this,  name() + ".desc", count*25);
 					}
-				case FURY:
-					if (count >= 3 && Dungeon.hero.pointsInTalent(Talent.ENHANCED_COMBO) >= 3){
+				case 暴雨:
+					if (count >= 6&&Dungeon.hero.职业精通()){
 						return Messages.get(this, name() + ".empower_desc", count/3);
 					} else {
 						return Messages.get(this,  name() + ".desc");
@@ -281,16 +269,16 @@ public class Combo extends Buff implements ActionIndicator.Action {
 	}
 
 	public boolean canUseMove(ComboMove move){
-		if (move == ComboMove.CLOBBER && clobberUsed)   return false;
-		if (move == ComboMove.PARRY && parryUsed)       return false;
+		if (move == ComboMove.冲击&&clobberUsed)   return false;
+		if (move == ComboMove.招架&&parryUsed)       return false;
 		return move.comboReq <= count;
 	}
 
 	public void useMove(ComboMove move){
-		if (move == ComboMove.PARRY){
+		if (move == ComboMove.招架){
 			parryUsed = true;
-			comboTime = Math.max(comboTime, 5f);
-			Invisibility.dispel();
+			comboTime = 5f;
+			Invisibility.notimedispel();
 			Buff.affect(target, ParryTracker.class, Actor.TICK);
 			((Hero)target).spendAndNext(Actor.TICK);
 			Dungeon.hero.busy();
@@ -307,7 +295,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public void detach() {
-			if (!parried && target.buff(Combo.class) != null) target.buff(Combo.class).detach();
+			if (!parried &&target.buff(Combo.class)!=null) target.buff(Combo.class).detach();
 			super.detach();
 		}
 	}
@@ -319,8 +307,8 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public boolean act() {
-			if (target.buff(Combo.class) != null) {
-				moveBeingUsed = ComboMove.PARRY;
+			if (target.buff(Combo.class)!=null) {
+				moveBeingUsed = ComboMove.招架;
 				target.sprite.attack(enemy.pos, new Callback() {
 					@Override
 					public void call() {
@@ -352,34 +340,35 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 		//variance in damage dealt
 		switch (moveBeingUsed) {
-			case CLOBBER:
+			case 冲击:
 				dmgMulti = 0;
 				break;
-			case SLAM:
-				dmgBonus = Math.round(target.drRoll() * count / 5f);
+			case 撞击:
+				dmgBonus = Math.round(target.drRoll()*count/5f);
 				break;
-			case CRUSH:
+			case 横扫:
 				dmgMulti = 0.25f * count;
 				break;
-			case FURY:
+			case 暴雨:
 				dmgMulti = 0.6f;
 				break;
 		}
 
 		int oldPos = enemy.pos;
-		if (hero.attack(enemy, dmgMulti, dmgBonus, Char.INFINITE_ACCURACY)){
+		if (hero.attack(enemy, dmgMulti, dmgBonus, Char.INFINITE)){
 			//special on-hit effects
 			switch (moveBeingUsed) {
-				case CLOBBER:
+				case 冲击:
+
 					//trace a ballistica to our target (which will also extend past them
 					Ballistica trajectory = new Ballistica(target.pos, enemy.pos, Ballistica.STOP_TARGET);
 					//trim it to just be the part that goes past them
 					trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
 					//knock them back along that ballistica, ensuring they don't fall into a pit
 					int dist = 2;
-					if (enemy.isAlive() && count >= 7 && hero.pointsInTalent(Talent.ENHANCED_COMBO) >= 1) {
+					if (enemy.isAlive() && count >= 6 &&hero.职业精通()) {
 						dist++;
-						Buff.prolong(enemy, Vertigo.class, 3);
+						Buff.prolong(enemy,Vertigo.class,3);
 					} else if (!enemy.flying) {
 						while (dist > trajectory.dist ||
 								(dist > 0 && Dungeon.level.pit[trajectory.path.get(dist)])) {
@@ -391,19 +380,19 @@ public class Combo extends Buff implements ActionIndicator.Action {
 						WandOfBlastWave.throwChar(enemy, trajectory, dist, true, false, hero);
 					}
 					break;
-				case PARRY:
+				case 招架:
 					hit(enemy);
 					break;
-				case CRUSH:
+				case 横扫:
 					WandOfBlastWave.BlastWave.blast(enemy.pos);
-					PathFinder.buildDistanceMap(target.pos, BArray.not(Dungeon.level.solid, null), 3);
+					PathFinder.buildDistanceMap(target.pos, BArray.not(Dungeon.level.solid, null), ((Hero)target).职业精通()?3:2);
 					for (Char ch : Actor.chars()) {
 						if (ch != enemy && ch.alignment == Char.Alignment.ENEMY
 								&& PathFinder.distance[ch.pos] < Integer.MAX_VALUE) {
-							int aoeHit = Math.round(target.damageRoll() * 0.25f * count);
+							float aoeHit = Math.round(target.max()*0.25f*count);
 							aoeHit /= 2;
-							aoeHit -= ch.drRoll();
-							if (ch.buff(Vulnerable.class) != null) aoeHit *= 1.33f;
+							aoeHit=ch.物理受伤(aoeHit,Dungeon.hero);
+							if (ch.buff(Vulnerable.class)!=null) aoeHit *= 1.33f;
 							if (ch instanceof DwarfKing){
 								//change damage type for DK so that crush AOE doesn't count for DK's challenge badge
 								ch.damage(aoeHit, this);
@@ -413,9 +402,6 @@ public class Combo extends Buff implements ActionIndicator.Action {
 							ch.sprite.bloodBurstA(target.sprite.center(), aoeHit);
 							ch.sprite.flash();
 
-							if (!ch.isAlive() && hero.hasTalent(Talent.LETHAL_DEFENSE)) {
-								Buff.affect(hero, BrokenSeal.WarriorShield.class).reduceCooldown(hero.pointsInTalent(Talent.LETHAL_DEFENSE)/3f);
-							}
 						}
 					}
 					break;
@@ -425,34 +411,31 @@ public class Combo extends Buff implements ActionIndicator.Action {
 			}
 		}
 
-		Invisibility.dispel();
+		Invisibility.notimedispel();
 
 		//Post-attack behaviour
 		switch(moveBeingUsed){
-			case CLOBBER:
+			case 冲击:
 				clobberUsed = true;
 				if (getHighestMove() == null) ActionIndicator.clearAction(Combo.this);
 				hero.spendAndNext(hero.attackDelay());
 				break;
 
-			case PARRY:
+			case 招架:
 				//do nothing
 				break;
 
-			case FURY:
+			case 暴雨:
 				if (count > 0){
 					furyHitsLeft = count;
 					count = 0;
 					detach();
-					//we spend time at the start of fury
-					// this is awkward but needed to prevent exploits (quit during fury for 0 turns)
 					hero.spend(hero.attackDelay());
-					hero.cancelNext(); //forces hits to process first even if we did something like end time freeze
 				}
 				furyHitsLeft--;
 				//fury attacks as many times as you have combo count
 				if (furyHitsLeft > 0 && enemy.isAlive() && hero.canAttack(enemy) &&
-						hero.paralysed == 0 && (wasAlly || enemy.alignment != target.alignment)){
+					hero.paralysed == 0 && (wasAlly || enemy.alignment != target.alignment)){
 					target.sprite.attack(enemy.pos, new Callback() {
 						@Override
 						public void call() {
@@ -461,14 +444,9 @@ public class Combo extends Buff implements ActionIndicator.Action {
 					});
 				} else {
 					furyHitsLeft = 0;
-					Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
+					Sample.INSTANCE.play(Assets.Sounds.攻击锤);
 					ActionIndicator.clearAction(Combo.this);
-					//revert time spend due to lethal momentum
-					if (hero.buff(Talent.LethalMomentumTracker.class) != null){
-						hero.buff(Talent.LethalMomentumTracker.class).detach();
-						hero.spend(-hero.attackDelay());
-					}
-					hero.next();
+					hero.spendAndNext(hero.attackDelay());
 				}
 				break;
 
@@ -480,9 +458,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 		}
 
 		if (!enemy.isAlive() || (!wasAlly && enemy.alignment == target.alignment)) {
-			if (hero.hasTalent(Talent.LETHAL_DEFENSE)){
-				Buff.affect(hero, BrokenSeal.WarriorShield.class).reduceCooldown(hero.pointsInTalent(Talent.LETHAL_DEFENSE)/3f);
-			}
+
 		}
 
 	}
@@ -497,21 +473,21 @@ public class Combo extends Buff implements ActionIndicator.Action {
 					|| enemy == target
 					|| !Dungeon.level.heroFOV[cell]
 					|| target.isCharmedBy( enemy )) {
-				GLog.w(Messages.get(Combo.class, "bad_target"));
+				GLog.w(Messages.get(Combo.class,"bad_target"));
 
 			} else if (!((Hero)target).canAttack(enemy)){
-				if (((Hero) target).pointsInTalent(Talent.ENHANCED_COMBO) < 3
-					|| Dungeon.level.distance(target.pos, enemy.pos) > 1 + target.buff(Combo.class).count/3){
-					GLog.w(Messages.get(Combo.class, "bad_target"));
+				if (!((Hero) target).职业精通()
+					||Dungeon.level.distance(target.pos,enemy.pos)>1+target.buff(Combo.class).count/3){
+					GLog.w(Messages.get(Combo.class,"bad_target"));
 				} else {
 					Ballistica c = new Ballistica(target.pos, enemy.pos, Ballistica.PROJECTILE);
 					if (c.collisionPos == enemy.pos){
 						final int leapPos = c.path.get(c.dist-1);
 						if (!Dungeon.level.passable[leapPos] && !(target.flying && Dungeon.level.avoid[leapPos])){
-							GLog.w(Messages.get(Combo.class, "bad_target"));
+							GLog.w(Messages.get(Combo.class,"bad_target"));
 						} else if (Dungeon.hero.rooted) {
 							PixelScene.shake( 1, 1f );
-							GLog.w(Messages.get(Combo.class, "bad_target"));
+							GLog.w(Messages.get(Combo.class,"bad_target"));
 						} else {
 							Dungeon.hero.busy();
 							target.sprite.jump(target.pos, leapPos, new Callback() {
@@ -531,7 +507,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 							});
 						}
 					} else {
-						GLog.w(Messages.get(Combo.class, "bad_target"));
+						GLog.w(Messages.get(Combo.class,"bad_target"));
 					}
 				}
 
@@ -548,7 +524,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public String prompt() {
-			return Messages.get(Combo.class, "prompt");
+			return Messages.get(Combo.class,"prompt");
 		}
 	};
 }

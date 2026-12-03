@@ -21,39 +21,16 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Bat;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Brute;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Crab;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM100;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM200;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Elemental;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Eye;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ghoul;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Gnoll;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Golem;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Guard;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Necromancer;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.RipperDemon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Scorpio;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Shaman;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Skeleton;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Slime;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snake;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Spinner;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Succubus;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Swarm;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Thief;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Warlock;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.TransmogRat;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
@@ -65,63 +42,22 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
 
-import java.util.HashMap;
-
 public class AscensionChallenge extends Buff {
-
-	private static HashMap<Class<?extends Mob>, Float> modifiers = new HashMap<>();
-	static {
-		modifiers.put(Rat.class,            10f);
-		modifiers.put(Snake.class,          9f);
-		modifiers.put(Gnoll.class,          9f);
-		modifiers.put(Swarm.class,          8.5f);
-		modifiers.put(Crab.class,           8f);
-		modifiers.put(Slime.class,          8f);
-
-		modifiers.put(Skeleton.class,       5f);
-		modifiers.put(Thief.class,          5f);
-		modifiers.put(DM100.class,          4.5f);
-		modifiers.put(Guard.class,          4f);
-		modifiers.put(Necromancer.class,    4f);
-
-		modifiers.put(Bat.class,            2.5f);
-		modifiers.put(Brute.class,          2.25f);
-		modifiers.put(Shaman.class,         2.25f);
-		modifiers.put(Spinner.class,        2f);
-		modifiers.put(DM200.class,          2f);
-
-		modifiers.put(Ghoul.class,          1.67f);
-		modifiers.put(Elemental.class,      1.67f);
-		modifiers.put(Warlock.class,        1.5f);
-		modifiers.put(Monk.class,           1.5f);
-		modifiers.put(Golem.class,          1.33f);
-
-		modifiers.put(RipperDemon.class,    1.2f);
-		modifiers.put(Succubus.class,       1.2f);
-		modifiers.put(Eye.class,            1.1f);
-		modifiers.put(Scorpio.class,        1.1f);
-	}
 
 	public static float statModifier(Char ch){
 		if (Dungeon.hero == null || Dungeon.hero.buff(AscensionChallenge.class) == null){
 			return 1;
 		}
 
-		if (ch instanceof Ratmogrify.TransmogRat){
-			ch = ((Ratmogrify.TransmogRat) ch).getOriginal();
+		if (ch instanceof TransmogRat){
+			ch = ((TransmogRat) ch).getOriginal();
 		}
 
 		if (ch.buff(AscensionBuffBlocker.class) != null){
 			return 1f;
 		}
 
-		for (Class<?extends Mob> cls : modifiers.keySet()){
-			if (cls.isAssignableFrom(ch.getClass())){
-				return modifiers.get(cls);
-			}
-		}
-
-		return 1;
+		return modifyHeroSpeed(15);
 	}
 
 	//distant mobs get constantly beckoned to the hero at 2+ stacks
@@ -129,7 +65,7 @@ public class AscensionChallenge extends Buff {
 		if (Dungeon.hero.buff(AscensionChallenge.class) != null
 				&& Dungeon.hero.buff(AscensionChallenge.class).stacks >= 2f){
 			for (Mob m : Dungeon.level.mobs){
-				if (m.alignment == Char.Alignment.ENEMY && m.distance(Dungeon.hero) > 8) {
+				if (m.alignment == Char.Alignment.ENEMY &&m.distance(Dungeon.hero)>8) {
 					m.beckon(Dungeon.hero.pos);
 				}
 			}
@@ -142,20 +78,20 @@ public class AscensionChallenge extends Buff {
 				&& m.alignment == Char.Alignment.ENEMY
 				&& Dungeon.hero.buff(AscensionChallenge.class).stacks >= 4f
 				&& m.state != m.HUNTING && m.state != m.FLEEING){
-			return 2;
+			return modifyHeroSpeed(2f);
 		}
 
 		return 1;
 	}
 
 	//hero speed is halved and capped at 1x at 6+ stacks
-	public static float modifyHeroSpeed(float speed){
-		if (Dungeon.hero.buff(AscensionChallenge.class) != null
-				&& Dungeon.hero.buff(AscensionChallenge.class).stacks >= 6f){
-			return Math.min(speed/2f, 1f);
+	public static float modifyHeroSpeed(Hero hero){
+		if (hero.buff(AscensionChallenge.class) != null
+				&& hero.buff(AscensionChallenge.class).stacks >= 6f){
+			return 1f/modifyHeroSpeed(2f);
 		}
 
-		return speed;
+		return 1;
 	}
 
 	public static boolean qualifiedForPacifist(){
@@ -169,8 +105,8 @@ public class AscensionChallenge extends Buff {
 		AscensionChallenge chal = Dungeon.hero.buff(AscensionChallenge.class);
 		if (chal == null) return;
 
-		if (enemy instanceof Ratmogrify.TransmogRat){
-			enemy = ((Ratmogrify.TransmogRat) enemy).getOriginal();
+		if (enemy instanceof TransmogRat){
+			enemy = ((TransmogRat) enemy).getOriginal();
 			if (enemy == null) return;
 		}
 
@@ -179,33 +115,23 @@ public class AscensionChallenge extends Buff {
 			return;
 		}
 
-		boolean found = false;
-		for (Class<?extends Mob> cls : modifiers.keySet()){
-			if (cls.isAssignableFrom(enemy.getClass())){
-				found = true;
-				break;
-			}
-		}
-		if (!found) return;
-
 		float oldStacks = chal.stacks;
-		if (enemy instanceof Ghoul || enemy instanceof RipperDemon){
-			chal.stacks -= 0.5f;
-		} else {
-			chal.stacks -= 1;
-		}
-		chal.stacks = Math.max(0, chal.stacks);
+
+		chal.stacks = Math.max(0, --chal.stacks);
 		if (!chal.stacksLowered) {
 			chal.stacksLowered = true;
-			GLog.p(Messages.get(AscensionChallenge.class, "weaken"));
+			GLog.绿(Messages.get(AscensionChallenge.class,"weaken"));
 		} else if (chal.stacks < 8f && (int)(chal.stacks/2) != (int)(oldStacks/2f)){
-			GLog.p(Messages.get(AscensionChallenge.class, "weaken"));
+			GLog.绿(Messages.get(AscensionChallenge.class,"weaken"));
 		}
 
 		//if the hero is at the max level, grant them 10 effective xp per stack cleared
 		// for the purposes of on-xp gain effects
-		if (oldStacks > chal.stacks && Dungeon.hero.lvl == Hero.MAX_LEVEL){
-			Dungeon.hero.earnExp(Math.round(10*(oldStacks - chal.stacks)), chal.getClass());
+		if (oldStacks > chal.stacks && Dungeon.hero.lvl == Hero.最大等级){
+			if(enemy instanceof Mob mob)
+			Dungeon.hero.earnExp(Math.round(
+					AscensionCorruptResist(mob)*(oldStacks - chal.stacks)
+										), chal.getClass());
 		}
 
 		BuffIndicator.refreshHero();
@@ -217,28 +143,25 @@ public class AscensionChallenge extends Buff {
 			return m.EXP;
 		}
 
-		if (m instanceof Ratmogrify.TransmogRat){
-			m = ((Ratmogrify.TransmogRat) m).getOriginal();
+		if (m instanceof TransmogRat){
+			m = ((TransmogRat) m).getOriginal();
 		}
 
 		if (m.buff(AscensionBuffBlocker.class) != null){
 			return m.EXP;
 		}
 
-		if (m instanceof RipperDemon){
-			return 10; //reduced due to their numbers
-		} else if (m instanceof Ghoul){
-			return 7; //half of 13, rounded up
-		} else {
-			for (Class<?extends Mob> cls : modifiers.keySet()){
-				if (cls.isAssignableFrom(m.getClass())){
-					return Math.max(13, m.EXP); //same exp as an eye
-				}
-			}
-		}
-		return m.EXP;
-	}
 
+		return Math.round(m.EXP*modifyHeroSpeed(13f));
+	}
+	public static float modifyHeroSpeed(float x){
+		if(Dungeon.区域()==5)return 1;
+//		if(Dungeon.区域()==4)return x;
+//		if(Dungeon.区域()==3)return x;
+//		if(Dungeon.区域()==2)return x;
+//		if(Dungeon.区域()==1)return x;
+		return (1+x/Dungeon.相对层数());
+	}
 	{
 		revivePersists = true;
 	}
@@ -253,18 +176,21 @@ public class AscensionChallenge extends Buff {
 			Statistics.highestAscent = Dungeon.depth;
 			justAscended = true;
 			if (Dungeon.bossLevel()){
-				Dungeon.hero.buff(Hunger.class).satisfy(Hunger.STARVING);
-				Buff.affect(Dungeon.hero, Healing.class).setHeal(Dungeon.hero.HT, 0, 20);
+				Dungeon.hero.回满血();
+				Dungeon.hero.回满护甲();
+				Dungeon.hero.buff(Hunger.class).吃饭(Hunger.饱食上限());
 			} else {
 				stacks += 2f;
-
+				
+				
 				//doors locked by the hero are reset, to prevent blocking out enemies
 				for (int i = 0; i < Dungeon.level.length(); i++){
 					if (Dungeon.level.map[i] == Terrain.HERO_LKD_DR){
-						Level.set(i, Terrain.DOOR, Dungeon.level);
+						Level.set(i,Terrain.DOOR,Dungeon.level);
 					}
 				}
-
+				
+				
 				//clears any existing mobs from the level and adds one initial one
 				//this helps balance difficulty between levels with lots of mobs left, and ones with few
 				for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
@@ -292,7 +218,7 @@ public class AscensionChallenge extends Buff {
 	public void saySwitch(){
 		if (Dungeon.bossLevel()){
 			if (justAscended) {
-				GLog.p(Messages.get(this, "break"));
+				GLog.绿(Messages.get(this,"break"));
 				for (Char ch : Actor.chars()){
 					if (ch instanceof DriedRose.GhostHero){
 						((DriedRose.GhostHero) ch).sayAppeared();
@@ -300,21 +226,21 @@ public class AscensionChallenge extends Buff {
 				}
 			}
 		} else {
-			if (Dungeon.depth == 1){
-				GLog.n(Messages.get(this, "almost"));
+			if (Dungeon.相对层数() == 1){
+				GLog.n(Messages.get(this,"almost"));
 			} else if (stacks >= 8f){
-				GLog.n(Messages.get(this, "damage"));
+				GLog.n(Messages.get(this, "damage",kw2(stacks/25f)));
 			} else if (stacks >= 6f){
-				GLog.n(Messages.get(this, "slow"));
+				GLog.n(Messages.get(this, "slow"),kw2(1f/modifyHeroSpeed(1)));
 			} else if (stacks >= 4f){
-				GLog.n(Messages.get(this, "haste"));
+				GLog.n(Messages.get(this,"haste",kw2(modifyHeroSpeed(1))));
 			} else if (stacks >= 2f){
-				GLog.n(Messages.get(this, "beckon"));
+				GLog.n(Messages.get(this,"beckon"));
 			}
 			if (stacks > 4 && !stacksLowered){
-				GLog.h(Messages.get(this, "weaken_info_no_kills"));
+				GLog.黄(Messages.get(this,"weaken_info_no_kills"));
 			} else if (stacks > 8){
-				GLog.h(Messages.get(this, "weaken_info"));
+				GLog.黄(Messages.get(this,"weaken_info"));
 			}
 		}
 		justAscended = false;
@@ -327,10 +253,10 @@ public class AscensionChallenge extends Buff {
 
 		//hero starts progressively taking damage over time at 8+ stacks
 		if (stacks >= 8 && !Dungeon.bossLevel()){
-			damageInc += (stacks-4)/4f;
+			damageInc += stacks/25f;
 			if (damageInc >= 1){
-				target.damage((int)damageInc, this);
-				damageInc -= (int)damageInc;
+				target.damage(damageInc, this);
+				damageInc -= damageInc;
 
 				if (target == Dungeon.hero && !target.isAlive()){
 					Badges.validateDeathFromFriendlyMagic();
@@ -376,16 +302,20 @@ public class AscensionChallenge extends Buff {
 
 		} else {
 
-			if (stacks >= 2)    desc += "\n" + Messages.get(this, "desc_beckon");
-			if (stacks >= 4)    desc += "\n" + Messages.get(this, "desc_haste");
-			if (stacks >= 6)    desc += "\n" + Messages.get(this, "desc_slow");
-			if (stacks >= 8)    desc += "\n" + Messages.get(this, "desc_damage");
+			if (stacks >= 2)    desc += "\n" + Messages.get(this, "beckon");
+			if (stacks >= 4)    desc += "\n" + Messages.get(this, "haste",kw2(modifyHeroSpeed(1)));
+			if (stacks >= 6)    desc += "\n" + Messages.get(this, "slow",kw2(1f/modifyHeroSpeed(1)));
+			if (stacks >= 8)    desc += "\n" + Messages.get(this, "damage",kw2(stacks/25f));
 
 		}
 
 		return desc;
 	}
 
+	@Override
+	public String iconTextDisplay() {
+		return (int)(stacks)+"";
+	}
 	public static final String STACKS = "enemy_stacks";
 	public static final String DAMAGE = "damage_inc";
 

@@ -23,8 +23,8 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.元素类型;
 import com.watabou.noosa.Image;
 
 public class MagicImmune extends FlavourBuff {
@@ -37,7 +37,7 @@ public class MagicImmune extends FlavourBuff {
 	}
 	
 	{
-		immunities.addAll(AntiMagic.RESISTS);
+		immunities.addAll(元素类型.RESISTS);
 	}
 
 	@Override
@@ -52,7 +52,7 @@ public class MagicImmune extends FlavourBuff {
 				}
 			}
 			if (target instanceof Hero){
-				((Hero) target).updateHT(false);
+//				((Hero) target).
 			}
 			return true;
 		} else {
@@ -64,7 +64,7 @@ public class MagicImmune extends FlavourBuff {
 	public void detach() {
 		super.detach();
 		if (target instanceof Hero){
-			((Hero) target).updateHT(false);
+//			((Hero) target).
 		}
 	}
 

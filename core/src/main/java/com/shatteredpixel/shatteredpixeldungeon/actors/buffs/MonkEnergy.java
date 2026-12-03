@@ -1,23 +1,4 @@
-/*
- * Pixel Dungeon
- * Copyright (C) 2012-2015 Oleg Dolya
- *
- * Shattered Pixel Dungeon
- * Copyright (C) 2014-2026 Evan Debenham
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>
- */
+
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
@@ -25,6 +6,16 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ghoul;
@@ -32,10 +23,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.RipperDemon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.YogDzewa;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -63,7 +54,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 		type = buffType.POSITIVE;
 	}
 
-	public float energy = 0;
+	public float energy=0;
 	public int cooldown; //currently unused, abilities had cooldowns prior to v2.5
 
 	private static final float MAX_COOLDOWN = 5;
@@ -84,13 +75,13 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public float iconFadePercent() {
-		return GameMath.gate(0, cooldown/MAX_COOLDOWN, 1);
+		return GameMath.gate(0,cooldown/MAX_COOLDOWN,1);
 	}
 
 	@Override
 	public String iconTextDisplay() {
 		if (cooldown > 0){
-			return Integer.toString(cooldown);
+			return Math.round(cooldown)+"";
 		} else {
 			return "";
 		}
@@ -115,7 +106,6 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 		super.detach();
 		ActionIndicator.clearAction();
 	}
-
 	@Override
 	public String desc() {
 		String desc = Messages.get(this, "desc", (int)energy, energyCap());
@@ -170,32 +160,23 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 			if (hero.hasTalent(Talent.UNENCUMBERED_SPIRIT)) {
 				int points = hero.pointsInTalent(Talent.UNENCUMBERED_SPIRIT);
 
-				if (hero.belongings.armor() != null){
-					if (hero.belongings.armor().tier <= 1 && points >= 3){
-						enGainMulti += 1.00f;
-					} else if (hero.belongings.armor().tier <= 2 && points >= 2){
-						enGainMulti += 0.75f;
-					} else if (hero.belongings.armor().tier <= 3 && points >= 1){
-						enGainMulti += 0.50f;
+				if (hero.belongings.armorDR()!=null){
+					if (hero.belongings.armorDR().tier()<=2&&points>=4){
+						enGainMulti += 1.20f;
+					} else if (hero.belongings.armorDR().tier()<=3&&points>=3){
+						enGainMulti += 0.9f;
+					} else if (hero.belongings.armorDR().tier()<=4&&points>=2){
+						enGainMulti += 0.6f;
+					} else if (hero.belongings.armorDR().tier()<=5&&points>=1){
+						enGainMulti += 0.3f;
 					}
 				}
 
-				if (hero.belongings.weapon() instanceof MeleeWeapon
-						&& (hero.buff(RingOfForce.BrawlersStance.class) == null
-						|| !hero.buff(RingOfForce.BrawlersStance.class).active)){
-					if (((MeleeWeapon) hero.belongings.weapon()).tier <= 1 && points >= 3){
-						enGainMulti += 1.00f;
-					} else if (((MeleeWeapon) hero.belongings.weapon()).tier <= 2 && points >= 2){
-						enGainMulti += 0.75f;
-					} else if (((MeleeWeapon) hero.belongings.weapon()).tier <= 3 && points >= 1){
-						enGainMulti += 0.50f;
-					}
-				}
 
 			}
 		}
 		energyGain *= enGainMulti;
-
+		
 		energy += energyGain;
 		//if we kill while using an ability, don't apply the cap yet, will be enforced after spending
 		if (target.buff(MonkAbility.UnarmedAbilityTracker.class) == null){
@@ -210,7 +191,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 
 	//10 at base, 20 at level 30
 	public int energyCap(){
-		return Math.max(10, 5 + Dungeon.hero.lvl/2);
+		return Math.max(10, 5 + (Dungeon.hero.职业精通()?5:0));
 	}
 
 	public void abilityUsed( MonkAbility abil ){
@@ -238,7 +219,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 
 	public boolean abilitiesEmpowered( Hero hero ){
 		//100%/80%/60% energy at +1/+2/+3
-		return energy/energyCap() >= 1.2f - 0.2f*hero.pointsInTalent(Talent.MONASTIC_VIGOR);
+		return energy/energyCap() >= 1.2f - hero.pointsInTalent(Talent.MONASTIC_VIGOR,0.2f);
 	}
 
 	public void processCombinedEnergy(Talent.CombinedEnergyAbilityTracker tracker){
@@ -263,8 +244,8 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 	@Override
 	public Visual secondaryVisual() {
 		BitmapText txt = new BitmapText(PixelScene.pixelFont);
-		txt.text( Integer.toString((int)energy) );
-		txt.hardlight(CharSprite.POSITIVE);
+		txt.text(""+Math.round(energy) );
+		txt.hardlight(CharSprite.增强绿);
 		txt.measure();
 		return txt;
 	}
@@ -339,17 +320,17 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 			public String desc() {
 				if (Buff.affect(Dungeon.hero, MonkEnergy.class).abilitiesEmpowered(Dungeon.hero)){
 					//1.5x hero unarmed damage (rounds the result)
-					return Messages.get(this, "empower_desc", 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
+					return Messages.get(this, "empower_desc", 2, Math.round(1.5f*(Dungeon.hero.strength()-8)));
 				} else {
 					//1.5x hero unarmed damage (rounds the result)
-					return Messages.get(this, "desc", 2, Math.round(1.5f*(Dungeon.hero.STR()-8)));
+					return Messages.get(this, "desc", 2, Math.round(1.5f*(Dungeon.hero.strength()-8)));
 				}
 
 			}
 
 			@Override
 			public String targetingPrompt() {
-				return Messages.get(MeleeWeapon.class, "prompt");
+				return Messages.get(Weapon.class, "prompt");
 			}
 
 			@Override
@@ -359,8 +340,8 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 				}
 
 				Char enemy = Actor.findChar(target);
-				if (enemy == null || enemy == hero || hero.isCharmedBy(enemy) || !Dungeon.level.heroFOV[target]) {
-					GLog.w(Messages.get(MeleeWeapon.class, "ability_no_target"));
+				if (enemy == null||enemy instanceof NPC||enemy==hero||hero.isCharmedBy(enemy)||!Dungeon.level.heroFOV[target]) {
+					GLog.w(Messages.get(Weapon.class,"ability_no_target"));
 					return;
 				}
 
@@ -370,7 +351,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 
 				UnarmedAbilityTracker tracker = Buff.affect(hero, UnarmedAbilityTracker.class);
 				if (!hero.canAttack(enemy)){
-					GLog.w(Messages.get(MeleeWeapon.class, "ability_target_range"));
+					GLog.w(Messages.get(Weapon.class,"ability_target_range"));
 					tracker.detach();
 					if (hero.buff(FlurryEmpowerTracker.class) != null){
 						hero.buff(FlurryEmpowerTracker.class).detach();
@@ -382,14 +363,14 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 					@Override
 					public void call() {
 						AttackIndicator.target(enemy);
-						hero.attack(enemy, 1.5f, 0, Char.INFINITE_ACCURACY);
+						hero.attack(enemy, 1.5f, 0, Char.INFINITE);
 
 						if (enemy.isAlive()){
 							hero.sprite.attack(enemy.pos, new Callback() {
 								@Override
 								public void call() {
-									hero.attack(enemy, 1.5f, 0, Char.INFINITE_ACCURACY);
-									Invisibility.dispel();
+									hero.attack(enemy, 1.5f, 0, Char.INFINITE);
+									Invisibility.notimedispel();
 									hero.next();
 									tracker.detach();
 									Buff.affect(hero, MonkEnergy.class).abilityUsed(Flurry.this);
@@ -400,7 +381,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 								}
 							});
 						} else {
-							Invisibility.dispel();
+							Invisibility.notimedispel();
 							hero.next();
 							tracker.detach();
 							Buff.affect(hero, MonkEnergy.class).abilityUsed(Flurry.this);
@@ -484,17 +465,17 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 
 				if (Dungeon.hero.rooted){
 					PixelScene.shake( 1, 1f );
-					GLog.w(Messages.get(MeleeWeapon.class, "ability_target_range"));
+					GLog.w(Messages.get(Weapon.class,"ability_target_range"));
 					return;
 				}
 
-				if (Dungeon.level.distance(hero.pos, target) > range){
-					GLog.w(Messages.get(MeleeWeapon.class, "ability_target_range"));
+				if (Dungeon.level.distance(hero.pos,target)>range){
+					GLog.w(Messages.get(Weapon.class,"ability_target_range"));
 					return;
 				}
 
 				if (Actor.findChar(target) != null){
-					GLog.w(Messages.get(MeleeWeapon.class, "ability_occupied"));
+					GLog.w(Messages.get(Weapon.class,"ability_occupied"));
 					return;
 				}
 
@@ -502,7 +483,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 
 				if (!dash.collisionPos.equals(target)
 						|| (Dungeon.level.solid[target] && !Dungeon.level.passable[target])){
-					GLog.w(Messages.get(MeleeWeapon.class, "ability_target_range"));
+					GLog.w(Messages.get(Weapon.class,"ability_target_range"));
 					return;
 				}
 
@@ -536,16 +517,16 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 			public String desc() {
 				if (Buff.affect(Dungeon.hero, MonkEnergy.class).abilitiesEmpowered(Dungeon.hero)){
 					//9x hero unarmed damage
-					return Messages.get(this, "empower_desc", 9, 9*(Dungeon.hero.STR()-8));
+					return Messages.get(this, "empower_desc", 9, 9*(Dungeon.hero.strength()-8));
 				} else {
 					//6x hero unarmed damage
-					return Messages.get(this, "desc", 6, 6*(Dungeon.hero.STR()-8));
+					return Messages.get(this, "desc", 6, 6*(Dungeon.hero.strength()-8));
 				}
 			}
 
 			@Override
 			public String targetingPrompt() {
-				return Messages.get(MeleeWeapon.class, "prompt");
+				return Messages.get(Weapon.class, "prompt");
 			}
 
 			@Override
@@ -555,14 +536,14 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 				}
 
 				Char enemy = Actor.findChar(target);
-				if (enemy == null || enemy == hero || hero.isCharmedBy(enemy) || !Dungeon.level.heroFOV[target]) {
-					GLog.w(Messages.get(MeleeWeapon.class, "ability_no_target"));
+				if (enemy == null || enemy instanceof NPC|| enemy == hero || hero.isCharmedBy(enemy) || !Dungeon.level.heroFOV[target]) {
+					GLog.w(Messages.get(Weapon.class,"ability_no_target"));
 					return;
 				}
 
 				UnarmedAbilityTracker tracker = Buff.affect(hero, UnarmedAbilityTracker.class);
 				if (!hero.canAttack(enemy)){
-					GLog.w(Messages.get(MeleeWeapon.class, "ability_target_range"));
+					GLog.w(Messages.get(Weapon.class,"ability_target_range"));
 					tracker.detach();
 					return;
 				}
@@ -574,8 +555,8 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 						boolean empowered = Buff.affect(hero, MonkEnergy.class).abilitiesEmpowered(hero);
 
 						int oldPos = enemy.pos;
-						if (hero.attack(enemy, empowered ? 9f : 6f, 0, Char.INFINITE_ACCURACY)){
-							Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
+						if (hero.attack(enemy, empowered ? 9f : 6f, 0, Char.INFINITE)){
+							Sample.INSTANCE.play(Assets.Sounds.攻击锤);
 						}
 
 						if (oldPos == enemy.pos){
@@ -587,10 +568,10 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 							WandOfBlastWave.throwChar(enemy, trajectory, 6, true, false, hero);
 
 							if (trajectory.dist > 0 && enemy.isActive()) {
-								Buff.affect(enemy, Paralysis.class, Math.min( 6, trajectory.dist));
+								Buff.affect(enemy,Paralysis.class,Math.min(6,trajectory.dist));
 							}
 						}
-						Invisibility.dispel();
+						Invisibility.notimedispel();
 						hero.spendAndNext(hero.attackDelay());
 						tracker.detach();
 						Buff.affect(hero, MonkEnergy.class).abilityUsed(DragonKick.this);
@@ -599,7 +580,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 							for (Char ch : Actor.chars()){
 								if (ch != enemy
 										&& ch.alignment == Char.Alignment.ENEMY
-										&& Dungeon.level.adjacent(ch.pos, hero.pos)){
+										&& Dungeon.level.adjacent(ch.pos,hero.pos)){
 									//trace a ballistica to our target (which will also extend past them
 									Ballistica trajectory = new Ballistica(hero.pos, ch.pos, Ballistica.STOP_TARGET);
 									//trim it to just be the part that goes past them
@@ -628,7 +609,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 			@Override
 			public void doAbility(Hero hero, Integer target) {
 
-				hero.sprite.operate(hero.pos);
+				hero.sprite.operate();
 				GameScene.flash(0x88000000, false);
 				Sample.INSTANCE.play(Assets.Sounds.SCAN);
 
@@ -645,9 +626,9 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 				for (int i = 0; i < 5; i++) hero.spendConstant(Actor.TICK);
 
 				if (Buff.affect(hero, MonkEnergy.class).abilitiesEmpowered(hero)){
-					int toHeal = Math.round((hero.HT - hero.HP)/5f);
+					int toHeal = Math.round((hero.HT-hero.HP)/5f);
 					if (toHeal > 0) {
-						Buff.affect(hero, Healing.class).setHeal(toHeal, 0, 1);
+						Buff.affect(hero, Healing.class).setHeal(toHeal,0,1);
 					}
 					Buff.affect(hero, MeditateResistance.class, hero.cooldown());
 				}
@@ -660,7 +641,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 
 					@Override
 					protected boolean act() {
-						Buff.affect(hero, Recharging.class, 8f);
+						Buff.affect(hero,Recharging.class,8f);
 						Buff.affect(hero, ArtifactRecharge.class).extend(8f).ignoreHornOfPlenty = false;
 						Actor.remove(this);
 						return true;

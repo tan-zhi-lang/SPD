@@ -21,8 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.臃肿;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
@@ -34,12 +36,16 @@ public class Corruption extends AllyBuff implements Buff.DOTbuff {
 		announced = true;
 	}
 
-	private float partialDamage = 0f;
+	@Override
+	public int totalIncomingDMG(){
+		return 0;
+	}
+
 
 	//corrupted enemies are usually fully healed and cleansed of most debuffs
 	public static void corruptionHeal(Char target){
-		target.HP = target.HT;
-		target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(target.HT), FloatingText.HEALING);
+		target.回满血();
+		
 		for (Buff buff : target.buffs()) {
 			if (buff.type == Buff.buffType.NEGATIVE
 					&& !(buff instanceof SoulMark)) {
@@ -59,14 +65,23 @@ public class Corruption extends AllyBuff implements Buff.DOTbuff {
 
 	@Override
 	public boolean act() {
-		partialDamage += target.HT/100f;
-
-		int damage = (int)partialDamage;
-		partialDamage -= damage;
-
-		if (damage > 0) {
-			target.damage(damage, this);
+		float x=0;
+		boolean 扣血=true;
+		if(Dungeon.hero()&&Dungeon.hero.glyphLevel(臃肿.class)>=0){
+			扣血=false;
+			x+=0.01f*Armor.Glyph.genericProcChanceMultiplier(Dungeon.hero)
+			   *Dungeon.hero.glyphLevel(臃肿.class);
 		}
+		if(Dungeon.符文("破败之王")){
+			扣血=false;
+			x+=0.05f;
+		}
+
+			if(!扣血)
+				target.回百分比血(x);
+
+			if(扣血)
+			target.damage(target.HT(0.01f), this);
 
 		spend(TICK);
 
@@ -75,7 +90,7 @@ public class Corruption extends AllyBuff implements Buff.DOTbuff {
 
 	@Override
 	public void fx(boolean on) {
-		if (on) target.sprite.add( CharSprite.State.DARKENED );
+		if (on) target.sprite.add(CharSprite.State.DARKENED);
 		else if (target.invisible == 0) target.sprite.remove( CharSprite.State.DARKENED );
 	}
 
@@ -84,22 +99,19 @@ public class Corruption extends AllyBuff implements Buff.DOTbuff {
 		return BuffIndicator.CORRUPT;
 	}
 
-	@Override
-	public int totalIncomingDMG() {
-		return target.HT;
-	}
-
-	public static final String PARTIAL_DAMAGE = "partial_damage";
+	public float 综合属性 = 1;
+	private static final String 综合属性x = "综合属性";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
-		bundle.put(PARTIAL_DAMAGE, partialDamage);
+		bundle.put(综合属性x, 综合属性);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		partialDamage = bundle.getInt(PARTIAL_DAMAGE);
+		综合属性 = bundle.getFloat(综合属性x);
 	}
+
 }

@@ -23,8 +23,14 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
+import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.紫色心情;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
 
 public class Charm extends FlavourBuff {
 
@@ -36,6 +42,23 @@ public class Charm extends FlavourBuff {
 	{
 		type = buffType.NEGATIVE;
 		announced = true;
+	}
+
+	@Override
+	public boolean act(){
+		spend( 1 );
+		if(紫色心情.概率()>0&&算法.概率学(紫色心情.概率())){
+			if(target instanceof Hero hero){
+				if(hero.女人())
+					Dungeon.level.dropRandomCell(new Dewdrop(),target.pos);
+				if(hero.男人())
+					Dungeon.level.dropRandomCell(new LiquidMetal(),target.pos);
+			}else {
+
+				Dungeon.level.dropRandomCell(Random.oneOf(new Dewdrop(),new LiquidMetal()),target.pos);
+			}
+		}
+		return true;
 	}
 
 	private static final String OBJECT          = "object";
@@ -63,6 +86,20 @@ public class Charm extends FlavourBuff {
 	@Override
 	public float iconFadePercent() {
 		return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+	}
+
+	@Override
+	public boolean attachTo(Char target){
+		if(target instanceof Hero hero&&hero.符文("我是色批"))
+			算法.修复效果(()->{
+				Buff.affect(hero,Paralysis.class,Paralysis.DURATION);
+			});
+
+		if(target instanceof Hero hero&&hero.符文("无情道"))
+			hero.攻击成长+=30;
+
+		if(target.sprite!=null)target.sprite.爱心();
+		return super.attachTo(target);
 	}
 
 	public boolean ignoreNextHit = false;

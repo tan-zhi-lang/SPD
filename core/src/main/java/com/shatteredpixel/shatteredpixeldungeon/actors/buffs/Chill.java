@@ -1,32 +1,19 @@
-/*
- * Pixel Dungeon
- * Copyright (C) 2012-2015 Oleg Dolya
- *
- * Shattered Pixel Dungeon
- * Copyright (C) 2014-2026 Evan Debenham
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>
- */
+
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.Random;
 
-public class Chill extends FlavourBuff {
+public class Chill extends FlavourBuff implements Hero.Doom{
 
 	public static final float DURATION = 10f;
 
@@ -37,7 +24,16 @@ public class Chill extends FlavourBuff {
 
 	@Override
 	public boolean attachTo(Char target) {
-		Buff.detach( target, Burning.class );
+		Buff.detach(target,Burning.class);
+
+		//读档restore时Dungeon.level还没赋值，跳过附加伤害
+		if(Dungeon.level!=null){
+			float damage = Random.NormalFloat(4,12+Dungeon.真层数());
+
+			if(Dungeon.符文("心寒"))damage+=target.生命(0.16f);
+
+			target.damage(damage,this);
+		}
 
 		return super.attachTo(target);
 	}
@@ -61,6 +57,12 @@ public class Chill extends FlavourBuff {
 	public void fx(boolean on) {
 		if (on) target.sprite.add(CharSprite.State.CHILLED);
 		else target.sprite.remove(CharSprite.State.CHILLED);
+	}
+	@Override
+	public void onDeath() {
+
+		Dungeon.fail( this );
+		GLog.n(Messages.get(this,"ondeath"));
 	}
 
 	@Override

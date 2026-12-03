@@ -1,23 +1,4 @@
-/*
- * Pixel Dungeon
- * Copyright (C) 2012-2015 Oleg Dolya
- *
- * Shattered Pixel Dungeon
- * Copyright (C) 2014-2026 Evan Debenham
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>
- */
+
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
@@ -26,18 +7,18 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TimeStasis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Thief;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Brimstone;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.ChargrilledMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.FrozenCarpaccio;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -101,19 +82,14 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		} else if (target.isAlive() && !target.isImmune(getClass())) {
 
 			acted = true;
-			if (nextHit == 0){
-				nextHit = Random.NormalIntRange( 1, 3 + Dungeon.scalingDepth()/4 );
-			}
-			int damage = nextHit;
-			nextHit = Random.NormalIntRange( 1, 3 + Dungeon.scalingDepth()/4 );
+			float damage = Random.NormalFloat( 1, 3 +Dungeon.真层数()/4f);
+			damage+=target.HT(Dungeon.hero.pointsInTalent(Talent.元素掌控,0.02f));//元素掌控火
+			if(Dungeon.符文("星星之火可以燎原"))damage*=cooldown();
 			Buff.detach( target, Chill.class);
 
-			if (target instanceof Hero
+			if (target instanceof Hero hero
 					&& target.buff(TimekeepersHourglass.timeStasis.class) == null
-					&& target.buff(TimeStasis.class) == null) {
-				
-				Hero hero = (Hero)target;
-
+					&&target.buff(TimeStasis.class)==null) {
 				hero.damage( damage, this );
 				burnIncrement++;
 
@@ -126,7 +102,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 					//does not reach inside of containers
 					if (!hero.belongings.lostInventory()) {
 						for (Item i : hero.belongings.backpack.items) {
-							if (!i.unique && (i instanceof Scroll || i instanceof MysteryMeat || i instanceof FrozenCarpaccio)) {
+							if (i.Burning()) {
 								burnable.add(i);
 							}
 						}
@@ -134,11 +110,11 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 
 					if (!burnable.isEmpty()){
 						Item toBurn = Random.element(burnable).detach(hero.belongings.backpack);
-						GLog.w( Messages.capitalize(Messages.get(this, "burnsup", toBurn.title())) );
+						GLog.w(Messages.capitalize(Messages.get(this,"burnsup",toBurn.title())));
 						if (toBurn instanceof MysteryMeat || toBurn instanceof FrozenCarpaccio){
 							ChargrilledMeat steak = new ChargrilledMeat();
 							if (!steak.collect( hero.belongings.backpack )) {
-								Dungeon.level.drop( steak, hero.pos ).sprite.drop();
+								Dungeon.level.drop( steak, hero.pos ).sprite().drop();
 							}
 						}
 						Heap.burnFX( hero.pos );
@@ -153,12 +129,15 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 
 				Item item = ((Thief) target).item;
 
-				if (!item.unique && item instanceof Scroll) {
-					target.sprite.emitter().burst( ElmoParticle.FACTORY, 6 );
-					((Thief)target).item = null;
-				} else if (item instanceof MysteryMeat) {
+				if (item instanceof MysteryMeat) {
 					target.sprite.emitter().burst( ElmoParticle.FACTORY, 6 );
 					((Thief)target).item = new ChargrilledMeat();
+				}else if (item instanceof FrozenCarpaccio) {
+					target.sprite.emitter().burst( ElmoParticle.FACTORY, 6 );
+					((Thief)target).item = new ChargrilledMeat();
+				}else if (item.Burning()) {
+					target.sprite.emitter().burst( ElmoParticle.FACTORY, 6 );
+					((Thief)target).item = null;
 				}
 
 			}
@@ -196,25 +175,10 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 	}
 	
 	public void reignite( Char ch, float duration ) {
-		if (ch.isImmune(Burning.class)){
-			if (ch.glyphLevel(Brimstone.class) >= 0){
-				//generate avg of 1 shield per turn per 50% boost, to a max of 4x boost
-				float shieldChance = 2*(Armor.Glyph.genericProcChanceMultiplier(ch) - 1f);
-				int shieldCap = Math.round(shieldChance*4f);
-				int shieldGain = (int)shieldChance;
-				if (Random.Float() < shieldChance%1) shieldGain++;
-				if (shieldCap > 0 && shieldGain > 0){
-					Barrier barrier = Buff.affect(ch, Barrier.class);
-					if (barrier.shielding() < shieldCap){
-						barrier.incShield(Math.min(shieldGain, shieldCap - barrier.shielding()));
-					}
-				}
-			}
-		}
-		if (left < duration) {
-			left = duration;
-			ch.needsIncomingDOTUpdate = true;
-		}
+		if (ch.isImmune(Burning.class))
+			return;
+
+		if (left < duration) left = duration;
 		acted = false;
 	}
 
@@ -232,10 +196,9 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 	public float iconFadePercent() {
 		return Math.max(0, (DURATION - left) / DURATION);
 	}
-
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString((int)left);
+		return Math.round(left)+"";
 	}
 
 	@Override
@@ -255,7 +218,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		Badges.validateDeathFromFire();
 		
 		Dungeon.fail( this );
-		GLog.n( Messages.get(this, "ondeath") );
+		GLog.n(Messages.get(this,"ondeath"));
 	}
 
 	@Override

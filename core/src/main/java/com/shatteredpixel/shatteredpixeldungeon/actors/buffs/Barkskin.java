@@ -22,8 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
@@ -34,7 +32,7 @@ public class Barkskin extends Buff {
 		type = buffType.POSITIVE;
 	}
 
-	private int level = 0;
+	private float level = 0;
 	private int interval = 1;
 	
 	@Override
@@ -55,11 +53,11 @@ public class Barkskin extends Buff {
 		return true;
 	}
 	
-	public int level() {
+	public float level() {
 		return level;
 	}
 	
-	public void set( int value, int time ) {
+	public void set( float value, int time ) {
 		if (level <= value) {
 			level = value;
 			interval = time;
@@ -77,18 +75,8 @@ public class Barkskin extends Buff {
 	}
 
 	@Override
-	public float iconFadePercent() {
-		if (target instanceof Hero){
-			float max = ((Hero) target).lvl*((Hero) target).pointsInTalent(Talent.BARKSKIN)/2;
-			max = Math.max(max, 2+((Hero) target).lvl/3);
-			return Math.max(0, (max-level)/max);
-		}
-		return 0;
-	}
-
-	@Override
 	public String iconTextDisplay() {
-		return Integer.toString(level);
+		return Math.round(level)+"";
 	}
 
 	@Override
@@ -110,14 +98,14 @@ public class Barkskin extends Buff {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		interval = bundle.getInt( INTERVAL );
-		level = bundle.getInt( LEVEL );
+		level = bundle.getFloat( LEVEL );
 	}
 
 	//These two methods allow for multiple instances of barkskin to stack in terms of duration
 	// but only the stronger bonus is applied
 
-	public static int currentLevel(Char ch ){
-		int level = 0;
+	public static float currentLevel(Char ch ){
+		float level = 0;
 		for (Barkskin b : ch.buffs(Barkskin.class)){
 			level = Math.max(level, b.level);
 		}
@@ -125,13 +113,13 @@ public class Barkskin extends Buff {
 	}
 
 	//reset if a matching buff exists, otherwise append
-	public static void conditionallyAppend(Char ch, int level, int interval){
+	public static void conditionallyAppend(Char ch, float level, int interval){
 		for (Barkskin b : ch.buffs(Barkskin.class)){
 			if (b.interval == interval){
 				b.set(level, interval);
 				return;
 			}
 		}
-		Buff.append(ch, Barkskin.class).set(level, interval);
+		Buff.新增(ch, Barkskin.class).set(level, interval);
 	}
 }

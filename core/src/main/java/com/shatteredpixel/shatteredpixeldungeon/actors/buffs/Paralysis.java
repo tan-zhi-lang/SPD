@@ -50,16 +50,16 @@ public class Paralysis extends FlavourBuff {
 		}
 	}
 	
-	public void processDamage( int damage ){
+	public void processDamage( float damage ){
 		if (target == null) return;
 		ParalysisResist resist = target.buff(ParalysisResist.class);
 		if (resist == null){
 			resist = Buff.affect(target, ParalysisResist.class);
 		}
 		resist.damage += damage;
-		if (Random.NormalIntRange(0, resist.damage) >= Random.NormalIntRange(0, target.HP)){
+		if (Random.NormalFloat(0, resist.damage) >= Random.NormalFloat(0, target.HP)){
 			if (Dungeon.level.heroFOV[target.pos]) {
-				target.sprite.showStatus(CharSprite.NEUTRAL, Messages.get(this, "out"));
+				target.sprite.showStatus(CharSprite.中性黄,Messages.get(this,"out"));
 			}
 			resist.processJustResisted();
 			detach();
@@ -94,26 +94,15 @@ public class Paralysis extends FlavourBuff {
 		{
 			type = buffType.POSITIVE;
 		}
-
-		@Override
-		public int actPriority() {
-			if (target != null){
-				//always acts after its target
-				// mainly to ensure 1 action of immunity after para resist
-				return target.actPriority()+1;
-			} else{
-				return actPriority;
-			}
-		}
-
-		private int damage;
+		
+		private float damage;
 		private boolean justResisted;
 		
 		@Override
 		public boolean act() {
 			justResisted = false;
 			if (target.buff(Paralysis.class) == null) {
-				damage -= Math.ceil(damage / 10f);
+				damage -= damage / 10f;
 				if (damage <= 0) detach();
 			}
 			spend(TICK);
@@ -124,6 +113,17 @@ public class Paralysis extends FlavourBuff {
 			justResisted = true;
 			//always acts right after target's next action
 			spend(target.cooldown() - cooldown());
+		}
+
+		@Override
+		public int actPriority() {
+			if (target != null){
+				//always acts after its target
+				//mainly to ensure 1 action of immunity after para resist
+				return target.actPriority()+1;
+			} else {
+				return super.actPriority();
+			}
 		}
 
 		@Override

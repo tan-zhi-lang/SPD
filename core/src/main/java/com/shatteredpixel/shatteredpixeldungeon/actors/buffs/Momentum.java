@@ -1,28 +1,12 @@
-/*
- * Pixel Dungeon
- * Copyright (C) 2012-2015 Oleg Dolya
- *
- * Shattered Pixel Dungeon
- * Copyright (C) 2014-2026 Evan Debenham
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>
- */
+
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
@@ -37,7 +21,6 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.GameMath;
 
 public class Momentum extends Buff implements ActionIndicator.Action {
 	
@@ -48,11 +31,9 @@ public class Momentum extends Buff implements ActionIndicator.Action {
 		actPriority = HERO_PRIO+1;
 	}
 	
-	private int momentumStacks = 0;
-	private int freerunTurns = 0;
-	private int freerunCooldown = 0;
+	private float momentumStacks = 0;
+	public float freerunTurns = 0;
 
-	private boolean movedLastTurn = true;
 
 	@Override
 	public void detach() {
@@ -62,43 +43,28 @@ public class Momentum extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public boolean act() {
-		if (freerunCooldown > 0){
-			freerunCooldown--;
-		}
-
-		if (freerunCooldown == 0 && !freerunning() && target.invisible > 0 && Dungeon.hero.pointsInTalent(Talent.SPEEDY_STEALTH) >= 1){
-			momentumStacks = Math.min(momentumStacks + 2, 10);
-			movedLastTurn = true;
-			ActionIndicator.setAction(this);
-			BuffIndicator.refreshHero();
-		}
-
-		if (freerunTurns > 0){
-			if (target.invisible == 0 || Dungeon.hero.pointsInTalent(Talent.SPEEDY_STEALTH) < 2) {
-				freerunTurns--;
-			}
-		} else if (!movedLastTurn){
-			momentumStacks = (int)GameMath.gate(0, momentumStacks-1, Math.round(momentumStacks * 0.667f));
-			if (momentumStacks <= 0) {
-				ActionIndicator.clearAction(this);
-				BuffIndicator.refreshHero();
-			} else {
-				ActionIndicator.refresh();
-			}
-		}
-		movedLastTurn = false;
+//		freerunTurns = Math.max(freerunTurns -1, 0);
 
 		spend(TICK);
 		return true;
 	}
 	
 	public void gainStack(){
-		movedLastTurn = true;
-		if (freerunCooldown <= 0 && !freerunning()){
-			postpone(target.cooldown()+(1/target.speed()));
-			momentumStacks = Math.min(momentumStacks + 1, 10);
+		gainStack(0);
+	}
+	public void gainStack(float nx){
+		if (!freerunning()){
+			float x=0.25f+nx;
+			if(target.hasbuff(Invisibility.class))
+				x+=0.75f;
+
+			momentumStacks = Math.min(momentumStacks + x, 10);
 			ActionIndicator.setAction(this);
 			BuffIndicator.refreshHero();
+		}else {
+			if(target instanceof Hero hero){
+				hero.护甲(freerunTurns*Dungeon.hero.pointsInTalent(Talent.EVASIVE_ARMOR,0.75f));
+			}
 		}
 	}
 
@@ -107,32 +73,33 @@ public class Momentum extends Buff implements ActionIndicator.Action {
 	}
 	
 	public float speedMultiplier(){
+		float x=freerunTurns*Dungeon.hero.pointsInTalent(Talent.SPEEDY_STEALTH,0.02f);
 		if (freerunning()){
-			return 2;
-		} else if (target.invisible > 0 && Dungeon.hero.pointsInTalent(Talent.SPEEDY_STEALTH) == 3){
-			return 2;
+			return 1.5f+x;
+		} else if (target.invisible > 0 ){
+			return 2+x;
 		} else {
 			return 1;
 		}
 	}
 	
-	public int evasionBonus( int heroLvl, int excessArmorStr ){
+	public float evasionBonus(Hero hero){
 		if (freerunTurns > 0) {
-			return heroLvl/2 + excessArmorStr*Dungeon.hero.pointsInTalent(Talent.EVASIVE_ARMOR);
+			return hero.speed()*hero.pointsInTalent(Talent.PROJECTILE_MOMENTUM,0.05f);
 		} else {
-			return 0;
+			return hero.speed()*hero.pointsInTalent(Talent.PROJECTILE_MOMENTUM,0.05f);
 		}
 	}
 	
 	@Override
 	public int icon() {
-		if (momentumStacks > 0 || freerunCooldown > 0)  return BuffIndicator.MOMENTUM;
-		else                                            return BuffIndicator.NONE;
+		if (momentumStacks > 0 )  return BuffIndicator.MOMENTUM;
+		else                                            return BuffIndicator.MOMENTUM;
 	}
 	
 	@Override
 	public void tintIcon(Image icon) {
-		if (freerunCooldown == 0 || freerunTurns > 0){
+		if (freerunTurns > 0){
 			icon.hardlight(1,1,0);
 		} else {
 			icon.hardlight(0.5f,0.5f,1);
@@ -140,24 +107,11 @@ public class Momentum extends Buff implements ActionIndicator.Action {
 	}
 
 	@Override
-	public float iconFadePercent() {
-		if (freerunTurns > 0){
-			return (20 - freerunTurns) / 20f;
-		} else if (freerunCooldown > 0){
-			return (freerunCooldown) / 30f;
-		} else {
-			return 0;
-		}
-	}
-
-	@Override
 	public String iconTextDisplay() {
 		if (freerunTurns > 0){
-			return Integer.toString(freerunTurns);
-		} else if (freerunCooldown > 0){
-			return Integer.toString(freerunCooldown);
-		} else {
-			return "";
+			return Math.round(freerunTurns)+"";
+		}  else {
+			return Math.round(momentumStacks)+"";
 		}
 	}
 
@@ -165,9 +119,7 @@ public class Momentum extends Buff implements ActionIndicator.Action {
 	public String name() {
 		if (freerunTurns > 0){
 			return Messages.get(this, "running");
-		} else if (freerunCooldown > 0){
-			return Messages.get(this, "resting");
-		} else {
+		}else {
 			return Messages.get(this, "momentum");
 		}
 	}
@@ -176,8 +128,6 @@ public class Momentum extends Buff implements ActionIndicator.Action {
 	public String desc() {
 		if (freerunTurns > 0){
 			return Messages.get(this, "running_desc", freerunTurns);
-		} else if (freerunCooldown > 0){
-			return Messages.get(this, "resting_desc", freerunCooldown);
 		} else {
 			return Messages.get(this, "momentum_desc", momentumStacks);
 		}
@@ -185,26 +135,23 @@ public class Momentum extends Buff implements ActionIndicator.Action {
 	
 	private static final String STACKS =        "stacks";
 	private static final String FREERUN_TURNS = "freerun_turns";
-	private static final String FREERUN_CD =    "freerun_CD";
 	
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(STACKS, momentumStacks);
 		bundle.put(FREERUN_TURNS, freerunTurns);
-		bundle.put(FREERUN_CD, freerunCooldown);
 	}
 	
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		momentumStacks = bundle.getInt(STACKS);
-		freerunTurns = bundle.getInt(FREERUN_TURNS);
-		freerunCooldown = bundle.getInt(FREERUN_CD);
+		momentumStacks = bundle.getFloat(STACKS);
+		freerunTurns = bundle.getFloat(FREERUN_TURNS);
 		if (momentumStacks > 0 && freerunTurns <= 0){
 			ActionIndicator.setAction(this);
 		}
-		movedLastTurn = false;
+
 	}
 
 	@Override
@@ -220,8 +167,8 @@ public class Momentum extends Buff implements ActionIndicator.Action {
 	@Override
 	public Visual secondaryVisual() {
 		BitmapText txt = new BitmapText(PixelScene.pixelFont);
-		txt.text(Integer.toString((int)momentumStacks) );
-		txt.hardlight(CharSprite.POSITIVE);
+		txt.text( ""+Math.round(momentumStacks));
+		txt.hardlight(CharSprite.增强绿);
 		txt.measure();
 		return txt;
 	}
@@ -233,9 +180,12 @@ public class Momentum extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public void doAction() {
-		freerunTurns = 2*momentumStacks;
+		if(target instanceof Hero hero&&hero.职业精通()){
+			freerunTurns = momentumStacks*2;
+		}else{
+			freerunTurns = momentumStacks;
+		}
 		//cooldown is functionally 10+2*stacks when active effect ends
-		freerunCooldown = 10 + 4*momentumStacks;
 		Sample.INSTANCE.play(Assets.Sounds.MISS, 1f, 0.8f);
 		target.sprite.emitter().burst(Speck.factory(Speck.JET), 5+ momentumStacks);
 		SpellSprite.show(target, SpellSprite.HASTE, 1, 1, 0);

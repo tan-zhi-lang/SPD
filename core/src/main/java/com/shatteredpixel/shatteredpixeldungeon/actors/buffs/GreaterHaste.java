@@ -35,7 +35,7 @@ public class GreaterHaste extends Buff {
 		type = buffType.POSITIVE;
 	}
 
-	private int left;
+	private float left;
 
 	@Override
 	public boolean act() {
@@ -53,7 +53,7 @@ public class GreaterHaste extends Buff {
 		}
 	}
 
-	public void set(int time){
+	public void set(float time){
 		left = time;
 	}
 
@@ -74,13 +74,13 @@ public class GreaterHaste extends Buff {
 	@Override
 	public float iconFadePercent() {
 		//currently tied to the lethal haste talent, as that's the only source
-		float duration = 1 + 2*Dungeon.hero.pointsInTalent(Talent.LETHAL_HASTE);
+		float duration = 3;
 		return Math.max(0, (duration - left) / duration);
 	}
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString(left);
+		return Math.round(left)+"";
 	}
 
 	@Override

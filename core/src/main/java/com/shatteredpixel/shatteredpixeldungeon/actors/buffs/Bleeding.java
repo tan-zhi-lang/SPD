@@ -23,10 +23,10 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Sacrificial;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sickle;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -73,16 +73,16 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 	}
 
 	public void set( float level, Class source ){
-		//previously bleed would reduce them dmg, now it dmgs then reduces.
-		//this is essentially pre-calculating the first loss of bleed dmg.
-		//this helps the total incoming DOT calculation be more consistent
-		//avg. total damage is 3x the initial level, and becomes 4x the level with this pre-calc
-		level = Random.NormalFloat(level / 2f, level);
-		if (this.level < level) {
-			this.level = Math.max(this.level, level);
-			this.source = source;
-		}
-		if (target != null) target.needsIncomingDOTUpdate = true;
+		this.level+=level;
+		this.source = source;
+//		if (this.level < level) {
+//			this.level = Math.max(this.level, level);
+//			this.source = source;
+//		}
+//		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
+//			cachedIncomingDOT = (int) Math.ceil(cachedIncomingDOT * buff.damageTakenFactor());
+//		}
+//		target.needsIncomingDOTUpdate = true;
 	}
 
 	public void extend( float amount ) {
@@ -96,35 +96,43 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 
 	@Override
 	public String iconTextDisplay() {
-		return Integer.toString(Math.round(level));
+		return Math.round(level)+"";
 	}
 	
 	@Override
 	public boolean act() {
 		if (target.isAlive()) {
+			
+			level = Random.NormalFloat(level / 2f, level);
 
-			int dmg = Math.round(level);
+			float dmg = level;
 			if (dmg > 0) {
-				
+				if(!(target instanceof Hero)&&Dungeon.hero()&&Dungeon.hero.subClass(HeroSubClass.实验狂鼠)){
+					dmg*=(1+(Dungeon.hero.职业精通()?0.25f:0)+Dungeon.hero.pointsInTalent(Talent.狂齿猎食,0.25f));
+					Dungeon.hero.回血(dmg*Dungeon.hero.pointsInTalent(Talent.狂血疯撕,0.05f));
+				}
+
 				target.damage( dmg, this );
+				if(dmg<=1){
+					target.damage(level,this);//防止多余计算
+					level=0;
+					detach();
+				}
 				if (target.sprite.visible) {
 					Splash.at( target.sprite.center(), -PointF.PI / 2, PointF.PI / 6,
-							target.sprite.blood(), Math.min( 10 * dmg / target.HT, 10 ) );
+							target.sprite.blood(), Math.min( 10 * dmg / target.HT,10));
 				}
 				
 				if (target == Dungeon.hero && !target.isAlive()) {
 					if (source == Chasm.class){
 						Badges.validateDeathFromFalling();
-					} else if (source == Sacrificial.class){
-						Badges.validateDeathFromFriendlyMagic();
+					} else if (false){
+//						Badges.validateDeathFromFriendlyMagic();
 					}
 					Dungeon.fail( this );
-					GLog.n( Messages.get(this, "ondeath") );
+					GLog.n(Messages.get(this,"ondeath"));
 				}
 
-				if (source == Sickle.HarvestBleedTracker.class && !target.isAlive()){
-					MeleeWeapon.onAbilityKill(Dungeon.hero, target);
-				}
 				
 				spend( TICK );
 			}
@@ -152,7 +160,7 @@ public class Bleeding extends Buff implements Buff.DOTbuff {
 
 	@Override
 	public String desc() {
-		return Messages.get(this, "desc", Math.round(level));
+		return Messages.get(this, "desc", level);
 	}
 
 	@Override
