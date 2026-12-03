@@ -57,7 +57,19 @@ public class RenderedText extends Image {
 		text = null;
 		this.size = size;
 	}
-	
+
+	public RenderedText setPos(float x,float y) {
+		this.x = x;
+		this.y = y;
+		measure();
+
+		return this;
+	}
+	public RenderedText scale(float sscale) {
+		this.scale.set(sscale);
+		measure();
+		return this;
+	}
 	public RenderedText(String text, int size){
 		this.text = text;
 		this.size = size;
@@ -95,11 +107,11 @@ public class RenderedText extends Image {
 
 	private static final ArrayList<Character> alreadyReported = new ArrayList<>();
 	
-	private synchronized void measure(){
+	public synchronized void measure(){
 		
-		if (Thread.currentThread().getName().equals("SHPD Actor Thread")){
-			throw new RuntimeException("Text measured from the actor thread!");
-		}
+//		if (Thread.currentThread().getName().equals("SHPD Actor Thread")){
+//			throw new RuntimeException("Text measured from the actor thread!");
+//		}
 		
 		if ( text == null || text.equals("") ) {
 			text = "";

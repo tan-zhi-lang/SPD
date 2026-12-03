@@ -188,9 +188,9 @@ public enum Music {
 		public void onCompletion(com.badlogic.gdx.audio.Music music) {
 			//don't play the next track if we're currently in the middle of a fade
 			if (fadeTotal == -1f) {
-				playNextTrack(music);
+					playNextTrack(music);
+				}
 			}
-		}
 	};
 
 	private synchronized void playNextTrack(com.badlogic.gdx.audio.Music music){

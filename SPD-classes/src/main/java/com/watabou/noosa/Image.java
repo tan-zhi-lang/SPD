@@ -30,7 +30,7 @@ import com.watabou.utils.RectF;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 
-public class Image extends Visual {
+public class Image extends Visual{
 
 	public SmartTexture texture;
 	protected RectF frame;
@@ -91,21 +91,24 @@ public class Image extends Visual {
 
 	public void copy( Image other ) {
 		texture = other.texture;
+		if(other.frame!=null)//
 		frame = new RectF( other.frame );
 		
 		width = other.width;
 		height = other.height;
 
 		scale = other.scale;
-		
+
+		if(frame!=null)//
 		updateFrame();
+
 		updateVertices();
 
 		rm = other.rm; gm = other.gm; bm = other.bm; am = other.am;
 		ra = other.ra; ga = other.ga; ba = other.ba; aa = other.aa;
 	}
 	
-	protected void updateFrame() {
+	public void updateFrame() {
 		
 		if (flipHorizontal) {
 			vertices[2]		= frame.right;

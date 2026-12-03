@@ -113,7 +113,7 @@ public class Cursor {
 	}
 
 	public static PointF getCursorDelta(){
-		return new PointF(Gdx.input.getDeltaX(), Gdx.input.getDeltaY());
+		return new PointF(-Gdx.input.getDeltaX(), Gdx.input.getDeltaY());
 	}
 
 	public static boolean isCursorCaptured(){

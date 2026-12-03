@@ -91,8 +91,12 @@ public class Tilemap extends Visual {
 		if (!needsRender(x + mapWidth*y)){
 			return null;
 		} else {
+			RectF uv = tileset.get(data[x + mapWidth * y]);
+			if (uv == null){
+				return null;
+			}
 			Image img = new Image(texture);
-			img.frame(tileset.get(data[x + mapWidth * y]));
+			img.frame(uv);
 			return img;
 		}
 	}

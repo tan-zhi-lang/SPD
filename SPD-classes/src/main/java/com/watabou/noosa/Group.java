@@ -30,7 +30,7 @@ import java.util.Comparator;
 
 public class Group extends Gizmo {
 
-	protected ArrayList<Gizmo> members;
+	public ArrayList<Gizmo> members;
 	
 	// Accessing it is a little faster,
 	// than calling members.getSize()
@@ -121,7 +121,7 @@ public class Group extends Gizmo {
 		return g;
 	}
 	
-	public synchronized Gizmo addToFront( Gizmo g){
+	public synchronized Gizmo addToFront( Gizmo g){//后渲染
 
 		if (g.parent == this) {
 			return g;
@@ -151,7 +151,7 @@ public class Group extends Gizmo {
 		return g;
 	}
 	
-	public synchronized Gizmo addToBack( Gizmo g ) {
+	public synchronized Gizmo addToBack( Gizmo g ) {//先渲染
 		
 		if (g.parent == this) {
 			sendToBack( g );

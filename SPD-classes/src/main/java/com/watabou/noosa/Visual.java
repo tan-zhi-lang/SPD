@@ -41,6 +41,7 @@ public class Visual extends Gizmo {
 	public float gm;
 	public float bm;
 	public float am;
+
 	public float ra;
 	public float ga;
 	public float ba;
@@ -158,7 +159,7 @@ public class Visual extends Gizmo {
 	public void originToCenter() {
 		origin.set(width / 2, height / 2);
 	}
-	
+
 	public float width() {
 		return width * scale.x;
 	}
@@ -188,16 +189,22 @@ public class Visual extends Gizmo {
 		aa = 0;
 	}
 	
+	public void alpha1() {
+		alpha(1);
+	}
+	public void alpha0() {
+		alpha(0);
+	}
 	public float alpha() {
 		return am + aa;
 	}
 	
-	public void invert() {
+	public void invert() {//反转颜色
 		rm = gm = bm = -1f;
 		ra = ga = ba = +1f;
 	}
 	
-	public void lightness( float value ) {
+	public void lightness( float value ) {//反转颜色通道
 		if (value < 0.5f) {
 			rm = gm = bm = value * 2f;
 			ra = ga = ba = 0;
@@ -209,6 +216,13 @@ public class Visual extends Gizmo {
 	
 	public void brightness( float value ) {
 		rm = gm = bm = value;
+	}
+	
+	public void tint(float strength ) {
+		rm = gm = bm = 1f - strength;
+		ra *= strength;
+		ga *= strength;
+		ba *= strength;
 	}
 	
 	public void tint( float r, float g, float b, float strength ) {
