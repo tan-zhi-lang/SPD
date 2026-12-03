@@ -35,7 +35,7 @@ public class Unstable extends Weapon.Enchantment {
 			Blazing.class,
 			Blocking.class,
 			Blooming.class,
-			Chilling.class,
+			寒霜.class,
 			Corrupting.class,
 			Crystal.class,
 			Elastic.class,
@@ -52,9 +52,9 @@ public class Unstable extends Weapon.Enchantment {
 	};
 
 	@Override
-	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
+	public float proc( Weapon weapon, Char attacker, Char defender, float damage ) {
 		
-		int conservedDamage = 0;
+		float conservedDamage = 0;
 		if (attacker.buff(Kinetic.ConservedDamage.class) != null) {
 			conservedDamage = attacker.buff(Kinetic.ConservedDamage.class).damageBonus();
 			attacker.buff(Kinetic.ConservedDamage.class).detach();

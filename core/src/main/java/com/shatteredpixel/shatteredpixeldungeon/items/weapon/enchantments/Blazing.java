@@ -36,34 +36,35 @@ public class Blazing extends Weapon.Enchantment {
 	private static ItemSprite.Glowing ORANGE = new ItemSprite.Glowing( 0xFF4400 );
 	
 	@Override
-	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
-		int level = Math.max( 0, weapon.buffedLvl() );
+	public float proc( Weapon weapon, Char attacker, Char defender, float damage ) {
+		if(defender!=null){
+			int level=Math.max(0,weapon.强化等级());
 
-		// lvl 0 - 33%
-		// lvl 1 - 50%
-		// lvl 2 - 60%
-		float procChance = (level+1f)/(level+3f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
+			// lvl 0 - 33%
+			// lvl 1 - 50%
+			// lvl 2 - 60%
+			float procChance=(level+1f)/(level+3f)*procChanceMultiplier(attacker);
+			if(Random.Float()<procChance){
 
-			float powerMulti = Math.max(1f, procChance);
+				float powerMulti=Math.max(1f,procChance);
 
-			if (defender.buff(Burning.class) == null){
-				Buff.affect(defender, Burning.class).reignite(defender, 8f);
-				powerMulti -= 1;
-			}
-
-			if (powerMulti > 0){
-				int burnDamage = Random.NormalIntRange( 1, 3 + Dungeon.scalingDepth()/4 );
-				burnDamage = Math.round(burnDamage * 0.67f * powerMulti);
-				if (burnDamage > 0) {
-					defender.damage(burnDamage, this);
+				if(defender.buff(Burning.class)==null){
+					Buff.affect(defender,Burning.class).reignite(defender,8f);
+					powerMulti-=1;
 				}
-			}
-			
-			defender.sprite.emitter().burst( FlameParticle.FACTORY, level + 1 );
-			
-		}
 
+				if(powerMulti>0){
+					float burnDamage=Random.NormalFloat(1,3+Dungeon.真层数()/4f);
+					burnDamage*=0.67f*powerMulti;
+					if(burnDamage>0){
+						defender.damage(burnDamage,this);
+					}
+				}
+
+				defender.sprite.emitter().burst(FlameParticle.FACTORY,level+1);
+
+			}
+		}
 		return damage;
 
 	}

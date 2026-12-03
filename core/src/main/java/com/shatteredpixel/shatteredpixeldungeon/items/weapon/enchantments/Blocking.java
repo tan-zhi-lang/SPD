@@ -42,7 +42,7 @@ public class Blocking extends Weapon.Enchantment {
 	private static ItemSprite.Glowing BLUE = new ItemSprite.Glowing( 0x0000FF );
 	
 	@Override
-	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
+	public float proc(Weapon weapon, Char attacker, Char defender, float damage) {
 		
 		int level = Math.max( 0, weapon.buffedLvl() );
 

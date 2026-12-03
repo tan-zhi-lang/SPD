@@ -29,16 +29,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.watabou.utils.Random;
 
 public class Eldritch extends Weapon.Enchantment {
 
-	private static ItemSprite.Glowing GREY = new ItemSprite.Glowing( 0x222222 );
-
 	@Override
-	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
-		int level = Math.max( 0, weapon.buffedLvl() );
+	public float proc(Weapon weapon, Char attacker, Char defender, float damage) {
+		int level = Math.max( 0, 0 );
 
 		// lvl 0 - 25%
 		// lvl 1 - 40%
@@ -67,8 +64,4 @@ public class Eldritch extends Weapon.Enchantment {
 		return damage;
 	}
 
-	@Override
-	public ItemSprite.Glowing glowing() {
-		return GREY;
-	}
 }
