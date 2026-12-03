@@ -72,30 +72,30 @@ public class ExitRoom extends StandardRoom {
 
 	private static ArrayList<Class<?extends StandardRoom>> rooms = new ArrayList<>();
 	static {
-		rooms.add(WaterBridgeExitRoom.class);
-		rooms.add(RegionDecoPatchExitRoom.class);
-		rooms.add(RingExitRoom.class);
-		rooms.add(CircleBasinExitRoom.class);
+		rooms.add(WaterBridgeExitRoom.class);        //0水桥——水面上一条木桥
+		rooms.add(RegionDecoPatchExitRoom.class);    //1装饰补丁——地面散布装饰地块
+		rooms.add(RingExitRoom.class);               //2环形——围墙围成一圈
+		rooms.add(CircleBasinExitRoom.class);        //3圆形水池——房中央一个圆形水池
 
-		rooms.add(RegionDecoLineExitRoom.class);
-		rooms.add(ChasmBridgeExitRoom.class);
-		rooms.add(PillarsExitRoom.class);
-		rooms.add(CellBlockExitRoom.class);
+		rooms.add(RegionDecoLineExitRoom.class);     //4装饰线条——地面一排装饰地块
+		rooms.add(ChasmBridgeExitRoom.class);        //5深渊桥——悬崖上架一座桥
+		rooms.add(PillarsExitRoom.class);            //6柱厅——房内立着方形柱子
+		rooms.add(CellBlockExitRoom.class);          //7牢房——隔墙分成小牢房格子
 
-		rooms.add(CaveExitRoom.class);
-		rooms.add(RegionDecoBridgeExitRoom.class);
-		rooms.add(CavesFissureExitRoom.class);
-		rooms.add(CircleWallExitRoom.class);
+		rooms.add(CaveExitRoom.class);               //8洞穴——不规则石墙填出洞窟
+		rooms.add(RegionDecoBridgeExitRoom.class);   //9装饰桥——装饰地块铺成的桥
+		rooms.add(CavesFissureExitRoom.class);       //10岩缝——地面裂开一条深坑缝
+		rooms.add(CircleWallExitRoom.class);         //11圆墙——房中央一圈椭圆围墙
 
-		rooms.add(HallwayExitRoom.class);
-		rooms.add(StatuesExitRoom.class);
-		rooms.add(LibraryHallExitRoom.class);
-		rooms.add(LibraryRingExitRoom.class);
+		rooms.add(HallwayExitRoom.class);            //12走廊——一条空走廊穿过房间
+		rooms.add(StatuesExitRoom.class);            //13雕像厅——雕像群对称摆放
+		rooms.add(LibraryHallExitRoom.class);        //14图书馆大厅——四周书架环绕
+		rooms.add(LibraryRingExitRoom.class);        //15环形图书馆——书架围成一圈
 
-		rooms.add(RegionDecoPatchExitRoom.class);
-		rooms.add(RuinsExitRoom.class);
-		rooms.add(ChasmExitRoom.class);
-		rooms.add(RitualExitRoom.class);
+		rooms.add(RegionDecoPatchExitRoom.class);    //16装饰补丁——地面散布装饰地块
+		rooms.add(RuinsExitRoom.class);              //17废墟——残墙断壁散落
+		rooms.add(ChasmExitRoom.class);              //18深渊——中央大片悬崖裂谷
+		rooms.add(RitualExitRoom.class);             //19仪式房——中央祭祀坛
 	}
 
 	private static float[][] chances = new float[27][];
@@ -119,6 +119,7 @@ public class ExitRoom extends StandardRoom {
 	}
 
 	public static StandardRoom createExit(){
-		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
+		int depth=Dungeon.相对层数();//区域房间类型出口
+		return Reflection.newInstance(rooms.get(Random.chances(chances[depth])));
 	}
 }

@@ -94,7 +94,7 @@ public class CircleBasinRoom extends PatchRoom {
 		end.set(right-3, top + height()/2);
 		Painter.drawLine(level, start, end, Terrain.EMPTY_SP);
 
-		if (width() > 11 || height() > 11){
+		if (width() >= 11 || height() >= 11){
 			Point center = center();
 			Painter.fill( level, center.x-1, center.y-1, 3, 3, Terrain.EMPTY_SP );
 			Painter.set( level, center, Terrain.WALL );

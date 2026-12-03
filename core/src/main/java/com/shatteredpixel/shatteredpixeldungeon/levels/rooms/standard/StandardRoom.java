@@ -123,72 +123,80 @@ public abstract class StandardRoom extends Room {
 	//FIXME this is a very messy way of handing variable standard rooms
 	private static ArrayList<Class<?extends StandardRoom>> rooms = new ArrayList<>();
 	static {
-		rooms.add(SewerPipeRoom.class);
-		rooms.add(RingRoom.class);
-		rooms.add(WaterBridgeRoom.class);
-		rooms.add(RegionDecoPatchRoom.class);
-		rooms.add(CircleBasinRoom.class);
+		rooms.add(SewerPipeRoom.class);        //0下水道管道——两排平行墙夹一条弯道
+		rooms.add(RingRoom.class);             //1环形——围墙围成一圈
+		rooms.add(WaterBridgeRoom.class);      //2水桥——水面上一条木桥
+		rooms.add(RegionDecoPatchRoom.class);  //3装饰补丁——地面散布装饰地块
+		rooms.add(CircleBasinRoom.class);      //4圆形水池——房中央一个圆形水池
 
-		rooms.add(RegionDecoLineRoom.class);
-		rooms.add(SegmentedRoom.class);
-		rooms.add(PillarsRoom.class);
-		rooms.add(ChasmBridgeRoom.class);
-		rooms.add(CellBlockRoom.class);
+		rooms.add(RegionDecoLineRoom.class);   //5装饰线条——地面一排装饰地块
+		rooms.add(SegmentedRoom.class);        //6分段房——隔墙把房间分成几块
+		rooms.add(PillarsRoom.class);          //7柱厅——房内立着方形柱子
+		rooms.add(ChasmBridgeRoom.class);      //8深渊桥——悬崖上架一座桥
+		rooms.add(CellBlockRoom.class);        //9牢房——隔墙分成小牢房格子
 
-		rooms.add(CaveRoom.class);
-		rooms.add(RegionDecoBridgeRoom.class);
-		rooms.add(CavesFissureRoom.class);
-		rooms.add(CirclePitRoom.class);
-		rooms.add(CircleWallRoom.class);
+		rooms.add(CaveRoom.class);             //10洞穴——不规则石墙填出洞窟
+		rooms.add(RegionDecoBridgeRoom.class); //11装饰桥——装饰地块铺成的桥
+		rooms.add(CavesFissureRoom.class);     //12岩缝——地面裂开一条深坑缝
+		rooms.add(CirclePitRoom.class);        //13圆坑——房中央圆形深坑
+		rooms.add(CircleWallRoom.class);       //14圆墙——房中央一圈椭圆围墙
 
-		rooms.add(HallwayRoom.class);
-		rooms.add(LibraryHallRoom.class);
-		rooms.add(LibraryRingRoom.class);
-		rooms.add(StatuesRoom.class);
-		rooms.add(SegmentedLibraryRoom.class);
+		rooms.add(HallwayRoom.class);          //15走廊——一条空走廊穿过房间
+		rooms.add(LibraryHallRoom.class);      //16图书馆大厅——四周书架环绕
+		rooms.add(LibraryRingRoom.class);      //17环形图书馆——书架围成一圈
+		rooms.add(StatuesRoom.class);          //18雕像厅——雕像群对称摆放
+		rooms.add(SegmentedLibraryRoom.class); //19分段图书馆——书架分成几段
 
-		rooms.add(RuinsRoom.class);
-		rooms.add(RegionDecoPatchRoom.class);
-		rooms.add(ChasmRoom.class);
-		rooms.add(SkullsRoom.class);
-		rooms.add(RitualRoom.class);
+		rooms.add(RuinsRoom.class);            //20废墟——残墙断壁散落
+		rooms.add(RegionDecoPatchRoom.class);  //21装饰补丁——地面散布装饰地块
+		rooms.add(ChasmRoom.class);            //22深渊——中央大片悬崖裂谷
+		rooms.add(SkullsRoom.class);           //23骷髅坑——环形石堆围绕中心
+		rooms.add(RitualRoom.class);           //24仪式房——中央祭祀坛
 
 
-		rooms.add(PlantsRoom.class);
-		rooms.add(AquariumRoom.class);
-		rooms.add(PlatformRoom.class);
-		rooms.add(BurnedRoom.class);
-		rooms.add(FissureRoom.class);
-		rooms.add(GrassyGraveRoom.class);
-		rooms.add(StripedRoom.class);
-		rooms.add(StudyRoom.class);
-		rooms.add(SuspiciousChestRoom.class);
-		rooms.add(MinefieldRoom.class);
+		rooms.add(PlantsRoom.class);           //25植物房——地面长满草和植物
+		rooms.add(AquariumRoom.class);         //26水族房——环形水池中间平台
+		rooms.add(PlatformRoom.class);         //27平台房——深坑上架几块平台
+		rooms.add(BurnedRoom.class);           //28烧毁房——烧焦地板与残骸
+		rooms.add(FissureRoom.class);          //29裂缝房——地面细小裂缝
+		rooms.add(GrassyGraveRoom.class);      //30草地墓园——长草上立墓碑
+		rooms.add(StripedRoom.class);          //31条纹房——地板条纹装饰
+		rooms.add(StudyRoom.class);            //32书房——书架围墙中间书桌
+		rooms.add(SuspiciousChestRoom.class);  //33可疑宝箱房——中央基座放宝箱
+		rooms.add(MinefieldRoom.class);        //34雷区——地面布满隐藏陷阱
+
+		rooms.add(铁轨桥.class);               //35铁轨桥——深谷上架一条铁轨桥
+		rooms.add(铁轨平台.class);             //36铁轨平台——深坑上架平台，桥铺铁轨
+		rooms.add(铁轨走廊.class);             //37铁轨走廊——各门直线连通铺铁轨，中心平台
+		rooms.add(深渊铁轨.class);             //38深渊铁轨——深渊上架铁轨桥
+		rooms.add(铁轨线房.class);             //39铁轨线房——靠墙一排铁轨
+		rooms.add(铁轨管道.class);             //40铁轨管道——管道房水路铺铁轨
 	}
 	
 	private static float[][] chances = new float[27][];
 	static {
-		chances[1] =  new float[]{16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,0,1,0,1,0,1,1,0,0};
-		chances[2] =  new float[]{16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[1] =  new float[]{16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,0,1,0,1,0,1,1,0,0, 0,0,0,0,0,0};
+		chances[2] =  new float[]{16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1, 0,0,0,0,0,0};
 		chances[4] =  chances[3] = chances[2];
-		chances[5] =  new float[]{16,8,8,4,0,   0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  0,0,0,0,0,0,0,0,0,0};
+		chances[5] =  new float[]{16,8,8,4,0,   0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  0,0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0};
 
-		chances[6] =  new float[]{0,0,0,0,0, 10,10,10,5,5, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[6] =  new float[]{0,0,0,0,0, 10,10,10,5,5, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1, 0,0,0,0,0,0};
 		chances[10] = chances[9] = chances[8] = chances[7] = chances[6];
 
-		chances[11] = new float[]{0,0,0,0,0, 0,0,0,0,0, 16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[11] = new float[]{0,0,0,0,0, 0,0,0,0,0, 16,8,8,4,4,   0,0,0,0,0, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1, 3,3,3,3,3,3};
 		chances[15] = chances[14] = chances[13] = chances[12] = chances[11];
 
-		chances[16] = new float[]{0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 10,10,10,5,5, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1};
+		chances[16] = new float[]{0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 10,10,10,5,5, 0,0,0,0,0,  1,1,1,1,1,1,1,1,1,1, 0,0,0,0,0,0};
 		chances[20] = chances[19] = chances[18] = chances[17] = chances[16];
 
-		chances[21] = new float[]{0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 10,10,10,5,5,  1,1,1,1,1,1,1,1,1,1};
+		chances[21] = new float[]{0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 10,10,10,5,5,  1,1,1,1,1,1,1,1,1,1, 0,0,0,0,0,0};
 		chances[26] = chances[25] = chances[24] = chances[23] = chances[22] = chances[21];
 	}
 	
 	
 	public static StandardRoom createRoom(){
-		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
+		int depth=Dungeon.相对层数();//区域房间类型标准
+		return Reflection.newInstance(rooms.get(Random.chances(chances[depth])));
 	}
 	
 }

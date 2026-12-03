@@ -51,6 +51,7 @@ public class SegmentedLibraryRoom extends StandardRoom {
 
 		createWalls( level, new Rect(left+2, top+2, right-2, bottom-2));
 
+
 		for (int x = left+1; x < right-2; x++){
 			for (int y = top+1; y < bottom-2; y++){
 				int cell = x + y*level.width();
@@ -77,10 +78,7 @@ public class SegmentedLibraryRoom extends StandardRoom {
 	private void createWalls( Level level, Rect area ){
 		if (Math.max(area.width()+1, area.height()+1) >= 4
 			&& Math.min(area.width()+1, area.height()+1) >= 3) {
-			int tries = 10;
-
-			//splitting top/bottom
-			if (area.width() > area.height() || (area.width() == area.height() && Random.Int(2) == 0)) {
+		int tries = 10;
 
 				do {
 					int splitX = Random.IntRange(area.left + 2, area.right - 2);
@@ -88,7 +86,6 @@ public class SegmentedLibraryRoom extends StandardRoom {
 					if (level.map[splitX + level.width() * (area.top - 1)] == Terrain.BOOKSHELF
 							&& level.map[splitX + level.width() * (area.bottom + 1)] == Terrain.BOOKSHELF) {
 
-						Painter.drawLine(level, new Point(splitX, area.top), new Point(splitX, area.bottom), Terrain.BOOKSHELF);
 
 						int spaceTop = Random.IntRange(area.top, area.bottom - 1);
 						Painter.set(level, splitX, spaceTop, Terrain.EMPTY_SP);
@@ -98,19 +95,17 @@ public class SegmentedLibraryRoom extends StandardRoom {
 						createWalls(level, new Rect(splitX + 1, area.top, area.right, area.bottom));
 						return;
 					}
-
 				} while (--tries > 0);
 
 				//splitting left/right
 			} else {
 
+				int tries = 10;
 				do {
 					int splitY = Random.IntRange(area.top + 2, area.bottom - 2);
 
 					if (level.map[area.left - 1 + level.width() * splitY] == Terrain.BOOKSHELF
 							&& level.map[area.right + 1 + level.width() * splitY] == Terrain.BOOKSHELF) {
-
-						Painter.drawLine(level, new Point(area.left, splitY), new Point(area.right, splitY), Terrain.BOOKSHELF);
 
 						int spaceLeft = Random.IntRange(area.left, area.right - 1);
 						Painter.set(level, spaceLeft, splitY, Terrain.EMPTY_SP);
@@ -121,9 +116,8 @@ public class SegmentedLibraryRoom extends StandardRoom {
 						return;
 					}
 
-				} while (--tries > 0);
 
-			}
+				} while (--tries > 0);
 		}
 
 		//try to place a carpet if we didn't segment this area for any reason

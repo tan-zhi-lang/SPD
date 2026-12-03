@@ -134,30 +134,30 @@ public class EntranceRoom extends StandardRoom {
 
 	private static ArrayList<Class<?extends StandardRoom>> rooms = new ArrayList<>();
 	static {
-		rooms.add(WaterBridgeEntranceRoom.class);
-		rooms.add(RegionDecoPatchEntranceRoom.class);
-		rooms.add(RingEntranceRoom.class);
-		rooms.add(CircleBasinEntranceRoom.class);
+		rooms.add(WaterBridgeEntranceRoom.class);        //0水桥——水面上一条木桥
+		rooms.add(RegionDecoPatchEntranceRoom.class);    //1装饰补丁——地面散布装饰地块
+		rooms.add(RingEntranceRoom.class);               //2环形——围墙围成一圈
+		rooms.add(CircleBasinEntranceRoom.class);        //3圆形水池——房中央一个圆形水池
 
-		rooms.add(RegionDecoLineEntranceRoom.class);
-		rooms.add(ChasmBridgeEntranceRoom.class);
-		rooms.add(PillarsEntranceRoom.class);
-		rooms.add(CellBlockEntranceRoom.class);
+		rooms.add(RegionDecoLineEntranceRoom.class);     //4装饰线条——地面一排装饰地块
+		rooms.add(ChasmBridgeEntranceRoom.class);        //5深渊桥——悬崖上架一座桥
+		rooms.add(PillarsEntranceRoom.class);            //6柱厅——房内立着方形柱子
+		rooms.add(CellBlockEntranceRoom.class);          //7牢房——隔墙分成小牢房格子
 
-		rooms.add(CaveEntranceRoom.class);
-		rooms.add(RegionDecoBridgeEntranceRoom.class);
-		rooms.add(CavesFissureEntranceRoom.class);
-		rooms.add(CircleWallEntranceRoom.class);
+		rooms.add(CaveEntranceRoom.class);               //8洞穴——不规则石墙填出洞窟
+		rooms.add(RegionDecoBridgeEntranceRoom.class);   //9装饰桥——装饰地块铺成的桥
+		rooms.add(CavesFissureEntranceRoom.class);       //10岩缝——地面裂开一条深坑缝
+		rooms.add(CircleWallEntranceRoom.class);         //11圆墙——房中央一圈椭圆围墙
 
-		rooms.add(HallwayEntranceRoom.class);
-		rooms.add(StatuesEntranceRoom.class);
-		rooms.add(LibraryHallEntranceRoom.class);
-		rooms.add(LibraryRingEntranceRoom.class);
+		rooms.add(HallwayEntranceRoom.class);            //12走廊——一条空走廊穿过房间
+		rooms.add(StatuesEntranceRoom.class);            //13雕像厅——雕像群对称摆放
+		rooms.add(LibraryHallEntranceRoom.class);        //14图书馆大厅——四周书架环绕
+		rooms.add(LibraryRingEntranceRoom.class);        //15环形图书馆——书架围成一圈
 
-		rooms.add(RegionDecoPatchEntranceRoom.class);
-		rooms.add(RuinsEntranceRoom.class);
-		rooms.add(ChasmEntranceRoom.class);
-		rooms.add(RitualEntranceRoom.class);
+		rooms.add(RegionDecoPatchEntranceRoom.class);    //16装饰补丁——地面散布装饰地块
+		rooms.add(RuinsEntranceRoom.class);              //17废墟——残墙断壁散落
+		rooms.add(ChasmEntranceRoom.class);              //18深渊——中央大片悬崖裂谷
+		rooms.add(RitualEntranceRoom.class);             //19仪式房——中央祭祀坛
 	}
 
 	private static float[][] chances = new float[27][];
@@ -182,7 +182,8 @@ public class EntranceRoom extends StandardRoom {
 	}
 
 	public static StandardRoom createEntrance(){
-		return Reflection.newInstance(rooms.get(Random.chances(chances[Dungeon.depth])));
+		int depth=Dungeon.相对层数();//区域房间类型入口
+		return Reflection.newInstance(rooms.get(Random.chances(chances[depth])));
 	}
 
 }
