@@ -25,17 +25,16 @@ buildscript {
         mavenCentral()
 
         // 保留Google仓库(备选)
-        google()}
-        dependencies {
-            classpath 'com.android.tools.build:gradle:8.12.1'
-        }
+        google()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.12.1'
+    }
 }
 
 allprojects {
-    allprojects {
-        tasks.withType(JavaCompile) {
-            options.encoding = 'UTF-8'
-        }
+    tasks.withType(JavaCompile) {
+        options.encoding = 'UTF-8'
     }
     ext {
         appName = '缝合像素地牢重制版'
