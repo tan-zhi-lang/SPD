@@ -43,8 +43,11 @@ public class Amulet extends Item {
 	
 	{
 		image = ItemSpriteSheet.AMULET;
-		
-		unique = true;
+		黄底色 = true;
+
+		stackable=true;
+		嬗变=false;
+		可以空间=false;
 	}
 	
 	@Override

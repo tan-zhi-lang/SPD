@@ -28,18 +28,10 @@ public class GooBlob extends Item {
 	
 	{
 		image = ItemSpriteSheet.BLOB;
-		stackable = true;
+		stackable= true;
+		物品 = true;
 	}
 	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 
 	@Override
 	public int value() {

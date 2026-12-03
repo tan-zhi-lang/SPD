@@ -27,23 +27,30 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.CorrosiveGas;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BlastParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SmokeParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLiquidFlame;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.GooBlob;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.MetalShard;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.下界合金剑;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -68,18 +75,21 @@ public class Bomb extends Item {
 	{
 		image = ItemSpriteSheet.BOMB;
 
-		defaultAction = AC_LIGHTTHROW;
-		usesTargeting = true;
+		defaultAction = AC_CHOOSE;
 
-		stackable = true;
+		
+		stackable= true;
+		物品 = true;
 	}
 
 	public Fuse fuse;
 
 	//FIXME using a static variable for this is kinda gross, should be a better way
 	private static boolean lightingFuse = false;
+	private static boolean 等爆 = false;
 
 	private static final String AC_LIGHTTHROW = "LIGHTTHROW";
+	private static final String AC_等爆 = "等爆";
 
 	@Override
 	public boolean isSimilar(Item item) {
@@ -98,14 +108,21 @@ public class Bomb extends Item {
 	public ArrayList<String> actions(Hero hero) {
 		ArrayList<String> actions = super.actions( hero );
 		actions.add ( AC_LIGHTTHROW );
+		actions.add ( AC_等爆 );
 		return actions;
 	}
 
 	@Override
 	public void execute(Hero hero, String action) {
 
-		if (action.equals(AC_LIGHTTHROW)) {
+		if (action.equals(AC_LIGHTTHROW)||action.equals(AC_等爆)) {
 			lightingFuse = true;
+
+
+
+			if(action.equals(AC_等爆))
+				等爆 = true;
+
 			action = AC_THROW;
 		} else
 			lightingFuse = false;
@@ -120,7 +137,13 @@ public class Bomb extends Item {
 	@Override
 	protected void onThrow( int cell ) {
 		if (!Dungeon.level.pit[ cell ] && lightingFuse) {
-			Actor.addDelayed(fuse = createFuse().ignite(this), 2);
+			if(Dungeon.符文("王者之翼手雷"))
+				Sample.INSTANCE.play( Assets.Sounds.龟内 );
+
+			if(Dungeon.hero()&&等爆)
+			Dungeon.hero.spend(2);
+
+			Actor.addDelayed(fuse = createFuse().ignite(this), (等爆?0:2));
 		}
 		super.onThrow( cell );
 	}
@@ -128,20 +151,57 @@ public class Bomb extends Item {
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		if (fuse != null) {
-			GLog.w( Messages.get(this, "snuff_fuse") );
+			GLog.w(Messages.get(this,"snuff_fuse"));
 			fuse.snuff();
 			fuse = null;
 		}
 		return super.doPickUp(hero, pos);
 	}
-
+	public static float 炸弹范围(){
+		float x=1;
+		if(Dungeon.符文("原子弹"))x*=40;
+		return x;
+	}
+	public static float 爆炸范围(){
+		float x=1;
+		return x;
+	}
+	public static float 炸弹伤害(){
+		float x=1;
+		x*=1.45f;
+		return x;
+	}
+	public static float 爆炸伤害(){
+		float x=1;
+		x*=1.45f/2f;
+		x*=1+Dungeon.hero.pointsInTalent(Talent.万众倾倒,0.5f);
+		if(Dungeon.符文("地雷"))x*=3;
+		if(Dungeon.符文("爆裂黎明"))x*=3;
+		if(Dungeon.符文("原子弹"))x*=10;
+		if(Dungeon.符文("王者之翼手雷"))x*=5;
+		if(Dungeon.hero.种族天赋.equals("地精"))x*=3;
+		x*=Dungeon.hero.寸止;
+		return x;
+	}
 	public void explode(int cell){
+		explode(cell,1);
+	}
+	public void explode(int cell,float x){
+		Dungeon.level.pressCell(cell);
+		if(Dungeon.符文("核聚变"))Dungeon.hero.回满血();
 		//We're blowing up, so no need for a fuse anymore.
 		if (fuse != null) {
 			fuse.snuff();
 			this.fuse = null;
 		}
+		if(Dungeon.符文("寸止"))Dungeon.hero.寸止+=0.3f;
+		if(Dungeon.符文("炸弹狂人"))new Bomb().collect();
+		if(Dungeon.符文("爆炸就是艺术"))new Bomb().quantity(3).collect();
+		if(Dungeon.符文("毁灭高潮"))new LiquidMetal().quantity(15).collect();
 
+		if(Dungeon.符文("王者之翼手雷"))
+		Sample.INSTANCE.play( Assets.Sounds.王翼雷 );
+		else
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 
 		if (explodesDestructively()) {
@@ -157,7 +217,7 @@ public class Bomb extends Item {
 			boolean[] explodable = new boolean[Dungeon.level.length()];
 			BArray.not( Dungeon.level.solid, explodable);
 			BArray.or( Dungeon.level.flamable, explodable, explodable);
-			PathFinder.buildDistanceMap( cell, explodable, explosionRange() );
+			PathFinder.buildDistanceMap( cell, explodable, Math.round(explosionRange()*炸弹范围()*爆炸范围()) );
 			for (int i = 0; i < PathFinder.distance.length; i++) {
 				if (PathFinder.distance[i] != Integer.MAX_VALUE) {
 					affectedCells.add(i);
@@ -171,6 +231,11 @@ public class Bomb extends Item {
 			for (int i : affectedCells){
 				if (Dungeon.level.heroFOV[i]) {
 					CellEmitter.get(i).burst(SmokeParticle.FACTORY, 4);
+				}
+				if(Dungeon.符文("原子弹")){
+					int bc=Random.NormalIntRange(4 + Dungeon.真层数(),12+3*Dungeon.真层数());
+					GameScene.add(Blob.seed(i,bc,Fire.class));
+					GameScene.add(Blob.seed(i,bc,CorrosiveGas.class));
 				}
 
 				if (Dungeon.level.flamable[i]) {
@@ -193,18 +258,28 @@ public class Bomb extends Item {
 					continue;
 				}
 
-				int dmg = Random.NormalIntRange(4 + Dungeon.scalingDepth(), 12 + 3*Dungeon.scalingDepth());
-				dmg -= ch.drRoll();
+				float dmg = Random.NormalFloat(4 + Dungeon.真层数(),12+3*Dungeon.真层数());
 
+				dmg*=炸弹伤害();
+				dmg*=爆炸伤害();
+				dmg*=x;
+
+				dmg=ch.物理受伤(dmg,this);
+				dmg=ch.护甲伤害(dmg);
 				if (dmg > 0) {
-					ch.damage(dmg, this);
+					if(ch instanceof Hero hero){
+						if(hero.belongings.weapon(下界合金剑.class)){
+
+						}else ch.damage(dmg, this);
+					}else
+						ch.damage(dmg, this);
 				}
 				
 				if (ch == Dungeon.hero && !ch.isAlive()) {
 					if (this instanceof ConjuredBomb){
 						Badges.validateDeathFromFriendlyMagic();
 					}
-					GLog.n(Messages.get(this, "ondeath"));
+					GLog.n(Messages.get(this,"ondeath"));
 					Dungeon.fail(this);
 				}
 			}
@@ -214,16 +289,84 @@ public class Bomb extends Item {
 			}
 		}
 	}
-	
-	@Override
-	public boolean isUpgradable() {
-		return false;
+
+	public void heroexplode(int cell){
+		heroexplode(cell,1);
+	}
+	//不破坏物品和不伤害英雄
+	public void heroexplode(int cell,float x){
+
+		if(Dungeon.符文("核聚变"))Dungeon.hero.回满血();
+		if(Dungeon.符文("寸止"))Dungeon.hero.寸止+=0.3f;
+		if(Dungeon.符文("毁灭高潮"))new LiquidMetal().quantity(15).collect();
+		//We're blowing up, so no need for a fuse anymore.
+		this.fuse = null;
+
+		Sample.INSTANCE.play( Assets.Sounds.BLAST );
+
+		if (explodesDestructively()) {
+
+			ArrayList<Integer> affectedCells = new ArrayList<>();
+			ArrayList<Char> affectedChars = new ArrayList<>();
+			
+			if (Dungeon.level.heroFOV[cell]) {
+				CellEmitter.center(cell).burst(BlastParticle.FACTORY, 30);
+			}
+			
+			boolean terrainAffected = false;
+			boolean[] explodable = new boolean[Dungeon.level.length()];
+			BArray.not( Dungeon.level.solid, explodable);
+			BArray.or( Dungeon.level.flamable, explodable, explodable);
+			PathFinder.buildDistanceMap( cell, explodable, Math.round(explosionRange()*爆炸范围()) );
+			for (int i = 0; i < PathFinder.distance.length; i++) {
+				if (PathFinder.distance[i] != Integer.MAX_VALUE) {
+					affectedCells.add(i);
+					Char ch = Actor.findChar(i);
+					if (ch != null) {
+						affectedChars.add(ch);
+					}
+				}
+			}
+
+			for (int i : affectedCells){
+				if (Dungeon.level.heroFOV[i]) {
+					CellEmitter.get(i).burst(SmokeParticle.FACTORY, 4);
+				}
+
+				if (Dungeon.level.flamable[i]) {
+					Dungeon.level.destroy(i);
+					GameScene.updateMap(i);
+					terrainAffected = true;
+				}
+
+			}
+			
+			for (Char ch : affectedChars){
+
+				//if they have already been killed by another bomb
+				if(!ch.isAlive()){
+					continue;
+				}
+
+				float dmg = Random.NormalFloat(4 + Dungeon.真层数(),12+3*Dungeon.真层数());
+
+				dmg*=爆炸伤害();
+				dmg*=x;
+
+				if(ch instanceof Hero hero){
+
+				}else{
+					dmg=ch.物理受伤(dmg,this);
+				}
+
+			}
+			
+			if (terrainAffected) {
+				Dungeon.observe();
+			}
+		}
 	}
 	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 	
 	@Override
 	public Item random() {
@@ -247,7 +390,7 @@ public class Bomb extends Item {
 	
 	@Override
 	public String desc() {
-		int depth = Dungeon.hero == null ? 1 : Dungeon.scalingDepth();
+		int depth = Dungeon.hero == null ? 1 : Dungeon.真层数();
 		String desc = Messages.get(this, "desc", 4+depth, 12+3*depth);
 		if (fuse == null) {
 			return desc + "\n\n" + Messages.get(this, "desc_fuse");
@@ -299,7 +442,15 @@ public class Bomb extends Item {
 			//look for our bomb, remove it from its heap, and blow it up.
 			for (Heap heap : Dungeon.level.heaps.valueList()) {
 				if (heap.items.contains(bomb)) {
-
+					//地雷符文：不再定时爆炸，而是有角色踩到炸弹所在格时才爆炸
+					if (Dungeon.符文("地雷")){
+						if (Actor.hasfindChar(heap.pos)){
+							trigger(heap);
+						} else {
+							spend(TICK); //无人踩踏，继续待机
+						}
+						return true;
+					}
 					trigger(heap);
 					return true;
 				}
@@ -334,7 +485,7 @@ public class Bomb extends Item {
 
 		{
 			image = ItemSpriteSheet.DBL_BOMB;
-			stackable = false;
+			stackable= false;
 		}
 
 		@Override
@@ -344,7 +495,7 @@ public class Bomb extends Item {
 			if (bomb.doPickUp(hero, pos)) {
 				//isaaaaac.... (don't bother doing this when not in english)
 				if (SPDSettings.language() == Languages.ENGLISH)
-					hero.sprite.showStatus(CharSprite.NEUTRAL, "1+1 free!");
+					hero.sprite.showStatus(CharSprite.中性黄,"1+1 free!");
 				return true;
 			}
 			return false;
@@ -355,20 +506,24 @@ public class Bomb extends Item {
 		
 		public static final LinkedHashMap<Class<?extends Item>, Class<?extends Bomb>> validIngredients = new LinkedHashMap<>();
 		static {
-			validIngredients.put(PotionOfFrost.class,           FrostBomb.class);
-			validIngredients.put(ScrollOfMirrorImage.class,     WoollyBomb.class);
+			validIngredients.put(PotionOfFrost.class,FrostBomb.class);
+			validIngredients.put(ScrollOfMirrorImage.class,WoollyBomb.class);
 			
-			validIngredients.put(PotionOfLiquidFlame.class,     Firebomb.class);
-			validIngredients.put(ScrollOfRage.class,            Noisemaker.class);
+			validIngredients.put(PotionOfLiquidFlame.class,Firebomb.class);
+			validIngredients.put(ScrollOfRage.class,Noisemaker.class);
 			
-			validIngredients.put(PotionOfInvisibility.class,    SmokeBomb.class);
-			validIngredients.put(ScrollOfRecharging.class,      FlashBangBomb.class);
+			validIngredients.put(PotionOfInvisibility.class,SmokeBomb.class);
+			validIngredients.put(ScrollOfRecharging.class,FlashBangBomb.class);
 			
 			validIngredients.put(PotionOfHealing.class,         RegrowthBomb.class);
-			validIngredients.put(ScrollOfRemoveCurse.class,     HolyBomb.class);
-			
+			validIngredients.put(ScrollOfTransmutation.class,财富炸弹.class);
+
+
 			validIngredients.put(GooBlob.class,                 ArcaneBomb.class);
 			validIngredients.put(MetalShard.class,              ShrapnelBomb.class);
+
+
+			validIngredients.put(ScrollOfRemoveCurse.class,     HolyBomb.class);
 		}
 		
 		private static final HashMap<Class<?extends Bomb>, Integer> bombCosts = new HashMap<>();
@@ -383,10 +538,12 @@ public class Bomb extends Item {
 			bombCosts.put(FlashBangBomb.class,      2);
 
 			bombCosts.put(RegrowthBomb.class,   3);
-			bombCosts.put(HolyBomb.class,       3);
-			
-			bombCosts.put(ArcaneBomb.class,     6);
-			bombCosts.put(ShrapnelBomb.class,   6);
+			bombCosts.put(财富炸弹.class,3);
+
+			bombCosts.put(ArcaneBomb.class,     4);
+			bombCosts.put(ShrapnelBomb.class,   4);
+
+			bombCosts.put(HolyBomb.class,       6);
 		}
 		
 		@Override
@@ -421,7 +578,7 @@ public class Bomb extends Item {
 			Item result = null;
 			
 			for (Item i : ingredients){
-				i.quantity(i.quantity()-1);
+				i.数量减();
 				if (validIngredients.containsKey(i.getClass())){
 					result = Reflection.newInstance(validIngredients.get(i.getClass()));
 				}

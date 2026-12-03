@@ -21,10 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.bags;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
-import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
 public class PotionBandolier extends Bag {
@@ -35,7 +36,13 @@ public class PotionBandolier extends Bag {
 
 	@Override
 	public boolean canHold( Item item ) {
-		if (item instanceof Potion || item instanceof LiquidMetal || item instanceof Waterskin){
+		if(Dungeon.符文("超级背包"))
+			return super.canHold(item);
+		if (item instanceof Potion||
+			item instanceof LiquidMetal||
+			item.药剂 ||
+			item instanceof Waterskin){
+			item.能量提升=true;
 			return super.canHold(item);
 		} else {
 			return false;
@@ -43,12 +50,12 @@ public class PotionBandolier extends Bag {
 	}
 
 	public int capacity(){
-		return 19;
+		return 19+Dungeon.背包格子();
 	}
 
 	@Override
 	public int value() {
-		return 40;
+		return 35;
 	}
 
 }

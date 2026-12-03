@@ -42,7 +42,10 @@ public class Torch extends Item {
 	{
 		image = ItemSpriteSheet.TORCH;
 		
-		stackable = true;
+		stackable= true;
+		黄底色 = true;
+		物品 = true;
+		炼金全放=true;
 		
 		defaultAction = AC_LIGHT;
 	}
@@ -78,15 +81,6 @@ public class Torch extends Item {
 		}
 	}
 	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 	
 	@Override
 	public int value() {

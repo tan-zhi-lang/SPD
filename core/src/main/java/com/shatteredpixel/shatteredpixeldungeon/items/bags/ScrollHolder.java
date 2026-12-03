@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.bags;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.ArcaneResin;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
@@ -38,16 +39,25 @@ public class ScrollHolder extends Bag {
 
 	@Override
 	public boolean canHold( Item item ) {
-		if (item instanceof Scroll || item instanceof Spell
-				|| item instanceof ArcaneResin || item instanceof Stylus){
+		if(Dungeon.符文("超级背包"))
+			return super.canHold(item);
+		if (item instanceof Scroll ||
+			item instanceof Spell||
+			item instanceof ArcaneResin ||
+			item.卷轴 ||
+			item.秘卷 ||
+			item.符石 ||
+			item.结晶 ||
+			item instanceof Stylus){
+			item.能量提升=true;
 			return super.canHold(item);
 		} else {
 			return false;
 		}
 	}
-
+	
 	public int capacity(){
-		return 19;
+		return 19+Dungeon.背包格子();
 	}
 	
 	@Override
@@ -63,7 +73,7 @@ public class ScrollHolder extends Bag {
 	
 	@Override
 	public int value() {
-		return 40;
+		return 35;
 	}
 
 }

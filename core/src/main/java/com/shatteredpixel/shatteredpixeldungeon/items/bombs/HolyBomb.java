@@ -39,48 +39,47 @@ import java.util.ArrayList;
 public class HolyBomb extends Bomb {
 	
 	{
-		image = ItemSpriteSheet.HOLY_BOMB;
+		image = ItemSpriteSheet.HolyBomb;
 	}
 
 	@Override
 	protected int explosionRange() {
-		return 2;
+		return 5;
 	}
 
 	@Override
 	public void explode(int cell) {
 		super.explode(cell);
-		
+
 		if (Dungeon.level.heroFOV[cell]) {
-			new Flare(10, 64).show(Dungeon.hero.sprite.parent, DungeonTilemap.tileCenterToWorld(cell), 2f);
+			new Flare(10,64).show(Dungeon.hero.sprite.parent,DungeonTilemap.tileCenterToWorld(cell),2f);
 		}
-		
+
 		ArrayList<Char> affected = new ArrayList<>();
-		
-		PathFinder.buildDistanceMap( cell, BArray.not( Dungeon.level.solid, null ), explosionRange() );
+
+		PathFinder.buildDistanceMap(cell,BArray.not(Dungeon.level.solid,null),explosionRange());
 		for (int i = 0; i < PathFinder.distance.length; i++) {
 			if (PathFinder.distance[i] < Integer.MAX_VALUE) {
 				Char ch = Actor.findChar(i);
 				if (ch != null) {
 					affected.add(ch);
-					
+
 				}
 			}
 		}
-		
+
 		for (Char ch : affected){
-			if (ch.properties().contains(Char.Property.UNDEAD) || ch.properties().contains(Char.Property.DEMONIC)){
-				ch.sprite.emitter().start( ShadowParticle.UP, 0.05f, 10 );
-				
+			if (ch.properties().contains(Char.Property.UNDEAD)||ch.properties().contains(Char.Property.DEMONIC)){
+				ch.sprite.emitter().start(ShadowParticle.UP,0.05f,10);
+
 				//bomb deals an additional 50% damage to unholy enemies
-				int damage = Math.round(Random.NormalIntRange( Dungeon.scalingDepth()+4, 12 + 3*Dungeon.scalingDepth() ) * 0.5f);
+				int damage = Math.round(Random.NormalIntRange(Dungeon.真层数()+4,12+3*Dungeon.真层数())*0.5f);
 				ch.damage(damage, new HolyDamage());
 			}
 		}
-		
-		Sample.INSTANCE.play( Assets.Sounds.READ );
-	}
 
+		Sample.INSTANCE.play(Assets.Sounds.神圣手雷);
+	}
 	public static class HolyDamage{}
 	
 	@Override

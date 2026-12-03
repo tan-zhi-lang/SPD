@@ -25,7 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SkeletonKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.骷髅钥匙;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -38,8 +38,9 @@ public abstract class Key extends Item {
 	public static final float TIME_TO_UNLOCK = 1f;
 	
 	{
-		stackable = true;
-		unique = true;
+		stackable= true;
+		
+		物品 = true;
 	}
 
 	//TODO currently keys can only appear on branch = 0, add branch support here if that changes
@@ -52,6 +53,7 @@ public abstract class Key extends Item {
 
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
+		
 		Catalog.setSeen(getClass());
 		Statistics.itemTypesDiscovered.add(getClass());
 		GameScene.pickUpJournal(this, pos);
@@ -60,11 +62,12 @@ public abstract class Key extends Item {
 		Sample.INSTANCE.play( Assets.Sounds.ITEM );
 		hero.spendAndNext( pickupDelay() );
 		GameScene.updateKeyDisplay();
-
-		if (hero.buff(SkeletonKey.KeyReplacementTracker.class) != null){
-			hero.buff(SkeletonKey.KeyReplacementTracker.class).processExcessKeys();
+		
+		
+		if (hero.buff(骷髅钥匙.KeyReplacementTracker.class)!=null){
+			hero.buff(骷髅钥匙.KeyReplacementTracker.class).processExcessKeys();
 		}
-
+		
 		return true;
 	}
 
@@ -82,14 +85,5 @@ public abstract class Key extends Item {
 		depth = bundle.getInt( DEPTH );
 	}
 	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 
 }

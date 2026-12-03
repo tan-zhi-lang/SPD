@@ -28,18 +28,10 @@ public class MetalShard extends Item {
 	
 	{
 		image = ItemSpriteSheet.SHARD;
-		stackable = true;
+		stackable= true;
+		物品 = true;
 	}
 	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 	
 	@Override
 	public int value() {

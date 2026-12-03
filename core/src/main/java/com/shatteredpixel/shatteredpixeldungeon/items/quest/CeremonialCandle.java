@@ -54,9 +54,9 @@ public class CeremonialCandle extends Item {
 		image = ItemSpriteSheet.CANDLE;
 
 		defaultAction = AC_THROW;
-
-		unique = true;
-		stackable = true;
+		
+		
+		stackable= true;
 	}
 
 	@Override
@@ -168,6 +168,7 @@ public class CeremonialCandle extends Item {
 			}
 				
 			Elemental.NewbornFireElemental elemental = new Elemental.NewbornFireElemental();
+			elemental.HP=elemental.HT=Math.round(elemental.HT*Dungeon.难度生命(elemental));
 			Char ch = Actor.findChar( ritualPos );
 			if (ch != null) {
 				ArrayList<Integer> candidates = new ArrayList<>();

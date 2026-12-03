@@ -28,12 +28,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.VaultTokenDoor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.quest.vault.VaultBossElemental;
-import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -44,6 +44,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ImpSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndError;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
@@ -59,8 +60,9 @@ public class EscapeCrystal extends Item {
 
 	{
 		image = ItemSpriteSheet.ESCAPE;
-
-		unique = true;
+		
+		
+		物品 = true;
 
 		defaultAction = AC_USE;
 	}
@@ -91,7 +93,7 @@ public class EscapeCrystal extends Item {
 
 				int score = 0;
 
-				//firstly, score is always a full 4k if the hero has the statue
+				//firstly, score is always a full 4k if the hero had the statue
 				if (hero.belongings.getItem(ImpStatue.class) != null){
 					score = 4000;
 				} else {
@@ -140,32 +142,24 @@ public class EscapeCrystal extends Item {
 
 				}
 
-				//at least 50 score needed to leave (leaving entrance, basically)
 				if (score < 50){
 					GameScene.show(new WndTitledMessage(new ImpSprite(),
-							Messages.titleCase(Messages.get(Imp.class, "name")),
-							Messages.get(EscapeCrystal.class, "leaving_start")));
+														Messages.titleCase(Messages.get(Imp.class,"name")),
+														Messages.get(EscapeCrystal.class, "leaving_start")));
 				} else {
 					String message;
-					//50-249: no loot
-					if (score < 250)        message = Messages.get(EscapeCrystal.class, "leaving_early");
-					//250-499: can take a consumable
-					else if (score < 500)   message = Messages.get(EscapeCrystal.class, "leaving_minimal_explored");
-					//500-999: can take consumable or equipment, no higher than +0
-					else if (score < 1000)  message = Messages.get(EscapeCrystal.class, "leaving_partly_explored");
-					//1000-1999: gets shop, can take consumable or equipment, no higher than +1
-					else if (score < 2000)  message = Messages.get(EscapeCrystal.class, "leaving_mostly_explored");
-					//2000-3999: gets shop, can take consumable or equipment, no higher than +2
+					if (score < 500)        message = Messages.get(EscapeCrystal.class, "leaving_early");
+					else if (score <= 1000) message = Messages.get(EscapeCrystal.class, "leaving_partly_explored");
+					else if (score <= 2000) message = Messages.get(EscapeCrystal.class, "leaving_fully_explored");
 					else if (score < 4000)  message = Messages.get(EscapeCrystal.class, "leaving_partial_victory");
-					//4000: gets shop, can take any item they like
 					else                    message = Messages.get(EscapeCrystal.class, "leaving_victory");
 
 					int finalScore = score;
 					GameScene.show(new WndOptions(new ImpSprite(),
-							Messages.titleCase(Messages.get(Imp.class, "name")),
-							message,
-							Messages.get(EscapeCrystal.class, "leaving_yes"),
-							Messages.get(EscapeCrystal.class, "leaving_no")) {
+												  Messages.titleCase(Messages.get(Imp.class, "name")),
+												  message,
+												  Messages.get(EscapeCrystal.class, "leaving_yes"),
+												  Messages.get(EscapeCrystal.class, "leaving_no")) {
 						@Override
 						protected void onSelect(int index) {
 							if (index == 0) {
@@ -183,27 +177,24 @@ public class EscapeCrystal extends Item {
 												return false;
 											}
 											//lowest reward, just a consumable
-											if (finalScore < 500){
-												return !item.unique && !(item instanceof EquipableItem || item instanceof Wand);
-											//mid rewards, consumable or equipment at a max of +0/+1/+2
+											if (finalScore <= 1000){
+												return !(item instanceof EquipableItem||item instanceof Wand);
+											//mid rewards, item at a max of +0 or +1
 											} else if (finalScore < 4000){
-												int maxLevel = 0;
-												if (finalScore >= 1000) maxLevel++;
-												if (finalScore >= 2000) maxLevel++;
+												int maxLevel = finalScore > 2000 ? 1 : 0;
 												if (item instanceof MagesStaff){
 													return ((MagesStaff) item).wandClass() != null
 															&& item.level() <= maxLevel+1; //+1 to account for staff's level
 												} else if (item instanceof Armor && ((Armor) item).checkSeal() != null){
 													return item.level() <= maxLevel+1; //+1 to account for seal's level
 												} else {
-													return item.level() <= maxLevel && !item.unique;
+													return item.level() <= maxLevel;
 												}
-											//full reward, any item that isn't unique
 											} else {
 												if (item instanceof MagesStaff){
 													return ((MagesStaff) item).wandClass() != null;
 												}
-												return !item.unique;
+												return true;
 											}
 										}
 
@@ -251,8 +242,8 @@ public class EscapeCrystal extends Item {
 
 			} else {
 				if (storedItems == null || !storedItems.contains(BELONGINGS)){
-					GameScene.show(new WndError(Messages.get(EscapeCrystal.class, "error_start") + "\n\n" +
-							Messages.get(EscapeCrystal.class, "error_no_items")));
+					GameScene.show(new WndError(Messages.get(EscapeCrystal.class,"error_start")+"\n\n"+
+												Messages.get(EscapeCrystal.class, "error_no_items")));
 					detachAll(hero.belongings.backpack);
 				} else {
 					GameScene.show(new WndError(Messages.get(EscapeCrystal.class, "error_start") + "\n\n" +
@@ -266,7 +257,7 @@ public class EscapeCrystal extends Item {
 	}
 
 	private void leaveVault( Item preserve, int score ){
-		Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
 		Dungeon.hero.live(); //clears all non-persist buffs, resets hunger/regen
 		Dungeon.hero.HP = Dungeon.hero.HT; //full heal
@@ -279,28 +270,28 @@ public class EscapeCrystal extends Item {
 			//glyph always gets preserved
 			if (((Armor) preserve).glyph == null && attached != null){
 				((Armor) preserve).inscribe(attached);
-			}
+					}
 		} else if (preserve instanceof MagesStaff){
 			Wand w = Reflection.newInstance(((MagesStaff) preserve).wandClass());
 			w.identify(false);
-			w.upgrade(preserve.level()-1);
+			w.升级(preserve.level()-1);
 			preserve = w;
-		}
+				}
 
 		restoreHeroBelongings(Dungeon.hero, preserve);
-		Dungeon.hero.updateHT(false);
+		Dungeon.hero.更新数据();
 		detachAll(Dungeon.hero.belongings.backpack);
 		if (!Imp.Quest.isOld()) Imp.Quest.complete(score);
 
-		Level.beforeTransition();
-		InterlevelScene.curTransition = new LevelTransition(Dungeon.level,
+				Level.beforeTransition();
+				InterlevelScene.curTransition = new LevelTransition(Dungeon.level,
 				Dungeon.hero.pos,
-				LevelTransition.Type.BRANCH_ENTRANCE,
-				Dungeon.depth,
-				0,
-				LevelTransition.Type.BRANCH_EXIT);
-		InterlevelScene.mode = InterlevelScene.Mode.ASCEND;
-		Game.switchScene(InterlevelScene.class);
+						LevelTransition.Type.BRANCH_ENTRANCE,
+						Dungeon.depth,
+						0,
+						LevelTransition.Type.BRANCH_EXIT);
+				InterlevelScene.mode = InterlevelScene.Mode.ASCEND;
+				Game.switchScene( InterlevelScene.class );
 	}
 
 	public static String BELONGINGS = "belongings";
@@ -355,15 +346,6 @@ public class EscapeCrystal extends Item {
 		storedItems = null;
 	}
 
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 
 	public Bundle storedItems;
 

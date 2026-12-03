@@ -46,12 +46,14 @@ import java.util.ArrayList;
 public class CorpseDust extends Item {
 	
 	{
-		image = ItemSpriteSheet.DUST;
+		image = ItemSpriteSheet.尸尘;
 		
 		cursed = true;
 		cursedKnown = true;
+
+		黑底色 = true;
 		
-		unique = true;
+		物品 = true;
 	}
 
 	@Override
@@ -59,20 +61,11 @@ public class CorpseDust extends Item {
 		return new ArrayList<>(); //yup, no dropping this one
 	}
 
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		if (super.doPickUp(hero, pos)){
-			GLog.n( Messages.get( this, "chill") );
+			GLog.n(Messages.get(this,"chill"));
 			Buff.affect(hero, DustGhostSpawner.class);
 			return true;
 		}
@@ -127,7 +120,7 @@ public class CorpseDust extends Item {
 					if (Dungeon.level.heroFOV[i]
 							&& !Dungeon.level.solid[i]
 							&& Actor.findChar( i ) == null
-							&& Dungeon.level.distance(i, Dungeon.hero.pos) > minDist){
+							&&Dungeon.level.distance(i,Dungeon.hero.pos)>minDist){
 						candidates.add(i);
 					}
 				}
@@ -183,7 +176,9 @@ public class CorpseDust extends Item {
 	}
 
 	public static class DustWraith extends Wraith{
-
+		{
+			properties.add(Property.傀儡);
+		}
 		private int atkCount = 0;
 
 		@Override

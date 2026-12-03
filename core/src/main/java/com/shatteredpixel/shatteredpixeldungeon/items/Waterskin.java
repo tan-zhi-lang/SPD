@@ -22,9 +22,9 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.永生秘药;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -41,20 +41,27 @@ public class Waterskin extends Item {
 	private static final int MAX_VOLUME	= 20;
 
 	private static final String AC_DRINK	= "DRINK";
+	private static final String AC_DRINK_ALL	= "DRINK_ALL";
+	private static final String AC_合成	= "合成";
 
 	private static final float TIME_TO_DRINK = 1f;
 
 	private static final String TXT_STATUS	= "%d/%d";
 
 	{
-		image = ItemSpriteSheet.WATERSKIN;
-
-		defaultAction = AC_DRINK;
-
-		unique = true;
+		image = ItemSpriteSheet.Waterskin;
+		
+		嬗变= false;
+		红底色=true;
 	}
-
-	private int volume = 0;
+	@Override
+	public String defaultAction(){
+		if (volume == MAX_VOLUME) {
+			return AC_CHOOSE;
+		}
+		return AC_DRINK;
+	}
+	public int volume = 0;
 
 	private static final String VOLUME	= "volume";
 
@@ -75,6 +82,10 @@ public class Waterskin extends Item {
 		ArrayList<String> actions = super.actions( hero );
 		if (volume > 0) {
 			actions.add( AC_DRINK );
+			actions.add( AC_DRINK_ALL );
+		}
+		if (volume == MAX_VOLUME) {
+			actions.add( AC_合成 );
 		}
 		return actions;
 	}
@@ -84,35 +95,29 @@ public class Waterskin extends Item {
 
 		super.execute( hero, action );
 
-		if (action.equals( AC_DRINK )) {
+		if (action.equals( AC_DRINK )||action.equals( AC_DRINK_ALL )) {
 
 			if (volume > 0) {
-				
-				float missingHealthPercent = 1f - (hero.HP / (float)hero.HT);
 
-				//each drop is worth 5% of total health
-				float dropsNeeded = missingHealthPercent / 0.05f;
+				int dropsToConsume;
+				if (action.equals( AC_DRINK )) {
+					//普通喝水动作每次只喝当前水量的1/5
+					dropsToConsume = (int)Math.ceil(volume / 4f);
+				} else {
+					float missingHealthPercent = 1f - (hero.HP/(float)hero.HT);
 
-				//we are getting extra heal value, scale back drops needed accordingly
-				if (dropsNeeded > 1.01f && VialOfBlood.delayBurstHealing()){
-					dropsNeeded /= VialOfBlood.totalHealMultiplier();
-				}
+					//each drop is worth 5% of total health
+					float dropsNeeded = missingHealthPercent / 0.05f;
 
-				//add extra drops if we can gain shielding
-				int curShield = 0;
-				if (hero.buff(Barrier.class) != null) curShield = hero.buff(Barrier.class).shielding();
-				int maxShield = Math.round(hero.HT *0.2f*hero.pointsInTalent(Talent.SHIELDING_DEW));
-				if (hero.hasTalent(Talent.SHIELDING_DEW)){
-					float missingShieldPercent = 1f - (curShield / (float)maxShield);
-					missingShieldPercent *= 0.2f*hero.pointsInTalent(Talent.SHIELDING_DEW);
-					if (missingShieldPercent > 0){
-						dropsNeeded += missingShieldPercent / 0.05f;
+					//we are getting extra heal value, scale back drops needed accordingly
+					if (dropsNeeded > 1.01f && VialOfBlood.delayBurstHealing()){
+						dropsNeeded /= VialOfBlood.totalHealMultiplier();
 					}
-				}
 
-				//trimming off 0.01 drops helps with floating point errors
-				int dropsToConsume = (int)Math.ceil(dropsNeeded - 0.01f);
-				dropsToConsume = (int)GameMath.gate(1, dropsToConsume, volume);
+					//trimming off 0.01 drops helps with floating point errors
+					dropsToConsume = (int)Math.ceil(dropsNeeded - 0.01f);
+				}
+				dropsToConsume = (int)GameMath.gate(1,dropsToConsume,volume);
 
 				if (Dewdrop.consumeDew(dropsToConsume, hero, true)){
 					volume -= dropsToConsume;
@@ -122,16 +127,29 @@ public class Waterskin extends Item {
 					hero.busy();
 
 					Sample.INSTANCE.play(Assets.Sounds.DRINK);
-					hero.sprite.operate(hero.pos);
+					hero.sprite.operate();
 
 					updateQuickslot();
 				}
 
 
 			} else {
-				GLog.w( Messages.get(this, "empty") );
+				GLog.w(Messages.get(this,"empty"));
 			}
 
+		}
+
+		if (action.equals( AC_合成 )) {
+			GLog.绿(Messages.get(this,"合成"));
+			volume = 0;
+
+			new 永生秘药().collect();
+
+			hero.spend(TIME_TO_DRINK);
+			hero.busy();
+
+			hero.sprite.operate();
+			updateQuickslot();
 		}
 	}
 
@@ -173,11 +191,12 @@ public class Waterskin extends Item {
 
 	public void collectDew( Dewdrop dew ) {
 
-		GLog.i( Messages.get(this, "collected") );
+		GLog.i(Messages.get(this,"collected"));
 		volume += dew.quantity;
+		if(Dungeon.hero.符文("升级水袋"))volume+=dew.quantity*2;
 		if (volume >= MAX_VOLUME) {
 			volume = MAX_VOLUME;
-			GLog.p( Messages.get(this, "full") );
+			GLog.绿(Messages.get(this,"full"));
 		}
 
 		updateQuickslot();
@@ -193,4 +212,8 @@ public class Waterskin extends Item {
 		return Messages.format( TXT_STATUS, volume, MAX_VOLUME );
 	}
 
+	@Override
+	public int value() {
+		return 35;
+	}
 }

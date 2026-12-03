@@ -23,13 +23,13 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ShieldBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
@@ -48,7 +48,6 @@ import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 
 public class BrokenSeal extends Item {
 
@@ -58,11 +57,10 @@ public class BrokenSeal extends Item {
 	public static final String AC_INFO = "INFO_WINDOW";
 
 	{
-		image = ItemSpriteSheet.SEAL;
+		image = ItemSpriteSheet.BrokenSeal;
 
 		cursedKnown = levelKnown = true;
-		unique = true;
-		bones = false;
+
 
 		defaultAction = AC_INFO;
 	}
@@ -73,15 +71,18 @@ public class BrokenSeal extends Item {
 		if (glyph == null){
 			return false;
 		}
-		if (Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE) == 2){
+//		if (Dungeon.hero.天赋点数(Talent.纹章刻印)==3){
 			return true;
-		} else if (Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE) == 1
-			&& (Arrays.asList(Armor.Glyph.common).contains(glyph.getClass())
-				|| Arrays.asList(Armor.Glyph.uncommon).contains(glyph.getClass()))){
-			return true;
-		} else {
-			return false;
-		}
+//		} else if (Dungeon.hero.天赋点数(Talent.纹章刻印)==2
+//			&& (Arrays.asList(Armor.Glyph.common).contains(glyph.getClass())
+//				|| Arrays.asList(Armor.Glyph.uncommon).contains(glyph.getClass()))){
+//			return true;
+//		}else if (Dungeon.hero.天赋点数(Talent.纹章刻印)==1
+//			&& Arrays.asList(Armor.Glyph.common).contains(glyph.getClass())){
+//			return true;
+//		} else {
+//			return false;
+//		}
 	}
 
 	public Armor.Glyph getGlyph(){
@@ -93,8 +94,9 @@ public class BrokenSeal extends Item {
 	}
 
 	public int maxShield( int armTier, int armLvl ){
-		// 5-15, based on equip tier and iron will
-		return 3 + 2*armTier + Dungeon.hero.pointsInTalent(Talent.IRON_WILL);
+		float x=0.5f;
+		
+		return Math.round((2*armTier*(1+armLvl))*x);
 	}
 
 	@Override
@@ -126,18 +128,19 @@ public class BrokenSeal extends Item {
 	public void affixToArmor(Armor armor, Item outgoing){
 		if (armor != null) {
 			if (!armor.cursedKnown){
-				GLog.w(Messages.get(BrokenSeal.class, "unknown_armor"));
+				GLog.w(Messages.get(BrokenSeal.class,"unknown_armor"));
 
 			} else if (armor.cursed && (getGlyph() == null || !getGlyph().curse())){
-				GLog.w(Messages.get(BrokenSeal.class, "cursed_armor"));
+				GLog.w(Messages.get(BrokenSeal.class,"cursed_armor"));
 
-			} else if (armor.glyph != null && getGlyph() != null &&
-					(canTransferGlyph() || outgoing instanceof BrokenSeal) //if glyph is on the seal in isolation, always allow xfer
-					&& armor.glyph.getClass() != getGlyph().getClass()) {
+			}else if (armor.glyph != null && getGlyph() != null
+					&& armor.glyph.getClass() != getGlyph().getClass()&&
+					  (canTransferGlyph() || outgoing instanceof BrokenSeal)){
+				//if glyph is on the seal in isolation, always allow xfer
 
-				GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.SEAL),
-						Messages.get(BrokenSeal.class, "choose_title"),
-						Messages.get(BrokenSeal.class, "choose_desc", armor.glyph.name(), getGlyph().name()),
+				GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.BrokenSeal),
+						Messages.get(BrokenSeal.class,"choose_title"),
+						Messages.get(BrokenSeal.class,"choose_desc",armor.glyph.name(),getGlyph().name()),
 						armor.glyph.name(),
 						getGlyph().name()){
 					@Override
@@ -153,8 +156,8 @@ public class BrokenSeal extends Item {
 						if (index == 0) setGlyph(null);
 						//if index is 1, then the glyph transfer happens in affixSeal
 
-						GLog.p(Messages.get(BrokenSeal.class, "affix"));
-						Dungeon.hero.sprite.operate(Dungeon.hero.pos);
+						GLog.绿(Messages.get(BrokenSeal.class,"affix"));
+						Dungeon.hero.sprite.operate();
 						Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
 						armor.affixSeal(BrokenSeal.this);
 					}
@@ -173,8 +176,8 @@ public class BrokenSeal extends Item {
 					((Armor) outgoing).detachSeal();
 				}
 
-				GLog.p(Messages.get(BrokenSeal.class, "affix"));
-				Dungeon.hero.sprite.operate(Dungeon.hero.pos);
+				GLog.绿(Messages.get(BrokenSeal.class,"affix"));
+				Dungeon.hero.sprite.operate();
 				Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
 				armor.affixSeal(this);
 				Dungeon.hero.next();
@@ -197,17 +200,18 @@ public class BrokenSeal extends Item {
 		return info;
 	}
 
-	@Override
-	//scroll of upgrade can be used directly once, same as upgrading armor the seal is affixed to then removing it.
-	public boolean isUpgradable() {
-		return level() == 0;
+	public int 最大等级(){
+		int x=1;
+		x+=7;
+		if(Dungeon.hero()) x+=Dungeon.hero.pointsInTalent(Talent.纹章荣耀,2);
+		if(Dungeon.符文("升级荣誉纹章"))x=Integer.MAX_VALUE;
+		return x;
 	}
-
 	protected static WndBag.ItemSelector armorSelector = new WndBag.ItemSelector() {
 
 		@Override
 		public String textPrompt() {
-			return  Messages.get(BrokenSeal.class, "prompt");
+			return  Messages.get(BrokenSeal.class,"prompt");
 		}
 
 		@Override
@@ -258,12 +262,15 @@ public class BrokenSeal extends Item {
 		private float turnsSinceEnemies = 0;
 		private int initialShield = 0;
 
-		private static int COOLDOWN_START = 150;
+		private static int COOLDOWN_START = 100;
+		public int cool(){
+			return COOLDOWN_START;
+		}
 
 		@Override
 		public int icon() {
-			if (coolingDown() || shielding() > 0 || cooldown < 0){
-				return BuffIndicator.SEAL_SHIELD;
+			if (coolingDown() || 护盾量() > 0|| cooldown < 0){
+				return BuffIndicator.修理;
 			} else {
 				return BuffIndicator.NONE;
 			}
@@ -272,7 +279,7 @@ public class BrokenSeal extends Item {
 		@Override
 		public void tintIcon(Image icon) {
 			icon.resetColor();
-			if (coolingDown() && shielding() == 0){
+			if (coolingDown() && 护盾量() == 0){
 				icon.brightness(0.3f);
 			} else if (cooldown < 0) {
 				icon.invert();
@@ -281,12 +288,12 @@ public class BrokenSeal extends Item {
 
 		@Override
 		public float iconFadePercent() {
-			if (shielding() > 0){
-				return GameMath.gate(0, 1f - shielding()/(float)initialShield, 1);
+			if (护盾量() > 0){
+				return GameMath.gate(0,1f-护盾量()/(float)maxShield(),1);
 			} else if (coolingDown()){
-				return GameMath.gate(0, cooldown / (float)COOLDOWN_START, 1);
+				return GameMath.gate(0,cooldown/(float)cool(),1);
 			} else if (cooldown < 0) {
-				return GameMath.gate(0, (COOLDOWN_START+cooldown) / (float)COOLDOWN_START, 1);
+				return GameMath.gate(0,(COOLDOWN_START+cooldown)/(float)COOLDOWN_START,1);
 			} else {
 				return 0;
 			}
@@ -294,10 +301,10 @@ public class BrokenSeal extends Item {
 
 		@Override
 		public String iconTextDisplay() {
-			if (shielding() > 0){
-				return Integer.toString(shielding());
-			} else if (coolingDown() || cooldown < 0){
-				return Integer.toString(cooldown);
+			if (护盾量() > 0){
+				return Float.toString(护盾量());
+			} else if (coolingDown()|| cooldown < 0){
+				return Float.toString(cooldown);
 			} else {
 				return "";
 			}
@@ -305,38 +312,44 @@ public class BrokenSeal extends Item {
 
 		@Override
 		public String desc() {
-			if (shielding() > 0) {
-				return Messages.get(this, "desc_active", shielding(), cooldown);
+			if (护盾量() > 0){
+				return Messages.get(this, "desc_active", 护盾量(), cooldown);
 			} else if (cooldown < 0) {
 				return Messages.get(this, "desc_negative_cooldown", cooldown);
 			} else {
 				return Messages.get(this, "desc_cooldown", cooldown);
 			}
 		}
-
+		
+		@Override
+		public boolean attachTo(Char target){
+			
+			return super.attachTo(target);
+		}
+		
 		@Override
 		public synchronized boolean act() {
 			if (cooldown > 0 && Regeneration.regenOn()){
 				cooldown--;
 			}
 
-			if (shielding() > 0){
-				if (Dungeon.hero.visibleEnemies() == 0 && Dungeon.hero.buff(Combo.class) == null){
+			if (护盾量() > 0){
+				if (Dungeon.hero.visibleEnemies() == 0 &&Dungeon.hero.buff(Combo.class)==null){
 					turnsSinceEnemies += HoldFast.buffDecayFactor(target);
 					if (turnsSinceEnemies >= 5){
 						if (cooldown > 0) {
-							float percentLeft = shielding() / (float)initialShield;
+							float percentLeft = 护盾量() / (float)maxShield();
 							//max of 50% cooldown refund
-							cooldown = Math.max(0, (int)(cooldown - COOLDOWN_START * (percentLeft / 2f)));
+							cooldown = Math.max(0, (int)(cooldown - cool() * (percentLeft / 2f)));
 						}
-						decShield(shielding());
+						减少(护盾量());
 					}
 				} else {
 					turnsSinceEnemies = 0;
 				}
 			}
 			
-			if (shielding() <= 0 && maxShield() <= 0 && cooldown == 0){
+			if (护盾量() <= 0 && maxShield() <= 0 && cooldown == 0){
 				detach();
 			}
 			
@@ -345,8 +358,8 @@ public class BrokenSeal extends Item {
 		}
 
 		public synchronized void activate() {
-			incShield(maxShield());
-			cooldown = Math.max(0, cooldown+COOLDOWN_START);
+			增加(maxShield());
+			cooldown = Math.max(0, cooldown+cool());
 			turnsSinceEnemies = 0;
 			initialShield = maxShield();
 		}
@@ -356,8 +369,8 @@ public class BrokenSeal extends Item {
 		}
 
 		public void reduceCooldown(float percentage){
-			cooldown -= Math.round(COOLDOWN_START*percentage);
-			cooldown = Math.max(cooldown, -COOLDOWN_START);
+			cooldown -= Math.round(cool()*percentage);
+			cooldown = Math.max(cooldown, -cool());
 		}
 
 		public synchronized void setArmor(Armor arm){
@@ -365,13 +378,9 @@ public class BrokenSeal extends Item {
 		}
 
 		public synchronized int maxShield() {
-			//metamorphed iron will logic
-			if (((Hero)target).heroClass != HeroClass.WARRIOR && ((Hero) target).hasTalent(Talent.IRON_WILL)){
-				return ((Hero) target).pointsInTalent(Talent.IRON_WILL);
-			}
 
 			if (armor != null && armor.isEquipped((Hero)target) && armor.checkSeal() != null) {
-				return armor.checkSeal().maxShield(armor.tier, armor.level());
+				return armor.checkSeal().maxShield(armor.tier(), armor.level());
 			} else {
 				return 0;
 			}
@@ -398,7 +407,7 @@ public class BrokenSeal extends Item {
 				initialShield = bundle.getInt(INITIAL_SHIELD);
 
 			//if we have shield from pre-3.1, have it last a bit
-			} else if (shielding() > 0) {
+			} else if (护盾量() > 0) {
 				turnsSinceEnemies = -100;
 				initialShield = shielding();
 			}

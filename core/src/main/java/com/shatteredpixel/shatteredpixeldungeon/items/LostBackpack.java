@@ -22,26 +22,32 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.叛忍护额;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.四叶草法典;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.心之钢;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.鬼帝钟;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.系统挂来;
 import com.watabou.noosa.audio.Sample;
 
 public class LostBackpack extends Item {
 
 	{
 		image = ItemSpriteSheet.BACKPACK;
+		
 
-		unique = true;
 	}
 
 	@Override
@@ -53,31 +59,40 @@ public class LostBackpack extends Item {
 		MagicalHolster holster = hero.belongings.getItem(MagicalHolster.class);
 		for (Item i : hero.belongings){
 			if (i.keptThroughLostInventory()){
-				i.keptThoughLostInvent = false; //don't reactivate, was previously activated
+				i.keptThoughLostInvent = false;
+				//don't reactivate, was previously activated
 			} else {
 				if (i instanceof EquipableItem && i.isEquipped(hero)){
 					((EquipableItem) i).activate(hero);
-				} else if ( i instanceof CloakOfShadows && hero.hasTalent(Talent.LIGHT_CLOAK)){
+				} else if (i instanceof 心之钢&&Dungeon.系统挂来(系统挂来.钢门联盟)){
+					((心之钢) i).activate(hero);
+				} else if ((i instanceof 四叶草法典)&&hero.hasTalent(Talent.轻便法典)){
+					((四叶草法典) i).activate(hero);
+				} else if (i instanceof CloakOfShadows&&hero.hasTalent(Talent.轻便斗篷)){
 					((CloakOfShadows) i).activate(hero);
-				} else if ( i instanceof HolyTome && hero.hasTalent(Talent.LIGHT_READING)){
+				} else if (i instanceof HolyTome&&hero.hasTalent(Talent.轻量阅读)){
 					((HolyTome) i).activate(hero);
+				} else if (i instanceof 鬼帝钟&&hero.hasTalent(Talent.轻便帝钟)){
+					((鬼帝钟) i).activate(hero);
+				} else if (i instanceof 叛忍护额&&hero.hasTalent(Talent.轻便护额)){
+					((叛忍护额) i).activate(hero);
 				} else if (i instanceof Wand){
 					if (holster != null && holster.contains(i)){
 						((Wand) i).charge(hero, MagicalHolster.HOLSTER_SCALE_FACTOR);
 					} else {
 						((Wand) i).charge(hero);
 					}
-				} else if (i instanceof MagesStaff){
+				}else if (i instanceof MagesStaff){
 					((MagesStaff) i).applyWandChargeBuff(hero);
 				}
 			}
 		}
 
-		hero.updateHT(false);
+		
 
 		Item.updateQuickslot();
 		Sample.INSTANCE.play( Assets.Sounds.DEWDROP );
-		hero.spendAndNext(pickupDelay());
+		hero.spendAndNext(hero.attackDelay());
 		GameScene.pickUp( this, pos );
 		((HeroSprite)hero.sprite).updateArmor();
 

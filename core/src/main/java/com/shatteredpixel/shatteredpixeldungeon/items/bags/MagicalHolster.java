@@ -21,10 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.bags;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
 public class MagicalHolster extends Bag {
@@ -38,7 +39,12 @@ public class MagicalHolster extends Bag {
 	
 	@Override
 	public boolean canHold( Item item ) {
-		if (item instanceof Wand || item instanceof MissileWeapon || item instanceof Bomb){
+		if(Dungeon.符文("超级背包"))
+			return super.canHold(item);
+		if (item instanceof Wand||
+			item instanceof Weapon||
+			item.法杖||
+			item instanceof Bomb){
 			return super.canHold(item);
 		} else {
 			return false;
@@ -46,18 +52,19 @@ public class MagicalHolster extends Bag {
 	}
 
 	public int capacity(){
-		return 19;
+		return 19+Dungeon.背包格子();
 	}
 	
 	@Override
-	public boolean collect( Bag container ) {
+	public boolean collect(Bag container ) {
 		if (super.collect( container )) {
 			if (owner != null) {
 				for (Item item : items) {
 					if (item instanceof Wand) {
 						((Wand) item).charge(owner, HOLSTER_SCALE_FACTOR);
-					} else if (item instanceof MissileWeapon){
-						((MissileWeapon) item).holster = true;
+					}
+					if (item instanceof Weapon) {
+						((Weapon) item).charge(owner, HOLSTER_SCALE_FACTOR);
 					}
 				}
 			}
@@ -73,15 +80,13 @@ public class MagicalHolster extends Bag {
 		for (Item item : items) {
 			if (item instanceof Wand) {
 				((Wand)item).stopCharging();
-			} else if (item instanceof MissileWeapon){
-				((MissileWeapon) item).holster = false;
 			}
 		}
 	}
 	
 	@Override
 	public int value() {
-		return 60;
+		return 35;
 	}
 
 }

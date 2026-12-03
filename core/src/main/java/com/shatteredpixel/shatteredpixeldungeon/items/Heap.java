@@ -22,9 +22,11 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -39,13 +41,17 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.DocumentPage;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.Guidebook;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.BlizzardBrew;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfDragonsBreath;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLiquidFlame;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfWealth;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.海克斯秘卷;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Firebloom;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Icecap;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -77,42 +83,58 @@ public class Heap implements Bundlable {
 	public boolean seen = false;
 	public boolean haunted = false;
 	public boolean autoExplored = false; //used to determine if this heap should count for exploration bonus
-	public boolean hidden = false; //sets alpha to 15%
+	public boolean hidden = false; //sets alpha to 15% //sets alpha to 15%
+	public boolean 移除 = false;
 	
 	public LinkedList<Item> items = new LinkedList<>();
 	
 	public void open( Hero hero ) {
+		if(hero.符文("海克斯获取:宝藏"))new 海克斯秘卷(true).collect();
 		switch (type) {
 		case TOMB:
+			Badges.解锁道士();
+			if(Dungeon.hero.天赋概率(Talent.盗墓大师,25)){
+				break;
+			}
+			if(hero.符文("摸金校尉"))Dungeon.gold(75*Dungeon.depth,pos);
 			Wraith.spawnAround( hero.pos );
 			break;
 		case REMAINS:
 		case SKELETON:
+			Badges.解锁道士();
+			if(hero.符文("摸金校尉"))Dungeon.gold(75*Dungeon.depth,pos);
 			CellEmitter.center( pos ).start(Speck.factory(Speck.RATTLE), 0.1f, 3);
 			break;
+
+		case CHEST:
+		case LOCKED_CHEST:
+		case CRYSTAL_CHEST:
+
+			break;
+
 		default:
 		}
 		
 		if (haunted){
 			if (Wraith.spawnAt( pos ) == null) {
 				hero.sprite.emitter().burst( ShadowParticle.CURSE, 6 );
-				hero.damage( hero.HP / 2, this );
+				hero.damage(hero.HP/2,this);
 				if (!hero.isAlive()){
 					Dungeon.fail(Wraith.class);
-					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(Wraith.class, "name"))));
+					GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",Messages.get(Wraith.class,"name"))));
 				}
 			}
 			Sample.INSTANCE.play( Assets.Sounds.CURSED );
 		}
 
 		type = Type.HEAP;
-		ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(hero, 1);
+		ArrayList<Item> bonus = RingOfWealth.tryForBonusDrop(hero,1);
 		if (bonus != null && !bonus.isEmpty()) {
 			items.addAll(0, bonus);
 			RingOfWealth.showFlareForBonusDrop(sprite);
 		}
 		sprite.link();
-		sprite.drop();
+		sprite().drop();
 	}
 	
 	public Heap setHauntedIfCursed(){
@@ -126,12 +148,20 @@ public class Heap implements Bundlable {
 		return this;
 	}
 	
+	public ItemSprite sprite(){
+		return sprite;
+	}
+	
 	public int size() {
 		return items.size();
 	}
 	
 	public Item pickUp() {
-		
+//		if(type == Heap.Type.CHEST||
+//		   type == Heap.Type.LOCKED_CHEST||
+//		   type == Heap.Type.CRYSTAL_CHEST
+//		   )if(Dungeon.符文(""))
+
 		if (items.isEmpty()){
 			destroy();
 			return null;
@@ -152,8 +182,7 @@ public class Heap implements Bundlable {
 	
 	public void drop( Item item ) {
 		hidden = false;
-		
-		if (item.stackable && type != Type.FOR_SALE) {
+		if (item.stackable&&type!=Type.FOR_SALE) {
 			
 			for (Item i : items) {
 				if (i.isSimilar( item )) {
@@ -178,13 +207,7 @@ public class Heap implements Bundlable {
 		if (sprite != null) {
 			sprite.view(this).place( pos );
 		}
-
-		if (TippedDart.lostDarts > 0){
-			Dart d = new Dart();
-			d.quantity(TippedDart.lostDarts);
-			TippedDart.lostDarts = 0;
-			drop(d);
-		}
+		
 	}
 	
 	public void replace( Item a, Item b ) {
@@ -211,8 +234,9 @@ public class Heap implements Bundlable {
 			sprite.view(this).place( pos );
 		}
 	}
-	
+	//烧灭
 	public void burn() {
+		if(Dungeon.符文("我让你破坏"))return;
 		hidden = false;
 
 		if (type != Type.HEAP) {
@@ -223,7 +247,12 @@ public class Heap implements Bundlable {
 		boolean evaporated = false;
 		
 		for (Item item : items.toArray( new Item[0] )) {
-			if (item instanceof Scroll && !item.unique) {
+			if(item instanceof Firebloom.Seed||item instanceof Icecap.Seed||
+			   item instanceof PotionOfFrost||item instanceof BlizzardBrew||
+			   item instanceof PotionOfLiquidFlame||item instanceof PotionOfDragonsBreath){
+				continue;
+			}
+			if (item.Burning()) {
 				items.remove( item );
 				burnt = true;
 			} else if (item instanceof Dewdrop) {
@@ -264,14 +293,16 @@ public class Heap implements Bundlable {
 	}
 
 	//Note: should not be called to initiate an explosion, but rather by an explosion that is happening.
+	//爆炸
 	public void explode() {
+		if(Dungeon.符文("我让你破坏"))return;
+		
 		hidden = false;
-
 		//breaks open most standard containers, mimics die.
 		if (type == Type.CHEST || type == Type.SKELETON) {
 			type = Type.HEAP;
 			sprite.link();
-			sprite.drop();
+			sprite().drop();
 			return;
 		}
 
@@ -284,7 +315,7 @@ public class Heap implements Bundlable {
 			for (Item item : items.toArray( new Item[0] )) {
 
 				//unique items and equipment aren't affect by explosions
-				if (item.unique || item.isUpgradable() || item instanceof EquipableItem){
+				if (!item.破坏()||item.level()>0||item instanceof Artifact){
 					continue;
 				}
 
@@ -317,8 +348,9 @@ public class Heap implements Bundlable {
 			}
 		}
 	}
-	
+	//冻结
 	public void freeze() {
+		if(Dungeon.符文("我让你破坏"))return;
 
 		if (type != Type.HEAP) {
 			return;
@@ -326,10 +358,14 @@ public class Heap implements Bundlable {
 		
 		boolean frozen = false;
 		for (Item item : items.toArray( new Item[0] )) {
+//			if (item instanceof Dewdrop) {
+//				replace( item, new 千年雪());
+//				frozen = true;
+//			}else
 			if (item instanceof MysteryMeat) {
 				replace( item, FrozenCarpaccio.cook( (MysteryMeat)item ) );
 				frozen = true;
-			} else if (item instanceof Potion && !item.unique) {
+			} else if (item.冻坏()) {
 				items.remove(item);
 				((Potion) item).shatter(pos);
 				frozen = true;
@@ -425,6 +461,7 @@ public class Heap implements Bundlable {
 	private static final String HAUNTED	= "haunted";
 	private static final String AUTO_EXPLORED	= "auto_explored";
 	private static final String HIDDEN	= "hidden";
+	private static final String 移除x	= "移除";
 	
 	@SuppressWarnings("unchecked")
 	@Override
@@ -451,6 +488,7 @@ public class Heap implements Bundlable {
 		haunted = bundle.getBoolean( HAUNTED );
 		autoExplored = bundle.getBoolean( AUTO_EXPLORED );
 		hidden = bundle.getBoolean( HIDDEN );
+		移除 = bundle.getBoolean( 移除x );
 	}
 
 	@Override
@@ -462,6 +500,7 @@ public class Heap implements Bundlable {
 		bundle.put( HAUNTED, haunted );
 		bundle.put( AUTO_EXPLORED, autoExplored );
 		bundle.put( HIDDEN, hidden );
+		bundle.put( 移除x, 移除 );
 	}
 	
 }

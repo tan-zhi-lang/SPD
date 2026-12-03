@@ -25,12 +25,16 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.叛忍护额;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.四叶草法典;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.鬼帝钟;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.灵月法杖;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -45,12 +49,14 @@ public class ArcaneResin extends Item {
 
 	{
 		image = ItemSpriteSheet.ARCANE_RESIN;
-
-		stackable = true;
+		
+		stackable= true;
+		炼金全放=true;
+		紫底色 = true;
 
 		defaultAction = AC_APPLY;
+		
 
-		bones = true;
 	}
 
 	private static final String AC_APPLY = "APPLY";
@@ -104,44 +110,49 @@ public class ArcaneResin extends Item {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return item instanceof Wand && item.isIdentified();
+			return (item instanceof Wand
+					||item instanceof MagesStaff
+					||item instanceof 四叶草法典
+					||item instanceof HolyTome
+					||item instanceof 灵月法杖
+					||item instanceof 鬼帝钟
+					||item instanceof 叛忍护额
+				   )&&item.isIdentified();
 		}
 
 		@Override
 		public void onSelect( Item item ) {
-			if (item != null && item instanceof Wand) {
-				Wand w = (Wand)item;
+			if (item != null) {
+//				if (w.level() >= 3){
+//					GLog.w(Messages.get(ArcaneResin.class, "level_too_high"));
+//					return;
+//				}
 
-				if (w.level() >= 3){
-					GLog.w(Messages.get(ArcaneResin.class, "level_too_high"));
-					return;
-				}
+				int resinToUse =Math.round(item.魔力收益/0.1f-9);
 
-				int resinToUse = w.level()+1;
-
-				if (quantity() < resinToUse){
-					GLog.w(Messages.get(ArcaneResin.class, "not_enough"));
+				if (quantity()<resinToUse){
+					GLog.w(Messages.get(ArcaneResin.class,"not_enough"));
 
 				} else {
 
 					Catalog.countUses(ArcaneResin.class, resinToUse);
-					if (resinToUse < quantity()){
+					if (resinToUse<quantity()){
 						quantity(quantity()-resinToUse);
 					} else {
 						detachAll(Dungeon.hero.belongings.backpack);
 					}
+					item.魔力收益+=0.1f;
+//					w.resinBonus++;
+//					w.curCharges++;
+//					w.updateLevel();
+//					Item.updateQuickslot();
 
-					w.resinBonus++;
-					w.curCharges++;
-					w.updateLevel();
-					Item.updateQuickslot();
-
-					curUser.sprite.operate(curUser.pos);
+					curUser.sprite.operate();
 					Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 					curUser.sprite.emitter().start( Speck.factory( Speck.UP ), 0.2f, 3 );
 
 					curUser.spendAndNext(Actor.TICK);
-					GLog.p(Messages.get(ArcaneResin.class, "apply"));
+					GLog.绿(Messages.get(ArcaneResin.class,"apply"));
 				}
 			}
 		}
@@ -152,9 +163,10 @@ public class ArcaneResin extends Item {
 		@Override
 		public boolean testIngredients(ArrayList<Item> ingredients) {
 			return ingredients.size() == 1
-					&& ingredients.get(0) instanceof Wand
-					&& ingredients.get(0).cursedKnown
-					&& !ingredients.get(0).cursed;
+					&& ingredients.get(0) instanceof Wand w
+					&& w.level-w.resinBonus+1>0
+//					&& !w.cursed
+					;
 		}
 
 		@Override
@@ -170,7 +182,7 @@ public class ArcaneResin extends Item {
 			if (!w.levelKnown){
 				result.quantity(resinQuantity(w));
 			}
-			w.quantity(0);
+			w.数量0();
 
 			return result;
 		}
@@ -187,12 +199,8 @@ public class ArcaneResin extends Item {
 		}
 
 		private int resinQuantity(Wand w){
-			int level = w.level() - w.resinBonus;
-			int quantity = 2*(level+1);
-
-			if (Dungeon.hero.heroClass != HeroClass.MAGE && Dungeon.hero.hasTalent(Talent.WAND_PRESERVATION)){
-				quantity += Dungeon.hero.pointsInTalent(Talent.WAND_PRESERVATION);
-			}
+			int level = w.level();
+			int quantity = level-w.resinBonus+1;
 			return quantity;
 		}
 	}

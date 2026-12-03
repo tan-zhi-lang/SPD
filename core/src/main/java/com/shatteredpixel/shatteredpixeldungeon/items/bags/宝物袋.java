@@ -1,0 +1,55 @@
+
+
+package com.shatteredpixel.shatteredpixeldungeon.items.bags;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
+import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
+import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.用品;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+
+public class 宝物袋 extends Bag {
+
+	{
+		image = ItemSpriteSheet.宝物袋;
+	}
+
+	@Override
+	public boolean canHold( Item item ) {
+		if(Dungeon.符文("超级背包"))
+			return super.canHold(item);
+		if (item instanceof Artifact||
+			item instanceof Ring||
+
+			item instanceof Armor||
+			item instanceof Ankh||
+
+			item instanceof 用品||
+
+			item instanceof Gold||
+			item instanceof EnergyCrystal||
+
+			item instanceof Trinket){
+			item.价值提升=true;
+			return super.canHold(item);
+		} else {
+			return false;
+		}
+	}
+	
+	public int capacity(){
+		return 19+Dungeon.背包格子();
+	}
+	
+	@Override
+	public int value() {
+		return 35;
+	}
+
+}

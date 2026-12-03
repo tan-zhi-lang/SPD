@@ -22,10 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Preparation;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -46,12 +43,16 @@ public class TengusMask extends Item {
 	private static final String AC_WEAR	= "WEAR";
 	
 	{
-		stackable = false;
 		image = ItemSpriteSheet.MASK;
 
 		defaultAction = AC_WEAR;
+		白金光 = true;
+		白底色 = true;
 
-		unique = true;
+		可以空间=false;
+
+		嬗变=false;
+		物品 = true;
 	}
 	
 	@Override
@@ -69,26 +70,22 @@ public class TengusMask extends Item {
 		if (action.equals( AC_WEAR )) {
 			
 			curUser = hero;
-
-			GameScene.show( new WndChooseSubclass( this, hero ) );
+			if(hero.符文("回归基本功")){
+				return;
+			}
+			if(hero.heroClass.subClasses()==null){
+				GLog.w("你没有可转职的职业！");
+				return;
+			}
+			GameScene.show(new WndChooseSubclass(this,hero ));
 			
 		}
 	}
 	
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
-		Badges.validateMastery();
+
 		return super.doPickUp( hero, pos );
-	}
-	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
 	}
 	
 	public void choose( HeroSubClass way ) {
@@ -102,17 +99,18 @@ public class TengusMask extends Item {
 		curUser.subClass = way;
 		Talent.initSubclassTalents(curUser);
 
-		if (way == HeroSubClass.ASSASSIN && curUser.invisible > 0){
-			Buff.affect(curUser, Preparation.class);
-		}
+//		if (way == HeroSubClass.刺客&&curUser.invisible>0){
+//			Buff.施加(curUser, 潜伏.class);
+//		}
+
 		
-		curUser.sprite.operate( curUser.pos );
+		curUser.sprite.operate(  );
 		Sample.INSTANCE.play( Assets.Sounds.MASTERY );
 		
 		Emitter e = curUser.sprite.centerEmitter();
 		e.pos(e.x-2, e.y-6, 4, 4);
 		e.start(Speck.factory(Speck.MASK), 0.05f, 20);
-		GLog.p( Messages.get(this, "used"));
+		GLog.绿(Messages.get(this,"used"));
 		
 	}
 }

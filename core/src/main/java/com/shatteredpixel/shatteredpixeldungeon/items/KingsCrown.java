@@ -26,7 +26,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
@@ -48,43 +47,38 @@ public class KingsCrown extends Item {
 	{
 		image = ItemSpriteSheet.CROWN;
 
-		defaultAction = AC_WEAR;
-
-		unique = true;
+		可以空间=false;
+		嬗变=false;
+		黄底色=true;
+		物品 = true;
 	}
 	
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		actions.add( AC_WEAR );
+//		actions.add( AC_WEAR );
 		return actions;
+	}
+	
+	@Override
+	public int value(){
+		return 1000;
 	}
 	
 	@Override
 	public void execute( Hero hero, String action ) {
 
 		super.execute( hero, action );
-
+		
 		if (action.equals(AC_WEAR)) {
 
-			curUser = hero;
-			if (hero.belongings.armor() != null){
-				GameScene.show( new WndChooseAbility(this, hero.belongings.armor(), hero));
+			if (hero.belongings.armorDR()!=null){
+				GameScene.show( new WndChooseAbility(this,hero.belongings.armorDR(),hero));
 			} else {
-				GLog.w( Messages.get(this, "naked"));
+				GLog.w(Messages.get(this,"naked"));
 			}
 			
 		}
-	}
-	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
 	}
 	
 	public void upgradeArmor(Hero hero, Armor armor, ArmorAbility ability) {
@@ -97,15 +91,10 @@ public class KingsCrown extends Item {
 		hero.busy();
 
 		if (armor != null){
-
-			if (ability instanceof Ratmogrify){
-				GLog.p(Messages.get(this, "ratgraded"));
-			} else {
-				GLog.p(Messages.get(this, "upgraded"));
-			}
+				GLog.绿(Messages.get(this,"upgraded"));
 
 			ClassArmor classArmor = ClassArmor.upgrade(hero, armor);
-			if (hero.belongings.armor == armor) {
+			if (hero.belongings.armorDR()==armor) {
 
 				hero.belongings.armor = classArmor;
 				((HeroSprite) hero.sprite).updateArmor();

@@ -22,11 +22,14 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.永生秘药;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite.Glowing;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -37,33 +40,43 @@ import java.util.ArrayList;
 public class Ankh extends Item {
 
 	public static final String AC_BLESS = "BLESS";
+	public static final String AC_吃掉 = "吃掉";
+	public boolean blessed = false;
 
 	{
 		image = ItemSpriteSheet.ANKH;
+		物品=true;
 
-		//You tell the ankh no, don't revive me, and then it comes back to revive you again in another run.
-		//I'm not sure if that's enthusiasm or passive-aggression.
-		bones = true;
 	}
 
-	private boolean blessed = false;
-	
 	@Override
-	public boolean isUpgradable() {
-		return false;
+	public boolean 黄底色(){
+		return blessed;
 	}
-	
 	@Override
-	public boolean isIdentified() {
-		return true;
+	public boolean 金光(){
+		return blessed;
+	}
+
+	@Override
+	public float 扔出伤害时(Char attacker,Char defender,float damage){
+		if(defender!=null&&defender.恶魔()){
+			if(blessed)damage*=6;
+			else damage*=3;
+		}
+		return super.扔出伤害时(attacker,defender,damage);
 	}
 
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions(hero);
-		Waterskin waterskin = hero.belongings.getItem(Waterskin.class);
-		if (waterskin != null && waterskin.isFull() && !blessed)
+		Waterskin Waterskin = hero.belongings.getItem(Waterskin.class);
+		永生秘药 永生秘药 = hero.belongings.getItem(永生秘药.class);
+		if (((Waterskin != null && Waterskin.isFull())||(永生秘药 != null)) && !blessed)
 			actions.add( AC_BLESS );
+		if(!blessed&&Dungeon.hero.heroClass(HeroClass.狼卜))
+			actions.add( AC_吃掉 );
+
 		return actions;
 	}
 
@@ -72,13 +85,22 @@ public class Ankh extends Item {
 
 		super.execute( hero, action );
 
+		if (action.equals( AC_吃掉 )) {
+			detach();
+			new 永生秘药().apply(hero);
+		}
 		if (action.equals( AC_BLESS )) {
 
-			Waterskin waterskin = hero.belongings.getItem(Waterskin.class);
-			if (waterskin != null){
+			Waterskin Waterskin = hero.belongings.getItem(Waterskin.class);
+			永生秘药 永生秘药 = hero.belongings.getItem(永生秘药.class);
+			if (Waterskin != null&&Waterskin.isFull()||永生秘药!=null){
 				blessed = true;
-				waterskin.empty();
-				GLog.p( Messages.get(this, "bless") );
+				if(Waterskin != null&&Waterskin.isFull())
+					Waterskin.empty();
+				else if(永生秘药!=null)
+					永生秘药.detach(hero.belongings.backpack);
+
+				GLog.绿(Messages.get(this,"bless"));
 				hero.spend( 1f );
 				hero.busy();
 
@@ -88,6 +110,14 @@ public class Ankh extends Item {
 				hero.sprite.operate( hero.pos );
 			}
 		}
+	}
+	
+	@Override
+	public String name(){
+		if (blessed)
+			return "祝福"+super.name();
+		else
+			return super.name();
 	}
 	
 	@Override
@@ -106,12 +136,6 @@ public class Ankh extends Item {
 		blessed = true;
 	}
 
-	private static final Glowing WHITE = new Glowing( 0xFFFFCC );
-
-	@Override
-	public Glowing glowing() {
-		return isBlessed() ? WHITE : null;
-	}
 
 	private static final String BLESSED = "blessed";
 
@@ -129,6 +153,6 @@ public class Ankh extends Item {
 	
 	@Override
 	public int value() {
-		return 50 * quantity;
+		return 50;
 	}
 }

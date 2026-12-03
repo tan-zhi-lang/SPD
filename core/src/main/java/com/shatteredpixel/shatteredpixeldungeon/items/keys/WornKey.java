@@ -26,7 +26,6 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndSupportPrompt;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Callback;
 
@@ -42,7 +41,7 @@ public class WornKey extends Key {
 		this( 0 );
 	}
 	
-	public WornKey( int depth ) {
+	public WornKey(int depth) {
 		super();
 		this.depth = depth;
 	}
@@ -55,7 +54,7 @@ public class WornKey extends Key {
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
-						ShatteredPixelDungeon.scene().add(new WndSupportPrompt());
+//						ShatteredPixelDungeon.scene().add(new WndSupportPrompt());
 					}
 				});
 			} catch (IOException e) {

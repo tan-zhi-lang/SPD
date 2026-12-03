@@ -26,12 +26,17 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Bee;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.蜂蜜;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.AlphaTweener;
 import com.watabou.utils.PathFinder;
@@ -47,9 +52,11 @@ public class Honeypot extends Item {
 		image = ItemSpriteSheet.HONEYPOT;
 
 		defaultAction = AC_THROW;
-		usesTargeting = true;
 
-		stackable = true;
+
+		黄底色 = true;
+		stackable= true;
+		物品 = true;
 	}
 	
 	@Override
@@ -72,8 +79,7 @@ public class Honeypot extends Item {
 			Catalog.countUse(getClass());
 
 			Item item = shatter( hero, hero.pos );
-			if (!item.collect()){
-				Dungeon.level.drop(item, hero.pos);
+			if (!item.collect(hero.belongings.backpack)){
 				if (item instanceof ShatteredPot){
 					((ShatteredPot) item).dropPot(hero, hero.pos);
 				}
@@ -116,10 +122,11 @@ public class Honeypot extends Item {
 		}
 		
 		if (newPos != -1) {
+			Dungeon.level.drop(new 蜂蜜(),newPos).sprite().drop();
 			Bee bee = new Bee();
-			bee.spawn( Dungeon.scalingDepth() );
+			bee.spawn( Dungeon.真层数());
 			bee.setPotInfo( pos, owner );
-			bee.HP = bee.HT;
+			bee.HP= bee.HT;
 			bee.pos = newPos;
 			
 			GameScene.add( bee );
@@ -129,21 +136,13 @@ public class Honeypot extends Item {
 			bee.sprite.parent.add( new AlphaTweener( bee.sprite, 1, 0.15f ) );
 			
 			Sample.INSTANCE.play( Assets.Sounds.BEE );
+			Dungeon.level.drop(new 蜂蜜(),pos).sprite().drop();
 			return new ShatteredPot();
 		} else {
 			return this;
 		}
 	}
 	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 	
 	@Override
 	public int value() {
@@ -155,9 +154,40 @@ public class Honeypot extends Item {
 
 		{
 			image = ItemSpriteSheet.SHATTPOT;
-			stackable = true;
+			stackable= true;
+			defaultAction = AC_THROW;
 		}
+		
+		public static final String AC_修复	= "修复";
+		@Override
+		public ArrayList<String> actions( Hero hero ) {
+			ArrayList<String> actions = super.actions( hero );
+			if(hero.subClass(HeroSubClass.养殖专家)&&Dungeon.energy>=6){
+				actions.add( AC_修复 );
+			}
+			return actions;
+		}
+		@Override
+		public void execute( final Hero hero, String action ) {
+			
+			super.execute( hero, action );
+			
+			if (action.equals( AC_修复 )) {
+				if (Dungeon.energy <6){
+					GLog.w(Messages.get(AlchemistsToolkit.class,"need_energy"));
+				}else{
+					Dungeon.energy(-6);
 
+					detach( hero.belongings.backpack );
+					new Honeypot().collect();
+
+					hero.spend( 1 );
+					hero.busy();
+					hero.sprite.operate( hero.pos );
+
+				}
+			}
+		}
 		@Override
 		public boolean doPickUp(Hero hero, int pos) {
 			if ( super.doPickUp(hero, pos) ){

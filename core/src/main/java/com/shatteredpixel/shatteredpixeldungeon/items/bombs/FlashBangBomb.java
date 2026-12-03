@@ -70,7 +70,7 @@ public class FlashBangBomb extends Bomb {
 		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 		for (Char ch : affected){
 			//25% bonus damage and 10 turns of stun
-			int damage = Math.round(Random.NormalIntRange(4 + Dungeon.scalingDepth(), 12 + 3*Dungeon.scalingDepth()) / 4f);
+			int damage = Math.round(Random.NormalIntRange(4 + Dungeon.真层数(),12+3*Dungeon.真层数())/4f);
 			ch.damage(damage, new Electricity());
 			if (ch.isAlive()) Buff.prolong(ch, Paralysis.class, Paralysis.DURATION);
 			arcs.add(new Lightning.Arc(DungeonTilemap.tileCenterToWorld(cell), ch.sprite.center()));
@@ -81,7 +81,7 @@ public class FlashBangBomb extends Bomb {
 
 			if (ch == Dungeon.hero && !ch.isAlive()) {
 				Badges.validateDeathFromFriendlyMagic();
-				GLog.n(Messages.get(this, "ondeath"));
+				GLog.n(Messages.get(this,"ondeath"));
 				Dungeon.fail(this);
 			}
 		}

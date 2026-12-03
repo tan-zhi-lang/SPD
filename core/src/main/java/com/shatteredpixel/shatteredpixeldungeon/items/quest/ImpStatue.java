@@ -30,16 +30,8 @@ public class ImpStatue extends Item {
 		image = ItemSpriteSheet.STATUE;
 
 		stackable = true;
-		unique = true;
-	}
-
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-
-	@Override
-	public boolean isIdentified() {
-		return true;
+		黑底色 = true;
+		
+		物品 = true;
 	}
 }

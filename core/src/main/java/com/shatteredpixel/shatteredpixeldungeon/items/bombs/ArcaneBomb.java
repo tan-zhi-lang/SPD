@@ -77,7 +77,7 @@ public class ArcaneBomb extends Bomb {
 		
 		for (Char ch : affected){
 			//pierces armor, and damage in 5x5 instead of 3x3
-			int damage = Math.round(Random.NormalIntRange( 4 + Dungeon.scalingDepth(), 12 + 3*Dungeon.scalingDepth() ));
+			int damage = Math.round(Random.NormalIntRange( 4 + Dungeon.真层数(),12+3*Dungeon.真层数()));
 			ch.damage(damage, this);
 			if (ch == Dungeon.hero && !ch.isAlive()){
 				Badges.validateDeathFromFriendlyMagic();
@@ -115,9 +115,10 @@ public class ArcaneBomb extends Bomb {
 						PathFinder.buildDistanceMap(bombPos, BArray.not(Dungeon.level.solid, null), bomb.explosionRange());
 						for (int i = 0; i < PathFinder.distance.length; i++) {
 							if (PathFinder.distance[i] < Integer.MAX_VALUE) {
-								Emitter e = CellEmitter.get(i);
+								Emitter
+										e = CellEmitter.get(i);
 								if (e != null) {
-									e.pour(GooSprite.GooParticle.FACTORY, 0.03f);
+									e.pour(GooSprite.GooParticle.FACTORY,0.03f);
 									gooWarnEmitters.add(e);
 								}
 							}

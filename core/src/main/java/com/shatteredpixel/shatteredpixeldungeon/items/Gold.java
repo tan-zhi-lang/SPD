@@ -21,75 +21,83 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
-import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.金额;
+
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.用品;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
-import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
-import java.util.ArrayList;
-
-public class Gold extends Item {
+public class Gold extends 用品{
 
 	{
 		image = ItemSpriteSheet.GOLD;
+
 		stackable = true;
+		物品 = true;
+		黄底色=true;
+		金光=true;
 	}
-	
+
 	public Gold() {
-		this( 1 );
+		//英雄可能尚未初始化（如改动界面实例化怪物掉落物），此时按基础幸运1计算
+		this(Math.round(Random.IntRange(Math.min(80,
+				Math.round(40*(Dungeon.hero != null ? Dungeon.hero.幸运值() : 1f))), 80)/金额));
 	}
 	
 	public Gold( int value ) {
 		this.quantity = value;
 	}
-	
-	@Override
-	public ArrayList<String> actions( Hero hero ) {
-		return new ArrayList<>();
-	}
-	
-	@Override
+		@Override
 	public boolean doPickUp(Hero hero, int pos) {
 
 		Catalog.setSeen(getClass());
 		Statistics.itemTypesDiscovered.add(getClass());
 
-		Dungeon.gold += quantity;
-		Statistics.goldCollected += quantity;
+		Dungeon.gold(quantity);
 		Badges.validateGoldCollected();
 
-		GameScene.pickUp( this, pos );
-		hero.sprite.showStatusWithIcon( CharSprite.NEUTRAL, Integer.toString(quantity), FloatingText.GOLD );
+		GameScene.pickUp(this,pos);
 		hero.spendAndNext( pickupDelay() );
-		
-		Sample.INSTANCE.play( Assets.Sounds.GOLD, 1, 1, Random.Float( 0.9f, 1.1f ) );
+
 		updateQuickslot();
-		
+
 		return true;
 	}
-	
+
 	@Override
-	public boolean isUpgradable() {
-		return false;
+	public void 使用(Hero hero){
+		Catalog.setSeen(getClass());
+		Statistics.itemTypesDiscovered.add(getClass());
+
+		Dungeon.gold(quantity);
+		Badges.validateGoldCollected();
+
+		GameScene.pickUp(this,hero.pos);
+		hero.spendAndNext( pickupDelay() );
+
+		updateQuickslot();
+
+		super.使用(hero);
 	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
-	
+
 	@Override
 	public Item random() {
-		quantity = Random.IntRange( 30 + Dungeon.depth * 10, 60 + Dungeon.depth * 20 );
+		quantity = Math.round(Random.IntRange(Math.min(80,
+														Math.round(40*(Dungeon.hero != null ? Dungeon.hero.幸运值() : 1f))), 80)/金额);
+//		quantity = Random.IntRange( 30 + Dungeon.depth * 10, 60 + Dungeon.depth * 20 );
 		return this;
 	}
 
+	public Item random(float 倍) {
+		quantity = Math.round(Random.IntRange(Math.min(80,
+																  Math.round(40*(Dungeon.hero != null ? Dungeon.hero.幸运值() : 1f))), 80)/金额*倍);
+		//		quantity = Random.IntRange( 30 + Dungeon.depth * 10, 60 + Dungeon.depth * 20 );
+		return this;
+	}
 }

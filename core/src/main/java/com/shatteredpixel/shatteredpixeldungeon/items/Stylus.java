@@ -47,11 +47,13 @@ public class Stylus extends Item {
 	{
 		image = ItemSpriteSheet.STYLUS;
 		
-		stackable = true;
+		stackable= true;
+		靛底色 = true;
 
 		defaultAction = AC_INSCRIBE;
+		
 
-		bones = true;
+		物品 = true;
 	}
 	
 	@Override
@@ -74,34 +76,25 @@ public class Stylus extends Item {
 		}
 	}
 	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 	
 	private void inscribe( Armor armor ) {
 
 		if (!armor.cursedKnown){
-			GLog.w( Messages.get(this, "identify"));
+			GLog.w(Messages.get(this,"identify"));
 			return;
 		} else if (armor.cursed || armor.hasCurseGlyph()){
-			GLog.w( Messages.get(this, "cursed"));
+			GLog.w(Messages.get(this,"cursed"));
 			return;
 		}
 		
 		detach(curUser.belongings.backpack);
 		Catalog.countUse(getClass());
 
-		GLog.w( Messages.get(this, "inscribed"));
+		GLog.w(Messages.get(this,"inscribed"));
 
 		armor.inscribe();
 		
-		curUser.sprite.operate(curUser.pos);
+		curUser.sprite.operate();
 		curUser.sprite.centerEmitter().start(PurpleParticle.BURST, 0.05f, 10);
 		Enchanting.show(curUser, armor);
 		Sample.INSTANCE.play(Assets.Sounds.BURNING);

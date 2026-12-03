@@ -29,8 +29,8 @@ public class Embers extends Item {
 
 	{
 		image = ItemSpriteSheet.EMBER;
-
-		unique = true;
+		
+		
 	}
 
 	@Override

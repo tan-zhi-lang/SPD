@@ -24,18 +24,16 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.VialOfBlood;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -44,23 +42,19 @@ public class Dewdrop extends Item {
 	
 	{
 		image = ItemSpriteSheet.DEWDROP;
-		
-		stackable = true;
 		dropsDownHeap = true;
 	}
 	
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		
-		Waterskin flask = hero.belongings.getItem( Waterskin.class );
+		Waterskin flask = hero.belongings.getItem( Waterskin.class );//为什么找不到？
 		Catalog.setSeen(getClass());
 		Statistics.itemTypesDiscovered.add(getClass());
-		
 		if (flask != null && !flask.isFull()){
 
 			flask.collectDew( this );
 			GameScene.pickUp( this, pos );
-
 		} else {
 
 			int terr = Dungeon.level.map[pos];
@@ -81,46 +75,25 @@ public class Dewdrop extends Item {
 
 	public static boolean consumeDew(int quantity, Hero hero, boolean force){
 		//20 drops for a full heal
-		int effect = Math.round( hero.HT * 0.05f * quantity );
+		float effect = Math.round(hero.HT*0.05f*quantity);
 
-		int heal = Math.min( hero.HT - hero.HP, effect );
+		float heal = Math.min(hero.HT-hero.HP,effect);
 
-		int shield = 0;
-		if (hero.hasTalent(Talent.SHIELDING_DEW)){
-
-			//When vial is present, this allocates exactly as much of the effect as is needed
-			// to get to 100% HP, and the rest is then given as shielding (without the vial boost)
-			if (quantity > 1 && heal < effect && VialOfBlood.delayBurstHealing()){
-				heal = Math.round(heal/VialOfBlood.totalHealMultiplier());
-			}
-
-			shield = effect - heal;
-
-			int maxShield = Math.round(hero.HT *0.2f*hero.pointsInTalent(Talent.SHIELDING_DEW));
-			int curShield = 0;
-			if (hero.buff(Barrier.class) != null) curShield = hero.buff(Barrier.class).shielding();
-			shield = Math.min(shield, maxShield-curShield);
+		if (quantity > 1 &&hero.hasTalent(Talent.SHIELDING_DEW)){
+			float shield = hero.HT(hero.pointsInTalent(Talent.SHIELDING_DEW,0.15f)*quantity);
+			Buff.affect(hero, Barrier.class).增加(shield);
 		}
 
-		if (heal > 0 || shield > 0) {
-
-			if (heal > 0 && quantity > 1 && VialOfBlood.delayBurstHealing()){
+		if (heal > 0 ) {
+			if (quantity > 1 && VialOfBlood.delayBurstHealing()){
 				Healing healing = Buff.affect(hero, Healing.class);
 				healing.setHeal(heal, 0, VialOfBlood.maxHealPerTurn(), true);
 			} else {
-				hero.HP += heal;
-				if (heal > 0){
-					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
-				}
+				hero.回血(heal);
 			}
-
-			if (shield > 0) {
-				Buff.affect(hero, Barrier.class).incShield(shield);
-				hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(shield), FloatingText.SHIELDING );
-			}
-
+			
 		} else if (!force) {
-			GLog.i( Messages.get(Dewdrop.class, "already_full") );
+			GLog.i(Messages.get(Dewdrop.class,"already_full"));
 			return false;
 		}
 

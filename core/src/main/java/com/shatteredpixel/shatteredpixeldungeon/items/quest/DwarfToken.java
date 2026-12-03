@@ -33,24 +33,15 @@ public class DwarfToken extends Item {
 	{
 		image = ItemSpriteSheet.TOKEN;
 		
-		stackable = true;
-		unique = true;
-	}
-	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
+		stackable= true;
+		
+		物品 = true;
 	}
 
 	@Override
-	public boolean doPickUp(Hero hero, int pos) {
+	public boolean doPickUp(Hero hero,int pos) {
 		if (Imp.Quest.mirrorUsed){
-			GLog.i(Messages.get(this, "discard"));
+			GLog.w(Messages.get(this,"discard"));
 			hero.next();
 			return true;
 		}

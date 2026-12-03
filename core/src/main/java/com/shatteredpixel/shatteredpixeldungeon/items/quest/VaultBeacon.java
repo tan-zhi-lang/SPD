@@ -35,12 +35,12 @@ public class VaultBeacon extends Spell {
 		image = ItemSpriteSheet.RETURN_BEACON;
 
 		stackable = true;
-		unique = true;
+		
 	}
 
 	@Override
 	protected void onCast(Hero hero) {
-		if (ScrollOfTeleportation.teleportToLocation(hero, Dungeon.level.entrance())){
+		if (ScrollOfTeleportation.teleportToLocation(hero,Dungeon.level.entrance())){
 			hero.spendAndNext( 1f );
 			Catalog.countUse(getClass());
 			detach(hero.belongings.backpack);
