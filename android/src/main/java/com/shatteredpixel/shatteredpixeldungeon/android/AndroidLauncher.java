@@ -51,16 +51,24 @@ import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 import com.watabou.utils.FileUtils;
 
+import cat.ereza.customactivityoncrash.config.CaocConfig;
+
 public class AndroidLauncher extends AndroidApplication {
-	
+
 	public static AndroidApplication instance;
-	
+
 	private static AndroidPlatformSupport support;
-	
+
 	@SuppressLint("SetTextI18n")
 	@Override
 	protected void onCreate (Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		//崩溃界面换成自定义中文界面
+		CaocConfig.Builder.create()
+				.errorActivity(CustomErrorActivity.class)
+				.apply();
+
 
 		try {
 			GdxNativesLoader.load();
@@ -151,8 +159,21 @@ public class AndroidLauncher extends AndroidApplication {
 			});
 		}
 
+		//set desired orientation (if it exists) before initializing the app.
+		if (SPDSettings.landscape()==true||SPDSettings.landscape()==false) {
+			instance.setRequestedOrientation( SPDSettings.landscape() ?
+					ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE :
+					ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT );
+		}
+		
 		AndroidApplicationConfiguration config = new AndroidApplicationConfiguration();
 		config.depth = 0;
+		if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1) {
+			//use rgb565 on ICS devices for better performance
+			config.r = 5;
+			config.g = 6;
+			config.b = 5;
+		}
 
 		//we manage this ourselves
 		config.useImmersiveMode = false;

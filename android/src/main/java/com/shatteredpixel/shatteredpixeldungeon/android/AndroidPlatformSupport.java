@@ -59,21 +59,10 @@ import java.util.regex.Pattern;
 public class AndroidPlatformSupport extends PlatformSupport {
 	
 	public void updateDisplaySize(){
-		AndroidLauncher.instance.setRequestedOrientation( SPDSettings.landscape() ?
-				ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE :
-				ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED );
-
-		ShatteredPixelDungeon.seamlessResetScene();
-	}
-
-	public boolean supportsFullScreen(){
-		//We support hiding the navigation bar or gesture bar, if it is present
-		// on Android 9+ we check for this, on earlier just assume it's present
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-			WindowInsets insets = AndroidLauncher.instance.getApplicationWindow().getDecorView().getRootWindowInsets();
-			return insets != null && (insets.getStableInsetBottom() > 0 || insets.getStableInsetRight() > 0 || insets.getStableInsetLeft() > 0);
-		} else {
-			return true;
+		if (SPDSettings.landscape()==true||SPDSettings.landscape()==false) {
+			AndroidLauncher.instance.setRequestedOrientation( SPDSettings.landscape() ?
+					ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE :
+					ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT );
 		}
 	}
 
@@ -85,12 +74,38 @@ public class AndroidPlatformSupport extends PlatformSupport {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
 			DisplayCutout cutout = AndroidLauncher.instance.getApplicationWindow().getDecorView().getRootWindowInsets().getDisplayCutout();
 
-			Rect largest = null;
-			if (cutout != null) {
-				for (Rect r : cutout.getBoundingRects()) {
-					if (largest == null
-							|| Math.abs(r.height() * r.width()) > Math.abs(largest.height() * largest.width())) {
-						largest = r;
+		if (fullscreen && (Game.dispWidth >= Game.dispHeight) != SPDSettings.landscape()) {
+			int tmp = Game.dispWidth;
+			Game.dispWidth = Game.dispHeight;
+			Game.dispHeight = tmp;
+		}
+		
+		float dispRatio = Game.dispWidth / (float)Game.dispHeight;
+		
+		float renderWidth = dispRatio > 1 ? PixelScene.MIN_WIDTH_L : PixelScene.MIN_WIDTH_P;
+		float renderHeight = dispRatio > 1 ? PixelScene.MIN_HEIGHT_L : PixelScene.MIN_HEIGHT_P;
+
+		if (fullscreen){
+			
+			int maxZoom = (int)Math.min(Game.dispWidth/renderWidth, Game.dispHeight/renderHeight);
+			
+			renderWidth *= Math.max( 2, Math.round(1f + maxZoom*0.4f));
+			renderHeight *= Math.max( 2, Math.round(1f + maxZoom*0.4f));
+			
+			if (dispRatio > renderWidth / renderHeight){
+				renderWidth = renderHeight * dispRatio;
+			} else {
+				renderHeight = renderWidth / dispRatio;
+			}
+			
+			final int finalW = Math.round(renderWidth);
+			final int finalH = Math.round(renderHeight);
+			if (finalW != Game.width || finalH != Game.height){
+				
+				AndroidLauncher.instance.runOnUiThread(new Runnable() {
+					@Override
+					public void run() {
+						view.getHolder().setFixedSize(finalW, finalH);
 					}
 				}
 			}
@@ -383,16 +398,15 @@ public class AndroidPlatformSupport extends PlatformSupport {
 
 		resetGenerators(false);
 		fonts = new HashMap<>();
-		basicFontGenerator = KRFontGenerator = ZHFontGenerator = JPFontGenerator = null;
+//		basicFontGenerator = KRFontGenerator = ZHFontGenerator = JPFontGenerator = null;
 		
-		if (systemfont && Gdx.files.absolute("/system/fonts/Roboto-Regular.ttf").exists()) {
-			basicFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/Roboto-Regular.ttf"));
-		} else if (systemfont && Gdx.files.absolute("/system/fonts/DroidSans.ttf").exists()){
-			basicFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/DroidSans.ttf"));
-		} else {
-			basicFontGenerator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/pixel_font.ttf"));
-		}
-		
+//		if (systemfont && Gdx.files.absolute("/system/fonts/Roboto-Regular.ttf").exists()) {
+//			basicFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/Roboto-Regular.ttf"));
+//		} else if (systemfont && Gdx.files.absolute("/system/fonts/DroidSans.ttf").exists()){
+//			basicFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/DroidSans.ttf"));
+//		} else {
+//			basicFontGenerator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/pixel_font.ttf"));
+//		}
 		//android 7.0+. all asian fonts are nicely contained in one spot
 		if (Gdx.files.absolute("/system/fonts/NotoSansCJK-Regular.ttc").exists()) {
 			//typefaces are 0-JP, 1-KR, 2-SC, 3-TC.
@@ -454,17 +468,9 @@ public class AndroidPlatformSupport extends PlatformSupport {
 			if (JPFontGenerator == null) JPFontGenerator = fallbackGenerator;
 			
 		}
-
-		//Arabic font generators
-		//TODO arabic font might need its own splitting rules here, NotoNaskhArabic doesn't seem to include common english symbols like ( or )
-		if (Gdx.files.absolute("/system/fonts/NotoNaskhArabic-Regular.ttf").exists()){
-			ARFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/NotoNaskhArabic-Regular.ttf"));
-		} else if (Gdx.files.absolute("/system/fonts/NotoNaskh-Regular.ttf").exists()){
-			ARFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/NotoNaskh-Regular.ttf"));
-		} else {
-			ARFontGenerator = null;
-		}
-
+		
+		basicFontGenerator = KRFontGenerator = ZHFontGenerator = JPFontGenerator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/sy.otf"));
+		
 		if (basicFontGenerator != null) fonts.put(basicFontGenerator, new HashMap<>());
 		if (KRFontGenerator != null) fonts.put(KRFontGenerator, new HashMap<>());
 		if (ZHFontGenerator != null) fonts.put(ZHFontGenerator, new HashMap<>());

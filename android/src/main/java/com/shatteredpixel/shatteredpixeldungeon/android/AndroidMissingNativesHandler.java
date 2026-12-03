@@ -59,6 +59,8 @@ public class AndroidMissingNativesHandler extends Activity {
 				installer = getPackageManager().getInstallSourceInfo(getPackageName()).getInstallingPackageName();
 			} else {
 				installer = getPackageManager().getInstallerPackageName(getPackageName());
+
+				if (installer == null) installer = "???";
 			}
 			if (installer == null) installer = "???";
 		} catch (Exception e) {
@@ -87,7 +89,8 @@ public class AndroidMissingNativesHandler extends Activity {
 		text.setText(message);
 		text.setTextSize(16);
 		text.setTextColor(0xFFFFFFFF);
-		text.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/pixel_font.ttf"));
+		text.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/sy.otf"));
+//		text.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/pixel_font.ttf"));
 		text.setGravity(Gravity.CENTER_VERTICAL);
 		text.setPadding(20, 20, 20, 20);
 		setContentView(text);

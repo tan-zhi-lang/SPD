@@ -1,6 +1,14 @@
 apply plugin: 'com.android.application'
 
 android {
+    compileOptions {
+        encoding "UTF-8"
+    }
+    allprojects {
+        tasks.withType(JavaCompile) {
+            options.encoding = 'UTF-8'
+        }
+    }
     namespace 'com.shatteredpixel.shatteredpixeldungeon.android'
     compileSdk appAndroidCompileSDK
     compileOptions.sourceCompatibility = compileOptions.targetCompatibility = appJavaCompatibility
@@ -23,6 +31,16 @@ android {
         targetSdkVersion appAndroidTargetSDK
     }
 
+    signingConfigs {
+        release {
+            storeFile file('../tan200427')
+            storeType 'PKCS12'
+            storePassword '200427'
+            keyAlias 'tan'
+            keyPassword '200427'
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".indev"
@@ -33,11 +51,13 @@ android {
             }
         }
         release {
+            signingConfig signingConfigs.release
 
             //These lines enable R8, which is a code shrinker/optimizer/obfuscator.
             //This makes release APKs smaller and more efficient, but also makes debugging trickier
             //as the information produced in stack traces must be de-obfuscated.
             //See here: https://developer.android.com/studio/build/shrink-code#decode-stack-trace
+//            编译APK加快
             shrinkResources true
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -59,6 +79,9 @@ android {
 configurations { natives }
 
 dependencies {
+
+
+    implementation 'cat.ereza:customactivityoncrash:2.4.0'//崩溃提示https://github.com/Ereza/CustomActivityOnCrash
     implementation project(':core')
 
     implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
