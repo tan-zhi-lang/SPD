@@ -93,7 +93,7 @@ public class SpiritHawk extends ArmorAbility {
 			}
 		} else {
 			ArrayList<Integer> spawnPoints = new ArrayList<>();
-			for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
+			for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
 				int p = hero.pos + PathFinder.NEIGHBOURS8[i];
 				if (Actor.findChar(p) == null && (Dungeon.level.passable[p] || Dungeon.level.avoid[p])) {
 					spawnPoints.add(p);
@@ -108,14 +108,14 @@ public class SpiritHawk extends ArmorAbility {
 				ally.pos = Random.element(spawnPoints);
 				GameScene.add(ally);
 
-				ScrollOfTeleportation.appear(ally, ally.pos);
+				ScrollOfTeleportation.appear(ally,ally.pos);
 				Dungeon.observe();
 
 				Invisibility.dispel();
 				hero.spendAndNext(Actor.TICK);
 
 			} else {
-				GLog.w(Messages.get(this, "no_space"));
+				GLog.w(Messages.get(this,"no_space"));
 			}
 		}
 
@@ -145,21 +145,22 @@ public class SpiritHawk extends ArmorAbility {
 		{
 			spriteClass = HawkSprite.class;
 
-			HP = HT = 10;
+			HP=HT= 10;
 			defenseSkill = 60;
 
 			flying = true;
-			if (Dungeon.hero != null) {
-				viewDistance = (int) GameMath.gate(6, 6 + Dungeon.hero.pointsInTalent(Talent.EAGLE_EYE), 8);
-				baseSpeed = 2f + Dungeon.hero.pointsInTalent(Talent.SWIFT_SPIRIT) / 2f;
+			if (Dungeon.hero()) {
+				viewDistance = (int) GameMath.gate(6,6+Dungeon.hero.pointsInTalent(Talent.EAGLE_EYE),8);
+				speed=2f+Dungeon.hero.pointsInTalent(Talent.SWIFT_SPIRIT)/2f;
 			} else {
 				viewDistance = 6;
-				baseSpeed = 2f;
+				speed= 2f;
 			}
 			attacksAutomatically = false;
 
 			immunities.addAll(new BlobImmunity().immunities());
 			immunities.add(AllyBuff.class);
+			properties.add(Property.动物);
 		}
 
 		@Override
@@ -172,21 +173,21 @@ public class SpiritHawk extends ArmorAbility {
 
 		@Override
 		public int defenseSkill(Char enemy) {
-			if (Dungeon.hero.hasTalent(Talent.SWIFT_SPIRIT) &&
+			if (Dungeon.hero.hasTalent(Talent.SWIFT_SPIRIT)&&
 					dodgesUsed < 2*Dungeon.hero.pointsInTalent(Talent.SWIFT_SPIRIT)) {
 				dodgesUsed++;
-				return Char.INFINITE_EVASION;
+				return Char.INFINITE;
 			}
 			return super.defenseSkill(enemy);
 		}
 
 		@Override
-		public int damageRoll() {
+		public float max() {
 			return Random.NormalIntRange(5, 10);
 		}
 
 		@Override
-		public int attackProc(Char enemy, int damage) {
+		public float attackProc(final Char enemy, float damage) {
 			damage = super.attackProc( enemy, damage );
 			switch (Dungeon.hero.pointsInTalent(Talent.GO_FOR_THE_EYES)){
 				case 1:
@@ -213,12 +214,12 @@ public class SpiritHawk extends ArmorAbility {
 		@Override
 		protected boolean act() {
 			if (timeRemaining <= 0){
-				die(null);
+				this.die(null);
 				Dungeon.hero.interrupt();
 				return true;
 			}
 			viewDistance = 6+Dungeon.hero.pointsInTalent(Talent.EAGLE_EYE);
-			baseSpeed = 2f + Dungeon.hero.pointsInTalent(Talent.SWIFT_SPIRIT)/2f;
+			speed=2f+Dungeon.hero.pointsInTalent(Talent.SWIFT_SPIRIT)/2f;
 			boolean result = super.act();
 			Dungeon.level.updateFieldOfView( this, fieldOfView );
 			GameScene.updateFog(pos, viewDistance+(int)Math.ceil(speed()));
@@ -226,9 +227,9 @@ public class SpiritHawk extends ArmorAbility {
 		}
 
 		@Override
-		public void die(Object cause) {
+		public void die(Object 来源) {
 			flying = false;
-			super.die(cause);
+			super.die(来源);
 		}
 
 		@Override
@@ -246,19 +247,19 @@ public class SpiritHawk extends ArmorAbility {
 
 		@Override
 		public void defendPos(int cell) {
-			GLog.i(Messages.get(this, "direct_defend"));
+			GLog.i(Messages.get(this,"direct_defend"));
 			super.defendPos(cell);
 		}
 
 		@Override
 		public void followHero() {
-			GLog.i(Messages.get(this, "direct_follow"));
+			GLog.i(Messages.get(this,"direct_follow"));
 			super.followHero();
 		}
 
 		@Override
 		public void targetChar(Char ch) {
-			GLog.i(Messages.get(this, "direct_attack"));
+			GLog.i(Messages.get(this,"direct_attack"));
 			super.targetChar(ch);
 		}
 

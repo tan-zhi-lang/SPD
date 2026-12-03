@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DirectableAlly;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SmokeParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClassArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CityLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -95,7 +96,7 @@ public class ShadowClone extends ArmorAbility {
 			}
 		} else {
 			ArrayList<Integer> spawnPoints = new ArrayList<>();
-			for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
+			for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
 				int p = hero.pos + PathFinder.NEIGHBOURS8[i];
 				if (Actor.findChar(p) == null && Dungeon.level.passable[p]) {
 					spawnPoints.add(p);
@@ -116,7 +117,7 @@ public class ShadowClone extends ArmorAbility {
 				hero.spendAndNext(Actor.TICK);
 
 			} else {
-				GLog.w(Messages.get(SpiritHawk.class, "no_space"));
+				GLog.w(Messages.get(SpiritHawk.class,"no_space"));
 			}
 		}
 
@@ -129,7 +130,7 @@ public class ShadowClone extends ArmorAbility {
 
 	@Override
 	public Talent[] talents() {
-		return new Talent[]{Talent.SHADOW_BLADE, Talent.CLONED_ARMOR, Talent.PERFECT_COPY, Talent.HEROIC_ENERGY};
+		return new Talent[]{Talent.HEROIC_ENERGY};
 	}
 
 	private static ShadowAlly getShadowAlly(){
@@ -146,7 +147,7 @@ public class ShadowClone extends ArmorAbility {
 		{
 			spriteClass = ShadowSprite.class;
 
-			HP = HT = 80;
+			HP=HT= 80;
 
 			immunities.add(AllyBuff.class);
 
@@ -160,10 +161,10 @@ public class ShadowClone extends ArmorAbility {
 		public ShadowAlly( int heroLevel ){
 			super();
 			int hpBonus = 15 + 5*heroLevel;
-			hpBonus = Math.round(0.1f * Dungeon.hero.pointsInTalent(Talent.PERFECT_COPY) * hpBonus);
+			hpBonus = Math.round(0.1f * 4 * hpBonus);
 			if (hpBonus > 0){
-				HT += hpBonus;
-				HP += hpBonus;
+				HT+= hpBonus;
+				HP+= hpBonus;
 			}
 			defenseSkill = heroLevel + 4; //equal to base hero defense skill
 		}
@@ -181,19 +182,19 @@ public class ShadowClone extends ArmorAbility {
 
 		@Override
 		public void defendPos(int cell) {
-			GLog.i(Messages.get(this, "direct_defend"));
+			GLog.i(Messages.get(this,"direct_defend"));
 			super.defendPos(cell);
 		}
 
 		@Override
 		public void followHero() {
-			GLog.i(Messages.get(this, "direct_follow"));
+			GLog.i(Messages.get(this,"direct_follow"));
 			super.followHero();
 		}
 
 		@Override
 		public void targetChar(Char ch) {
-			GLog.i(Messages.get(this, "direct_attack"));
+			GLog.i(Messages.get(this,"direct_attack"));
 			super.targetChar(ch);
 		}
 
@@ -203,11 +204,11 @@ public class ShadowClone extends ArmorAbility {
 		}
 
 		@Override
-		public int damageRoll() {
-			int damage = Random.NormalIntRange(10, 20);
-			int heroDamage = Dungeon.hero.damageRoll();
+		public float max() {
+			float damage = Random.NormalIntRange(10, 20);
+			float heroDamage = Dungeon.hero.max();
 			heroDamage /= Dungeon.hero.attackDelay(); //normalize hero damage based on atk speed
-			heroDamage = Math.round(0.08f * Dungeon.hero.pointsInTalent(Talent.SHADOW_BLADE) * heroDamage);
+			heroDamage = Math.round(0.08f * 4 * heroDamage);
 			if (heroDamage > 0){
 				damage += heroDamage;
 			}
@@ -215,21 +216,21 @@ public class ShadowClone extends ArmorAbility {
 		}
 
 		@Override
-		public int attackProc( Char enemy, int damage ) {
+		public float attackProc(final Char enemy, float damage ) {
 			damage = super.attackProc( enemy, damage );
-			if (Random.Int(4) < Dungeon.hero.pointsInTalent(Talent.SHADOW_BLADE)
-					&& Dungeon.hero.belongings.weapon() != null){
-				return Dungeon.hero.belongings.weapon().proc( this, enemy, damage );
+			if (Random.Int(4) < 4
+					&& Dungeon.hero.belongings.weaponDPS() != null){
+				return Dungeon.hero.belongings.weaponDPS().attackProc( this, enemy, damage );
 			} else {
 				return damage;
 			}
 		}
 
 		@Override
-		public int drRoll() {
-			int dr = super.drRoll();
-			int heroRoll = Dungeon.hero.drRoll();
-			heroRoll = Math.round(0.12f * Dungeon.hero.pointsInTalent(Talent.CLONED_ARMOR) * heroRoll);
+		public float drRoll() {
+			float dr = super.drRoll();
+			float heroRoll = Dungeon.hero.drRoll();
+			heroRoll = Math.round(0.12f * 4 * heroRoll);
 			if (heroRoll > 0){
 				dr += heroRoll;
 			}
@@ -237,20 +238,28 @@ public class ShadowClone extends ArmorAbility {
 		}
 
 		@Override
-		public int glyphLevel(Class<? extends Armor.Glyph> cls) {
-			if (Dungeon.hero != null && Random.Int(4) < Dungeon.hero.pointsInTalent(Talent.CLONED_ARMOR)){
-				return Math.max(super.glyphLevel(cls), Dungeon.hero.glyphLevel(cls));
+		public float glyphLevel(Class<? extends Armor.Glyph> cls) {
+			if (Dungeon.hero() && Random.Int(4) < 4){
+				return Dungeon.hero.glyphLevel(cls);
 			} else {
 				return super.glyphLevel(cls);
 			}
 		}
 
 		@Override
-		public int defenseProc(Char enemy, int damage) {
-			damage = super.defenseProc(enemy, damage);
-			if (Random.Int(4) < Dungeon.hero.pointsInTalent(Talent.CLONED_ARMOR)
-					&& Dungeon.hero.belongings.armor() != null){
-				return Dungeon.hero.belongings.armor().proc( enemy, this, damage );
+		public float enchantmentlevel(Class<? extends Weapon.Enchantment> cls) {
+			if (Dungeon.hero() && Random.Int(4) < 4){
+				return Dungeon.hero.enchantmentlevel(cls);
+			} else {
+				return super.enchantmentlevel(cls);
+			}
+		}
+		@Override
+		public float 防御时(Char enemy, float damage) {
+			damage = super.防御时(enemy, damage);
+			if (Random.Int(4) <4
+					&&Dungeon.hero.belongings.armorDR()!=null){
+				return Dungeon.hero.belongings.armorDR().防御时(enemy,this,damage);
 			} else {
 				return damage;
 			}
@@ -263,7 +272,7 @@ public class ShadowClone extends ArmorAbility {
 			//moves 2 tiles at a time when returning to the hero
 			if (state == WANDERING
 					&& defendingPos == -1
-					&& Dungeon.level.distance(pos, Dungeon.hero.pos) > 1){
+					&&Dungeon.level.distance(pos,Dungeon.hero.pos)>1){
 				speed *= 2;
 			}
 
@@ -271,19 +280,8 @@ public class ShadowClone extends ArmorAbility {
 		}
 
 		@Override
-		public boolean canInteract(Char c) {
-			if (super.canInteract(c)){
-				return true;
-			} else if (Dungeon.level.distance(pos, c.pos) <= Dungeon.hero.pointsInTalent(Talent.PERFECT_COPY)) {
-				return true;
-			} else {
-				return false;
-			}
-		}
-
-		@Override
 		public boolean interact(Char c) {
-			if (!Dungeon.hero.hasTalent(Talent.PERFECT_COPY)){
+			if (!true){
 				return super.interact(c);
 			}
 
@@ -292,8 +290,8 @@ public class ShadowClone extends ArmorAbility {
 				return true;
 			}
 
-			if (properties().contains(Property.LARGE) && !Dungeon.level.openSpace[c.pos]
-					|| c.properties().contains(Property.LARGE) && !Dungeon.level.openSpace[pos]){
+			if (properties().contains(Property.LARGE)&&!Dungeon.level.openSpace[c.pos]
+				||c.properties().contains(Property.LARGE)&&!Dungeon.level.openSpace[pos]){
 				return true;
 			}
 
@@ -349,7 +347,7 @@ public class ShadowClone extends ArmorAbility {
 		public ShadowSprite() {
 			super();
 
-			texture( HeroClass.ROGUE.spritesheet() );
+			texture( HeroClass.盗贼.spritesheet() );
 
 			TextureFilm film = new TextureFilm( HeroSprite.tiers(), 6, 12, 15 );
 

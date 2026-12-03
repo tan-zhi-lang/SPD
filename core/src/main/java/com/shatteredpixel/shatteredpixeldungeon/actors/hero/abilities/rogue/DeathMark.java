@@ -89,7 +89,7 @@ public class DeathMark extends ArmorAbility {
 		}
 
 		if (ch != null){
-			Buff.affect(ch, DeathMarkTracker.class, DeathMarkTracker.DURATION).setInitialHP(ch.HP);
+			Buff.affect(ch, DeathMarkTracker.class, DeathMarkTracker.DURATION).setInitialHP((int)ch.HP);
 		}
 
 		armor.charge -= chargeUse( hero );

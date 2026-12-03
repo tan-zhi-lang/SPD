@@ -303,13 +303,12 @@ public class PowerOfMany extends ArmorAbility {
 			return defenseSkill+5; //equal to base hero attack skill
 		}
 
-		@Override
-		public int damageRoll() {
+		public float damageRoll() {
 			return Random.NormalIntRange(5, 30); //+0 greatsword
 		}
 
 		@Override
-		public int drRoll() {
+		public float drRoll() {
 			return super.drRoll() + Random.NormalIntRange(1, 5); //+0 plate
 		}
 
