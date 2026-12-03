@@ -19,30 +19,27 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
+package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorrosion;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfDisintegration;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.灵月法杖;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -59,7 +56,7 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-public class MagesStaff extends MeleeWeapon {
+public class MagesStaff extends Weapon{
 
 	private Wand wand;
 
@@ -69,27 +66,48 @@ public class MagesStaff extends MeleeWeapon {
 	private static final float STAFF_SCALE_FACTOR = 0.75f;
 
 	{
-		image = ItemSpriteSheet.MAGES_STAFF;
-		hitSound = Assets.Sounds.HIT;
-		hitSoundPitch = 1.1f;
-
+		image = ItemSpriteSheet.MagesStaff;
+		hitSound = Assets.Sounds.攻击棍;
+		
 		tier = 1;
+		伤害=0.6f;
+		魔法=0.3f;
 
 		defaultAction = AC_ZAP;
-		usesTargeting = true;
 
-		unique = true;
-		bones = false;
+		
+		
+
+		嬗变= false;
+		专属=true;
 	}
-
+	@Override
+	public String defaultAction() {
+		return defaultAction;
+	}
 	public MagesStaff() {
 		wand = null;
 	}
+	public int 转移=0;
+	public int 最大转移(){
+		int x=1;
 
+		return x+(Dungeon.hero()?Dungeon.hero.pointsInTalent(Talent.高级魔杖):0);
+	}
 	@Override
-	public int max(int lvl) {
-		return  Math.round(3f*(tier+1)) +   //6 base damage, down from 10
-				lvl*(tier+1);               //scaling unaffected
+	public int 强化等级(){
+		int l=level()+转移;
+		if(Dungeon.hero()){
+			l+=1;
+		}
+
+		//only the hero can be affected by Degradation
+		if (Dungeon.hero() && Dungeon.hero.buff( Degrade.class ) != null
+				&& (isEquipped( Dungeon.hero ) || Dungeon.hero.belongings.contains( this ))) {
+			return Degrade.reduceLevel(l);
+		} else {
+			return l;
+		}
 	}
 
 	public MagesStaff(Wand wand){
@@ -97,7 +115,7 @@ public class MagesStaff extends MeleeWeapon {
 		wand.identify();
 		wand.cursed = false;
 		this.wand = wand;
-		updateWand(false);
+		updateWand();
 		wand.curCharges = wand.maxCharges;
 	}
 
@@ -109,11 +127,6 @@ public class MagesStaff extends MeleeWeapon {
 			actions.add( AC_ZAP );
 		}
 		return actions;
-	}
-
-	@Override
-	public String defaultAction() {
-		return AC_ZAP;
 	}
 
 	@Override
@@ -137,7 +150,6 @@ public class MagesStaff extends MeleeWeapon {
 		super.execute(hero, action);
 
 		if (action.equals(AC_IMBUE)) {
-
 			curUser = hero;
 			GameScene.selectItem(itemSelector);
 
@@ -164,46 +176,19 @@ public class MagesStaff extends MeleeWeapon {
 	}
 
 	@Override
-	public int proc(Char attacker, Char defender, int damage) {
-		if (attacker instanceof Hero && ((Hero) attacker).hasTalent(Talent.MYSTICAL_CHARGE)){
-			Hero hero = (Hero) attacker;
-			ArtifactRecharge.chargeArtifacts(hero, hero.pointsInTalent(Talent.MYSTICAL_CHARGE)/2f);
-		}
-
-		Talent.EmpoweredStrikeTracker empoweredStrike = attacker.buff(Talent.EmpoweredStrikeTracker.class);
-		if (empoweredStrike != null){
-			damage = Math.round( damage * (1f + Dungeon.hero.pointsInTalent(Talent.EMPOWERED_STRIKE)/6f));
-		}
-
-		if (wand != null &&
-				attacker instanceof Hero && ((Hero)attacker).subClass == HeroSubClass.BATTLEMAGE) {
-			if (wand.curCharges < wand.maxCharges) wand.partialCharge += 0.5f;
-			ScrollOfRecharging.charge((Hero)attacker);
-			wand.onHit(this, attacker, defender, damage);
-		}
-
-		if (empoweredStrike != null){
-			if (!empoweredStrike.delayedDetach) empoweredStrike.detach();
-			if (!(defender instanceof Mob) || !((Mob) defender).surprisedBy(attacker)){
-				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG, 0.75f, 1.2f);
-			}
-		}
-		return super.proc(attacker, defender, damage);
+	public float attackProc(Char attacker, Char defender, float damage) {
+		return super.attackProc(attacker, defender, damage);
 	}
 
 	@Override
 	public int reachFactor(Char owner) {
 		int reach = super.reachFactor(owner);
-		if (owner instanceof Hero
-				&& wand instanceof WandOfDisintegration
-				&& ((Hero)owner).subClass == HeroSubClass.BATTLEMAGE){
-			reach += Math.round(Wand.procChanceMultiplier(owner));
-		}
+
 		return reach;
 	}
 
 	@Override
-	public boolean collect( Bag container ) {
+	public boolean collect(Bag container ) {
 		if (super.collect(container)) {
 			if (container.owner != null) {
 				applyWandChargeBuff(container.owner);
@@ -223,34 +208,33 @@ public class MagesStaff extends MeleeWeapon {
 
 		int oldStaffcharges = this.wand != null ? this.wand.curCharges : 0;
 
-		if (owner == Dungeon.hero && this.wand != null && Dungeon.hero.hasTalent(Talent.WAND_PRESERVATION)){
-			Talent.WandPreservationCounter counter = Buff.affect(Dungeon.hero, Talent.WandPreservationCounter.class);
-			if (counter.count() == 0){
-				counter.countUp(1);
-				this.wand.level(0);
-				if (!this.wand.collect()) {
+		if (owner == Dungeon.hero&& this.wand != null){
+//			Talent.WandPreservationCount counter = Buff.施加(Dungeon.hero,Talent.WandPreservationCount.class);
+//			if (counter.count == 0){
+//				counter.set(1);
+
+
+				if(wand.真等级()>0)
+				转移=Item.转移等级(wand,最大转移(),转移);
+
+
+			if (!this.wand.collect()) {
 					Dungeon.level.drop(this.wand, owner.pos);
 				}
 				GLog.newLine();
-				GLog.p(Messages.get(this, "preserved"));
-			}
+				GLog.绿(Messages.get(this,"preserved"));
+//			}
 		}
 
 		this.wand = null;
 
 		wand.resinBonus = 0;
 		wand.updateLevel();
-
-		//syncs the level of the two items.
-		int targetLevel = Math.max(this.trueLevel(), wand.trueLevel());
-
-		//if the staff's level is being overridden by the wand, preserve 1 upgrade
-		if (wand.trueLevel() >= this.trueLevel() && this.trueLevel() > 0) targetLevel++;
-		
-		level(targetLevel);
+//
+//		level(targetLevel);
 		this.wand = wand;
 		wand.levelKnown = wand.curChargeKnown = true;
-		updateWand(false);
+		updateWand();
 		wand.curCharges = Math.min(wand.maxCharges, wand.curCharges+oldStaffcharges);
 		if (owner != null){
 			applyWandChargeBuff(owner);
@@ -261,7 +245,6 @@ public class MagesStaff extends MeleeWeapon {
 		if (wand.cursed && (!this.cursed || !this.hasCurseEnchant())){
 			equipCursed(Dungeon.hero);
 			this.cursed = this.cursedKnown = true;
-			enchant(Enchantment.randomCurse());
 		}
 
 		//This is necessary to reset any particles.
@@ -279,6 +262,9 @@ public class MagesStaff extends MeleeWeapon {
 		return this;
 	}
 
+	public void gainCharge(){
+		gainCharge(1);
+	}
 	public void gainCharge( float amt ){
 		gainCharge(amt, false);
 	}
@@ -300,30 +286,31 @@ public class MagesStaff extends MeleeWeapon {
 	}
 
 	@Override
-	public Item upgrade(boolean enchant) {
-		super.upgrade( enchant );
+	public Item 升级(boolean enchant) {
+		super.升级( enchant );
 
-		updateWand(true);
+		updateWand();
 
 		return this;
 	}
 
 	@Override
-	public Item degrade() {
-		super.degrade();
+	public Item 降级() {
+		super.降级();
 
-		updateWand(false);
+		updateWand();
 
 		return this;
 	}
 	
-	public void updateWand(boolean levelled){
+	public void updateWand(){
 		if (wand != null) {
 			int curCharges = wand.curCharges;
 			wand.level(level());
+			int max=0;
 			//gives the wand one additional max charge
-			wand.maxCharges = Math.min(wand.maxCharges + 1, 10);
-			wand.curCharges = Math.min(curCharges + (levelled ? 1 : 0), wand.maxCharges);
+			wand.maxCharges = Math.min(wand.maxCharges + 1, 10+max);
+			wand.curCharges = Math.min(curCharges, wand.maxCharges);
 			updateQuickslot();
 		}
 	}
@@ -339,11 +326,14 @@ public class MagesStaff extends MeleeWeapon {
 		if (wand == null) {
 			return super.name();
 		} else {
-			String name = Messages.get(wand, "staff_name");
+			String name = Messages.get(wand, "name").replaceAll("法杖", "魔杖");
 			return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.name( name ) : name;
 		}
 	}
-
+	@Override
+	public String desc(){
+		return Messages.get(this, "desc",转移,最大转移());
+	}
 	@Override
 	public String info() {
 		String info = super.info();
@@ -353,9 +343,6 @@ public class MagesStaff extends MeleeWeapon {
 			if ((!cursed && !hasCurseEnchant()) || !cursedKnown)    info += " " + wand.statsDesc();
 			else                                                    info += " " + Messages.get(this, "cursed_wand");
 
-			if (Dungeon.hero.subClass == HeroSubClass.BATTLEMAGE){
-				info += "\n\n" + Messages.get(wand, "bmage_desc");
-			}
 		}
 
 		return info;
@@ -372,19 +359,26 @@ public class MagesStaff extends MeleeWeapon {
 	}
 
 	private static final String WAND = "wand";
+	private static final String MAXCHARGES = "maxCharges";
+	private static final String 转移x = "转移";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(WAND, wand);
+		bundle.put(转移x, 转移);
+		if (wand != null) {
+			bundle.put(MAXCHARGES, wand.maxCharges);
+		}
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		wand = (Wand) bundle.get(WAND);
+		转移 = bundle.getInt(转移x);
 		if (wand != null) {
-			wand.maxCharges = Math.min(wand.maxCharges + 1, 10);
+			wand.maxCharges = bundle.getInt(MAXCHARGES);
 		}
 	}
 
@@ -397,7 +391,7 @@ public class MagesStaff extends MeleeWeapon {
 	public Weapon enchant(Enchantment ench) {
 		if (curseInfusionBonus && (ench == null || !ench.curse())){
 			curseInfusionBonus = false;
-			updateWand(false);
+			updateWand();
 		}
 		return super.enchant(ench);
 	}
@@ -423,34 +417,28 @@ public class MagesStaff extends MeleeWeapon {
 		public void onSelect( final Item item ) {
 			if (item != null) {
 
-				int newLevel;
-				int itemLevel = item.trueLevel();
-				if (itemLevel >= trueLevel()){
-					if (trueLevel() > 0)    newLevel = itemLevel + 1;
-					else                    newLevel = itemLevel;
-				} else {
-					newLevel = trueLevel();
-				}
+				if (wand == null){
+					applyWand((Wand)item);
+				} else if(!(item instanceof 灵月法杖)) {
+					int 转移法杖=item.level();
+					int 转移量 = 最大转移()- 转移;
+					if(转移量>0&&item.level()>0&&item.level()-转移量>=0){
+						转移法杖-=转移量;
+						转移+=转移量;
+					}
 
-				String bodyText = Messages.get(MagesStaff.class, "imbue_desc");
-				if (item.isIdentified()){
-					bodyText += "\n\n" + Messages.get(MagesStaff.class, "imbue_level", newLevel);
-				} else {
-					bodyText += "\n\n" + Messages.get(MagesStaff.class, "imbue_unknown", trueLevel());
-				}
+					String bodyText = Messages.get(MagesStaff.class, "imbue_desc");
+					if (item.isIdentified()){
+						bodyText += "\n\n" + Messages.get(MagesStaff.class, "imbue_level", 强化等级());
+					} else {
+						bodyText += "\n\n" + Messages.get(MagesStaff.class, "imbue_unknown", 转移量);
+					}
 
 				if (!item.cursedKnown || item.cursed){
 					bodyText += "\n\n" + Messages.get(MagesStaff.class, "imbue_cursed");
 				}
 
-				if (wand != null) {
-					if (Dungeon.hero.hasTalent(Talent.WAND_PRESERVATION)
-							&& Dungeon.hero.buff(Talent.WandPreservationCounter.class) == null) {
-						bodyText += "\n\n" + Messages.get(MagesStaff.class, "imbue_talent");
-					} else {
-						bodyText += "\n\n" + Messages.get(MagesStaff.class, "imbue_lost");
-					}
-				}
+					bodyText += "\n\n" + Messages.get(MagesStaff.class,"imbue_talent",转移法杖);
 
 				GameScene.show(
 						new WndOptions(new ItemSprite(item),
@@ -468,6 +456,7 @@ public class MagesStaff extends MeleeWeapon {
 				);
 			}
 		}
+	}
 
 		private void applyWand(Wand wand){
 			Sample.INSTANCE.play(Assets.Sounds.BURNING);
@@ -478,7 +467,7 @@ public class MagesStaff extends MeleeWeapon {
 
 			wand.detach(curUser.belongings.backpack);
 
-			GLog.p( Messages.get(MagesStaff.class, "imbue", wand.name()));
+			GLog.绿(Messages.get(MagesStaff.class,"imbue",wand.name()));
 			imbueWand( wand, curUser );
 
 			updateQuickslot();

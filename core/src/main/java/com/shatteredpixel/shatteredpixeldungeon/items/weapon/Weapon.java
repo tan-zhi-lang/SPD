@@ -21,67 +21,87 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PinCushion;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.无名.装甲冲击;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.无名.鬼刀;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.机制.战斗状态;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.职业.征服;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.duelist.ElementalStrike;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.ShadowClone;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.BodyForm;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Smite;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfArcana;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfFuror;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ParchmentScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Annoying;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Dazzling;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Displacing;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Explosive;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Friendly;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Polarized;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Pressurized;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Sacrificial;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.磨刀石;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Wayward;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Wondrous;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blazing;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blocking;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Blooming;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Chilling;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Corrupting;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Crystal;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Elastic;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Eldritch;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Grim;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.寒霜;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Kinetic;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Lucky;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Projecting;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.招架;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Explosive;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.极化;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Grim;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Unstable;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Vampiric;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Venomous;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Vorpal;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RunicBlade;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Scimitar;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.破甲;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.精准;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.紊乱;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Projecting;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.腐化;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.血祭;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.血饮;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.诡秘;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.重创;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.除魔;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.枪械.枪械;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.枪械.自然之力;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.武技.武技;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
+import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.AttackIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
+import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.副武器;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
+import com.watabou.noosa.Image;
+import com.watabou.noosa.Visual;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.noosa.tweeners.AlphaTweener;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
@@ -89,176 +109,786 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 abstract public class Weapon extends KindOfWeapon {
-
-	public float    ACC = 1f;	// Accuracy modifier
-	public float	DLY	= 1f;	// Speed modifier
-	public int      RCH = 1;    // Reach modifier (only applies to melee hits)
-
-	public enum Augment {
-		SPEED   (0.7f, 2/3f),
-		DAMAGE  (1.5f, 5/3f),
-		NONE	(1.0f, 1f);
-
-		private float damageFactor;
-		private float delayFactor;
-
-		Augment(float dmg, float dly){
-			damageFactor = dmg;
-			delayFactor = dly;
-		}
-
-		public int damageFactor(int dmg){
-			return Math.round(dmg * damageFactor);
-		}
-
-		public float damageFactor(float dmg){
-			return dmg * damageFactor;
-		}
-
-		public float delayFactor(float dly){
-			return dly * delayFactor;
-		}
+	{
+		stackable=true;
 	}
-	
-	public Augment augment = Augment.NONE;
-
-	protected int usesToID(){
-		return 20;
-	}
-	protected float usesLeftToID = usesToID();
-	protected float availableUsesToID = usesToID()/2f;
-	
-	public Enchantment enchantment;
-	public boolean enchantHardened = false;
-	public boolean curseInfusionBonus = false;
-	public boolean masteryPotionBonus = false;
-	
+	public float 阶2伤害=10/15f;
+	public float 阶3伤害=15/20f;
+	public float 阶4伤害=20/25f;
+	public float 阶5伤害=25/30f;
 	@Override
-	public int proc( Char attacker, Char defender, int damage ) {
+	public boolean isSimilar(Item item) {
+		return super.isSimilar(item)&&
+			   item.真等级()==真等级()&&
+			   ((Weapon)item).augment==augment&&
+			   ((Weapon)item).enchantment==enchantment&&
+			   ((Weapon)item).curseInfusionBonus==curseInfusionBonus&&
+			   ((Weapon)item).神力==神力&&
+			   ((Weapon)item).cursed==cursed&&
+			   ((Weapon)item).levelKnown==levelKnown&&
+			   ((Weapon)item).cursedKnown==cursedKnown&&
+			   ((Weapon)item).价值提升==价值提升&&
+			   ((Weapon)item).能量提升==能量提升&&
+			   (((Weapon)item).charger==null?0:((Weapon)item).charger.charges)
+			   ==(charger==null?0:charger.charges);
+	}
+	//region 占位
+	public static class PlaceHolder extends Weapon{
 
-		if (attacker.buff(MagicImmune.class) == null) {
-			Enchantment trinityEnchant = null;
-			//only when it's the hero or a char that uses the hero's weapon
-			if (Dungeon.hero.buff(BodyForm.BodyFormBuff.class) != null && this instanceof MeleeWeapon
-					&& (attacker == Dungeon.hero || attacker instanceof MirrorImage || attacker instanceof ShadowClone.ShadowAlly)){
-				trinityEnchant = Dungeon.hero.buff(BodyForm.BodyFormBuff.class).enchant();
-				if (enchantment != null && trinityEnchant != null && trinityEnchant.getClass() == enchantment.getClass()){
-					trinityEnchant = null;
-				}
-			}
-
-			if (attacker instanceof Hero && isEquipped((Hero) attacker)
-					&& attacker.buff(HolyWeapon.HolyWepBuff.class) != null){
-				if (enchantment != null &&
-						(((Hero) attacker).subClass == HeroSubClass.PALADIN || hasCurseEnchant())){
-					damage = enchantment.proc(this, attacker, defender, damage);
-				}
-				if (defender.isAlive() && trinityEnchant != null){
-					damage = trinityEnchant.proc(this, attacker, defender, damage);
-				}
-				if (defender.isAlive()) {
-					int dmg = ((Hero) attacker).subClass == HeroSubClass.PALADIN ? 6 : 2;
-					defender.damage(Math.round(dmg * Enchantment.genericProcChanceMultiplier(attacker)), HolyWeapon.INSTANCE);
-				}
-
-			} else {
-				if (enchantment != null) {
-					damage = enchantment.proc(this, attacker, defender, damage);
-				}
-
-				if (defender.isAlive() && trinityEnchant != null){
-					damage = trinityEnchant.proc(this, attacker, defender, damage);
-				}
-			}
-
-			if (attacker instanceof Hero && isEquipped((Hero) attacker) &&
-					attacker.buff(Smite.SmiteTracker.class) != null && defender.isAlive()){
-				defender.damage(Smite.bonusDmg((Hero) attacker, defender), Smite.INSTANCE);
-			}
+		{
+			image = ItemSpriteSheet.WEAPON_HOLDER;
+			tier=0;
 		}
 
-		//do not progress toward ID in the specific case of a missile weapon with no parent using
-		// up it's last shot, as in this case there's nothing left to ID anyway
-		if (this instanceof MissileWeapon
-				&& ((MissileWeapon) this).durabilityLeft() <= ((MissileWeapon) this).durabilityPerUse()
-				&& ((MissileWeapon) this).parent == null){
-			return damage;
+		@Override
+		public boolean isSimilar(Item item) {
+			return item instanceof Weapon;
+		}
+
+		@Override
+		public String info() {
+			return "";
+		}
+	}
+	//endregion
+	//region MeleeWeapon
+
+	武技 技能=null;
+	boolean 充能 = true;
+	boolean 无限战技 = false;
+	boolean circlingBack = false;
+	public static String AC_ABILITY = "ABILITY";
+
+	public 武技 技能() {
+
+		if(Dungeon.更改玩法(更改玩法.简单模式))return null;
+		return 技能;
+	}
+	//region 回旋镖
+	@Override
+	public float pickupDelay() {
+		//pickup is instant when circling back
+		return circlingBack ? 0f : super.pickupDelay();
+	}
+	public static class CircleBack extends Buff {
+		
+		{
+			revivePersists = true;
 		}
 		
-		if (!levelKnown && attacker == Dungeon.hero) {
-			float uses = Math.min( availableUsesToID, Talent.itemIDSpeedFactor(Dungeon.hero, this) );
-			availableUsesToID -= uses;
-			usesLeftToID -= uses;
-			if (usesLeftToID <= 0) {
-				if (ShardOfOblivion.passiveIDDisabled()){
-					if (usesLeftToID > -1){
-						GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), name());
-					}
-					setIDReady();
-				} else {
-					identify();
-					GLog.p(Messages.get(Weapon.class, "identify"));
-					Badges.validateItemLevelAquired(this);
+		private Weapon boomerang;
+		private int thrownPos;
+		private int returnPos;
+		private int returnDepth;
+		private int returnBranch;
+		
+		private float left;
+		
+		public void setup(Weapon boomerang,int thrownPos,int returnPos,int returnDepth,int returnBranch){
+			this.boomerang = boomerang;
+
+			if(boomerang.穿透回旋镖())
+				this.thrownPos = new Ballistica(returnPos,thrownPos,Ballistica.STOP_TARGET).collisionPos;
+			else
+				this.thrownPos = thrownPos;
+
+			this.returnPos = returnPos;
+			this.returnDepth = returnDepth;
+			this.returnBranch = returnBranch;
+			left =target.attackDelay()*2;
+		}
+		
+		public int returnPos(){
+			return returnPos;
+		}
+		
+		public Weapon cancel(){
+			detach();
+			return boomerang;
+		}
+		
+		public int activeDepth(){
+			return returnDepth;
+		}
+		
+		@Override
+		public boolean act() {
+			if (returnDepth == Dungeon.depth && returnBranch == Dungeon.branch){
+				left--;
+				if (left <= 0){
+					final Char thrownTarget = Actor.findChar(thrownPos);
+					final Char returnTarget = Actor.findChar(returnPos);
+					Ballistica b = new Ballistica(returnPos,thrownPos,Ballistica.STOP_TARGET);
+
+					final Char target = this.target;
+					MissileSprite
+							visual = ((MissileSprite) Dungeon.hero.sprite.parent.recycle(MissileSprite.class));
+					visual.reset( thrownPos,
+								  returnPos,
+								  boomerang,
+								  new Callback() {
+									  @Override
+									  public void call() {
+										  detach();
+										  boomerang.circlingBack = true;
+
+										  if(boomerang.穿透回旋镖())
+										  for(int cell:b.path){
+											  Char ch = Actor.findChar(cell);
+											  if(ch != target&&ch != thrownTarget&&ch != returnTarget&&
+												 ch!=null&&((Hero)target).shoot( ch, boomerang )){
+
+											  }
+										  }
+										  if (thrownTarget != target&&thrownTarget != null&&((Hero)target).shoot( thrownTarget, boomerang )) {
+
+										  }
+										  if (returnTarget != target&&returnTarget != null&&((Hero)target).shoot( returnTarget, boomerang )) {
+
+										  }
+										  if (returnTarget == target){
+											  if (!boomerang.spawnedForEffect) {
+												  if (target instanceof Hero hero){
+													  if(SPDSettings.装备武器()){
+														  //自动拾取
+														  if(hero.belongings.weapon==null){
+															  boomerang.doEquip(hero);
+															  Dungeon.quickslot.alphaItem(boomerang,false);
+															  boomerang.updateQuickslot();
+														  }else{
+															  if(!boomerang.doPickUp((Hero) target)){
+																  Dungeon.level.drop(boomerang, returnPos).sprite().drop();
+															  }
+														  }
+														  
+													  }else{
+														  if(!boomerang.doPickUp((Hero) target)){
+															  Dungeon.level.drop(boomerang, returnPos).sprite().drop();
+														  }
+													  }
+												  }else{
+
+													  Dungeon.level.drop(boomerang, returnPos).sprite().drop();
+												  }
+											  }
+											  
+										  } else if (!boomerang.spawnedForEffect) {
+											  Dungeon.level.drop(boomerang, returnPos).sprite().drop();
+										  }
+
+										  boomerang.circlingBack = false;
+										  CircleBack.this.next();
+									  }
+								  });
+//					visual.alpha(0f);
+					float duration = Dungeon.level.trueDistance(thrownPos, returnPos) / 20f;
+					target.sprite.parent.add(new AlphaTweener(visual,1f,duration));
+					return false;
+				}
+			}
+			spend( TICK );
+			return true;
+		}
+		
+		private static final String BOOMERANG = "boomerang";
+		private static final String THROWN_POS = "thrown_pos";
+		private static final String RETURN_POS = "return_pos";
+		private static final String RETURN_DEPTH = "return_depth";
+		private static final String RETURN_BRANCH = "return_branch";
+		
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(BOOMERANG, boomerang);
+			bundle.put(THROWN_POS, thrownPos);
+			bundle.put(RETURN_POS, returnPos);
+			bundle.put(RETURN_DEPTH, returnDepth);
+			bundle.put(RETURN_BRANCH, returnBranch);
+		}
+		
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			boomerang = (HeavyBoomerang) bundle.get(BOOMERANG);
+			thrownPos = bundle.getInt(THROWN_POS);
+			returnPos = bundle.getInt(RETURN_POS);
+			returnDepth = bundle.getInt(RETURN_DEPTH);
+			returnBranch = bundle.contains(RETURN_BRANCH) ? bundle.getInt(RETURN_BRANCH) : 0;
+		}
+	}
+	//endregion
+	@Override
+	public String defaultAction() {
+		if(defaultAction!=null)return defaultAction;
+		if(SPDSettings.主要战技()){
+			if(Dungeon.hero()&&isEquipped(Dungeon.hero)){
+				if(技能()!=null){
+					return AC_ABILITY;
+				}
+			}
+
+			return AC_THROW;
+		}
+
+
+		return AC_THROW;
+	}
+	
+	@Override
+	public ArrayList<String> actions(Hero hero) {
+		ArrayList<String> actions = super.actions(hero);
+
+		if (Dungeon.hero()&&isEquipped(Dungeon.hero)&&charger!=null&&技能()!=null){
+			actions.add(AC_ABILITY);
+		}
+		if(hero.符文("一拳超人")) {
+			actions.remove(AC_EQUIP);
+		}
+		return actions;
+	}
+
+	@Override
+	public String actionName(String action, Hero hero) {
+		if (技能()!=null&&action.equals(AC_ABILITY)){
+			return 技能().name();
+		} else {
+			return super.actionName(action, hero);
+		}
+	}
+	
+	@Override
+	public String status() {
+		if (!无限战技&&技能()!=null&&
+			levelKnown&&charger!=null
+			&&Dungeon.hero()&&isEquipped(Dungeon.hero)) {
+			return charger.charges + "/" + charger.chargeCap();
+		} else {
+			return null;
+		}
+	}
+
+	@Override
+	public void execute(Hero hero, String action) {
+		super.execute(hero, action);
+		if (action.equals(AC_ABILITY)
+			&&isEquipped(hero)&&
+			charger!=null&&技能()!=null){
+			if (!isEquipped(hero)) {
+				GLog.橙(Messages.get(this,"ability_need_equip"));
+			} else if (strength() > hero.strength()){
+				GLog.橙(Messages.get(this,"ability_low_str"));
+			}else if (charger.charges + charger.partialCharge < 技能().消耗) {
+				GLog.橙(Messages.get(this,"ability_no_charge"));
+			}else{
+				技能().武技(hero,this);
+			}
+		}
+	}
+
+	@Override
+	public int targetingPos(Hero user, int dst) {
+		return dst; //weapon abilities do not use projectile logic, no autoaim
+	}
+	public void 消耗(Hero hero){
+		消耗(hero,技能().消耗);
+	}
+	public void 消耗(Hero hero,int 消耗){
+		if(算法.isDebug()||无限战技)return;
+		hero.belongings.abilityWeapon = this;
+		
+		charger.partialCharge -= 消耗;
+		while (charger.partialCharge < 0 && charger.charges > 0) {
+			charger.charges-=消耗;
+			charger.partialCharge++;
+		}
+		updateQuickslot();
+	}
+	
+	public void 技能使用(Hero hero){
+		Catalog.countUse(getClass());
+		hero.belongings.abilityWeapon = this;
+
+
+		if(hero.符文("万世催化石"))hero.回血(20);
+		if(hero.符文("鬼刀一开看不见"))Buff.affect(hero,鬼刀.class,5);
+		if(hero.符文("装甲冲击"))Buff.affect(hero, 装甲冲击.class);
+		if(hero.符文("古式佳酿"))hero.回百分比血(0.045f);
+		if (hero.subClass == HeroSubClass.征服者) {
+			Buff.affect(hero, 征服.class).叠层();
+		}
+		Buff.刷新(hero,战斗状态.class,5);
+
+		if (false){//使用武技命中
+			Buff.prolong(hero, Talent.PreciseAssaultTracker.class, hero.cooldown()+1f);
+		}
+		if (hero.天赋(Talent.COMBINED_ENERGY)){
+			Talent.CombinedEnergyAbilityTracker tracker = hero.buff(Talent.CombinedEnergyAbilityTracker.class);
+			if (tracker == null || !tracker.monkAbilused){
+				Buff.prolong(hero, Talent.CombinedEnergyAbilityTracker.class, 5f).wepAbilUsed = true;
+			} else {
+				tracker.wepAbilUsed = true;
+				Buff.affect(hero, MonkEnergy.class).processCombinedEnergy(tracker);
+			}
+		}
+		if (hero.buff(Talent.CounterAbilityTacker.class) != null){
+			charger.gainCharge(hero.pointsInTalent(Talent.COUNTER_ABILITY)*0.375f);
+			hero.buff(Talent.CounterAbilityTacker.class).detach();
+		}
+	}
+	
+	public int tier;
+	//===== 4.0.3 兼容成员 =====
+	public boolean enchantHardened = false;
+	public boolean masteryPotionBonus = false;
+	protected float availableUsesToID = 5f;
+
+	public int STRReq(){ return STRReq(强化等级()); }
+	public int STRReq(int lvl){ return 10 + tier()*2; }
+
+	protected static int STRReq(int tier, int lvl){
+		lvl = Math.max(0, lvl);
+		return (8 + tier * 2) - (int)(Math.sqrt(8 * lvl + 1) - 1)/2;
+	}
+
+	public Item upgrade(boolean enchant){ return 升级(); }
+
+	public int tier(){
+		return Math.min(5,tier+(专属&&Dungeon.符文("随行圣器")?4:0));
+	}
+	@Override
+	public int min(int lvl) {
+		return Math.max(1,Math.round(
+				augment.damageFactor(最小+(tier()+lvl))*伤害()));
+	}
+	
+	@Override
+	public int max(int lvl) {
+		return Math.max(2,Math.round(augment.damageFactor(最大+(5*(tier()+阶伤害)
+				+lvl*(tier()+阶级伤害)))*伤害()));
+	}
+
+	//4.0.3 兼容：护盾类武器提供的额外防御
+	public int defenseFactor( Char owner ){
+		return 0;
+	}
+
+	//4.0.3 兼容：投掷音效（近战武器默认无）
+	public void throwSound( ){
+	}
+
+	@Override
+	public float 伤害(){
+		float 伤害=this.伤害;
+		if(延迟自动转&&伤害==1){
+			if(延迟()>1)
+				伤害*=1+(延迟()-1)/1f;
+//				伤害*=1+(延迟()-1)/(tier()>=5?1f:2);
+
+			if(延迟()<1)
+				伤害*=延迟();
+		}
+		if(强化等级()>0&&Dungeon.hero()&&isEquipped(Dungeon.hero)&&Dungeon.hero.天赋(Talent.军工艺))
+			伤害+=Dungeon.hero.pointsInTalent(Talent.军工艺,0.05f);
+//		if(!(this instanceof 未知武器)&&tier()>=5)伤害*=1.25f;
+
+		return 伤害;
+	}
+	@Override
+	public float 防御(){
+		float 防御=this.防御;
+		return 防御*防御收益;
+	}
+
+	public float 延迟(){
+		float 延迟=(DLY!=1f?DLY:this.延迟);
+		return 延迟/速度收益;
+	}
+
+	public float 命中(){
+		float 命中=(ACC!=1f?ACC:this.命中);
+		if(延迟自动转&&命中==1){
+			if(延迟()>1)
+				命中/=1+(延迟()-1)/4f;
+
+			if(延迟()<1)
+				命中*=1+(1/延迟()-1)/4f;
+		}
+		return 命中*速度收益;
+	}
+	@Override
+	public float Bleeding(){
+		float Bleeding=super.Bleeding();
+
+		return Bleeding;
+	}
+
+	@Override
+	public float 吸血(){
+		float 吸血=super.吸血();
+		return 吸血;
+	}
+	@Override
+	public float 魔法(){
+		float 魔法=super.魔法();
+		return 魔法;
+	}
+
+	@Override
+	public float 伏击(){
+		float 伏击=super.伏击();
+		if(Dungeon.hero()&&hasEnchant(诡秘.class))
+			伏击+=0.2f*Enchantment.genericProcChanceMultiplier(Dungeon.hero)
+				*Dungeon.hero.enchantmentlevel(诡秘.class);
+
+		if(匕首()||镖())伏击+=0.15f;
+		return 伏击;
+	}
+
+	@Override
+	public float 首攻(){
+		float 首攻=super.首攻;
+		if(长矛()){
+			首攻+=0.3f;
+		}
+		return 首攻;
+	}
+	@Override
+	public float 麻痹(){
+		float 麻痹=super.麻痹;
+//		if(钝器()){
+		if(
+				盾()||
+				棍()||
+				锤()||
+				this instanceof 枪械 x&&x.开火效果
+		   ){
+			麻痹+=0.15f;
+		}
+		if(Dungeon.符文("柔术"))
+			麻痹+=0.15f;
+
+		return 麻痹;
+	}
+
+	@Override
+	public float 冻结(){
+		float 冻结=super.冻结;
+		return 冻结;
+	}
+
+	public int 范围(){
+		int 范围=this.范围;
+		return 范围;
+	}
+
+	private static boolean evaluatingTwinUpgrades = false;
+	@Override
+	public int 强化等级() {
+		int x=0;
+		if(Dungeon.hero()&&isEquipped(Dungeon.hero)){
+
+			x+=Dungeon.hero.pointsInTalent(Talent.高阶配装);
+
+			if(Dungeon.hero.heroClass(HeroClass.逐姝)){
+				x++;
+			}
+			if(剑()&&Dungeon.符文("起源:剑"))x+=Dungeon.hero.魔力(this,0.2f);
+
+			if(Dungeon.符文("对子")
+			   &&this == Dungeon.hero.belongings.weapon
+			   &&Dungeon.hero.belongings.secondWep!=null)
+				x+=Dungeon.hero.belongings.secondWep.level();
+			if(Dungeon.符文("武器>防具")&&Dungeon.hero.belongings.armorDR()!=null)
+				x+=Dungeon.hero.belongings.armorDR().强化等级();
+		}
+		if (!evaluatingTwinUpgrades && isEquipped(Dungeon.hero) && Dungeon.hero.天赋(Talent.TWIN_UPGRADES)){
+			KindOfWeapon other = null;
+			if (Dungeon.hero.belongings.weapon1() != this) other = Dungeon.hero.belongings.weapon1();
+			if (Dungeon.hero.belongings.weapon2()!=this) other = Dungeon.hero.belongings.weapon2();
+			
+			if (other instanceof Weapon) {
+				evaluatingTwinUpgrades = true;
+				int otherLevel = other.强化等级()+x;
+
+				evaluatingTwinUpgrades = false;
+				
+				//weaker weapon needs to be 2/1/0 tiers lower, based on talent level
+				if ((tier() + (4 - Dungeon.hero.pointsInTalent(Talent.TWIN_UPGRADES))) <= ((Weapon) other).tier()
+					&& otherLevel > super.强化等级()) {
+					return otherLevel;
+				}
+				
+			}
+		}
+		x+=super.强化等级();
+
+		return Math.round(算法.固衰(x));
+	}
+	
+	
+	@Override
+	public String info() {
+		
+		String info = super.info();
+		float hero力量=10;
+		if(Dungeon.hero())hero力量=Dungeon.hero.strength();
+		if (levelKnown) {
+
+			if(Dungeon.更改玩法(更改玩法.简单模式))
+				info += "\n\n" + Messages.get(Weapon.class, "简单", kw2(范围),
+											  kw2(min()),
+											  kw2(max()),
+											  (最小防御()==0&&最大防御()==0?"":"\n防御获得++ "+
+																				kw2(最小防御())+"~"+kw2(最大防御())+"++"),
+											  kw2(最小扔出伤害()),
+											  kw2(最大扔出伤害()));
+			else
+			info += "\n\n" + Messages.get(Weapon.class, "stats_known",kw2(strength()),
+										  tier(),
+										  kw2(范围),
+										  kw2(min()),
+											  kw2(max()),
+
+										  (最小防御()==0&&最大防御()==0?"":"\n防御获得++"+
+															 kw2(最小防御())+"~"+kw2(最大防御())+"++"),
+
+										  kw2(最小扔出伤害()),
+											  kw2(最大扔出伤害()),
+
+										  kw2(DPS()));
+			if (Dungeon.hero()) {
+				if(Dungeon.更改玩法(更改玩法.简单模式)){
+
+				}else{
+					if(strength()>hero力量&&!Dungeon.hero.subClass(HeroSubClass.武器大师)){
+						info+="\n"+Messages.get(Weapon.class,"too_heavy");
+						if(!Document.ADVENTURERS_GUIDE.isPageRead(Document.strength)){
+							GameScene.flashForDocument(Document.ADVENTURERS_GUIDE,Document.strength);
+						}
+					}else
+						if(hero力量>strength()){
+							info+="\n"+Messages.get(Weapon.class,"excess_str",(Dungeon.hero.subClass(HeroSubClass.武器大师)?
+																					   "":
+																					   "0~")+kw2((hero力量-strength())));
+						}
+				}
+			}
+		} else {
+			if(Dungeon.更改玩法(更改玩法.简单模式))
+			info += "\n\n" + Messages.get(Weapon.class, "简单", kw2(范围),
+										  kw2(min(0)),
+											  kw2(max(0)),
+										  (最小防御()==0&&最大防御(0)==0?"":"\n防御获得++ "+
+															 kw2(最小防御(0))+"~"+kw2(最大防御(0))+"++"),
+										  kw2(最小扔出伤害(0)),
+													  kw2(最大扔出伤害(0)));
+			else
+			info += "\n\n" + Messages.get(Weapon.class, "stats", kw2(strength(0)),
+										  tier(),
+										  kw2(范围),
+										  kw2(min(0)),
+											  kw2(max(0)),
+										  (最小防御()==0&&最大防御(0)==0?"":"\n防御获得++ "+
+															 kw2(最小防御(0))+"~"+kw2(最大防御(0))+"++"),
+										  kw2(最小扔出伤害(0)),
+													  kw2(最大扔出伤害(0)));
+			if(Dungeon.hero()){
+				if(Dungeon.更改玩法(更改玩法.简单模式)){
+
+				}else{
+					if(Dungeon.hero()&&strength(0)>hero力量&&!Dungeon.hero.subClass(HeroSubClass.武器大师)){
+						info+="\n"+Messages.get(Weapon.class,"too_heavy");
+						if(!Document.ADVENTURERS_GUIDE.isPageRead(Document.strength)){
+							GameScene.flashForDocument(Document.ADVENTURERS_GUIDE,Document.strength);
+						}
+					}else
+						if(hero力量>strength()){
+							info+="\n"+Messages.get(Weapon.class,"excess_str",
+
+													(Dungeon.hero.subClass(HeroSubClass.武器大师)?
+															 "":
+															 "0~")+kw2((hero力量-strength())));
+						}
 				}
 			}
 		}
-
-		return damage;
-	}
-	
-	public void onHeroGainExp( float levelPercent, Hero hero ){
-		levelPercent *= Talent.itemIDSpeedFactor(hero, this);
-		if (!levelKnown && (isEquipped(hero) || this instanceof MissileWeapon)
-				&& availableUsesToID <= usesToID()/2f) {
-			//gains enough uses to ID over 0.5 levels
-			availableUsesToID = Math.min(usesToID()/2f, availableUsesToID + levelPercent * usesToID());
+		
+		String statsInfo = statsInfo();
+		if (!statsInfo.equals("")) info += "\n\n" + statsInfo;
+		
+		switch (augment) {
+			case DAMAGE:
+				info += "\n\n" + Messages.get(StoneOfAugmentation.WndAugment.class, "damage");
+				break;
+			case DELAY:
+				info += "\n\n" + Messages.get(StoneOfAugmentation.WndAugment.class,"delay");
+				break;
+			case ACCURACY:
+				info += "\n\n" + Messages.get(StoneOfAugmentation.WndAugment.class, "accuracy");
+				break;
+			case NONE:
 		}
+
+		if (enchantment != null){
+			info += "\n\n" + enchantment.desc();
+		}
+
+		if (cursed && isEquipped( Dungeon.hero )) {
+			info += "\n\n" + Messages.get(Weapon.class, "cursed_worn");
+		} else if (cursedKnown && cursed) {
+			info += "\n\n" + Messages.get(Weapon.class, "cursed");
+		} else if (!isIdentified() && cursedKnown){
+			if (enchantment != null && enchantment.curse()) {
+				info += "\n\n" + Messages.get(Weapon.class, "weak_cursed");
+			} else {
+				info += "\n\n" + Messages.get(Weapon.class, "not_cursed");
+			}
+		}
+
+		if (涂药种类 != null){
+			info += "\n\n" +"这件武器涂抹了_"+ 涂药种类.name()+"_，效果为"+ 涂药种类.desc();
+			if(涂药种类.涂药次数>0)
+				info += "\n" + Messages.get(Armor.class,"uses_left",涂药种类.涂药次数);
+
+		}
+
+		//the mage's staff has no ability as it can only be gained by the mage
+		if (Dungeon.hero() &&技能()!=null){
+			info += "\n\n" + 技能().desc();
+		}
+		
+		return info;
+	}
+	public float 最小防御(){
+		return 最小防御(强化等级());
+	}
+	@Override
+	public float 最小防御( Char owner ) {
+		return 最小防御();
+	}
+	public float 最小防御(int lvl){
+		if(具备防御||防御收益>1){
+			if (Dungeon.isChallenged(Challenges.NO_ARMOR))return 0;
+			return lvl*防御();
+		}
+		return 0;
+	}
+	@Override
+	public float 最大防御(Char owner) {
+		return 最大防御();
+	}
+	public float 最大防御(){
+		return 最大防御(强化等级());
+	}
+
+	public float 最大防御(int lvl){
+		if(具备防御||防御收益>1){
+			int t=tier();
+
+			if (Dungeon.isChallenged(Challenges.NO_ARMOR))return (t+lvl)*防御();
+			return t*(1+0.5f+lvl)*防御();
+		}
+		return 0;
+	}
+	public String statsInfo(){
+		//按序拼接非空属性段，不再依赖格式串占位符数量（原格式串只有10个%s，
+		//传13个参数会导致破甲/麻痹/冻结被静默丢弃）
+		ArrayList<String> segs = new ArrayList<>();
+		segs.add((伤害()==0||伤害()==1)?"":" "+kw2(伤害())+"倍伤害");
+		segs.add((命中()==0||命中()==1)?"":" "+kw2(命中())+"倍命中");
+		segs.add((延迟()==0||延迟()==1)?"":" "+kw2(延迟())+"倍攻击延迟");
+
+		segs.add(!穿透()?"":"\n可以隔怪攻击敌人");
+		segs.add(!穿墙()?"":"\n可以隔墙攻击敌人");
+		segs.add(!迅速()?"":"\n首次攻击不消耗回合");
+		segs.add(!投掷粘()?"\n在命中敌人时不会粘在敌人身上":"");
+		segs.add(pickupDelay()==0?"\n在拾取不消耗回合":"");
+		segs.add(!HeavyBoomerang()?"":"\n扔出时攻速x2回合飞回来");
+		segs.add(!穿透回旋镖()?"":"\n在扔出和飞回来都会造成伤害");
+
+		segs.add(Bleeding()==0?"":"\n攻击施加**"+Math.round(Bleeding()*100)+"%流血伤害**");
+		segs.add(中毒()==0?"":"\n攻击施加++"+Math.round(中毒()*100)+"%中毒伤害++");
+		segs.add(魔法()==0?"":"\n攻击+@@"+Math.round(魔法()*100)+"%魔法伤害@@");
+		segs.add(吸血()==0?"":"\n获得**"+Math.round(吸血()*100)+"%吸血**");
+		segs.add(伏击()==0?"":"\n伏击+##"+Math.round(伏击()*100)+"%伤害##");
+		segs.add(首攻()==0?"":"\n首次攻击+"+Math.round(首攻()*100)+"%伤害");
+		segs.add(破甲()==0?"":"\n攻击伤害+敌人"+Math.round(破甲()*100)+"%最大防御");
+		segs.add(麻痹()==0?"":"\n攻击_"+Math.round(麻痹()*100)+"%概率麻痹敌人_");
+		segs.add(冻结()==0?"":"\n攻击@@"+Math.round(冻结()*100)+"%概率冻结敌人@@");
+
+		StringBuilder result = new StringBuilder();
+		for (int i = 0; i < segs.size(); i++){
+			String seg = segs.get(i);
+			if (seg.isEmpty()) continue;
+			result.append(seg);
+			//保留原格式串第3、4段之间的空格分隔
+//			if (i == 2) result.append(" ");
+		}
+		return result.toString();
+	}
+	public float DPS(){
+		float hero力量=10;
+		if(Dungeon.hero())hero力量=Dungeon.hero.strength();
+
+		return augment.damageFactor(
+				(
+				(Dungeon.hero()&&hero力量-strength()>0?
+						 (hero力量-strength())*(Dungeon.hero.subClass(HeroSubClass.武器大师)?1:0.5f):0)+
+
+				(min()+max())/2f+
+				((最小防御()+最大防御())>0?(最小防御()+最大防御())/5f:0)
+				)*
+				1/augment.delayFactor(延迟())
+				*(范围>1?1+范围*0.15f:1)       // 命中机会和命中和闪避
+				*(命中() > 0 ? 1 + 命中() / 4f / 2f : 1f)       // 命中机会和命中和闪避
+				*(魔法() > 0 ? 1 + 魔法() * 2f / 1.2f : 1f)    // 魔法伤害、魔抗机会和魔免机会
+				*(Bleeding() > 0 ? 1 + Bleeding() / 2f / 2f : 1f)      // 流血伤害是减半和免疫机会
+				*(中毒()>0 ?1+中毒()/2f/2f : 1f)      // 毒素伤害是减半和免疫机会
+				*(伏击() > 0 ? 1 + 伏击() / 4f / 2f : 1f)      // 伏击机会和命中和闪避
+
+				*(首攻() > 0 ? 1 + 首攻() / 2f : 1f)            // 首攻机会
+				*(迅速() ? 1 + 0.5f : 1f)            // 迅速机会
+				*(麻痹() > 0 ? 1 + 麻痹() / 2f / 2f : 1f)      // 麻痹机会和额外攻击机会和免疫机会
+				*(冻结() > 0 ? 1 + 冻结() / 2f / 2f : 1f)      // 首攻机会和额外攻击机会和免疫机会
+			   )
+		 ;
+	}
+	@Override
+	public int value() {
+		int price = 20 * tier();
+		if (hasGoodEnchant()) {
+			price *= 1.5;
+		}
+		if (enchantment instanceof Crystal){
+			price *= 3;
+		}
+		if (cursedKnown && (cursed || hasCurseEnchant())) {
+			price /= 2;
+		}
+		if (levelKnown&&level()>0) {
+			price *= (level()+1);
+		}
+		if (price < 1) {
+			price = 1;
+		}
+		return price;
 	}
 	
-	private static final String USES_LEFT_TO_ID = "uses_left_to_id";
-	private static final String AVAILABLE_USES  = "available_uses";
-	private static final String ENCHANTMENT	    = "enchantment";
-	private static final String ENCHANT_HARDENED = "enchant_hardened";
-	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
-	private static final String MASTERY_POTION_BONUS = "mastery_potion_bonus";
-	private static final String AUGMENT	        = "augment";
-
-	@Override
-	public void storeInBundle( Bundle bundle ) {
-		super.storeInBundle( bundle );
-		bundle.put( USES_LEFT_TO_ID, usesLeftToID );
-		bundle.put( AVAILABLE_USES, availableUsesToID );
-		bundle.put( ENCHANTMENT, enchantment );
-		bundle.put( ENCHANT_HARDENED, enchantHardened );
-		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
-		bundle.put( MASTERY_POTION_BONUS, masteryPotionBonus );
-		bundle.put( AUGMENT, augment );
-	}
 	
 	@Override
-	public void restoreFromBundle( Bundle bundle ) {
-		super.restoreFromBundle( bundle );
-		usesLeftToID = bundle.getFloat( USES_LEFT_TO_ID );
-		availableUsesToID = bundle.getFloat( AVAILABLE_USES );
-		enchantment = (Enchantment)bundle.get( ENCHANTMENT );
-		enchantHardened = bundle.getBoolean( ENCHANT_HARDENED );
-		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
-		masteryPotionBonus = bundle.getBoolean( MASTERY_POTION_BONUS );
-
-		augment = bundle.getEnum(AUGMENT, Augment.class);
+	public int energyVal() {
+		return Math.round(金币提升()*装备能量);
 	}
-	
-	@Override
-	public void reset() {
-		super.reset();
-		usesLeftToID = usesToID();
-		availableUsesToID = usesToID()/2f;
-	}
-
 	@Override
 	public boolean collect(Bag container) {
-		if(super.collect(container)){
-			if (Dungeon.hero != null && Dungeon.hero.isAlive() && isIdentified() && enchantment != null){
+		if (super.collect( container )) {
+			if(首次拾取){
+				usesLeftToID -= Talent.鉴定速度(Dungeon.hero,this);
+			}
+			if (container.owner != null) {
+				activate( container.owner);
+			}
+			if (Dungeon.hero() && Dungeon.hero.isAlive() && isIdentified() && enchantment != null){
 				Catalog.setSeen(enchantment.getClass());
 				Statistics.itemTypesDiscovered.add(enchantment.getClass());
 			}
@@ -267,10 +897,689 @@ abstract public class Weapon extends KindOfWeapon {
 			return false;
 		}
 	}
+	@Override
+	public void activate( Char ch ) {
+		if(技能()!=null)
+		charge(ch);
+	}
+	@Override
+	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
+		if (super.doUnequip( hero, collect, single )) {
+			stopCharging();
+			if(首次装备){
+				usesLeftToID-=Talent.鉴定速度(hero,this);
+			}
+			return true;
+			
+		} else {
+			
+			return false;
+			
+		}
+	}
+	public void stopCharging() {
+		//取消装备重置了能量(
+//		if (charger != null) {
+//			charger.detach();
+//			charger = null;
+//		}
+	}
+	public void charge( Char owner ) {
+		if (charger == null) charger = new Charger();
+		charger.attachTo( owner );
+	}
+	
+	public void charge( Char owner, float chargeScaleFactor ){
+		charge( owner );
+		charger.setScaleFactor( chargeScaleFactor );
+	}
+	public Weapon.Charger charger;
+	public class Charger extends Buff implements 副武器.Action {
+		{
+			//so that duelist keeps weapon charge on ankh revive
+			revivePersists = true;
+		}
+		public int charges = 0;
+		public float partialCharge;
+		
+		float scalingFactor = 0.875f;
+
+
+		public Weapon Weapon(){
+			return Weapon.this;
+		}
+
+		@Override
+		public boolean act() {
+			if (charges < chargeCap()){
+				if (充能&&Regeneration.regenOn()){
+					float chargeToGain = 1/(60f-1.5f*(chargeCap()-charges));
+
+					chargeToGain*=0.875f/scalingFactor;
+					partialCharge += chargeToGain*RingOfEnergy.weaponChargeMultiplier(target);
+					
+				}
+				
+//				int points = 0;
+//				if (points > 0 &&target.buff(Recharging.class)!=null||target.buff(ArtifactRecharge.class)!=null){
+//					//1 every 15 turns at +1, 10 turns at +2
+//					partialCharge += 1/(20f - 5f*points);
+//				}
+				
+				if (partialCharge >= 1){
+					charges++;
+					partialCharge--;
+					updateQuickslot();
+				}
+			} else {
+				partialCharge = 0;
+			}
+			
+			if (副武器.action != this) {//武器大师
+				副武器.setAction(this);
+			}
+			
+			spend(TICK);
+			return true;
+		}
+		
+		@Override
+		public void fx(boolean on) {
+			if (on) {//武器大师
+				副武器.setAction(this);
+			}
+		}
+		
+		@Override
+		public void detach() {
+			super.detach();
+			副武器.clearAction(this);
+		}
+
+		public int chargeCap(){
+			if(Dungeon.hero==null)
+			return Math.min(10, 3);
+
+			return Math.min(10, 3+Dungeon.hero.lvl(0.25f));
+		}
+
+		public void gainCharge(){
+			gainCharge(1);
+		}
+
+		public void gainCharge( float charge ){
+			gainCharge( charge, false );
+		}
+		public void gainCharge( float charge, boolean overcharge ){
+			if(!充能)return;
+			partialCharge += charge;
+			while (partialCharge >= 1) {
+				if (overcharge) charges = Math.min(chargeCap()+(int)charge, charges+1);
+				else charges = Math.min(chargeCap(), charges+1);
+				partialCharge--;
+				updateQuickslot();
+			}
+		}
+		private void setScaleFactor(float value){
+			this.scalingFactor = value;
+		}
+		public static final String CHARGES          = "charges";
+		private static final String PARTIALCHARGE   = "partialCharge";
+		
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(CHARGES, charges);
+			bundle.put(PARTIALCHARGE, partialCharge);
+		}
+		
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			charges = bundle.getInt(CHARGES);
+			partialCharge = bundle.getFloat(PARTIALCHARGE);
+		}
+		
+		@Override
+		public String actionName() {
+			return Messages.get(Weapon.class, "swap");
+		}
+		
+		@Override
+		public int actionIcon() {
+			return HeroIcon.WEAPON_SWAP;
+		}
+		
+		@Override
+		public Visual primaryVisual() {
+			Image ico;
+			if (Dungeon.hero.belongings.weapon == null){
+				ico = new HeroIcon(this);
+			} else {
+				ico = new ItemSprite(Dungeon.hero.belongings.weapon);
+			}
+			ico.width += 4; //shift slightly to the left to separate from smaller icon
+			return ico;
+		}
+		
+		@Override
+		public Visual secondaryVisual() {
+			Image ico;
+			if (Dungeon.hero.belongings.secondWep == null){
+				ico = new HeroIcon(this);
+			} else {
+				ico = new ItemSprite(Dungeon.hero.belongings.secondWep);
+			}
+			ico.scale.set(PixelScene.align(0.51f));
+			ico.brightness(0.6f);
+			return ico;
+		}
+		
+		@Override
+		public int indicatorColor() {
+			return 0x999999;//紫色0x5500BB
+		}
+		
+		@Override
+		public void doAction() {
+			
+			if (Dungeon.hero.belongings.secondWep == null && Dungeon.hero.belongings.backpack.items.size() >= Dungeon.hero.belongings.backpack.capacity()){
+				GLog.橙(Messages.get(Weapon.class,"swap_full"));
+				return;
+			}
+			
+			Weapon temp = Dungeon.hero.belongings.weapon;
+			Dungeon.hero.belongings.weapon = Dungeon.hero.belongings.secondWep;
+			Dungeon.hero.belongings.secondWep = temp;
+			
+			Dungeon.hero.sprite.operate();
+			Dungeon.hero.spend( timeToEquip(Dungeon.hero) );
+			Dungeon.hero.busy();
+			Sample.INSTANCE.play(Assets.Sounds.UNLOCK);
+			
+			副武器.setAction(this);
+			Item.updateQuickslot();
+			AttackIndicator.updateState();
+		}
+	}
+	
+	//endregion
+	
+	//region MissileWeapon
+	public boolean spawnedForEffect = false;
+	
+	@Override
+	public float 最小扔出伤害() {
+			return Math.max(0 ,最小扔出伤害(强化等级()));
+	}
+	
+	@Override
+	public float 最小扔出伤害(int lvl) {
+		return Math.max(1,Math.round(
+				augment.damageFactor((Dungeon.hero()?
+														 RingOfForce.heromin():0)+最小+(tier()+lvl)*(伤害()*投掷()))));
+//		return Math.round(最小+(2*tier()+lvl)*(伤害()));
+	}
+
+	@Override
+	public float 最大扔出伤害() {
+			return Math.max(0 ,最大扔出伤害(强化等级()));
+	}
+	int 阶伤害=1;
+	int 阶级伤害=0;
+	@Override
+	public float 最大扔出伤害(int lvl) {
+		return Math.round(augment.damageFactor((Dungeon.hero()?
+											 RingOfForce.heromax():0)+最大+(5 * (tier()+阶伤害)
+				+(tier()+阶级伤害)*lvl )*(伤害()*投掷())));
+//		return Math.round(最大+(5 * tier() +tier()*lvl )*(伤害()));
+	}
+	
+	@Override
+	public int throwPos(Hero user, int dst) {
+		
+		boolean projecting = false;
+		if (hasEnchant(Projecting.class,user)){
+			projecting=true;
+		}
+		
+		if (projecting
+			&& (Dungeon.level.passable[dst] || Dungeon.level.avoid[dst] || Actor.findChar(dst) != null)
+			&&Dungeon.level.distance(user.pos,dst)<=Math.round(user.攻击范围()
+															   *Enchantment.genericProcChanceMultiplier(user))){
+			return dst;
+		} else {
+			return super.throwPos(user, dst);
+		}
+	}
+
+	@Override
+	public float adjacentAccFactor(Char owner, Char target){
+		float x=super.adjacentAccFactor(owner,target);
+		if (circlingBack){
+			x+=0.4f;
+		}
+		return x;
+	}
+	@Override
+	protected void onThrow( int cell ) {
+		Char enemy = Actor.findChar(cell);
+		if (enemy == null || enemy == curUser) {
+			rangedMiss( cell );
+//			if (!spawnedForEffect) super.onThrow( cell );
+		} else {
+			if (curUser.shoot( enemy, this )) {
+				rangedHit( enemy, cell );
+			} else {
+				rangedMiss( cell );
+			}
+		}
+	}
+	protected void rangedHit( Char enemy, int cell ){
+		if(消受投掷){
+			消受投掷=false;
+			return;
+		}
+		if(HeavyBoomerang()&&Dungeon.hero()){
+			if(穿透回旋镖()){
+				Ballistica b = new Ballistica(Dungeon.hero.pos,cell,Ballistica.STOP_TARGET);
+
+				for(int c: b.path){
+					Char ch=Actor.findChar(c);
+					if(ch!=Dungeon.hero&&c!=cell&&ch!=null&&Dungeon.hero.shoot(ch,this)){
+
+					}
+				}
+			}
+			Buff.新增(Dungeon.hero, CircleBack.class).setup(this, cell, Dungeon.hero.pos, Dungeon.depth, Dungeon.branch);
+			return;
+		}
+		if(!spawnedForEffect){
+			if(投掷粘()&&enemy!=null&&enemy.isActive()&&enemy.alignment!=Char.Alignment.ALLY){
+				PinCushion p=Buff.affect(enemy,PinCushion.class);
+				if(p.target==enemy){
+					p.stick(this);
+					return;
+				}
+			}
+			Dungeon.level.drop(this,cell).sprite().drop();
+		}
+	}
+	
+	protected void rangedMiss( int cell ) {
+		if(消受投掷){
+			消受投掷=false;
+			return;
+		}
+		if(HeavyBoomerang()&&Dungeon.hero()){
+			if(穿透回旋镖()){
+				Ballistica b = new Ballistica(Dungeon.hero.pos,cell,Ballistica.STOP_TARGET);
+
+				for(int c: b.path){
+					Char ch=Actor.findChar(c);
+					if(ch!=Dungeon.hero&&c!=cell&&ch!=null&&Dungeon.hero.shoot(ch,this)){
+
+					}
+				}
+			}
+			Buff.新增(Dungeon.hero, CircleBack.class).setup(this, cell, Dungeon.hero.pos, Dungeon.depth, Dungeon.branch);
+			return;
+		}
+		if(!spawnedForEffect)
+			super.onThrow(cell);
+	}
+	
+	@Override
+	public float 扔出伤害时(Char attacker, Char defender, float damage) {
+
+		damage = super.扔出伤害时(attacker, defender, damage);
+
+		if(defender!=null){
+			if((cursed||hasCurseEnchant())&&!cursedKnown){
+				GLog.红(Messages.get(this,"curse_discover"));
+				Dungeon.hero.sprite.哭泣();
+			}
+			cursedKnown=true;
+		}
+
+
+		if(defender!=null)
+			if (!isIdentified()&& attacker == Dungeon.hero) {
+				float uses =  Talent.鉴定速度(Dungeon.hero,this);
+				usesLeftToID -= uses;
+				if (usesLeftToID <= 0) {
+					if (ShardOfOblivion.passiveIDDisabled()){
+						if (usesLeftToID > -1){
+							GLog.绿(Messages.get(ShardOfOblivion.class,"identify_ready"),name());
+						}
+						setIDReady();
+					} else {
+						identify();
+					}
+				}
+			}
+
+		if(defender!=null)
+			if (attacker == Dungeon.hero && defender!=null&&!isIdentified() && ShardOfOblivion.passiveIDDisabled()){
+				Buff.prolong(Dungeon.hero, ShardOfOblivion.ThrownUseTracker.class, 50f);
+			}
+		return damage;
+	}
+
+
+	@Override
+	public float castDelay(Char user, int cell) {
+		if(user instanceof Hero hero&&hero.符文("精巧狙击手")){
+			if(Actor.findChar(cell)!=null&&!hero.攻击范围(Actor.findChar(cell))){
+				return delayFactor( user )/3f;
+			}
+		}
+		return delayFactor( user );
+	}
+	
+	//region 连发
+	//连发开关：为 true 时 cast 会连续投掷 flurryShots 次，全部命中/落空后才结算回合
+	public boolean flurry = false;
+	public boolean flurry(){
+		return flurry;
+	}
+	public int flurryShots = 3;
+	protected int flurryCount = -1;
+	protected Actor flurryActor = null;
+
+	//连发全部结束时回调（子类可覆写，如复位特殊状态）
+	protected void onFlurryEnd(Hero user){ }
+
+	@Override
+	public void cast(final Hero user, final int dst) {
+		if (flurry()) {
+			final int cell = throwPos(user, dst);
+			if (flurryCount == -1) flurryCount = flurryShots;
+
+			final Char enemy = Actor.findChar(cell);
+
+			if (enemy == null){
+				if (user.buff(Talent.LethalMomentumTracker.class) != null){
+					user.buff(Talent.LethalMomentumTracker.class).detach();
+					user.next();
+				} else {
+					user.spendAndNext(castDelay(user, cell));
+				}
+				flurryCount = -1;
+				if (flurryActor != null){
+					flurryActor.next();
+					flurryActor = null;
+				}
+				onFlurryEnd(user);
+				return;
+			}
+
+			QuickSlotButton.target(enemy);
+			user.busy();
+			user.sprite.zap(cell);
+			((MissileSprite) user.sprite.parent.recycle(MissileSprite.class)).
+					reset(user.sprite,
+							cell,
+							this,
+							new Callback() {
+								@Override
+								public void call() {
+									if (enemy.isAlive()) {
+										curUser = user;
+										onThrow(cell);
+									}
+
+									flurryCount--;
+									if (flurryCount > 0){
+										Actor.add(new Actor() {
+
+											{
+												actPriority = MAX;
+											}
+
+											@Override
+											protected boolean act() {
+												flurryActor = this;
+												int target = QuickSlotButton.autoAim(enemy, Weapon.this);
+												if (target == -1) target = cell;
+												cast(user, target);
+												Actor.remove(this);
+												return false;
+											}
+										});
+										curUser.next();
+									} else {
+										if (user.buff(Talent.LethalMomentumTracker.class) != null){
+											user.buff(Talent.LethalMomentumTracker.class).detach();
+											user.next();
+										} else {
+											user.spendAndNext(castDelay(user, cell));
+										}
+										flurryCount = -1;
+										onFlurryEnd(user);
+									}
+
+									if (flurryActor != null){
+										flurryActor.next();
+										flurryActor = null;
+									}
+								}
+							});
+		} else {
+			super.cast(user, dst);
+		}
+	}
+	//endregion
+	//endregion
+
+	public static void chargeWeapons(float turns){
+		if(Dungeon.hero())
+			for(Weapon.Charger wc: Dungeon.hero.buffs(Weapon.Charger.class)){
+				if(wc.Weapon()!=null){
+					wc.gainCharge(turns);
+				}
+			}
+	}
+
+	{
+
+	}
+	
+	public float 命中 = 1f;	// Accuracy modifier
+	public float 延迟= 1f;	// Speed modifier
+	public float ACC = 1f;	// 4.0.3 命中修正
+	public float DLY = 1f;	// 4.0.3 延迟修正
+	public int   RCH = 1;	// 4.0.3 射程修正
+	public int 范围 = 1;    // Reach modifier (only applies to melee hits)
+	public int 连招范围 = -1;
+	public boolean 连招 = false;
+
+	public enum Augment {
+		SPEED   (0.7f, 2/3f, 1),
+		DAMAGE  (1.12f, 1,1),
+		DELAY(1,0.88f,1),
+		ACCURACY  (1, 1,1.18f),
+		NONE	(1,1,1);
+
+		private float damageFactor;
+		private float delayFactor;
+		private float accuracyfactor;
+
+		Augment(float dmg, float dly, float acc){
+			damageFactor = dmg;
+			delayFactor = dly;
+			accuracyfactor = acc;
+		}
+
+		public float damageFactor(float dmg){
+			if(Dungeon.hero()&&curItem!=null&&curItem.isEquipped(Dungeon.hero)){
+				dmg*=磨刀石.增加();
+			}
+			return dmg * damageFactor;
+		}
+
+		//4.0.3 兼容：上游按 int 使用返回值
+		public int damageFactor(int dmg){
+			return Math.round(damageFactor((float)dmg));
+		}
+
+		public float delayFactor(float dly){
+			return dly * delayFactor;
+		}
+		public float accuracyFactor(float acc){
+			return acc * accuracyfactor;
+		}
+	}
+	
+	public Augment augment = Augment.NONE;
+
+	protected int usesToID(){
+		return 20;
+	}
+	public float usesLeftToID = usesToID();
+	
+	public Enchantment enchantment;
+	public boolean curseInfusionBonus = false;
+	public boolean 神力 = false;
+	
+	@Override
+	public float attackProc(Char attacker, Char defender, float damage ) {
+		if(defender!=null&&连招)
+		if(连招范围!=-1){
+			if(连招范围>1)
+			连招范围--;
+			else 连招范围=范围;
+		}
+		if (defender!=null&&attacker instanceof Hero hero) {
+			damage = super.attackProc(attacker, defender, damage);
+			if(首次使用){
+				首次使用=false;
+				usesLeftToID-=Talent.鉴定速度(hero,this);
+			}
+
+			if(Dungeon.更改玩法(更改玩法.简单模式)){
+
+			}else{
+				float exStr=hero.strength()-strength();
+				if(exStr>0)
+					if(hero.subClass(HeroSubClass.武器大师)){
+						damage+=exStr;
+					}else{
+						damage+=Hero.英雄伤害(0,exStr);
+					}
+			}
+		}
+
+		if(defender!=null){
+			boolean becameAlly=false;
+			boolean wasAlly=defender.alignment==Char.Alignment.ALLY;
+			if(attacker.buff(MagicImmune.class)==null){
+				Enchantment trinityEnchant=null;
+
+				if(enchantment!=null){
+					damage=enchantment.proc(this,attacker,defender,damage);
+					if(defender.alignment==Char.Alignment.ALLY&&!wasAlly){
+						becameAlly=true;
+					}
+				}
+
+				if(defender.isAlive()&&!becameAlly&&trinityEnchant!=null){
+					damage=trinityEnchant.proc(this,attacker,defender,damage);
+				}
+
+
+			}
+		}
+		
+		if (defender!=null&&!isIdentified()&& attacker == Dungeon.hero) {
+			usesLeftToID -= Talent.鉴定速度(Dungeon.hero,this);
+			if (usesLeftToID <= 0) {
+				if (ShardOfOblivion.passiveIDDisabled()){
+					if (usesLeftToID > -1){
+						GLog.绿(Messages.get(ShardOfOblivion.class,"identify_ready"),name());
+					}
+					setIDReady();
+				} else {
+					identify();
+					GLog.绿(Messages.get(Weapon.class,"identify"));
+					Badges.validateItemLevelAquired(this);
+				}
+			}
+		}
+
+//		if(defender!=null&&连招)
+//		if (!Document.ADVENTURERS_GUIDE.isPageRead(Document.连招)&&连招范围==1){
+//			GameScene.flashForDocument(Document.ADVENTURERS_GUIDE,Document.连招);
+//		}
+
+		if(连招)
+		if(连招范围!=-1){
+			if(defender!=null)
+			GLog.橙("这次你的攻击连招范围是"+连招范围);//+"，将造成"+(1+(范围+1-连招范围)*0.2f)+"倍伤害"
+			float x=0.2f;
+			damage=Math.round(damage*(1+(范围+1-连招范围)*x));
+		}
+
+		if(defender!=null&&defender.isAlive()&&魔法()>0){
+			defender.damage(魔法()*damage);
+		}
+		if(defender!=null&&涂药种类!=null){
+			damage=涂药种类.触发(defender,damage);
+			if(this instanceof 自然之力){
+
+			}else 涂药种类.消耗(this);
+
+
+		}
+		return damage;
+	}
+	
+	public void onHeroGainExp( float levelPercent, Hero hero ){
+	
+	}
+	
+	private static final String USES_LEFT_TO_ID = "uses_left_to_id";
+	private static final String ENCHANTMENT	    = "enchantment";
+	private static final String CURSE_INFUSION_BONUS = "curse_infusion_bonus";
+	private static final String 神力x = "神力";
+	private static final String 连招范围x = "连招范围";
+	private static final String AUGMENT	        = "augment";
+	private static final String TIER	        = "tier";
+
+	@Override
+	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( USES_LEFT_TO_ID, usesLeftToID );
+		bundle.put( ENCHANTMENT, enchantment );
+		bundle.put( CURSE_INFUSION_BONUS, curseInfusionBonus );
+		bundle.put( 神力x, 神力 );
+		bundle.put( 连招范围x, 连招范围 );
+		bundle.put( AUGMENT, augment );
+		bundle.put( TIER, tier );
+	}
+	
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		usesLeftToID = bundle.getFloat( USES_LEFT_TO_ID );
+		enchantment = (Enchantment)bundle.get( ENCHANTMENT );
+		curseInfusionBonus = bundle.getBoolean( CURSE_INFUSION_BONUS );
+		神力 = bundle.getBoolean( 神力x );
+		连招范围 = bundle.getInt( 连招范围x );
+		tier = bundle.getInt( TIER );
+
+		augment = bundle.getEnum(AUGMENT, Augment.class);
+	}
+	
+	@Override
+	public void reset() {
+		super.reset();
+		usesLeftToID = usesToID();
+	}
 
 	@Override
 	public Item identify(boolean byHero) {
-		if (enchantment != null && byHero && Dungeon.hero != null && Dungeon.hero.isAlive()){
+		if (enchantment != null && byHero && Dungeon.hero() && Dungeon.hero.isAlive()){
 			Catalog.setSeen(enchantment.getClass());
 			Statistics.itemTypesDiscovered.add(enchantment.getClass());
 		}
@@ -287,79 +1596,124 @@ abstract public class Weapon extends KindOfWeapon {
 	
 	@Override
 	public float accuracyFactor(Char owner, Char target) {
+
+		float encumbrance = 0;
 		
-		int encumbrance = 0;
-		
-		if( owner instanceof Hero ){
-			encumbrance = STRReq() - ((Hero)owner).STR();
+		if( owner instanceof Hero hero){
+			encumbrance = strength() - hero.strength();
 		}
 
-		float ACC = this.ACC;
+		float ACC = this.命中();
 
 		if (owner.buff(Wayward.WaywardBuff.class) != null && enchantment instanceof Wayward){
 			ACC /= 5;
 		}
+		if(Dungeon.更改玩法(更改玩法.简单模式)){
 
-		return encumbrance > 0 ? (float)(ACC / Math.pow( 1.5, encumbrance )) : ACC;
+		}else{
+			if(encumbrance>0)
+				ACC/=Math.pow(1.5,encumbrance);
+			if(encumbrance<0)
+				ACC*=1-encumbrance*owner.属性增幅();
+		}
+
+		if(cursed)ACC*=0.8f;
+		if(hasEnchant(精准.class))ACC*=1.3f*enchantment.procChanceMultiplier(owner)*owner.enchantmentlevel(精准.class);
+
+		return augment.accuracyFactor(ACC);
 	}
 	
 	@Override
 	public float delayFactor( Char owner ) {
-		return baseDelay(owner) * (1f/speedMultiplier(owner));
+		if(攻击不消耗回合){
+			攻击不消耗回合=false;
+			return 0;
+		}
+		float multi = RingOfFuror.attackSpeedMultiplier(owner);
+
+		//		if (owner.buff(弯刀.SwordDance.class)!=null){
+		//			multi += 0.6f;
+		//		}
+		if(cursed)multi*=0.8f;
+
+		if (hasEnchant(紊乱.class,owner))multi*=1+
+				Random.Float(
+				0.2f/enchantment.procChanceMultiplier(owner)/
+				owner.enchantmentlevel(紊乱.class),
+
+				0.5f*enchantment.procChanceMultiplier(owner)*
+				owner.enchantmentlevel(紊乱.class));
+		return baseDelay(owner)/multi;
 	}
 
 	protected float baseDelay( Char owner ){
-		float delay = augment.delayFactor(this.DLY);
-		if (owner instanceof Hero) {
-			int encumbrance = STRReq() - ((Hero)owner).STR();
-			if (encumbrance > 0){
+		float delay = augment.delayFactor(this.延迟());
+
+		if(Dungeon.更改玩法(更改玩法.简单模式)){
+
+		}else
+		if (owner instanceof Hero hero) {
+			float encumbrance = strength() - hero.strength();
+			if (encumbrance > 0&&!hero.subClass(HeroSubClass.武器大师)){
 				delay *= Math.pow( 1.2, encumbrance );
 			}
+			if (encumbrance < 0){
+				delay/=1-encumbrance*hero.属性增幅();
+			}
+			
 		}
 
 		return delay;
 	}
 
-	protected float speedMultiplier(Char owner ){
-		float multi = RingOfFuror.attackSpeedMultiplier(owner);
-
-		if (owner.buff(Scimitar.SwordDance.class) != null){
-			multi += 0.6f;
-		}
-
-		return multi;
-	}
-
 	@Override
 	public int reachFactor(Char owner) {
-		int reach = RCH;
-		if (owner instanceof Hero && RingOfForce.fightingUnarmed((Hero) owner)){
-			reach = 1; //brawlers stance benefits from enchantments, but not innate reach
-			if (!RingOfForce.unarmedGetsWeaponEnchantment((Hero) owner)){
-				return reach;
-			}
+		int reach = 范围();
+
+		if (hasEnchant(Projecting.class,owner))reach+=
+				Math.round(2
+						*Enchantment.genericProcChanceMultiplier(owner)
+						*owner.enchantmentlevel(Projecting.class)
+				);
+
+		if(连招)
+		if(连招范围!=-1){
+			reach=连招范围;
 		}
-		if (owner instanceof Hero && owner.buff(AscendedForm.AscendBuff.class) != null){
-			reach += 2;
-		}
-		if (hasEnchant(Projecting.class, owner)){
-			return reach + Math.round(Enchantment.genericProcChanceMultiplier(owner));
-		} else {
-			return reach;
-		}
+
+		return reach;
 	}
 
-	public int STRReq(){
-		return STRReq(level());
+	public float strength(){
+		if(Dungeon.更改玩法(更改玩法.简单模式))return 0;
+		return Math.max(0, strength(强化等级()));
 	}
 
-	public abstract int STRReq(int lvl);
+	public float strength(int lvl){
+		if(Dungeon.更改玩法(更改玩法.简单模式))return 0;
+		float req = strength(tier(), lvl);
+		if(Dungeon.hero()){
+			req-=Dungeon.hero.武器力量;
+		}
+		if (神力){
+			req -= 3;
+		}
 
-	protected static int STRReq(int tier, int lvl){
+		return Math.max(0, req);
+	}
+
+	protected static float strength(int tier, int lvl){
+		if(Dungeon.更改玩法(更改玩法.简单模式))return 0;
 		lvl = Math.max(0, lvl);
-
+		float str=0;
+		if(Dungeon.符文("控鹤擒龙")){
+			str-=8;
+		}
+		if(Dungeon.hero()&&curItem!=null&&curItem.isEquipped(Dungeon.hero)){
+			str+=磨刀石.strength();
+		}
 		//strength req decreases at +1,+3,+6,+10,etc.
-		return (8 + tier * 2) - (int)(Math.sqrt(8 * lvl + 1) - 1)/2;
+		return Math.max(0, (float)(str+(8+tier*2)-(Math.sqrt(8*lvl+1)-1)/2));
 	}
 
 	@Override
@@ -370,52 +1724,24 @@ abstract public class Weapon extends KindOfWeapon {
 	}
 	
 	@Override
-	public Item upgrade() {
-		return upgrade(false);
+	public Item 升级() {
+		return 升级(false);
 	}
 	
-	public Item upgrade(boolean enchant ) {
-
+	public Item 升级(boolean enchant ) {
 		if (enchant){
 			if (enchantment == null){
 				enchant(Enchantment.random());
 			}
-		} else if (enchantment != null) {
-			//chance to lose harden buff is 10/20/40/80/100% when upgrading from +6/7/8/9/10
-			if (enchantHardened){
-				if (level() >= 6 && Random.Float(10) < Math.pow(2, level()-6)){
-					enchantHardened = false;
-				}
 
-			//chance to remove curse is a static 33%
-			} else if (hasCurseEnchant()) {
-				if (Random.Int(3) == 0) enchant(null);
-
-			//otherwise chance to lose enchant is 10/20/40/80/100% when upgrading from +4/5/6/7/8
-			} else if (level() >= 4 && Random.Float(10) < Math.pow(2, level()-4)){
-				enchant(null);
-			}
-
-			//if we still have a crystal enchant, repair it (just like thrown weapon repair)
-			if (enchantment instanceof Crystal){
-				((Crystal) enchantment).repair(this, false, 100);
-			}
 		}
-		
-		cursed = false;
 
-		return super.upgrade();
+		return super.升级();
 	}
 	
 	@Override
 	public String name() {
-		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
-			&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
-				return Messages.get(HolyWeapon.class, "ench_name", super.name());
-			} else {
 				return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.name(super.name()) : super.name();
-
-		}
 	}
 	
 	@Override
@@ -424,10 +1750,31 @@ abstract public class Weapon extends KindOfWeapon {
 		//+1: 20% (4/20)
 		//+2: 5%  (1/20)
 		int n = 0;
-		if (Random.Int(4) == 0) {
-			n++;
-			if (Random.Int(5) == 0) {
+		float 概率=1;
+		if(Dungeon.hero()) 概率*=Dungeon.hero.幸运值();
+		if(Dungeon.更改玩法(更改玩法.鬼怨地牢)){
+			if (算法.概率学(概率*1/2)){
 				n++;
+				if (算法.概率学(概率*1/3)){
+					n++;
+					if (算法.概率学(概率*1/4)){
+						n++;
+						if (算法.概率学(概率*1/5)){
+							n++;
+							if (算法.概率学(概率*1/6)){
+								n++;
+							}
+						}
+					}
+				}
+			}
+
+		}else {
+			if (算法.概率学(概率*1/5)){
+				n++;
+				if (算法.概率学(概率*1/6)){
+					n++;
+				}
 			}
 		}
 		level(n);
@@ -438,15 +1785,21 @@ abstract public class Weapon extends KindOfWeapon {
 
 			//30% chance to be cursed
 			//10% chance to be enchanted
-			float effectRoll = Random.Float();
-			if (effectRoll < 0.3f * ParchmentScrap.curseChanceMultiplier()) {
-				enchant(Enchantment.randomCurse());
-				cursed = true;
-			} else if (effectRoll >= 1f - (0.1f * ParchmentScrap.enchantChanceMultiplier())){
-				enchant();
-			}
+				float effectRoll = Random.Float();
+			if(Dungeon.hero()) effectRoll*=Dungeon.hero.幸运值();
 
+			if(effectRoll<0.3f/ParchmentScrap.curseChanceMultiplier()){
+				cursed=true;
+			}else
+				if(effectRoll>=1f-(0.1f*ParchmentScrap.enchantChanceMultiplier())){
+					enchant();
+				}
+		//if we still have a crystal enchant, repair it (just like thrown weapon repair)
+		if (enchantment instanceof Crystal){
+			((Crystal) enchantment).repair(this, false, 100);
+		}
 		Random.popGenerator();
+
 
 		return this;
 	}
@@ -455,7 +1808,7 @@ abstract public class Weapon extends KindOfWeapon {
 		if (ench == null || !ench.curse()) curseInfusionBonus = false;
 		enchantment = ench;
 		updateQuickslot();
-		if (ench != null && isIdentified() && Dungeon.hero != null
+		if (ench != null && isIdentified() && Dungeon.hero()
 				&& Dungeon.hero.isAlive() && Dungeon.hero.belongings.contains(this)){
 			Catalog.setSeen(ench.getClass());
 			Statistics.itemTypesDiscovered.add(ench.getClass());
@@ -471,20 +1824,16 @@ abstract public class Weapon extends KindOfWeapon {
 		return enchant( ench );
 	}
 
+	public boolean hasEnchant(Class<?extends Enchantment> type) {
+		if (enchantment != null&&Dungeon.hero()&&isEquipped(Dungeon.hero)) {
+			return enchantment.getClass() == type;
+		} else {
+			return false;
+		}
+	}
 	public boolean hasEnchant(Class<?extends Enchantment> type, Char owner) {
 		if (owner.buff(MagicImmune.class) != null) {
 			return false;
-		} else if (enchantment != null
-				&& !enchantment.curse()
-				&& owner instanceof Hero
-				&& isEquipped((Hero) owner)
-				&& owner.buff(HolyWeapon.HolyWepBuff.class) != null
-				&& ((Hero) owner).subClass != HeroSubClass.PALADIN) {
-			return false;
-		} else if (owner.buff(BodyForm.BodyFormBuff.class) != null
-				&& owner.buff(BodyForm.BodyFormBuff.class).enchant() != null
-				&& owner.buff(BodyForm.BodyFormBuff.class).enchant().getClass().equals(type)){
-			return true;
 		} else if (enchantment != null) {
 			return enchantment.getClass() == type;
 		} else {
@@ -496,50 +1845,57 @@ abstract public class Weapon extends KindOfWeapon {
 	public boolean hasGoodEnchant(){
 		return enchantment != null && !enchantment.curse();
 	}
+	public boolean hasEnchant(){
+		return enchantment != null;
+	}
 
 	public boolean hasCurseEnchant(){
 		return enchantment != null && enchantment.curse();
 	}
 
-	private static ItemSprite.Glowing HOLY = new ItemSprite.Glowing( 0xFFFF00 );
-
 	@Override
 	public ItemSprite.Glowing glowing() {
-		if (isEquipped(Dungeon.hero) && !hasCurseEnchant() && Dungeon.hero.buff(HolyWeapon.HolyWepBuff.class) != null
-				&& (Dungeon.hero.subClass != HeroSubClass.PALADIN || enchantment == null)){
-			return HOLY;
-		} else {
-			return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.glowing() : null;
-		}
+		return enchantment != null && (cursedKnown || !enchantment.curse()) ? enchantment.glowing() : null;
 	}
 
 	public static abstract class Enchantment implements Bundlable {
+		public static final Class<?>[] rare = new Class<?>[]{};
 
-		public static final Class<?>[] common = new Class<?>[]{
-				Blazing.class, Chilling.class, Kinetic.class, Shocking.class, Venomous.class
+		public ItemSprite.Glowing 红= new ItemSprite.Glowing(0xff0000 );
+		public ItemSprite.Glowing 暗红= new ItemSprite.Glowing(0x660022 );
+		public ItemSprite.Glowing 深红= new ItemSprite.Glowing(0xa6001c );
+		public ItemSprite.Glowing 黑= new ItemSprite.Glowing(0x000000 );
+		public ItemSprite.Glowing 黄= new ItemSprite.Glowing(0xFFFF00 );
+		public ItemSprite.Glowing 绿= new ItemSprite.Glowing(0x00FF00 );
+		public ItemSprite.Glowing 灰= new ItemSprite.Glowing(0x999999 );
+		public ItemSprite.Glowing 白= new ItemSprite.Glowing(0xFFFFFF );
+		public static final Class<?>[] all = new Class<?>[]{
+				寒霜.class,//
+				诡秘.class,//
+				Shocking.class,//
+				腐化.class,//
+
+				招架.class,//
+				破甲.class,//
+				重创.class,//
+				除魔.class,//
+
+				紊乱.class,//
+				精准.class,//
+				Kinetic.class,//
+				Projecting.class,//
+
+				极化.class,//
+				Grim.class,//
+				血饮.class,//
+				Explosive.class,//
+
+				血祭.class//
 		};
 
-		public static final Class<?>[] uncommon = new Class<?>[]{
-				Blocking.class, Blooming.class, Eldritch.class, Elastic.class,
-				Lucky.class, Projecting.class, Unstable.class, Vorpal.class
-		};
 
-		public static final Class<?>[] rare = new Class<?>[]{
-				Corrupting.class, Crystal.class, Grim.class, Vampiric.class
-		};
-
-		public static final float[] typeChances = new float[]{
-				50, //10% each
-				40, //5%  each
-				10  //2.5% each
-		};
-
-		public static final Class<?>[] curses = new Class<?>[]{
-				Annoying.class, Displacing.class, Dazzling.class, Explosive.class, Friendly.class,
-				Polarized.class, Pressurized.class, Sacrificial.class, Wayward.class, Wondrous.class
-		};
 			
-		public abstract int proc( Weapon weapon, Char attacker, Char defender, int damage );
+		public abstract float proc( Weapon weapon, Char attacker, Char defender, float damage );
 
 		protected float procChanceMultiplier( Char attacker ){
 			return genericProcChanceMultiplier( attacker );
@@ -547,32 +1903,26 @@ abstract public class Weapon extends KindOfWeapon {
 
 		public static float genericProcChanceMultiplier( Char attacker ){
 			float multi = RingOfArcana.enchantPowerMultiplier(attacker);
-			Berserk rage = attacker.buff(Berserk.class);
-			if (rage != null) {
-				multi = rage.enchantFactor(multi);
+			if(attacker instanceof Hero hero){
+				if(hero.belongings.weapon(附魔之剑.class)){
+					multi+=3.5f;
+				}
+				multi*=1+hero.pointsInTalent(Talent.附魔打击,0.25f);
+				int 附魔数量=0;
+				for(Item i:hero.belongings){
+					if(i instanceof Weapon w&&w.hasEnchant())
+					multi+=hero.pointsInTalent(Talent.SHARED_ENCHANTMENT,0.075f);
+				}
 			}
+//			if (attacker.buff(符文之刃.RunicSlashTracker.class)!=null){
+//				multi += attacker.buff(符文之刃.RunicSlashTracker.class).boost;
+//				attacker.buff(符文之刃.RunicSlashTracker.class).detach();
+//			}
 
-			if (attacker.buff(RunicBlade.RunicSlashTracker.class) != null){
-				multi += attacker.buff(RunicBlade.RunicSlashTracker.class).boost;
-				attacker.buff(RunicBlade.RunicSlashTracker.class).detach();
-			}
-
-			if (attacker.buff(Smite.SmiteTracker.class) != null){
-				multi += 3f;
-			}
 
 			if (attacker.buff(ElementalStrike.DirectedPowerTracker.class) != null){
 				multi += attacker.buff(ElementalStrike.DirectedPowerTracker.class).enchBoost;
 				attacker.buff(ElementalStrike.DirectedPowerTracker.class).detach();
-			}
-
-			if (attacker.buff(Talent.SpiritBladesTracker.class) != null
-					&& ((Hero)attacker).pointsInTalent(Talent.SPIRIT_BLADES) == 4){
-				multi += 0.1f;
-			}
-			if (attacker.buff(Talent.StrikingWaveTracker.class) != null
-					&& ((Hero)attacker).pointsInTalent(Talent.STRIKING_WAVE) == 4){
-				multi += 0.2f;
 			}
 
 			return multi;
@@ -604,46 +1954,17 @@ abstract public class Weapon extends KindOfWeapon {
 		@Override
 		public void storeInBundle( Bundle bundle ) {
 		}
-		
-		public abstract ItemSprite.Glowing glowing();
-		
+		public ItemSprite.Glowing glowing() {
+			return 白;
+		}
 		@SuppressWarnings("unchecked")
 		public static Enchantment random( Class<? extends Enchantment> ... toIgnore ) {
-			switch(Random.chances(typeChances)){
-				case 0: default:
-					return randomCommon( toIgnore );
-				case 1:
-					return randomUncommon( toIgnore );
-				case 2:
-					return randomRare( toIgnore );
-			}
+			return randomAll( toIgnore );
 		}
 		
 		@SuppressWarnings("unchecked")
-		public static Enchantment randomCommon( Class<? extends Enchantment> ... toIgnore ) {
-			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(common));
-			enchants.removeAll(Arrays.asList(toIgnore));
-			if (enchants.isEmpty()) {
-				return random();
-			} else {
-				return (Enchantment) Reflection.newInstance(Random.element(enchants));
-			}
-		}
-		
-		@SuppressWarnings("unchecked")
-		public static Enchantment randomUncommon( Class<? extends Enchantment> ... toIgnore ) {
-			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(uncommon));
-			enchants.removeAll(Arrays.asList(toIgnore));
-			if (enchants.isEmpty()) {
-				return random();
-			} else {
-				return (Enchantment) Reflection.newInstance(Random.element(enchants));
-			}
-		}
-		
-		@SuppressWarnings("unchecked")
-		public static Enchantment randomRare( Class<? extends Enchantment> ... toIgnore ) {
-			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(rare));
+		public static Enchantment randomAll( Class<? extends Enchantment> ... toIgnore ) {
+			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(all));
 			enchants.removeAll(Arrays.asList(toIgnore));
 			if (enchants.isEmpty()) {
 				return random();
@@ -652,15 +1973,18 @@ abstract public class Weapon extends KindOfWeapon {
 			}
 		}
 
-		@SuppressWarnings("unchecked")
-		public static Enchantment randomCurse( Class<? extends Enchantment> ... toIgnore ){
-			ArrayList<Class<?>> enchants = new ArrayList<>(Arrays.asList(curses));
-			enchants.removeAll(Arrays.asList(toIgnore));
-			if (enchants.isEmpty()) {
-				return random();
-			} else {
-				return (Enchantment) Reflection.newInstance(Random.element(enchants));
-			}
+		//4.0.3 兼容：随机诅咒附魔
+		private static final Class<?>[] curses = {
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Wayward.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Friendly.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Explosive.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Annoying.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Dazzling.class,
+				com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Displacing.class
+		};
+
+		public static Enchantment randomCurse(){
+			return (Enchantment) Reflection.newInstance(Random.element(Arrays.asList(curses)));
 		}
 		
 	}

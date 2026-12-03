@@ -1,0 +1,36 @@
+
+
+package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.武技.连击;
+import com.shatteredpixel.shatteredpixeldungeon.items.秘银;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+
+public class Gauntlet extends 手套 {
+	
+	{
+		image = ItemSpriteSheet.GAUNTLETS;
+		hitSound = Assets.Sounds.攻击棍;
+
+		延迟= 0.5f;
+		
+		tier = 4;
+		技能=new 连击();
+	}
+	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe{
+
+		{
+			inputs=new Class[]{镶钉手套.class,
+					秘银.class,};
+			inQuantity=new int[]{1,
+					1,};
+
+			cost=12;
+
+			output=Gauntlet.class;
+			outQuantity=1;
+		}
+	}
+
+	}

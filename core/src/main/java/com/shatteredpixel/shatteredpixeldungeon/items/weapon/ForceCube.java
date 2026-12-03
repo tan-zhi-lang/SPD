@@ -19,7 +19,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-package com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles;
+package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SnipersMark;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TenguDartTrap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -40,15 +41,28 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 
-public class ForceCube extends MissileWeapon {
+public class ForceCube extends Weapon{
 	
 	{
 		image = ItemSpriteSheet.FORCE_CUBE;
-		
-		tier = 5;
-		baseUses = 5;
-		
-		sticky = false;
+
+		伤害=0.6f;
+		tier = 4;
+	}
+
+	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
+
+		{
+			inputs =  new Class[]{ThrowingStone.class,
+					Bomb.class,};
+			inQuantity = new int[]{1,1,};
+
+			cost = 12;
+
+			output = ForceCube.class;
+			outQuantity = 1;
+		}
+
 	}
 
 	@Override
@@ -82,10 +96,7 @@ public class ForceCube extends MissileWeapon {
 			return;
 		}
 
-		//keep the parent reference for things like IDing
-		MissileWeapon parentTemp = parent;
 		rangedHit( null, cell );
-		parent = parentTemp;
 		Dungeon.level.pressCell(cell);
 		
 		ArrayList<Char> targets = new ArrayList<>();
@@ -110,12 +121,19 @@ public class ForceCube extends MissileWeapon {
 			}
 		});
 		
+		//furthest to closest, mainly for elastic
+		Collections.sort(targets,new Comparator<Char>() {
+			@Override
+			public int compare(Char a, Char b) {
+				return Float.compare(Dungeon.level.trueDistance(b.pos, curUser.pos), Dungeon.level.trueDistance(a.pos, curUser.pos));
+			}
+		});
 		for (Char target : targets){
 			curUser.shoot(target, this);
 			if (target == Dungeon.hero && !target.isAlive()){
 				Badges.validateDeathFromFriendlyMagic();
 				Dungeon.fail(this);
-				GLog.n(Messages.get(this, "ondeath"));
+				GLog.n(Messages.get(this,"ondeath"));
 			}
 		}
 
@@ -139,6 +157,26 @@ public class ForceCube extends MissileWeapon {
 			});
 		}
 		
+		//if we're applying sniper's mark, prioritize giving it to the primary target of the attack
+		if (curUser.subClass(HeroSubClass.狙击手)&&primaryTarget!=null&&primaryTarget.isActive()){
+			Actor.add(new Actor() {
+
+				{
+					actPriority = MAX;
+				}
+
+				@Override
+				protected boolean act() {
+					SnipersMark
+							mark = Dungeon.hero.buff(SnipersMark.class);
+					if (mark != null && primaryTarget.isActive()){
+						mark.object = primaryTarget.id();
+					}
+					Actor.remove(this);
+					return true;
+				}
+			});
+		}
 		WandOfBlastWave.BlastWave.blast(cell);
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
 	}

@@ -1,0 +1,22 @@
+
+
+package com.shatteredpixel.shatteredpixeldungeon.items.weapon;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.武技.劈斩;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+
+public class 巨斧 extends Weapon{
+
+	{
+		image = ItemSpriteSheet.巨斧;
+		hitSound = Assets.Sounds.Greatsword;
+		延迟=1.5f;
+		
+		
+		技能=new 劈斩();
+
+		tier = 4;
+	}
+
+}
