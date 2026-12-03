@@ -27,18 +27,20 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DwarfKing;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
-import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
@@ -59,21 +61,21 @@ public class WandOfLightning extends DamageWand {
 
 	private ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 
-	public int min(int lvl){
-		return 5+lvl;
+	public float min(int lvl){
+		return 魔力(0.5f,0.1f);
 	}
 
-	public int max(int lvl){
-		return 10+5*lvl;
+	public float max(int lvl){
+		return 魔力(1,0.5f);
 	}
 	
 	@Override
 	public void onZap(Ballistica bolt) {
 
 		for (Char ch : affected.toArray(new Char[0])){
-			if (ch != curUser && ch.alignment == curUser.alignment && ch.pos != bolt.collisionPos){
+			if (ch==curUser){
 				affected.remove(ch);
-			} else if (ch.buff(LightningCharge.class) != null){
+			}else if (ch.alignment == curUser.alignment && ch.pos != bolt.collisionPos){
 				affected.remove(ch);
 			}
 		}
@@ -85,68 +87,29 @@ public class WandOfLightning extends DamageWand {
 
 		for (Char ch : affected){
 			if (ch == Dungeon.hero) PixelScene.shake( 2, 0.3f );
-			ch.sprite.centerEmitter().burst( SparkParticle.FACTORY, 3 );
+			ch.sprite.centerEmitter().burst( SparkParticle.FACTORY);
 			ch.sprite.flash();
 
 			wandProc(ch, chargesPerCast());
 			if (ch == curUser && ch.isAlive()) {
-				ch.damage(Math.round(damageRoll() * multiplier * 0.5f), this);
+				ch.damage(damageRoll() * multiplier * 0.5f, this);
+				Buff.affect(ch,Cripple.class,5);
 				if (!curUser.isAlive()) {
 					Badges.validateDeathFromFriendlyMagic();
 					Dungeon.fail( this );
-					GLog.n(Messages.get(this, "ondeath"));
+					GLog.n(Messages.get(this,"ondeath"));
 				}
 			} else {
-				ch.damage(Math.round(damageRoll() * multiplier), this);
+				Buff.affect(ch,Paralysis.class,5);
+				ch.damage(damageRoll() * multiplier, this);
 			}
 		}
 	}
 
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-
-		// lvl 0 - 25%
-		// lvl 1 - 40%
-		// lvl 2 - 50%
-		float procChance = (buffedLvl()+1f)/(buffedLvl()+4f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
-
-			float powerMulti = Math.max(1f, procChance);
-
-			FlavourBuff.prolong(attacker, LightningCharge.class, powerMulti*LightningCharge.DURATION);
-			attacker.sprite.centerEmitter().burst( SparkParticle.FACTORY, 10 );
-			attacker.sprite.flash();
-			Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
-
-		}
-	}
-
-	public static class LightningCharge extends FlavourBuff {
-
-		{
-			type = buffType.POSITIVE;
-		}
-
-		public static float DURATION = 10f;
-
-		@Override
-		public int icon() {
-			return BuffIndicator.IMBUE;
-		}
-
-		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(1, 1, 0);
-		}
-	}
 
 	private void arc( Char ch ) {
 
 		int dist = Dungeon.level.water[ch.pos] ? 2 : 1;
-
-		if (curUser.buff(LightningCharge.class) != null){
-			dist++;
-		}
 
 		ArrayList<Char> hitThisArc = new ArrayList<>();
 		PathFinder.buildDistanceMap( ch.pos, BArray.not( Dungeon.level.solid, null ), dist );

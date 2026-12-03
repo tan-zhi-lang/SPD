@@ -32,14 +32,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PurpleParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -52,12 +51,12 @@ public class WandOfDisintegration extends DamageWand {
 	}
 
 
-	public int min(int lvl){
-		return 2+lvl;
+	public float min(int lvl){
+		return 魔力(0.2f,0.1f);
 	}
 
-	public int max(int lvl){
-		return 8+4*lvl;
+	public float max(int lvl){
+		return 魔力(0.8f,0.4f);
 	}
 	
 	@Override
@@ -74,7 +73,7 @@ public class WandOfDisintegration extends DamageWand {
 		
 		boolean terrainAffected = false;
 		
-		int level = buffedLvl();
+		int level = 强化等级();
 		
 		int maxDistance = Math.min(distance(), beam.dist);
 		
@@ -106,14 +105,13 @@ public class WandOfDisintegration extends DamageWand {
 			}
 
 			if (Dungeon.level.flamable[c]) {
-
 				Dungeon.level.destroy( c );
 				GameScene.updateMap( c );
 				terrainAffected = true;
 				
 			}
 			
-			CellEmitter.center( c ).burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
+			CellEmitter.center( c ).burst( PurpleParticle.BURST );
 		}
 		
 		if (terrainAffected) {
@@ -124,23 +122,14 @@ public class WandOfDisintegration extends DamageWand {
 		for (Char ch : chars) {
 			wandProc(ch, chargesPerCast());
 			ch.damage( damageRoll(lvl), this );
-			ch.sprite.centerEmitter().burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
+			ch.sprite.centerEmitter().burst( PurpleParticle.BURST );
 			ch.sprite.flash();
 		}
 	}
 
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		//no direct effect, see magesStaff.reachfactor
-	}
 
 	private int distance() {
-		return buffedLvl()*2 + 6;
-	}
-
-	@Override
-	public String upgradeStat2(int level) {
-		return Integer.toString(6 + level*2);
+		return Math.round(魔力(0.6f,0.333f));
 	}
 
 	@Override

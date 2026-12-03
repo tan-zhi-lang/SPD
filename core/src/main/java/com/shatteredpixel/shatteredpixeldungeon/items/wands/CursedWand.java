@@ -59,7 +59,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Sheep;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -99,7 +98,6 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator;
@@ -135,7 +133,7 @@ public class CursedWand {
 
 	public static void tryForWandProc( Char target, Item origin ){
 		if (target != null && target != Dungeon.hero && origin instanceof Wand){
-			Wand.wandProc(target, origin.buffedLvl(), 1);
+			Wand.wandProc(target, origin.强化等级(), 1);
 		}
 	}
 
@@ -371,9 +369,9 @@ public class CursedWand {
 				wand = (Wand)Generator.randomUsingDefaults(Generator.Category.WAND);
 			}
 			if (origin instanceof Wand){
-				wand.upgrade(origin.level());
+				wand.升级(origin.level());
 			} else {
-				wand.upgrade(Dungeon.scalingDepth()/5);
+				wand.升级(Dungeon.真层数()/5);
 			}
 			wand.levelKnown = false;
 			wand.onZap(bolt);
@@ -474,7 +472,7 @@ public class CursedWand {
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			final Char target = Actor.findChar( bolt.collisionPos );
 			if (target != null) {
-				int damage = Dungeon.scalingDepth() * 2;
+				int damage =Dungeon.真层数()*2;
 				Char toHeal, toDamage;
 
 				//can only harm target if positive only
@@ -485,10 +483,8 @@ public class CursedWand {
 					toHeal = target;
 					toDamage = user;
 				}
-				toHeal.HP = Math.min(toHeal.HT, toHeal.HP + damage/2);
+				toHeal.回血(damage/2);
 				toHeal.sprite.emitter().burst(Speck.factory(Speck.HEALING), 3);
-				toHeal.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(damage/2), FloatingText.HEALING );
-
 				toDamage.damage(damage, new CursedWand());
 				toDamage.sprite.emitter().start(ShadowParticle.UP, 0.05f, 10);
 
@@ -498,7 +494,7 @@ public class CursedWand {
 						if (user == Dungeon.hero && origin != null) {
 							Badges.validateDeathFromFriendlyMagic();
 							Dungeon.fail( origin );
-							GLog.n( Messages.get( CursedWand.class, "ondeath", origin.name() ) );
+							GLog.n(Messages.get(CursedWand.class,"ondeath",origin.name()));
 						} else {
 							Badges.validateDeathFromEnemyMagic();
 							Dungeon.fail( toHeal );
@@ -575,14 +571,14 @@ public class CursedWand {
 				//does not harm allies if positive only
 				if (ch.alignment != Char.Alignment.ALLY || !positiveOnly){
 					//shocking dart damage and a little stun
-					ch.damage(Random.NormalIntRange(5 + Dungeon.scalingDepth() / 4, 10 + Dungeon.scalingDepth() / 4), new Electricity());
+					ch.damage(Random.NormalIntRange(5 +Dungeon.真层数()/4,10+Dungeon.真层数()/4),new Electricity());
 					if (ch.isAlive()) {
 						Buff.affect(ch, Paralysis.class, Paralysis.DURATION / 2f);
 					} else if (ch == Dungeon.hero){
 						if (user == Dungeon.hero && origin != null) {
 							Badges.validateDeathFromFriendlyMagic();
 							Dungeon.fail( origin );
-							GLog.n( Messages.get( CursedWand.class, "ondeath", origin.name() ) );
+							GLog.n(Messages.get(CursedWand.class,"ondeath",origin.name()));
 						} else {
 							Badges.validateDeathFromEnemyMagic();
 							Dungeon.fail( user );
@@ -784,7 +780,7 @@ public class CursedWand {
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			//mirror images if positive only and user is hero
 			if (positiveOnly && user == Dungeon.hero){
-				ScrollOfMirrorImage.spawnImages(Dungeon.hero, bolt.collisionPos, 2);
+				ScrollOfMirrorImage.spawnImages(Dungeon.hero,bolt.collisionPos,2);
 			} else {
 				new SummoningTrap().set(bolt.collisionPos).activate();
 			}
@@ -813,10 +809,10 @@ public class CursedWand {
 					CellEmitter.get(i).burst(FlameParticle.FACTORY, 10);
 					if (Actor.findChar(i) != null){
 						Char ch = Actor.findChar(i);
-						Burning burning = Buff.affect(ch, Burning.class);
-						burning.reignite(ch);
-						int dmg = Random.NormalIntRange(5 + Dungeon.scalingDepth(), 10 + Dungeon.scalingDepth()*2);
-						ch.damage(dmg, burning);
+						Burning Burning = Buff.affect(ch, Burning.class);
+						Burning.reignite(ch);
+						int dmg = Random.NormalIntRange(5 + Dungeon.真层数(),10+Dungeon.真层数()*2);
+						ch.damage(dmg, Burning);
 					}
 					if (Dungeon.level.flamable[i]){
 						GameScene.add(Blob.seed(i, 4, Fire.class));
@@ -895,12 +891,12 @@ public class CursedWand {
 					continue;
 				} else {
 
-					int dmg = Random.NormalIntRange(5 + Dungeon.scalingDepth(), 10 + Dungeon.scalingDepth()*2);
+					int dmg = Random.NormalIntRange(5 + Dungeon.真层数(),10+Dungeon.真层数()*2);
 					switch (Random.Int(5)){
 						case 0: default:
-							Burning burning = Buff.affect(ch, Burning.class);
-							burning.reignite(ch);
-							ch.damage(dmg, burning);
+							Burning Burning = Buff.affect(ch, Burning.class);
+							Burning.reignite(ch);
+							ch.damage(dmg, Burning);
 							ch.sprite.emitter().burst(FlameParticle.FACTORY, 20);
 							break;
 						case 1:
@@ -910,7 +906,7 @@ public class CursedWand {
 							break;
 						case 2:
 							Poison poison = Buff.affect(ch, Poison.class);
-							poison.set(4 + Dungeon.scalingDepth() / 2);
+							poison.set(4 +Dungeon.真层数()/2);
 							ch.damage(dmg, poison);
 							ch.sprite.emitter().burst(PoisonParticle.SPLASH, 20);
 							break;
@@ -931,7 +927,7 @@ public class CursedWand {
 						if (user == Dungeon.hero && origin != null) {
 							Badges.validateDeathFromFriendlyMagic();
 							Dungeon.fail( origin );
-							GLog.n( Messages.get( CursedWand.class, "ondeath", origin.name() ) );
+							GLog.n(Messages.get(CursedWand.class,"ondeath",origin.name()));
 						} else {
 							Badges.validateDeathFromEnemyMagic();
 							Dungeon.fail( user );
@@ -955,14 +951,14 @@ public class CursedWand {
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 
 			for (Char ch : Actor.chars()){
-				Buff.affect(ch, Invulnerability.class, 10f);
+				Buff.affect(ch, Invulnerability.class, Invulnerability.DURATION);
 				Buff.affect(ch, Bless.class, Bless.DURATION);
 			}
 
 			new Flare(5, 48).color(0xFFFF00, true).show(user.sprite, 3f);
 			GameScene.flash(0x80FFFF40);
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-			GLog.p(Messages.get(CursedWand.class, "mass_invuln"));
+			GLog.绿(Messages.get(CursedWand.class,"mass_invuln"));
 
 			return true;
 		}
@@ -988,7 +984,7 @@ public class CursedWand {
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
 			user.sprite.emitter().burst(Speck.factory(Speck.STEAM), 10);
-			GLog.w(Messages.get(CursedWand.class, "petrify"));
+			GLog.w(Messages.get(CursedWand.class,"petrify"));
 
 			return true;
 		}
@@ -1031,10 +1027,10 @@ public class CursedWand {
 
 			new Flare(8, 32).color(0xFFFF66, true).show(user.sprite, 2f);
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-			GLog.p(Messages.get(CursedWand.class, "grass"));
+			GLog.绿(Messages.get(CursedWand.class,"grass"));
 			//only grass, no fire, if positive only
 			if (!positiveOnly) {
-				GLog.w(Messages.get(CursedWand.class, "fire"));
+				GLog.w(Messages.get(CursedWand.class,"fire"));
 				do {
 					GameScene.add(Blob.seed(Dungeon.level.randomDestination(null), 10, Fire.class));
 				} while (Random.Int(5) != 0);
@@ -1080,7 +1076,7 @@ public class CursedWand {
 				do {
 					reward = Generator.randomUsingDefaults(Random.oneOf(Generator.Category.WEAPON, Generator.Category.ARMOR,
 							Generator.Category.RING, Generator.Category.WAND));
-				} while (reward.level() < 1);
+				} while (reward.level()<1);
 				mimic.items.add(reward);
 			}
 
@@ -1174,14 +1170,14 @@ public class CursedWand {
 				result = Generator.randomUsingDefaults(Random.oneOf(Generator.Category.WEAPON, Generator.Category.ARMOR,
 						Generator.Category.RING, Generator.Category.ARTIFACT));
 			} while (result.cursed);
-			if (result.isUpgradable()) result.upgrade();
+			if (result.isUpgradable()) result.升级();
 			result.cursed = result.cursedKnown = true;
 			if (origin instanceof Wand){
-				GLog.w( Messages.get(CursedWand.class, "transmogrify_wand") );
+				GLog.w(Messages.get(CursedWand.class,"transmogrify_wand"));
 			} else {
-				GLog.w( Messages.get(CursedWand.class, "transmogrify_other") );
+				GLog.w(Messages.get(CursedWand.class,"transmogrify_other"));
 			}
-			Dungeon.level.drop(result, user.pos).sprite.drop();
+			Dungeon.level.drop(result, user.pos).sprite().drop();
 			return true;
 		}
 	}
@@ -1197,11 +1193,11 @@ public class CursedWand {
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
 			if (user instanceof Hero){
 				Buff.affect(user, HeroDisguise.class, HeroDisguise.DURATION);
-				GLog.w( Messages.get(CursedWand.class, "disguise") );
+				GLog.w(Messages.get(CursedWand.class,"disguise"));
 				return true;
 			} else if (Actor.findChar(bolt.collisionPos) instanceof Hero){
 				Buff.affect(Actor.findChar(bolt.collisionPos), HeroDisguise.class, HeroDisguise.DURATION);
-				GLog.w( Messages.get(CursedWand.class, "disguise") );
+				GLog.w(Messages.get(CursedWand.class,"disguise"));
 				return true;
 			}
 			return false;
@@ -1211,13 +1207,13 @@ public class CursedWand {
 	public static class SuperNova extends CursedEffect {
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
-			SuperNovaTracker nova = Buff.append(Dungeon.hero, SuperNovaTracker.class);
+			SuperNovaTracker nova = Buff.新增(Dungeon.hero, SuperNovaTracker.class);
 			nova.pos = bolt.collisionPos;
 			nova.harmsAllies = !positiveOnly;
 			if (positiveOnly){
-				GLog.p(Messages.get(CursedWand.class, "supernova_positive"));
+				GLog.绿(Messages.get(CursedWand.class,"supernova_positive"));
 			} else {
-				GLog.w(Messages.get(CursedWand.class, "supernova"));
+				GLog.w(Messages.get(CursedWand.class,"supernova"));
 			}
 
 			return true;
@@ -1254,7 +1250,7 @@ public class CursedWand {
 					}
 				}
 			}
-			PitfallTrap.DelayedPit p = Buff.append(Dungeon.hero, PitfallTrap.DelayedPit.class, 1);
+			PitfallTrap.DelayedPit p = Buff.新增(Dungeon.hero, PitfallTrap.DelayedPit.class, 1);
 			p.depth = Dungeon.depth;
 			p.branch = Dungeon.branch;
 			p.setPositions(positions);
@@ -1262,9 +1258,9 @@ public class CursedWand {
 			//effect does not harm hero/allies if positive only
 			if (positiveOnly){
 				p.ignoreAllies = true;
-				GLog.p(Messages.get(CursedWand.class, "sinkhole_positive"));
+				GLog.绿(Messages.get(CursedWand.class,"sinkhole_positive"));
 			} else {
-				GLog.w(Messages.get(CursedWand.class, "sinkhole"));
+				GLog.w(Messages.get(CursedWand.class,"sinkhole"));
 			}
 			return true;
 		}
@@ -1279,12 +1275,12 @@ public class CursedWand {
 
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
-			Buff.append(user, GravityChaosTracker.class).positiveOnly = positiveOnly;
+			Buff.新增(user, GravityChaosTracker.class).positiveOnly = positiveOnly;
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 			if (positiveOnly){
-				GLog.p(Messages.get(CursedWand.class, "gravity_positive"));
+				GLog.绿(Messages.get(CursedWand.class,"gravity_positive"));
 			} else {
-				GLog.w(Messages.get(CursedWand.class, "gravity"));
+				GLog.w(Messages.get(CursedWand.class,"gravity"));
 			}
 			return true;
 		}

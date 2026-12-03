@@ -25,10 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
-import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -44,12 +41,12 @@ public class WandOfMagicMissile extends DamageWand {
 		image = ItemSpriteSheet.WAND_MAGIC_MISSILE;
 	}
 
-	public int min(int lvl){
-		return 2+lvl;
+	public float min(int lvl){
+		return 魔力(0.2f,0.1f*1.25f);
 	}
 
-	public int max(int lvl){
-		return 8+2*lvl;
+	public float max(int lvl){
+		return 魔力(0.8f,0.2f*1.25f);
 	}
 	
 	@Override
@@ -60,17 +57,17 @@ public class WandOfMagicMissile extends DamageWand {
 
 			wandProc(ch, chargesPerCast());
 			ch.damage(damageRoll(), this);
-			Sample.INSTANCE.play( Assets.Sounds.HIT_MAGIC, 1, Random.Float(0.87f, 1.15f) );
+			Sample.INSTANCE.play(Assets.Sounds.攻击魔法,1,Random.Float(0.87f,1.15f));
 
-			ch.sprite.burst(0xFFFFFFFF, buffedLvl() / 2 + 2);
+			ch.sprite.burst(0xFFFFFFFF);
 
 			//apply the magic charge buff if we have another wand in inventory of a lower level, or already have the buff
-			for (Wand.Charger wandCharger : curUser.buffs(Wand.Charger.class)){
-				if (wandCharger.wand().buffedLvl() < buffedLvl() || curUser.buff(MagicCharge.class) != null){
-					Buff.prolong(curUser, MagicCharge.class, MagicCharge.DURATION).setup(this);
-					break;
-				}
-			}
+//			for (Wand.Charger wandCharger : curUser.buffs(Wand.Charger.class)){
+//				if (wandCharger.wand().强化等级() < 强化等级() || curUser.buff(MagicCharge.class) != null){
+//					Buff.prolong(curUser, MagicCharge.class, MagicCharge.DURATION).setup(this);
+//					break;
+//				}
+//			}
 
 		} else {
 			Dungeon.level.pressCell(bolt.collisionPos);
@@ -78,16 +75,6 @@ public class WandOfMagicMissile extends DamageWand {
 	}
 
 	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		SpellSprite.show(attacker, SpellSprite.CHARGE);
-		for (Wand.Charger c : attacker.buffs(Wand.Charger.class)){
-			if (c.wand() != this){
-				c.gainCharge(0.5f * procChanceMultiplier(attacker));
-			}
-		}
-
-	}
-
 	public int initialCharges() {
 		return 3;
 	}
@@ -105,8 +92,8 @@ public class WandOfMagicMissile extends DamageWand {
 		private Wand wandJustApplied; //we don't bundle this as it's only used right as the buff is applied
 
 		public void setup(Wand wand){
-			if (level < wand.buffedLvl()){
-				this.level = wand.buffedLvl();
+			if (level < wand.强化等级()){
+				this.level = wand.强化等级();
 				this.wandJustApplied = wand;
 			}
 		}

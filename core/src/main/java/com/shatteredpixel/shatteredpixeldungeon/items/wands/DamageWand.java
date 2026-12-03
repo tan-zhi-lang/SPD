@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WandEmpower;
@@ -32,24 +34,25 @@ import com.watabou.noosa.audio.Sample;
 //wands with AOE or circumstantial direct damage count here (e.g. fireblast, transfusion), but wands with indirect damage do not (e.g. corrosion)
 public abstract class DamageWand extends Wand{
 
-	public int min(){
-		return min(buffedLvl());
+	public float min(){
+		return min(强化等级());
 	}
 
-	public abstract int min(int lvl);
+	public abstract float min(int lvl);
 
-	public int max(){
-		return max(buffedLvl());
+	public float max(){
+		return max(强化等级());
 	}
 
-	public abstract int max(int lvl);
+	public abstract float max(int lvl);
 
-	public int damageRoll(){
-		return damageRoll(buffedLvl());
+	public float damageRoll(){
+		return damageRoll(强化等级());
 	}
 
-	public int damageRoll(int lvl){
-		int dmg = Hero.heroDamageIntRange(min(lvl), max(lvl));
+	public float damageRoll(int lvl){
+		float dmg = Hero.英雄伤害(min(lvl),max(lvl));
+
 		WandEmpower emp = Dungeon.hero.buff(WandEmpower.class);
 		if (emp != null){
 			dmg += emp.dmgBoost;
@@ -57,7 +60,7 @@ public abstract class DamageWand extends Wand{
 			if (emp.left <= 0) {
 				emp.detach();
 			}
-			Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG, 0.75f, 1.2f);
+			Sample.INSTANCE.play(Assets.Sounds.攻击锤,0.75f,1.2f);
 		}
 		return dmg;
 	}
@@ -65,13 +68,13 @@ public abstract class DamageWand extends Wand{
 	@Override
 	public String statsDesc() {
 		if (levelKnown)
-			return Messages.get(this, "stats_desc", min(), max());
+			return Messages.get(this, "stats_desc", kw2(min()), kw2(max()));
 		else
-			return Messages.get(this, "stats_desc", min(0), max(0));
+			return Messages.get(this, "stats_desc", kw2(min(0)), kw2(max(0)));
 	}
 
 	@Override
 	public String upgradeStat1(int level) {
-		return min(level) + "-" + max(level);
+		return kw2(min(level)) + "-" + kw2(max(level));
 	}
 }

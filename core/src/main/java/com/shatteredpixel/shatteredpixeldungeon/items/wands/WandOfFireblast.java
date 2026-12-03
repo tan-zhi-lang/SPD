@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -28,16 +30,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.mage.WildMagic;
-import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BlastParticle;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SmokeParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -49,33 +47,32 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
 public class WandOfFireblast extends DamageWand {
 
 	{
-		image = ItemSpriteSheet.WAND_FIREBOLT;
+		image = ItemSpriteSheet.WandOfFireblast;
 
 		//only used for targeting, actual projectile logic is Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID
 		collisionProperties = Ballistica.WONT_STOP;
 	}
 
 	//1/2/3 base damage with 1/2/3 scaling based on charges used
-	public int min(int lvl){
-		return (1+lvl) * chargesPerCast();
+	public float min(int lvl){
+		return 魔力(0.1f,0.1f) * chargesPerCast();
 	}
 
 	//2/8/18 base damage with 2/4/6 scaling based on charges used
-	public int max(int lvl){
+	public float max(int lvl){
 		switch (chargesPerCast()){
 			case 1: default:
-				return 2 + 2*lvl;
+				return 魔力(0.2f,0.2f);
 			case 2:
-				return 2*(4 + 2*lvl);
+				return 魔力(0.8f,0.2f);
 			case 3:
-				return 3*(6+2*lvl);
+				return 魔力(1.8f,0.2f);
 		}
 	}
 
@@ -100,7 +97,7 @@ public class WandOfFireblast extends DamageWand {
 			}
 
 			//only ignite cells directly near caster if they are flammable or solid
-			if (Dungeon.level.adjacent(bolt.sourcePos, cell)
+			if (Dungeon.level.adjacent(bolt.sourcePos,cell)
 					&& !(Dungeon.level.flamable[cell] || Dungeon.level.solid[cell])){
 				adjacentCells.add(cell);
 				//do burn any heaps located here though
@@ -153,63 +150,6 @@ public class WandOfFireblast extends DamageWand {
 		}
 	}
 
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-
-		//proc chance is initially 0..
-		float procChance = 0;
-		for (int i : PathFinder.NEIGHBOURS9) {
-
-			//+25% proc chance per burning char within 3x3 of target
-			// this includes the attacker and defender
-			if (Actor.findChar(defender.pos + i) != null
-					&& Actor.findChar(defender.pos + i).buff(Burning.class) != null) {
-				procChance += 0.25f;
-
-			//otherwise +5% proc chance per burning tile within 3x3 of target
-			} else if (Fire.volumeAt(defender.pos+i, Fire.class) > 0){
-				procChance += 0.05f;
-			}
-
-		}
-
-		procChance = Math.min(1f, procChance);
-		procChance *= Wand.procChanceMultiplier(attacker);
-
-		if (Random.Float() < procChance){
-
-			float powerMulti = Math.max(1f, procChance);
-
-			Blob fire = Dungeon.level.blobs.get(Fire.class);
-
-			//explode, dealing damage to enemies in 3x3, and clearing all fire
-			CellEmitter.center(defender.pos).burst(BlastParticle.FACTORY, 30);
-			if (fire != null) {
-				for (int i : PathFinder.NEIGHBOURS9) {
-					CellEmitter.get(defender.pos + i).burst(SmokeParticle.FACTORY, 4);
-					if (Fire.volumeAt(defender.pos+i, Fire.class) > 0){
-						Dungeon.level.destroy(defender.pos + i);
-						GameScene.updateMap(defender.pos + i);
-						fire.clear(defender.pos + i);
-					}
-
-					Char ch = Actor.findChar(defender.pos + i);
-					if (ch != null) {
-						if (ch.buff(Burning.class) != null) {
-							ch.buff(Burning.class).detach();
-						}
-						if (ch.alignment == Char.Alignment.ENEMY) {
-							//damage of a 2-charge zap
-							ch.damage(Math.round(powerMulti*Hero.heroDamageIntRange(2 + 2*buffedLvl(), 8 + 4*buffedLvl())), this);
-						}
-					}
-				}
-			}
-
-			Sample.INSTANCE.play( Assets.Sounds.BLAST );
-
-		}
-	}
 
 	@Override
 	public void fx(Ballistica bolt, Callback callback) {
@@ -254,31 +194,17 @@ public class WandOfFireblast extends DamageWand {
 			return 1;
 		}
 		//consumes 30% of current charges, rounded up, with a min of 1 and a max of 3.
-		return (int) GameMath.gate(1, (int)Math.ceil(curCharges*0.3f), 3);
+		return (int) GameMath.gate(1,(int)Math.ceil(curCharges*0.3f),3);
 	}
 
 	@Override
 	public String statsDesc() {
 		if (levelKnown)
-			return Messages.get(this, "stats_desc", chargesPerCast(), min(), max());
+			return Messages.get(this, "stats_desc", chargesPerCast(), kw2(min()), kw2(max()));
 		else
-			return Messages.get(this, "stats_desc", chargesPerCast(), min(0), max(0));
+			return Messages.get(this, "stats_desc", chargesPerCast(), kw2(min(0)), kw2(max(0)));
 	}
 
-	@Override
-	public String upgradeStat1(int level) {
-		return (1+level) + "-" + (2+2*level);
-	}
-
-	@Override
-	public String upgradeStat2(int level) {
-		return (2+2*level) + "-" + 2*(4+2*level);
-	}
-
-	@Override
-	public String upgradeStat3(int level) {
-		return (3+3*level) + "-" + 3*(6+2*level);
-	}
 
 	@Override
 	public void staffFx(MagesStaff.StaffParticle particle) {

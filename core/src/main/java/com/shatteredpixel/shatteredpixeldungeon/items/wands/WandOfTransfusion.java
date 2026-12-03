@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -33,14 +35,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BloodParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -59,13 +59,13 @@ public class WandOfTransfusion extends DamageWand {
 	}
 
 	@Override
-	public int min(int level) {
-		return 3 + level;
+	public float min(int level) {
+		return 魔力(0.3f,0.1f);
 	}
 
 	@Override
-	public int max(int level) {
-		return 6 + 2*level;
+	public float max(int level) {
+		return 魔力(0.6f,0.2f);
 	}
 
 	private boolean freeCharge = false;
@@ -74,7 +74,7 @@ public class WandOfTransfusion extends DamageWand {
 	public void onZap(Ballistica beam) {
 
 		for (int c : beam.subPath(0, beam.dist))
-			CellEmitter.center(c).burst( BloodParticle.BURST, 1 );
+			CellEmitter.center(c).burst( BloodParticle.BURST );
 
 		int cell = beam.collisionPos;
 
@@ -90,26 +90,21 @@ public class WandOfTransfusion extends DamageWand {
 			if (ch.alignment == Char.Alignment.ALLY || ch.buff(Charm.class) != null){
 				
 				// 5% of max hp
-				int selfDmg = Math.round(curUser.HT*0.05f);
+				float selfDmg = Math.round(curUser.HT*0.05f);
 				
-				int healing = selfDmg + 3*buffedLvl();
-				int shielding = (ch.HP + healing) - ch.HT;
+				float healing = selfDmg + 3* 强化等级();
+				float shielding =(ch.HP+healing)-ch.HT;
 				if (shielding > 0){
 					healing -= shielding;
-					Buff.affect(ch, Barrier.class).setShield(shielding);
+					Buff.affect(ch, Barrier.class).设置(shielding);
 				} else {
 					shielding = 0;
 				}
 				
-				ch.HP += healing;
+				ch.回血(healing);
 				
-				ch.sprite.emitter().burst(Speck.factory(Speck.HEALING), 2 + buffedLvl() / 2);
-				if (healing > 0) {
-					ch.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(healing), FloatingText.HEALING);
-				}
-				if (shielding > 0){
-					ch.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shielding), FloatingText.SHIELDING);
-				}
+				ch.sprite.emitter().burst(Speck.factory(Speck.HEALING), 2 + 强化等级() / 2);
+				
 				
 				if (!freeCharge) {
 					damageHero(selfDmg);
@@ -122,20 +117,20 @@ public class WandOfTransfusion extends DamageWand {
 			} else if (ch.alignment == Char.Alignment.ENEMY || ch instanceof Mimic) {
 
 				//grant a self-shield, and...
-				Buff.affect(curUser, Barrier.class).setShield((5 + buffedLvl()));
-				curUser.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(5+buffedLvl()), FloatingText.SHIELDING);
+				Buff.affect(curUser, Barrier.class).设置(魔力(0.5f,0.2f));
+				
 				
 				//charms living enemies
-				if (!ch.properties().contains(Char.Property.UNDEAD)) {
+				if (!ch.恶魔亡灵()) {
 					Charm charm = Buff.affect(ch, Charm.class, Charm.DURATION/2f);
 					charm.object = curUser.id();
 					charm.ignoreHeroAllies = true;
-					ch.sprite.centerEmitter().start( Speck.factory( Speck.HEART ), 0.2f, 3 );
+					ch.sprite.centerEmitter().start( Speck.factory( Speck.HEART ), 0.2f );
 				
 				//harms the undead
 				} else {
 					ch.damage(damageRoll(), this);
-					ch.sprite.emitter().start(ShadowParticle.UP, 0.05f, 10 + buffedLvl());
+					ch.sprite.emitter().start(ShadowParticle.UP, 0.05f);
 					Sample.INSTANCE.play(Assets.Sounds.BURNING);
 				}
 
@@ -146,27 +141,14 @@ public class WandOfTransfusion extends DamageWand {
 	}
 
 	//this wand costs health too
-	private void damageHero(int damage){
+	private void damageHero(float damage){
 		
 		curUser.damage(damage, this);
 
 		if (!curUser.isAlive()){
 			Badges.validateDeathFromFriendlyMagic();
 			Dungeon.fail( this );
-			GLog.n( Messages.get(this, "ondeath") );
-		}
-	}
-
-	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		if (defender.buff(Charm.class) != null && defender.buff(Charm.class).object == attacker.id()){
-			//grants a free use of the staff and shields self
-			freeCharge = true;
-			int shieldToGive = Math.round((2*(5 + buffedLvl()))*procChanceMultiplier(attacker));
-			Buff.affect(attacker, Barrier.class).setShield(shieldToGive);
-			attacker.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shieldToGive), FloatingText.SHIELDING);
-			GLog.p( Messages.get(this, "charged") );
-			attacker.sprite.emitter().burst(BloodParticle.BURST, 20);
+			GLog.n(Messages.get(this,"ondeath"));
 		}
 	}
 
@@ -190,16 +172,16 @@ public class WandOfTransfusion extends DamageWand {
 
 	@Override
 	public String statsDesc() {
-		int selfDMG = Dungeon.hero != null ? Math.round(Dungeon.hero.HT*0.05f): 1;
+		float selfDMG = Dungeon.hero() ?Dungeon.hero.HT*0.05f: 1;
 		if (levelKnown)
-			return Messages.get(this, "stats_desc", selfDMG, selfDMG + 3*buffedLvl(), 5+buffedLvl(), min(), max());
+			return Messages.get(this, "stats_desc", kw2(selfDMG), kw2(selfDMG), kw2(魔力(0.5f,0.2f)), kw2(min()), kw2(max()));
 		else
-			return Messages.get(this, "stats_desc", selfDMG, selfDMG, 5, min(0), max(0));
+			return Messages.get(this, "stats_desc", kw2(selfDMG), kw2(selfDMG), kw2(5), kw2(min(0)), kw2(max(0)));
 	}
 
 	@Override
 	public String upgradeStat1(int level) {
-		int selfDMG = Dungeon.hero != null ? Math.round(Dungeon.hero.HT*0.05f): 1;
+		int selfDMG = Dungeon.hero() ? Math.round(Dungeon.hero.HT*0.05f): 1;
 		return Integer.toString(selfDMG + 3*level);
 	}
 

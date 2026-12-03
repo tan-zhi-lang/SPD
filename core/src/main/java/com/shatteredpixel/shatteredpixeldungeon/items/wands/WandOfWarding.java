@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -33,11 +35,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Stasis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.MagicMissile;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -58,7 +58,7 @@ public class WandOfWarding extends Wand {
 
 	{
 		image = ItemSpriteSheet.WAND_WARDING;
-		usesTargeting = false; //player usually targets wards or spaces, not enemies
+		 //player usually targets wards or spaces, not enemies
 	}
 
 	@Override
@@ -91,15 +91,11 @@ public class WandOfWarding extends Wand {
 			}
 		}
 
-		if (Stasis.getStasisAlly() instanceof Ward){
-			currentWardEnergy += ((Ward) Stasis.getStasisAlly()).tier;
-		}
-		
 		int maxWardEnergy = 0;
 		for (Buff buff : curUser.buffs()){
 			if (buff instanceof Wand.Charger){
 				if (((Charger) buff).wand() instanceof WandOfWarding){
-					maxWardEnergy += 2 + ((Charger) buff).wand().level();
+					maxWardEnergy += ((Charger) buff).wand().魔力(0.2f,0.5f);
 				}
 			}
 		}
@@ -109,12 +105,12 @@ public class WandOfWarding extends Wand {
 		Char ch = Actor.findChar(target);
 		if (ch instanceof Ward){
 			if (!wardAvailable && ((Ward) ch).tier <= 3){
-				GLog.w( Messages.get(this, "no_more_wards"));
+				GLog.w(Messages.get(this,"no_more_wards"));
 				return false;
 			}
 		} else {
 			if ((currentWardEnergy + 1) > maxWardEnergy){
-				GLog.w( Messages.get(this, "no_more_wards"));
+				GLog.w(Messages.get(this,"no_more_wards"));
 				return false;
 			}
 		}
@@ -132,7 +128,7 @@ public class WandOfWarding extends Wand {
 
 			ch = Actor.findChar(target);
 			if (ch != null && !(ch instanceof Ward)){
-				GLog.w( Messages.get(this, "bad_location"));
+				GLog.w(Messages.get(this,"bad_location"));
 				Dungeon.level.pressCell(bolt.collisionPos);
 				return;
 			}
@@ -141,24 +137,24 @@ public class WandOfWarding extends Wand {
 		if (ch != null){
 			if (ch instanceof Ward){
 				if (wardAvailable) {
-					((Ward) ch).upgrade( buffedLvl() );
+					((Ward) ch).upgrade( Math.round(魔力()) );
 				} else {
-					((Ward) ch).wandHeal( buffedLvl() );
+					((Ward) ch).wandHeal(Math.round(魔力()));
 				}
 				ch.sprite.emitter().burst(MagicMissile.WardParticle.UP, ((Ward) ch).tier);
 			} else {
-				GLog.w( Messages.get(this, "bad_location"));
+				GLog.w(Messages.get(this,"bad_location"));
 				Dungeon.level.pressCell(target);
 			}
-			
+
 		} else if (!Dungeon.level.passable[target]){
-			GLog.w( Messages.get(this, "bad_location"));
+			GLog.w(Messages.get(this,"bad_location"));
 			Dungeon.level.pressCell(target);
 
 		} else {
 			Ward ward = new Ward();
 			ward.pos = target;
-			ward.wandLevel = buffedLvl();
+			ward.wandLevel =Math.round(魔力());
 			GameScene.add(ward, 1f);
 			Dungeon.level.occupyCell(ward);
 			ward.sprite.emitter().burst(MagicMissile.WardParticle.UP, ward.tier);
@@ -182,27 +178,6 @@ public class WandOfWarding extends Wand {
 	}
 
 	@Override
-	public void onHit(MagesStaff staff, Char attacker, Char defender, int damage) {
-		int level = Math.max( 0, staff.buffedLvl() );
-
-		// lvl 0 - 20%
-		// lvl 1 - 33%
-		// lvl 2 - 43%
-		float procChance = (level+1f)/(level+5f) * procChanceMultiplier(attacker);
-		if (Random.Float() < procChance) {
-
-			float powerMulti = Math.max(1f, procChance);
-
-			for (Char ch : Actor.chars()){
-				if (ch instanceof Ward){
-					((Ward) ch).wandHeal(staff.buffedLvl(), powerMulti);
-					ch.sprite.emitter().burst(MagicMissile.WardParticle.UP, ((Ward) ch).tier);
-				}
-			}
-		}
-	}
-
-	@Override
 	public void staffFx(MagesStaff.StaffParticle particle) {
 		particle.color( 0x8822FF );
 		particle.am = 0.3f;
@@ -215,22 +190,12 @@ public class WandOfWarding extends Wand {
 	@Override
 	public String statsDesc() {
 		if (levelKnown)
-			return Messages.get(this, "stats_desc", level()+2);
+			return Messages.get(this, "stats_desc", kw2(魔力(0.2f,0.5f)));
 		else
-			return Messages.get(this, "stats_desc", 2);
+			return Messages.get(this, "stats_desc", kw2(魔力(0.2f,0.5f)));
 	}
 
-	@Override
-	public String upgradeStat1(int level) {
-		return 2+level + "-" + (8+4*level);
-	}
-
-	@Override
-	public String upgradeStat2(int level) {
-		return Integer.toString(level+2);
-	}
-
-	public static class Ward extends NPC {
+	public class Ward extends NPC {//之前静态
 
 		public int tier = 1;
 		private int wandLevel = 1;
@@ -263,16 +228,16 @@ public class WandOfWarding extends Wand {
 				case 1: case 2: default:
 					break; //do nothing
 				case 3:
-					HT = 35;
-					HP = 15 + (5-totalZaps)*4;
+					HT= 35;
+					HP=15+(5-totalZaps)*4;
 					break;
 				case 4:
-					HT = 54;
-					HP += 19;
+					HT= 54;
+					HP+= 19;
 					break;
 				case 5:
-					HT = 84;
-					HP += 30;
+					HT= 84;
+					HP+= 30;
 					break;
 				case 6:
 					wandHeal(wandLevel);
@@ -296,7 +261,7 @@ public class WandOfWarding extends Wand {
 		}
 
 		//this class is used so that wards and sentries can have two entries in the Bestiary
-		public static class WardSentry extends Ward{};
+		public class WardSentry extends Ward{};//之前静态
 
 		public void wandHeal( int wandLevel ){
 			wandHeal( wandLevel, 1f );
@@ -307,49 +272,47 @@ public class WandOfWarding extends Wand {
 				this.wandLevel = wandLevel;
 			}
 
-			int heal;
+			float heal;
 			switch(tier){
 				default:
 					return;
 				case 2:
-					heal = Math.round(1 * healFactor);
+					heal = 1 * healFactor;
 					break;
 				case 3:
-					heal = Math.round(Random.IntRange(1, 2) * healFactor);
+					heal = Random.Float(1, 2) * healFactor;
 					break;
 				case 4:
-					heal = Math.round(9 * healFactor); //9/5 1.8
+					heal = 9 * healFactor; //9/5 1.8
 					break;
 				case 5:
-					heal = Math.round(12 * healFactor); //12/6, 2
+					heal = 12 * healFactor; //12/6, 2
 					break;
 				case 6:
-					heal = Math.round(16 * healFactor); //16/7, 2.28
+					heal = 16 * healFactor; //16/7, 2.28
 					break;
 			}
 
 			if (tier <= 3){
-				totalZaps = (Math.max(0, totalZaps-heal));
+				totalZaps = Math.round(Math.max(0, totalZaps-heal));
 			} else {
-				HP = Math.min(HT, HP + heal);
+				回血(heal);
 			}
-			if (sprite != null) sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
-
 		}
 
 		@Override
 		public int defenseSkill(Char enemy) {
 			if (tier > 3){
-				defenseSkill = 4 + Dungeon.scalingDepth();
+				defenseSkill = 4 + Dungeon.真层数();
 			}
 			return super.defenseSkill(enemy);
 		}
 
 		@Override
-		public int drRoll() {
-			int dr = super.drRoll();
+		public float drRoll() {
+			float dr = super.drRoll();
 			if (tier > 3){
-				return dr + Math.round(Random.NormalIntRange(0, 3 + Dungeon.scalingDepth()/2) / (7f - tier));
+				return dr + Math.round(Random.NormalIntRange(0, 3 +Dungeon.真层数()/2)/(7f-tier));
 			} else {
 				return dr;
 			}
@@ -376,7 +339,9 @@ public class WandOfWarding extends Wand {
 			spend( 1f );
 
 			//always hits
-			int dmg = Hero.heroDamageIntRange( 2 + wandLevel, 8 + 4*wandLevel );
+			float dmg = Hero.英雄伤害(魔力(0.2f,0.1f),
+									  魔力(0.8f,0.4f)
+									 );
 			Char enemy = this.enemy;
 			enemy.damage( dmg, this );
 			if (enemy.isAlive()){
@@ -385,7 +350,7 @@ public class WandOfWarding extends Wand {
 
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Badges.validateDeathFromFriendlyMagic();
-				GLog.n(Messages.capitalize(Messages.get( this, "kill", name() )));
+				GLog.n(Messages.capitalize(Messages.get(this,"kill",name())));
 				Dungeon.fail( WandOfWarding.class );
 			}
 
@@ -484,16 +449,19 @@ public class WandOfWarding extends Wand {
 					return Messages.get(this, "desc_generic_sentry");
 				}
 			} else {
-				return Messages.get(this, "desc_" + tier, 2 + wandLevel, 8 + 4 * wandLevel, tier);
+				return Messages.get(this, "desc_" + tier,
+
+									魔力(0.2f,0.1f),
+									魔力(0.8f,0.4f), tier);
 			}
 		}
 		
 		{
-			immunities.add( Sleep.class );
-			immunities.add( Terror.class );
-			immunities.add( Dread.class );
-			immunities.add( Vertigo.class );
-			immunities.add( AllyBuff.class );
+			immunities.add(Sleep.class);
+			immunities.add(Terror.class);
+			immunities.add(Dread.class);
+			immunities.add(Vertigo.class);
+			immunities.add(AllyBuff.class);
 		}
 
 		private static final String TIER = "tier";
