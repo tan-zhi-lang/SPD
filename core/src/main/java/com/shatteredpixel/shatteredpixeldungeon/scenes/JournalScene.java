@@ -35,10 +35,10 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.TerrainFeaturesTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
-import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndJournal;
 import com.watabou.noosa.Camera;
@@ -50,7 +50,6 @@ import com.watabou.utils.SparseArray;
 public class JournalScene extends PixelScene {
 
 	public static final int WIDTH_P     = 126;
-	public static final int WIDTH_L     = 216;
 
 	private static int lastIDX = 0;
 
@@ -101,7 +100,7 @@ public class JournalScene extends PixelScene {
 
 		NinePatch panel = Chrome.get(Chrome.Type.TOAST);
 
-		int pw = (landscape() ? WIDTH_L : WIDTH_P) + panel.marginHor();
+		int pw =  WIDTH_P + panel.marginHor();
 		int ph = h - 50 + panel.marginVer();
 
 		panel.size(pw, ph);
@@ -226,8 +225,8 @@ public class JournalScene extends PixelScene {
 		align(btnAlchemy);
 		if (lastIDX != 3) btnAlchemy.icon().brightness(0.6f);
 		addToBack(btnAlchemy);
-
-		addToBack(BG);
+		
+		addToBack( BG );
 
 		ExitButton btnExit = new ExitButton();
 		btnExit.setPos( insets.left + w - btnExit.width(), insets.top );

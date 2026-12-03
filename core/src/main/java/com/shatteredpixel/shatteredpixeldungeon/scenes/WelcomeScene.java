@@ -31,7 +31,6 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Fireball;
-import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -98,18 +97,14 @@ public class WelcomeScene extends PixelScene {
 		int w = Camera.main.width;
 		int h = Camera.main.height;
 		RectF insets = getCommonInsets();
-
-		TitleBackground BG = new TitleBackground(w, h);
-		add( BG );
+		TitleBackground BG = new TitleBackground(w,h);
+		add(BG);
 
 		//darkens the arches
 		add(new ColorBlock(w, h, 0x44000000));
 
-		w -= insets.left + insets.right;
-		h -= insets.top + insets.bottom;
-
-		Image title = BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
-		add( title );
+		Image title = BannerSprites.get( 横屏() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
+//		add( title );
 
 		float topRegion = Math.max(title.height - 6, h*0.45f);
 
@@ -118,7 +113,7 @@ public class WelcomeScene extends PixelScene {
 
 		align(title);
 
-		if (landscape()){
+		if (横屏()){
 			placeTorch(title.x + 30, title.y + 35);
 			placeTorch(title.x + title.width - 30, title.y + 35);
 		} else {
@@ -126,7 +121,7 @@ public class WelcomeScene extends PixelScene {
 			placeTorch(title.x + title.width - 16, title.y + 70);
 		}
 
-		Image signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
+		Image signs = new Image(BannerSprites.get( 横屏() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
 			private float time = 0;
 			@Override
 			public void update() {
@@ -155,6 +150,7 @@ public class WelcomeScene extends PixelScene {
 						updateVersion(previousVersion);
 					}
 
+
 					SPDSettings.version(ShatteredPixelDungeon.versionCode);
 					GamesInProgress.selectedClass = null;
 					GamesInProgress.curSlot = GamesInProgress.firstEmpty();
@@ -171,10 +167,10 @@ public class WelcomeScene extends PixelScene {
 			}
 		};
 
-		float buttonY = insets.top + Math.min(topRegion + (PixelScene.landscape() ? 60 : 120), h - 24);
+		float buttonY = Math.min(topRegion + (PixelScene.横屏() ? 60 : 120), h - 24);
 
-		float buttonAreaWidth = landscape() ? PixelScene.MIN_WIDTH_L-6 : PixelScene.MIN_WIDTH_P-2;
-		float btnAreaLeft = insets.left + (w - buttonAreaWidth) / 2f;
+		float buttonAreaWidth = 横屏() ? PixelScene.MIN_WIDTH_L-6 : PixelScene.MIN_WIDTH_P-2;
+		float btnAreaLeft = (Camera.main.width - buttonAreaWidth) / 2f;
 		if (previousVersion != 0 && !SPDSettings.intro()){
 			StyledButton changes = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(TitleScene.class, "changes")){
 				@Override
@@ -193,29 +189,31 @@ public class WelcomeScene extends PixelScene {
 		} else {
 			okay.text(Messages.get(TitleScene.class, "enter"));
 			okay.setRect(btnAreaLeft, buttonY, buttonAreaWidth, 20);
-			okay.icon(Icons.get(Icons.ENTER));
+			okay.icon(Icons.get(Icons.下楼));
 			add(okay);
 		}
 
 		RenderedTextBlock text = PixelScene.renderTextBlock(6);
-		String message;
-		if (previousVersion == 0 || SPDSettings.intro()) {
-			message = Document.INTROS.pageBody(0);
-		} else if (previousVersion <= ShatteredPixelDungeon.versionCode) {
-			if (previousVersion < LATEST_UPDATE){
-				message = Messages.get(this, "update_intro");
-				message += "\n\n" + Messages.get(this, "update_msg");
-			} else {
-				//TODO: change the messages here in accordance with the type of patch.
-				message = Messages.get(this, "patch_intro");
-				message += "\n";
-				message += "\n" + Messages.get(this, "patch_balance");
-				message += "\n" + Messages.get(this, "patch_bugfixes");
-				message += "\n" + Messages.get(this, "patch_translations");
-			}
-		} else {
-			message = Messages.get(this, "what_msg");
-		}
+		String message="";
+//		if (previousVersion == 0 || SPDSettings.intro()) {
+//			message = Document.INTROS.pageBody(0);
+//		} else if (previousVersion <= ShatteredPixelDungeon.versionCode) {
+//			if (previousVersion < LATEST_UPDATE){
+//				message = Messages.get(this, "update_intro");
+//				message += "\n\n" + Messages.get(this, "update_msg");
+//			} else {
+//				//TODO: change the messages here in accordance with the type of patch.
+//				message = Messages.get(this, "patch_intro");
+//				message += "\n";
+//				message += "\n" + Messages.get(this, "patch_balance");
+//				message += "\n" + Messages.get(this, "patch_bugfixes");
+//				message += "\n" + Messages.get(this, "patch_translations");
+//
+//			}
+//
+//		} else {
+//			message = Messages.get(this, "what_msg");
+//		}
 
 		text.text(message, Math.min(w-20, 300));
 		float titleBottom = title.y + title.height();
@@ -288,6 +286,7 @@ public class WelcomeScene extends PixelScene {
 				Game.reportException( new RuntimeException("Rankings Updating Failed!",e));
 			}
 			Dungeon.daily = Dungeon.dailyReplay = false;
+
 
 			Badges.saveGlobal(true);
 			Journal.saveGlobal(true);

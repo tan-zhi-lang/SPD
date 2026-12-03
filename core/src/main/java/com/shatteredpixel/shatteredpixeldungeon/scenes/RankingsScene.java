@@ -42,9 +42,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndDailies;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndRanking;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndVictoryCongrats;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -76,13 +76,10 @@ public class RankingsScene extends PixelScene {
 		int w = Camera.main.width;
 		int h = Camera.main.height;
 		RectF insets = getCommonInsets();
-
-		TitleBackground BG = new TitleBackground(w, h);
-		add( BG );
-
-		w -= insets.left + insets.right;
-		h -= insets.top + insets.bottom;
-
+		
+		TitleBackground BG = new TitleBackground(w,h);
+		add(BG);
+		
 		Rankings.INSTANCE.load();
 
 		IconTitle title = new IconTitle( Icons.RANKINGS.get(), Messages.get(this, "title"));
@@ -97,7 +94,7 @@ public class RankingsScene extends PixelScene {
 		if (Rankings.INSTANCE.records.size() > 0) {
 
 			//attempts to give each record as much space as possible, ideally as much space as portrait mode
-			float rowHeight = GameMath.gate(ROW_HEIGHT_MIN, (h - 26)/Rankings.INSTANCE.records.size(), ROW_HEIGHT_MAX);
+			float rowHeight = GameMath.gate(ROW_HEIGHT_MIN,(uiCamera.height-26)/Rankings.INSTANCE.records.size(),ROW_HEIGHT_MAX);
 
 			float left = (w - Math.min( MAX_ROW_WIDTH, w )) / 2 + GAP;
 			float top = (h - rowHeight  * Rankings.INSTANCE.records.size()) / 2;
@@ -173,7 +170,7 @@ public class RankingsScene extends PixelScene {
 			addToFront(new WndDailies());
 		} else if (Badges.isUnlocked(Badges.Badge.VICTORY) && !SPDSettings.victoryNagged()) {
 			SPDSettings.victoryNagged(true);
-			add(new WndVictoryCongrats());
+//			add(new WndVictoryCongrats());
 		}
 
 		fadeIn();
@@ -234,7 +231,7 @@ public class RankingsScene extends PixelScene {
 			int odd = pos % 2;
 			
 			if (rec.win) {
-				shield.copy( new ItemSprite(ItemSpriteSheet.AMULET, null) );
+				shield.copy( new ItemSprite(ItemSpriteSheet.AMULET) );
 				position.hardlight( TEXT_WIN[odd] );
 				desc.hardlight( TEXT_WIN[odd] );
 				depth.hardlight( TEXT_WIN[odd] );
@@ -248,7 +245,7 @@ public class RankingsScene extends PixelScene {
 				if (rec.depth != 0){
 					depth.text( Integer.toString(rec.depth) );
 					depth.measure();
-					steps.copy(Icons.STAIRS.get());
+					steps.copy(Icons.上楼.get());
 
 					add(steps);
 					add(depth);
@@ -275,8 +272,8 @@ public class RankingsScene extends PixelScene {
 				add(level);
 			}
 			
-			classIcon.copy( Icons.get( rec.heroClass ) );
-			if (rec.heroClass == HeroClass.ROGUE){
+			classIcon.copy(Icons.TALENT.get());
+			if (rec.heroClass == HeroClass.盗贼){
 				//cloak of shadows needs to be brightened a bit
 				classIcon.brightness(2f);
 			}

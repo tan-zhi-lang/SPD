@@ -21,23 +21,27 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import static com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero.tier;
+import static com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite.avatar;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify;
+import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.RatKing;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
-import com.shatteredpixel.shatteredpixeldungeon.items.remains.RemainsItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.EarthGuardianSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RatSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WardSprite;
-import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
+
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.watabou.gltextures.SmartTexture;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Matrix;
@@ -50,7 +54,6 @@ import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.PointerArea;
-import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Point;
@@ -96,7 +99,6 @@ public class SurfaceScene extends PixelScene {
 		
 		int w = Camera.main.width;
 		int h = Camera.main.height;
-
 		RectF insets = getCommonInsets();
 
 		TitleBackground BG = new TitleBackground(w, h);
@@ -148,14 +150,16 @@ public class SurfaceScene extends PixelScene {
 			window.add( patch );
 		}
 		
-		Avatar a = new Avatar( Dungeon.hero.heroClass );
+		Image a = new Image(avatar(Dungeon.hero.heroClass, tier(Dungeon.hero.heroClass,Dungeon.hero.belongings.armor1())));
 		// Removing semitransparent contour
+		a.scale.x=2;
+		a.scale.y=2;
 		a.am = 2; a.aa = -1;
 		a.x = (SKY_WIDTH - a.width) / 2;
-		a.y = SKY_HEIGHT - a.height;
+		a.y = SKY_HEIGHT - a.height*2;
 		align(a);
 
-		if (Dungeon.hero.armorAbility instanceof Ratmogrify) {
+		if (Dungeon.hero.subClass(HeroSubClass.巫咒王鼠)||!RatKing.库存) {
 			rats = new Pet[30];
 			for (int i = 0; i < rats.length; i++){
 				Pet pet = new Pet();
@@ -182,7 +186,7 @@ public class SurfaceScene extends PixelScene {
 		int roseLevel = 0;
 		DriedRose rose = Dungeon.hero.belongings.getItem(DriedRose.class);
 		if (rose != null){
-			roseLevel = rose.level()/2;
+			roseLevel =rose.level()/2;
 			if (rose.ghostWeapon() != null){
 				roseLevel = Math.max(roseLevel, rose.ghostWeapon().level());
 			}
@@ -222,7 +226,7 @@ public class SurfaceScene extends PixelScene {
 			window.add(allySprite);
 		}
 
-		if (Dungeon.hero.belongings.getItem(RemainsItem.class) != null){
+		if (Statistics.qualifiedForBossRemainsBadge){
 			Image grave = new Image(Assets.Interfaces.SURFACE, 88, 74, 16, 22);
 
 			grave.x = a.x + a.width() + 10;
@@ -407,17 +411,6 @@ public class SurfaceScene extends PixelScene {
 			} else if (speed.x < 0 && x < -width()) {
 				x = SKY_WIDTH;
 			}
-		}
-	}
-
-	private static class Avatar extends Image {
-		
-		private static final int WIDTH	= 24;
-		private static final int HEIGHT	= 32;
-		
-		public Avatar( HeroClass cl ) {
-			super( Assets.Sprites.AVATARS );
-			frame( new TextureFilm( texture, WIDTH, HEIGHT ).get( cl.ordinal() ) );
 		}
 	}
 	

@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.watabou.noosa.Camera;
@@ -54,13 +55,10 @@ public class SupporterScene extends PixelScene {
 		int h = Camera.main.height;
 		RectF insets = getCommonInsets();
 
-		int elementWidth = PixelScene.landscape() ? 202 : 120;
-
-		TitleBackground BG = new TitleBackground(w, h);
-		add(BG);
-
-		w -= insets.right + insets.left;
-		h -= insets.top + insets.bottom;
+		int elementWidth = PixelScene.横屏() ? 202 : 120;
+		
+		TitleBackground BG = new TitleBackground(w,h );
+		add( BG );
 
 		ExitButton btnExit = new ExitButton();
 		btnExit.setPos(insets.left + w - btnExit.width(), insets.top);
@@ -135,7 +133,7 @@ public class SupporterScene extends PixelScene {
 			text = PixelScene.renderTextBlock(message, 6);
 			add(text);
 
-			icon = Icons.get(Icons.SHPX);
+			icon = Icons.get(Icons.EVAN图标);
 			add(icon);
 
 		}

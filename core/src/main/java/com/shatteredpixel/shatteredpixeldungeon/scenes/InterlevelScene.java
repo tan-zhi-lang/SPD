@@ -25,15 +25,17 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.ShadowBox;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.LostBackpack;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.SkeletonKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.骷髅钥匙;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
@@ -48,7 +50,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndError;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Camera;
@@ -56,7 +60,6 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.tweeners.Tweener;
 import com.watabou.utils.BArray;
-import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.Random;
@@ -79,7 +82,10 @@ public class InterlevelScene extends PixelScene {
 	private static float fadeTime;
 	
 	public enum Mode {
-		DESCEND, ASCEND, CONTINUE, RESURRECT, RETURN, FALL, RESET, NONE
+		DESCEND, ASCEND,
+		CONTINUE, RESURRECT,
+		RETURN,GOTO,
+		FALL,RESET, NONE
 	}
 	public static Mode mode;
 
@@ -153,6 +159,9 @@ public class InterlevelScene extends PixelScene {
 				//not accurate, but you can't ever fall into a new region
 				loadingDepth = Dungeon.depth;
 				break;
+			case GOTO:
+					loadingDepth = returnDepth;
+				break;
 			case ASCEND:
 				fadeTime = FAST_FADE;
 				if (curTransition != null)  loadingDepth = curTransition.destDepth;
@@ -162,7 +171,6 @@ public class InterlevelScene extends PixelScene {
 				loadingDepth = returnDepth;
 				break;
 		}
-
 		//flush the texture cache whenever moving between regions, helps reduce memory load
 		int region = (int)Math.ceil(loadingDepth / 5f);
 		if (region != lastRegion){
@@ -214,7 +222,7 @@ public class InterlevelScene extends PixelScene {
 			}
 		Random.popGenerator();
 		
-		if (DeviceCompat.isDebug()){
+		if (算法.isDebug()|| SPDSettings.加快()>1){
 			fadeTime = 0f;
 		}
 
@@ -230,7 +238,7 @@ public class InterlevelScene extends PixelScene {
 			background.x = (Camera.main.width - background.width())/2f;
 		} else {
 			background.x = Camera.main.width/2f - loadingCenter*background.scale.x;
-			background.x = GameMath.gate(Camera.main.width - background.width(), background.x, 0);
+			background.x = GameMath.gate(Camera.main.width-background.width(),background.x,0);
 		}
 		background.y = (Camera.main.height - background.height())/2f;
 		PixelScene.align(background);
@@ -276,11 +284,11 @@ public class InterlevelScene extends PixelScene {
 		align(loadingText);
 		add(loadingText);
 
-		if (mode == Mode.DESCEND && lastRegion <= 5 && !DeviceCompat.isDebug()){
+		if (mode == Mode.DESCEND && lastRegion <= 5 && !算法.isDebug()&&SPDSettings.加快()==1){
 			if (Dungeon.hero == null || (loadingDepth > Statistics.deepestFloor && loadingDepth % 5 == 1)){
 					storyMessage = PixelScene.renderTextBlock(Document.INTROS.pageBody(region), 6);
-					storyMessage.maxWidth( PixelScene.landscape() ? 180 : 125);
-					storyMessage.setPos(insets.left+(w-storyMessage.width())/2f, insets.top+(h-storyMessage.height())/2f);
+					storyMessage.maxWidth( PixelScene.横屏() ? 180 : 125);
+					storyMessage.setPos((Camera.main.width-storyMessage.width())/2f, (Camera.main.height-storyMessage.height())/2f);
 
 					storyBG = new ShadowBox();
 					storyBG.boxRect(storyMessage.left()-10, storyMessage.top()-10, storyMessage.width()+20, storyMessage.height()+20);
@@ -298,7 +306,7 @@ public class InterlevelScene extends PixelScene {
 							Document.INTROS.readPage(region);
 						}
 					};
-					btnContinue.icon(Icons.STAIRS.get());
+					btnContinue.icon(Icons.上楼.get());
 					btnContinue.setSize(btnContinue.reqWidth()+10, 22);
 					btnContinue.visible = false;
 					btnContinue.enable(false);
@@ -435,6 +443,9 @@ public class InterlevelScene extends PixelScene {
 							case RETURN:
 								returnTo();
 								break;
+							case GOTO:
+								goTo();
+								break;
 							case FALL:
 								fall();
 								break;
@@ -459,6 +470,7 @@ public class InterlevelScene extends PixelScene {
 			thread.start();
 		}
 		waitingTime = 0f;
+
 	}
 
 	private int dots = 0;
@@ -547,7 +559,7 @@ public class InterlevelScene extends PixelScene {
 					background.acc.x = background.center().x >= (w+ insets.left) ? -1f : 1f;
 				} else {
 					float margin = 25 - insets.left;
-					background.speed.x = GameMath.gate(-10, background.speed.x, 10);
+					background.speed.x = GameMath.gate(-10,background.speed.x,10);
 					if (background.acc.x > 0 && background.x >= -margin){
 						background.acc.x = -2.5f;
 					} else if (background.acc.x < 0 && background.x + background.width() <= w+margin){
@@ -564,8 +576,8 @@ public class InterlevelScene extends PixelScene {
 				else if (error.getMessage() != null &&
 						error.getMessage().equals("old save")) errorMsg = Messages.get(this, "io_error");
 
-				else throw new RuntimeException("fatal error occurred while moving between floors. " +
-							"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth, error);
+				else throw new RuntimeException("切换楼层时出现了Bug。 " +
+							"种子:" + Dungeon.seed + " 地牢层数:" + Dungeon.depth, error);
 
 				add( new WndError( errorMsg ) {
 					public void onBackPressed() {
@@ -585,8 +597,8 @@ public class InterlevelScene extends PixelScene {
 				//we care about reporting game logic exceptions, not slow IO
 				if (!s.contains("FileUtils.bundleToFile")){
 					ShatteredPixelDungeon.reportException(
-							new RuntimeException("waited more than 10 seconds on levelgen. " +
-									"Seed:" + Dungeon.seed + " depth:" + Dungeon.depth + " trace:" +
+							new RuntimeException("在切换楼层超过10秒。" +
+									"种子:" + Dungeon.seed + " 地牢层数:" + Dungeon.depth + " 跟踪Bug至:" +
 									s));
 				}
 			}
@@ -629,7 +641,7 @@ public class InterlevelScene extends PixelScene {
 			//When debugging, we may start a game at a later depth to quickly test something
 			// if this happens, the games quickly generates all prior levels on branch 0 first,
 			// which ensures levelgen consistency with a regular game that was played to that depth.
-			if (DeviceCompat.isDebug()){
+			if (算法.isDebug()){
 				int trueDepth = Dungeon.depth;
 				int trueBranch = Dungeon.branch;
 				for (int i = 1; i < trueDepth + (trueBranch == 0 ? 0 : 1); i++){
@@ -646,6 +658,7 @@ public class InterlevelScene extends PixelScene {
 
 			Level level = Dungeon.newLevel();
 			Dungeon.switchLevel( level, -1 );
+
 		} else {
 			if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20) {
 				//FIXME avoids holding allies when entering city quest area, this is very sloppy though
@@ -729,7 +742,23 @@ public class InterlevelScene extends PixelScene {
 
 		Dungeon.switchLevel( level, returnPos );
 	}
-	
+
+	private void goTo() throws IOException {
+		Mob.holdAllies( Dungeon.level );
+		Dungeon.saveAll();
+
+		Level level;
+		Dungeon.depth = returnDepth;
+		Dungeon.branch = returnBranch;
+		if (Dungeon.levelHasBeenGenerated(Dungeon.depth, Dungeon.branch)) {
+			level = Dungeon.loadLevel( GamesInProgress.curSlot );
+		} else {
+			level = Dungeon.newLevel();
+		}
+
+		Dungeon.switchLevel( level, returnPos );
+	}
+
 	private void restore() throws IOException {
 		
 		Mob.clearHeldAllies();
@@ -766,13 +795,23 @@ public class InterlevelScene extends PixelScene {
 			}
 			int pos = level.randomRespawnCell(null);
 			if (pos == -1) pos = level.entrance();
+
+			boolean 可以掉=true;
+			for (Heap h : Dungeon.level.heaps.valueList()){
+				for (Item i : h.items){
+					if (i instanceof LostBackpack){
+						可以掉=false;
+						break;
+					}
+				}
+			}
+			if(可以掉)
 			level.drop(new LostBackpack(), pos);
 
 			//need to reset key replacement tracking as well
-			if (Dungeon.hero.buff(SkeletonKey.KeyReplacementTracker.class) != null){
-				Dungeon.hero.buff(SkeletonKey.KeyReplacementTracker.class).clearDepth();
+			if (Dungeon.hero.buff(骷髅钥匙.KeyReplacementTracker.class)!=null){
+				Dungeon.hero.buff(骷髅钥匙.KeyReplacementTracker.class).clearDepth();
 			}
-
 		} else {
 			level = Dungeon.level;
 			BArray.setFalse(level.heroFOV);
@@ -794,6 +833,17 @@ public class InterlevelScene extends PixelScene {
 				level.map[Dungeon.hero.pos] = Terrain.GRASS;
 			}
 			Dungeon.hero.resurrect();
+
+			boolean 可以掉=true;
+			for (Heap h : Dungeon.level.heaps.valueList()){
+				for (Item i : h.items){
+					if (i instanceof LostBackpack){
+						可以掉=false;
+						break;
+					}
+				}
+			}
+			if(可以掉)
 			level.drop(new LostBackpack(), invPos);
 		}
 

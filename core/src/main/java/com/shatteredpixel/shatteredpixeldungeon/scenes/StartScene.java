@@ -22,11 +22,15 @@
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+
+import com.badlogic.gdx.Gdx;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -37,8 +41,13 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.utils.存档工具;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndGameInProgress;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.windows.Wndinfo;
+import com.shatteredpixel.shatteredpixeldungeon.windows.新手引导;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
@@ -57,27 +66,20 @@ public class StartScene extends PixelScene {
 	@Override
 	public void create() {
 		super.create();
-		
-		Badges.loadGlobal();
-		Journal.loadGlobal();
-		
+
 		uiCamera.visible = false;
 
 		int w = Camera.main.width;
 		int h = Camera.main.height;
 		RectF insets = getCommonInsets();
+		TitleBackground BG = new TitleBackground(w,h);
+		add(BG);
 
-		TitleBackground BG = new TitleBackground(w, h);
-		add( BG );
-
-		w -= insets.left + insets.right;
-		h -= insets.top + insets.bottom;
-		
 		ExitButton btnExit = new ExitButton();
-		btnExit.setPos( insets.left + w - btnExit.width(), insets.top );
-		add( btnExit );
-		
-		IconTitle title = new IconTitle( Icons.ENTER.get(), Messages.get(this, "title"));
+		btnExit.setPos( w - btnExit.width(), 0 );
+//		add( btnExit );
+
+		IconTitle title = new IconTitle( Icons.下楼.get(), Messages.get(this, "title"));
 		title.setSize(200, 0);
 		title.setPos(
 				insets.left + (w - title.reqWidth()) / 2f,
@@ -85,9 +87,44 @@ public class StartScene extends PixelScene {
 		);
 		align(title);
 		add(title);
-		
-		ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
-		
+
+		//全局数据+存档扫描放后台线程，不阻塞首帧；扫完回 GL 线程补建槽位
+		new Thread(() -> {
+			Badges.loadGlobal();
+			Journal.loadGlobal();
+			ArrayList<GamesInProgress.Info> games = GamesInProgress.checkAll();
+
+			Gdx.app.postRunnable(() -> {
+				布局存档槽(games, w, h, title);
+
+				if (!SPDSettings.新手引导()&&Dungeon.更改玩法(更改玩法.简单模式))
+		Game.scene().add(new 新手引导("遇到问题和Bug",
+									  "请确认游戏内右上角时间是最新时间的版本，以及描述清楚。","确定"){
+			{
+				显示多久=1.6f;
+			}
+				@Override
+				protected void onSelect(int index) {
+						if (index == 0){
+							Game.scene().add(new 新手引导("存档问题","如果你更新之后，还在玩老存档，不推荐，也请不要反馈老存档的问题。","确定"));
+						}
+					}
+			});
+
+
+			});
+		}, "StartScene加载").start();
+
+		GamesInProgress.curSlot = 0;
+
+		fadeIn();
+
+	}
+
+	private void 布局存档槽(ArrayList<GamesInProgress.Info> games, int w, int h, IconTitle title){
+
+		if (members == null || Game.scene() != this) return;
+
 		int slotCount = Math.min(GamesInProgress.MAX_SLOTS, games.size()+1);
 		int slotGap = 10 - slotCount;
 		int slotsHeight = slotCount*SLOT_HEIGHT + (slotCount-1)* slotGap;
@@ -97,11 +134,11 @@ public class StartScene extends PixelScene {
 			slotGap--;
 			slotsHeight -= slotCount-1;
 		}
-		
-		float yPos = insets.top + (h - slotsHeight + title.bottom() + 2)/2f - 4;
+
+		float yPos = (h - slotsHeight + title.bottom() + 2)/2f - 4;
 		yPos = Math.max(yPos, title.bottom()+2);
-		float slotLeft = insets.left + (w - SLOT_WIDTH) / 2f;
-		
+		float slotLeft = (w - SLOT_WIDTH) / 2f;
+
 		for (GamesInProgress.Info game : games) {
 			SaveSlotButton existingGame = new SaveSlotButton();
 			existingGame.set(game.slot);
@@ -109,9 +146,9 @@ public class StartScene extends PixelScene {
 			yPos += SLOT_HEIGHT + slotGap;
 			align(existingGame);
 			add(existingGame);
-			
+
 		}
-		
+
 		if (games.size() < GamesInProgress.MAX_SLOTS){
 			SaveSlotButton newGame = new SaveSlotButton();
 			newGame.set(GamesInProgress.firstEmpty());
@@ -119,9 +156,14 @@ public class StartScene extends PixelScene {
 			yPos += SLOT_HEIGHT + slotGap;
 			align(newGame);
 			add(newGame);
+
+			SaveSlotButton importGame = new SaveSlotButton();
+			importGame.setImport();
+			importGame.setRect(slotLeft, yPos, SLOT_WIDTH, SLOT_HEIGHT);
+			yPos += SLOT_HEIGHT + slotGap;
+			align(importGame);
+			add(importGame);
 		}
-		
-		GamesInProgress.curSlot = 0;
 
 		String sortText = "";
 		switch (SPDSettings.gamesInProgressSort()){
@@ -156,13 +198,11 @@ public class StartScene extends PixelScene {
 		}
 		if (games.size() >= 2) add(btnSort);
 
-		fadeIn();
-		
 	}
 
 	@Override
 	protected void onBackPressed() {
-		ShatteredPixelDungeon.switchNoFade( TitleScene.class );
+		ShatteredPixelDungeon.switchNoFade( StartScene.class );
 	}
 	
 	private static class SaveSlotButton extends Button {
@@ -180,6 +220,28 @@ public class StartScene extends PixelScene {
 		
 		private int slot;
 		private boolean newGame;
+		private boolean importMode;
+
+		//导入存档模式：标记为特殊槽位，点击触发存档工具.导入()
+		public void setImport(){
+			importMode = true;
+			newGame = true;
+			slot = 0;
+			name.text("导入存档");
+			//清掉存档相关的子元素
+			if (hero != null){
+				remove(hero);
+				hero = null;
+				remove(steps);
+				steps = null;
+				remove(depth);
+				depth = null;
+				remove(classIcon);
+				classIcon = null;
+				remove(level);
+				level = null;
+			}
+		}
 		
 		@Override
 		protected void createChildren() {
@@ -188,10 +250,10 @@ public class StartScene extends PixelScene {
 			bg = Chrome.get(Chrome.Type.TOAST_TR);
 			add( bg );
 			
-			name = PixelScene.renderTextBlock(9);
+			name = PixelScene.renderTextBlock(6);//9
 			add(name);
 
-			lastPlayed = PixelScene.renderTextBlock(6);
+			lastPlayed = PixelScene.renderTextBlock(4);//6
 			add(lastPlayed);
 		}
 		
@@ -200,8 +262,8 @@ public class StartScene extends PixelScene {
 			GamesInProgress.Info info = GamesInProgress.check(slot);
 			newGame = info == null;
 			if (newGame){
-				name.text( Messages.get(StartScene.class, "new"));
-				
+				if (!importMode) name.text( Messages.get(StartScene.class, "new"));
+
 				if (hero != null){
 					remove(hero);
 					hero = null;
@@ -215,30 +277,42 @@ public class StartScene extends PixelScene {
 					level = null;
 				}
 			} else {
-				
-				if (info.subClass != HeroSubClass.NONE){
-					name.text(Messages.titleCase(info.subClass.title()));
-				} else {
-					name.text(Messages.titleCase(info.heroClass.title()));
+				String sn="";
+				if(!info.备注.equals("")){
+					sn+=info.备注+":"+"/";
 				}
+
+				if (info.subClass != HeroSubClass.NONE){
+					sn+=info.subClass.title();
+				}
+				if (info.heroClass蜕变 != HeroClass.NONE){
+					sn+=info.heroClass蜕变.title()+"/";
+				}
+				if(info.名字.equals("")){
+					sn+=info.heroClass.title();
+				}else{
+					sn+=info.名字;
+				}
+
+				name.text(Messages.titleCase(sn));
 				
 				if (hero == null){
 					hero = new Image(info.heroClass.spritesheet(), 0, 15*info.armorTier, 12, 15);
 					add(hero);
 					
-					steps = new Image(Icons.get(Icons.STAIRS));
+					steps = new Image(Icons.get(Icons.上楼));
 					add(steps);
 					depth = new BitmapText(PixelScene.pixelFont);
 					add(depth);
 					
-					classIcon = new Image(Icons.get(info.heroClass));
+					classIcon = new Image(Icons.TALENT.get());
 					add(classIcon);
 					level = new BitmapText(PixelScene.pixelFont);
 					add(level);
 				} else {
 					hero.copy(new Image(info.heroClass.spritesheet(), 0, 15*info.armorTier, 12, 15));
 					
-					classIcon.copy(Icons.get(info.heroClass));
+					classIcon.copy(Icons.TALENT.get());
 				}
 
 				long diff = Game.realTime - info.lastPlayed;
@@ -262,17 +336,17 @@ public class StartScene extends PixelScene {
 				level.text(Integer.toString(info.level));
 				level.measure();
 				
-				if (info.challenges > 0){
-					name.hardlight(Window.TITLE_COLOR);
-					lastPlayed.hardlight(Window.TITLE_COLOR);
-					depth.hardlight(Window.TITLE_COLOR);
-					level.hardlight(Window.TITLE_COLOR);
-				} else {
-					name.resetColor();
-					lastPlayed.resetColor();
-					depth.resetColor();
-					level.resetColor();
-				}
+//				if (info.challenges > 0){
+				name.hardlight(Window.TITLE_COLOR);
+				lastPlayed.hardlight(Window.TITLE_COLOR);
+				depth.hardlight(Window.TITLE_COLOR);
+				level.hardlight(Window.TITLE_COLOR);
+//				} else {
+//					name.resetColor();
+//					lastPlayed.resetColor();
+//					depth.resetColor();
+//					level.resetColor();
+//				}
 
 				if (info.daily){
 					if (info.dailyReplay){
@@ -298,22 +372,23 @@ public class StartScene extends PixelScene {
 			bg.size( width, height );
 			
 			if (hero != null){
-				hero.x = x+8;
+				float 偏移x=4.5f;
+				hero.x = x+8-偏移x;
 				hero.y = y + (height - hero.height())/2f;
 				align(hero);
 				
 				name.setPos(
-						hero.x + hero.width() + 6,
+						hero.x + hero.width() + 6-偏移x,
 						y + (height - name.height() - lastPlayed.height() - 2)/2f
 				);
 				align(name);
 
 				lastPlayed.setPos(
-						hero.x + hero.width() + 6,
+						hero.x + hero.width() + 6-偏移x,
 						name.bottom()+2
 				);
-				
-				classIcon.x = x + width - 24 + (16 - classIcon.width())/2f;
+
+				classIcon.x = x + width - 24 + (16 - classIcon.width())/2f+偏移x;
 				classIcon.y = y + (height - classIcon.height())/2f;
 				align(classIcon);
 				
@@ -321,7 +396,7 @@ public class StartScene extends PixelScene {
 				level.y = classIcon.y + (classIcon.height() - level.height()) / 2f + 1;
 				align(level);
 				
-				steps.x = x + width - 40 + (16 - steps.width())/2f;
+				steps.x = x + width - 40 + (16 - steps.width())/2f+偏移x;
 				steps.y = y + (height - steps.height())/2f;
 				align(steps);
 				
@@ -353,7 +428,27 @@ public class StartScene extends PixelScene {
 
 		@Override
 		protected void onClick() {
-			if (newGame) {
+			if (importMode) {
+				Game.scene().add(new WndOptions(Icons.DISPLAY.get(),
+											  "存档导入",
+											  "将"+存档工具.定位导入目录()+"的存档导入进来。",
+											  "确认",
+											  "取消"){
+					@Override
+					protected void onSelect(int index) {
+						if (index == 0){
+							if (存档工具.导入()) {
+								ShatteredPixelDungeon.seamlessResetScene();
+							} else {
+
+								Game.scene().add(new Wndinfo("导入失败",
+															 "未找到 game.dat，请把 game.dat 放到 "
+															 + 存档工具.导出根目录().getAbsolutePath()));
+							}
+						}
+					}
+				});
+			} else if (newGame) {
 				GamesInProgress.selectedClass = null;
 				GamesInProgress.curSlot = slot;
 				ShatteredPixelDungeon.switchScene(HeroSelectScene.class);

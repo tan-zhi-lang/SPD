@@ -28,22 +28,29 @@ import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
-import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.机制.广告15秒;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.机制.广告5秒;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DemonSpawner;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Ghoul;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snake;
+import com.shatteredpixel.shatteredpixeldungeon.actors.虚空角色;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
+import com.shatteredpixel.shatteredpixeldungeon.effects.BlobBorder;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CheckedCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.EmoIcon;
@@ -52,6 +59,10 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Ripple;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
+import com.shatteredpixel.shatteredpixeldungeon.effects.万剑归宗;
+import com.shatteredpixel.shatteredpixeldungeon.effects.弹道辅助线;
+import com.shatteredpixel.shatteredpixeldungeon.effects.无头骑士杰克南瓜;
+import com.shatteredpixel.shatteredpixeldungeon.effects.腐化灾兵小吞噬怪;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
@@ -63,7 +74,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.InventoryScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DimensionalSundial;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
@@ -80,6 +90,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.DiscardedItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.虚空角色Sprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTerrainTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTileSheet;
@@ -97,6 +108,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Banner;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.CharHealthIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog;
+import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog2;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.InventoryPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.LootIndicator;
@@ -111,7 +123,11 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toast;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.ui.上楼标;
+import com.shatteredpixel.shatteredpixeldungeon.ui.下楼标;
+import com.shatteredpixel.shatteredpixeldungeon.ui.副武器;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.utils.游戏日志;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndGame;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
@@ -125,9 +141,10 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
-import com.watabou.gltextures.TextureCache;
+import com.shatteredpixel.shatteredpixeldungeon.windows.时间回溯;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
+import com.watabou.glwrap.Blending;
 import com.watabou.input.ControllerHandler;
-import com.watabou.input.KeyBindings;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
@@ -153,6 +170,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Locale;
+import com.watabou.gltextures.TextureCache;
 
 public class GameScene extends PixelScene {
 
@@ -175,7 +193,8 @@ public class GameScene extends PixelScene {
 
 	private BossHealthBar boss;
 
-	private GameLog log;
+	private GameLog gameLog;
+	private GameLog2 gameLog2;
 
 	private static CellSelector cellSelector;
 	
@@ -193,6 +212,7 @@ public class GameScene extends PixelScene {
 	private Group floorEmitters;
 	private Group emitters;
 	private Group effects;
+	private Group 飞行物;
 	private Group gases;
 	private Group spells;
 	private Group statuses;
@@ -209,8 +229,13 @@ public class GameScene extends PixelScene {
 	private Toast prompt;
 
 	private AttackIndicator attack;
-	private LootIndicator loot;
+
 	private ActionIndicator action;
+	private LootIndicator loot;
+
+	private 副武器 副武器;
+	private 上楼标 上楼标;
+	private 下楼标 下楼标;
 	private ResumeIndicator resume;
 
 	{
@@ -230,10 +255,10 @@ public class GameScene extends PixelScene {
 		SPDSettings.lastClass(Dungeon.hero.heroClass.ordinal());
 		
 		super.create();
-		Camera.main.zoom( GameMath.gate(minZoom, defaultZoom + SPDSettings.zoom(), maxZoom));
+		Camera.main.zoom( GameMath.gate(minZoom,defaultZoom+SPDSettings.zoom(),maxZoom));
 		Camera.main.edgeScroll.set(1);
 
-		switch (SPDSettings.cameraFollow()) {
+		switch (SPDSettings.镜头追踪强度()) {
 			case 4: default:    Camera.main.setFollowDeadzone(0);      break;
 			case 3:             Camera.main.setFollowDeadzone(0.2f);   break;
 			case 2:             Camera.main.setFollowDeadzone(0.5f);   break;
@@ -294,6 +319,7 @@ public class GameScene extends PixelScene {
 
 		emitters = new Group();
 		effects = new Group();
+		飞行物 = new Group();
 		healthIndicators = new Group();
 		emoicons = new Group();
 		overFogEffects = new Group();
@@ -327,6 +353,7 @@ public class GameScene extends PixelScene {
 
 		add( emitters );
 		add( effects );
+		add( 飞行物 );
 
 		gases = new Group();
 		add( gases );
@@ -340,6 +367,16 @@ public class GameScene extends PixelScene {
 		fog = new FogOfWar( Dungeon.level.width(), Dungeon.level.height() );
 		add( fog );
 
+		//英雄到视野格子的连线（加在雾之上，保证可见）
+		add( new 弹道辅助线());
+
+		//万剑归宗：向视野内敌人发射飞剑，发完总量即停（通过万剑归宗.INSTANCE配置数量/间隔/贴图）
+		add( new 万剑归宗() );
+
+		add( new 腐化灾兵小吞噬怪());
+
+		add( new 无头骑士杰克南瓜());
+
 		spells = new Group();
 		add( spells );
 
@@ -347,7 +384,7 @@ public class GameScene extends PixelScene {
 
 		checkedCells = new Group();
 		add(checkedCells);
-
+		
 		targetedCells = new Group();
 		add(targetedCells);
 		for (TargetedCell cell : TargetedCell.cells.valueList()){
@@ -367,7 +404,7 @@ public class GameScene extends PixelScene {
 		for( CustomTilemap visual : Dungeon.level.customWalls){
 			addCustomWall(visual);
 		}
-		
+
 		statuses = new Group();
 		add( statuses );
 		
@@ -379,7 +416,7 @@ public class GameScene extends PixelScene {
 		
 		add( cellSelector = new CellSelector( tiles ) );
 
-		int uiSize = SPDSettings.interfaceSize();
+		boolean uiSmall = !SPDSettings.interfaceSize();
 
 		//display cutouts can obstruct various UI elements, so we need to adjust for that sometimes
 		float heroPaneExtraWidth = insets.left;
@@ -440,37 +477,21 @@ public class GameScene extends PixelScene {
 		}
 
 		float screentop = largeInsetTop;
-		if (screentop == 0 && uiSize == 0){
+		if (screentop == 0 && uiSmall){
 			screentop--; //on mobile UI, if we render in fullscreen, clip the top 1px;
 		}
 
 		menu = new MenuPane();
 		menu.camera = uiCamera;
-		menu.setPos( menuBarMaxLeft, screentop);
+		menu.setPos( uiCamera.width-MenuPane.WIDTH, 1);
 		add(menu);
 
-		float extraRight = uiCamera.width - (menuBarMaxLeft + MenuPane.WIDTH);
-		if (extraRight > 0){
-			SkinnedBlock bar = new SkinnedBlock(extraRight, 20, TextureCache.createSolid(0x88000000));
-			bar.x = uiCamera.width - extraRight;
-			bar.camera = uiCamera;
-			add(bar);
-
-			PointerArea blocker = new PointerArea(uiCamera.width - extraRight, 0, extraRight, 20);
-			blocker.camera = uiCamera;
-			add(blocker);
-		}
-
-		status = new StatusPane( SPDSettings.interfaceSize() > 0 );
+		status = new StatusPane( false );
 		status.camera = uiCamera;
-		StatusPane.heroPaneExtraWidth = heroPaneExtraWidth;
-		StatusPane.hpBarMaxWidth = hpBarMaxWidth;
-		StatusPane.buffBarRowMaxWidths = buffBarRowLimits;
-		StatusPane.buffBarRowAdjusts = buffBarRowAdjusts;
-		status.setRect(insets.left, uiSize > 0 ? uiCamera.height-39-insets.bottom : screentop, uiCamera.width - insets.left - insets.right, 0 );
+		status.setRect(0, 0, uiCamera.width, 0 );
 		add(status);
 
-		if (uiSize < 2 && largeInsetTop != 0) {
+		if (uiSmall && largeInsetTop != 0) {
 			SkinnedBlock bar = new SkinnedBlock(uiCamera.width, largeInsetTop, TextureCache.createSolid(0x88000000));
 			bar.camera = uiCamera;
 			add(bar);
@@ -499,6 +520,18 @@ public class GameScene extends PixelScene {
 		action = new ActionIndicator();
 		action.camera = uiCamera;
 		add( action );
+		副武器 = new 副武器();
+		副武器.camera = uiCamera;
+		add( 副武器 );
+
+		上楼标= new 上楼标();
+		上楼标.camera = uiCamera;
+		add(上楼标);
+		下楼标= new 下楼标();
+		下楼标.camera = uiCamera;
+		add(下楼标);
+
+
 
 		loot = new LootIndicator();
 		loot.camera = uiCamera;
@@ -508,20 +541,23 @@ public class GameScene extends PixelScene {
 		attack.camera = uiCamera;
 		add( attack );
 
-		log = new GameLog();
-		log.camera = uiCamera;
-		log.newLine();
-		add( log );
+		gameLog= new GameLog();
+		gameLog.camera = uiCamera;
+		gameLog.newLine();
+		add(gameLog);
 
-		if (uiSize > 0){
-			bringToFront(status);
-		}
+
+		gameLog2= new GameLog2();
+		gameLog2.camera = uiCamera;
+		gameLog2.newLine();
+		add(gameLog2);
+
 
 		toolbar = new Toolbar();
 		toolbar.camera = uiCamera;
 		add( toolbar );
 
-		if (uiSize == 2) {
+		if (SPDSettings.interfaceSize()) {
 			inventory = new InventoryPane();
 			inventory.camera = uiCamera;
 			inventory.setPos(uiCamera.width - inventory.width() - insets.right, uiCamera.height - inventory.height() - insets.bottom);
@@ -548,11 +584,24 @@ public class GameScene extends PixelScene {
 		switch (InterlevelScene.mode) {
 			case RESURRECT:
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-				ScrollOfTeleportation.appearVFX( Dungeon.hero );
+				ScrollOfTeleportation.appearVFX(Dungeon.hero);
 				SpellSprite.show(Dungeon.hero, SpellSprite.ANKH);
 				new Flare( 5, 16 ).color( 0xFFFF00, true ).show( hero, 4f ) ;
 				break;
 			case RETURN:
+				if (Dungeon.level.pit[Dungeon.hero.pos] && !Dungeon.hero.flying){
+					//delay this so falling into the chasm processes properly
+					ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+						@Override
+						public void call() {
+							ScrollOfTeleportation.appearVFX(Dungeon.hero);
+						}
+					});
+				} else {
+					ScrollOfTeleportation.appearVFX(Dungeon.hero);
+				}
+				break;
+			case GOTO:
 				if (Dungeon.level.pit[Dungeon.hero.pos] && !Dungeon.hero.flying){
 					//delay this so falling into the chasm processes properly
 					ShatteredPixelDungeon.runOnRenderThread(new Callback() {
@@ -605,10 +654,16 @@ public class GameScene extends PixelScene {
 		}
 		Camera.main.panTo(hero.center(), 2.5f);
 
+		if((Dungeon.相对层数()>15&&Dungeon.相对层数()<20)&&Dungeon.branch==1){
+			GLog.黄("背包有回去的道具！");
+		}
+
+
+
 		if (InterlevelScene.mode != InterlevelScene.Mode.NONE) {
 			if (Dungeon.depth == Statistics.deepestFloor
 					&& (InterlevelScene.mode == InterlevelScene.Mode.DESCEND || InterlevelScene.mode == InterlevelScene.Mode.FALL)) {
-				GLog.h(Messages.get(this, "descend"), Dungeon.depth);
+				GLog.黄(Messages.get(this,"descend"),Dungeon.depth);
 				Sample.INSTANCE.play(Assets.Sounds.DESCEND);
 				
 				for (Char ch : Actor.chars()){
@@ -628,22 +683,22 @@ public class GameScene extends PixelScene {
 					if (spawnersAbove > 0) {
 						GLog.newLine();
 						if (Dungeon.bossLevel()) {
-							GLog.n(Messages.get(this, "spawner_warn_final"));
+							GLog.n(Messages.get(this,"spawner_warn_final"));
 						} else {
-							GLog.n(Messages.get(this, "spawner_warn"));
+							GLog.n(Messages.get(this,"spawner_warn"));
 						}
 					}
 				}
 				
 			} else if (InterlevelScene.mode == InterlevelScene.Mode.RESET) {
-				GLog.h(Messages.get(this, "warp"));
+				GLog.黄(Messages.get(this,"warp"));
 			} else if (InterlevelScene.mode == InterlevelScene.Mode.RESURRECT) {
-				GLog.h(Messages.get(this, "resurrect"), Dungeon.depth);
+				GLog.黄(Messages.get(this,"resurrect"),Dungeon.depth);
 			} else {
-				GLog.h(Messages.get(this, "return"), Dungeon.depth);
+				GLog.黄(Messages.get(this,"return"),Dungeon.depth);
 			}
 
-			if (Dungeon.hero.hasTalent(Talent.ROGUES_FORESIGHT)
+			if (Dungeon.hero.heroClass(HeroClass.盗贼)
 					&& Dungeon.level instanceof RegularLevel && Dungeon.branch == 0){
 				int reqSecrets = Dungeon.level.feeling == Level.Feeling.SECRETS ? 2 : 1;
 				for (Room r : ((RegularLevel) Dungeon.level).rooms()){
@@ -653,8 +708,8 @@ public class GameScene extends PixelScene {
 				//75%/100% chance, use level's seed so that we get the same result for the same level
 				//offset seed slightly to avoid output patterns
 				Random.pushGenerator(Dungeon.seedCurDepth()+1);
-					if (reqSecrets <= 0 && Random.Int(4) < 2+Dungeon.hero.pointsInTalent(Talent.ROGUES_FORESIGHT)){
-						GLog.p(Messages.get(this, "secret_hint"));
+					if (reqSecrets <= 0 && Dungeon.hero.heroClass(HeroClass.盗贼)){
+						GLog.绿(Messages.get(this,"secret_hint"));
 					}
 				Random.popGenerator();
 			}
@@ -666,9 +721,9 @@ public class GameScene extends PixelScene {
 					break;
 				}
 			}
-			if (unspentTalents){
+			if (unspentTalents&&!Dungeon.更改玩法(更改玩法.简单模式)){
 				GLog.newLine();
-				GLog.w( Messages.get(Dungeon.hero, "unspent") );
+				GLog.w(Messages.get(Dungeon.hero,"unspent"));
 				StatusPane.talentBlink = 10f;
 				WndHero.lastIdx = 1;
 			}
@@ -706,7 +761,7 @@ public class GameScene extends PixelScene {
 
 			for (Mob mob : Dungeon.level.mobs) {
 				if (!mob.buffs(ChampionEnemy.class).isEmpty()) {
-					GLog.w(Messages.get(ChampionEnemy.class, "warn"));
+					GLog.w(Messages.get(ChampionEnemy.class,"warn"));
 				}
 			}
 
@@ -716,7 +771,7 @@ public class GameScene extends PixelScene {
 
 			DimensionalSundial.sundialWarned = true;
 			if (DimensionalSundial.spawnMultiplierAtCurrentTime() > 1){
-				GLog.w(Messages.get(DimensionalSundial.class, "warning"));
+				GLog.w(Messages.get(DimensionalSundial.class,"warning"));
 			} else {
 				DimensionalSundial.sundialWarned = false;
 			}
@@ -734,7 +789,7 @@ public class GameScene extends PixelScene {
 			} else if (ControllerHandler.isControllerConnected()) {
 				GameLog.wipe();
 				GLog.p(Messages.get(GameScene.class, "tutorial_move_controller"));
-			} else if (SPDSettings.interfaceSize() == 0) {
+			} else if (SPDSettings.interfaceSize()) {
 				GameLog.wipe();
 				GLog.p(Messages.get(GameScene.class, "tutorial_move_mobile"));
 			} else {
@@ -770,7 +825,7 @@ public class GameScene extends PixelScene {
 				}
 			}
 			if (ankh != null && GamesInProgress.gameExists(GamesInProgress.curSlot)) {
-				add(new WndResurrect(ankh));
+				add(new WndResurrect());
 			} else {
 				gameOver();
 			}
@@ -784,7 +839,7 @@ public class GameScene extends PixelScene {
 		if (!waitForActorThread( 4500, true )){
 			Throwable t = new Throwable();
 			t.setStackTrace(actorThread.getStackTrace());
-			throw new RuntimeException("timeout waiting for actor thread! ", t);
+			throw new RuntimeException("超时等待演员线程！", t);
 		}
 
 		Emitter.freezeEmitters = false;
@@ -840,6 +895,13 @@ public class GameScene extends PixelScene {
 	//this caps the speed of resting for higher refresh rate displays
 	private float notifyDelay = 1/60f;
 
+	private float 每秒 = 0;
+	private float 每秒2 = 0;
+	private float 每秒3 = 0;
+	private float 每秒5 = 0;
+	private float 每秒10 = 0;
+	private float 上次回合 = 0;
+
 	public static boolean updateItemDisplays = false;
 
 	public static boolean tagDisappeared = false;
@@ -855,10 +917,10 @@ public class GameScene extends PixelScene {
 			updateItemDisplays = false;
 			QuickSlotButton.refresh();
 			InventoryPane.refresh();
-			if (ActionIndicator.action instanceof MeleeWeapon.Charger) {
-				//Champion weapon swap uses items, needs refreshing whenever item displays are updated
-				ActionIndicator.refresh();
-			}
+//			if (ActionIndicator.action instanceof Weapon.Charger) {
+//				//Champion weapon swap uses items, needs refreshing whenever item displays are updated
+//				ActionIndicator.refresh();
+//			}
 		}
 
 		if (Dungeon.hero == null || scene == null) {
@@ -867,7 +929,62 @@ public class GameScene extends PixelScene {
 
 		super.update();
 
-		if (notifyDelay > 0) notifyDelay -= Game.elapsed;
+		if (notifyDelay > 0){
+			notifyDelay -= Game.elapsed;
+		}
+
+		if (每秒 >= 1){
+			if(Dungeon.hero()){
+				Dungeon.hero.更新数据();
+				if(Dungeon.hero.hasbuff(广告15秒.class)){
+					Buff.affect(Dungeon.hero,广告15秒.class).set(1);
+
+					Dungeon.hero.buff(广告15秒.class).act();
+				}
+				if(Dungeon.hero.hasbuff(广告5秒.class)){
+					Buff.affect(Dungeon.hero,广告5秒.class).set(1);
+
+					Dungeon.hero.buff(广告5秒.class).act();
+				}
+			}
+			每秒=0;
+		}else 每秒+=1/60f;
+
+		if (每秒2 >= 2){
+			if(Dungeon.更改玩法(更改玩法.即时策略)||Dungeon.更改玩法(更改玩法.塔防地牢))
+			if(Dungeon.hero()&&Dungeon.hero.curAction==null){
+				Dungeon.hero.spendAndNext(1);
+				if(Dungeon.更改玩法(更改玩法.塔防地牢))Dungeon.hero.ready=true;
+			}
+			每秒2=0;
+		}else 每秒2+=1/60f;
+
+		if (每秒3 >= 3){
+
+			每秒3=0;
+		}else 每秒3+=1/60f;
+
+		if (每秒5 >= 5){
+
+			if(Dungeon.hero()&&Dungeon.level!=null){
+				游戏日志.写日志();
+			}
+			每秒5=0;
+		}else 每秒5+=1/60f;
+
+		// 每回合（Actor.now 每推进1即一个回合）刷新日志
+		if (Dungeon.hero() && Dungeon.level != null){
+			float t = Actor.now();
+			if (t - 上次回合 >= 1f){
+				上次回合 = t;
+				游戏日志.写日志();
+			}
+		}
+
+		if (每秒10 >= 10){
+
+			每秒10=0;
+		}else 每秒10+=1/60f;
 
 		if (!Emitter.freezeEmitters) {
 			waterOfs -= 5 * Game.elapsed;
@@ -902,30 +1019,43 @@ public class GameScene extends PixelScene {
 		}
 
 		if (Dungeon.hero.ready && Dungeon.hero.paralysed == 0) {
-			log.newLine();
+			gameLog.newLine();
+			gameLog2.newLine();
 		}
 
 		if (updateTags){
 			tagAttack = attack.active;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
+			tag副武器 = 副武器.visible;
+			tag上楼标= 上楼标.visible;
+			tag下楼标= 下楼标.visible;
 			tagResume = resume.visible;
 
 			layoutTags();
 
-		} else if (tagAttack != attack.active ||
-				tagLoot != loot.visible ||
-				tagAction != action.visible ||
+		} else if (tagAttack != attack.active||
+				tagLoot != loot.visible||
+				tagAction != action.visible||
+				tag副武器 != 副武器.visible||
+				   tag上楼标!=上楼标.visible||
+				   tag下楼标!=下楼标.visible||
 				tagResume != resume.visible) {
 
-			boolean tagAppearing = (attack.active && !tagAttack) ||
-									(loot.visible && !tagLoot) ||
-									(action.visible && !tagAction) ||
-									(resume.visible && !tagResume);
+			boolean tagAppearing =(attack.active && !tagAttack)||
+								  (loot.visible && !tagLoot)||
+								  (action.visible && !tagAction)||
+								  (副武器.visible && !tag副武器)||
+								  (上楼标.visible&&!tag上楼标)||
+								  (下楼标.visible&&!tag下楼标)||
+								  (resume.visible && !tagResume);
 
 			tagAttack = attack.active;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
+			tag副武器 = 副武器.visible;
+			tag上楼标= 上楼标.visible;
+			tag下楼标= 下楼标.visible;
 			tagResume = resume.visible;
 
 			//if a new tag appears, re-layout tags immediately
@@ -935,7 +1065,14 @@ public class GameScene extends PixelScene {
 
 		}
 
-		cellSelector.enable(Dungeon.hero.ready);
+		if(!SPDSettings.更多按钮()){
+			副武器.visible=false;
+			上楼标.visible=false;
+			下楼标.visible=false;
+		}
+
+		//塔防地牢下英雄未ready也保持可点击
+		cellSelector.enable(Dungeon.hero.ready || Dungeon.更改玩法(更改玩法.塔防地牢));
 
 		if (!toDestroy.isEmpty()) {
 			for (Gizmo g : toDestroy) {
@@ -959,6 +1096,9 @@ public class GameScene extends PixelScene {
 	private boolean tagAttack    = false;
 	private boolean tagLoot      = false;
 	private boolean tagAction    = false;
+	private boolean tag副武器    = false;
+	private boolean tag上楼标= false;
+	private boolean tag下楼标= false;
 	private boolean tagResume    = false;
 
 	public static void layoutTags() {
@@ -974,59 +1114,76 @@ public class GameScene extends PixelScene {
 		} else {
 			Camera.main.setCenterOffset(0, 0);
 		}
-		//Camera.main.panTo(Dungeon.hero.sprite.center(), 5f);
+		Camera.main.panTo(Dungeon.hero.sprite.center(), 5f);
 
 		//adjust spacing for elements based on display cutouts
 		// We use ALL here as some elements can be a fair but up the side of the screen
 		RectF insets = Game.platform.getSafeInsets( PlatformSupport.INSET_ALL );
 		insets = insets.scale(1f / uiCamera.zoom);
 
-		boolean tagsOnLeft = SPDSettings.flipTags();
-		float tagWidth = Tag.SIZE + (tagsOnLeft ? insets.left : insets.right);
-		float tagLeft = tagsOnLeft ? 0 : uiCamera.width - tagWidth;
+		float tagWidth = Tag.SIZE +insets.right;
+		float tagLeft =  uiCamera.width - tagWidth;
+		float tagLeft2 = 0;
 
-		float y = SPDSettings.interfaceSize() == 0 ? scene.toolbar.top()-2 : scene.status.top()-2;
-		if (SPDSettings.interfaceSize() == 0){
-			if (tagsOnLeft) {
-				scene.log.setRect(tagWidth, y, uiCamera.width - tagWidth - insets.right, 0);
-			} else {
-				scene.log.setRect(insets.left, y, uiCamera.width - tagWidth - insets.left, 0);
+		scene.gameLog.setRect(insets.left,scene.toolbar.top()- Tag.SIZE/2f,uiCamera.width-tagWidth-insets.left-Tag.SIZE*2,0);
+
+		scene.gameLog2.setRect(Tag.SIZE*1.85f,scene.status.bottom()+ Tag.SIZE*1.5f,uiCamera.width-tagWidth-Tag.SIZE*2,0);
+
+		if(SPDSettings.interfaceSize()){
+
+			if (scene.tagAction) {
+				scene.action.setRect( tagLeft, scene.toolbar.top() - Tag.SIZE*2, tagWidth, Tag.SIZE );
 			}
-		} else {
-			if (tagsOnLeft) {
-				scene.log.setRect(tagWidth, y, 160 - tagWidth, 0);
-			} else {
-				scene.log.setRect(insets.left, y, 160 - insets.left, 0);
+			if (scene.tagAttack){
+				scene.attack.setRect( tagLeft, scene.toolbar.top() - Tag.SIZE, tagWidth, Tag.SIZE );
 			}
-		}
+		}else{
 
-		float pos = scene.toolbar.top();
-		if (tagsOnLeft && SPDSettings.interfaceSize() > 0){
-			pos = scene.status.top();
-		}
+			if (scene.tagAction) {
+				scene.action.setRect( tagLeft,scene.toolbar.top() - Tag.SIZE*2, tagWidth, Tag.SIZE );
+			}
+			if (scene.tagAttack){
+				scene.attack.setRect( tagLeft, scene.toolbar.top() - Tag.SIZE, tagWidth, Tag.SIZE );
+			}
 
-		if (scene.tagAttack){
-			scene.attack.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
-			scene.attack.flip(tagsOnLeft);
-			pos = scene.attack.top();
+		}
+		float sx=0;
+		if (scene.tag副武器) {
+			scene.副武器.setRect( tagLeft2, scene.status.bottom()
+											+sx+ Tag.SIZE*1.5f, tagWidth, Tag.SIZE );
+			scene.副武器.flip(true);
 		}
 
 		if (scene.tagLoot) {
-			scene.loot.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
-			scene.loot.flip(tagsOnLeft);
-			pos = scene.loot.top();
+			scene.loot.setRect( tagLeft, scene.status.bottom() + Tag.SIZE*4, tagWidth, Tag.SIZE );
 		}
-
-		if (scene.tagAction) {
-			scene.action.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
-			scene.action.flip(tagsOnLeft);
-			pos = scene.action.top();
-		}
-
 		if (scene.tagResume) {
-			scene.resume.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
-			scene.resume.flip(tagsOnLeft);
+			scene.resume.setRect( tagLeft, scene.status.bottom() + Tag.SIZE*5, tagWidth, Tag.SIZE );
 		}
+		if(SPDSettings.interfaceSize()){
+
+			if (scene.tag上楼标) {
+				scene.上楼标.setRect(tagLeft2,scene.status.bottom()
+											  +sx+ Tag.SIZE*3f,tagWidth,Tag.SIZE);
+				scene.上楼标.flip(true);
+			}
+
+			if (scene.tag下楼标) {
+				scene.下楼标.setRect(tagLeft2,scene.status.bottom()
+											  +sx+ Tag.SIZE*4.5f,tagWidth,Tag.SIZE);
+				scene.下楼标.flip(true);
+			}
+		}else{
+
+			if (scene.tag上楼标) {
+				scene.上楼标.setRect(tagLeft,scene.status.bottom() + Tag.SIZE*2,tagWidth,Tag.SIZE);
+			}
+
+			if (scene.tag下楼标) {
+				scene.下楼标.setRect(tagLeft,scene.status.bottom() + Tag.SIZE*3,tagWidth,Tag.SIZE);
+			}
+		}
+
 	}
 	
 	@Override
@@ -1067,10 +1224,21 @@ public class GameScene extends PixelScene {
 		heap.sprite.link( heap );
 		heaps.add( heap.sprite );
 	}
-	
+
+	private void addPlantSprite( Plant plant ) {
+
+	}
+
+	private void addTrapSprite( Trap trap ) {
+
+	}
+
 	private void addBlobSprite( final Blob gas ) {
 		if (gas.emitter == null) {
 			gases.add( new BlobEmitter( gas ) );
+			if (gas.borderColor != 0) {
+				gases.add( new BlobBorder( gas ) );
+			}
 		}
 	}
 	
@@ -1158,6 +1326,19 @@ public class GameScene extends PixelScene {
 			scene.addHeapSprite( heap );
 		}
 	}
+
+	//虚空角色：直接继承Actor，注册行动序列；渲染贴图=true时创建贴图挂到场景
+	public static void add( 虚空角色 v ) {
+		Actor.add( v );
+		if (scene != null && v.渲染贴图) {
+			虚空角色Sprite sprite = new 虚空角色Sprite();
+			if (v.pos != -1) {
+				sprite.point( DungeonTilemap.tileToWorld( v.pos ) );
+			}
+			v.sprite = sprite;
+			scene.add( sprite );
+		}
+	}
 	
 	public static void discard( Heap heap ) {
 		if (scene != null) {
@@ -1205,11 +1386,15 @@ public class GameScene extends PixelScene {
 		if (scene != null) scene.effects.add( effect );
 	}
 
+	public static void 飞行物( Visual effect ) {
+		if (scene != null) scene.飞行物.add( effect );
+	}
+
 	public static void effectOverFog( Visual effect ) {
 		if (scene != null) scene.overFogEffects.add( effect );
 	}
-	
-	public static CheckedCell checkedCell( int pos, int source ){
+
+	public static CheckedCell checkedCell(int pos,int source){
 		if (scene != null) {
 			CheckedCell check = (CheckedCell) scene.checkedCells.recycle(CheckedCell.class);
 			check.reset(pos, source);
@@ -1218,9 +1403,9 @@ public class GameScene extends PixelScene {
 			return null;
 		}
 	}
-
-	public static TargetedCell targetedCell(int pos, int color, float delay){
-		return targetedCell(pos, delay);
+	
+	public static TargetedCell targetedCell(int pos){
+		return targetedCell(pos,1.34f);
 	}
 
 	public static TargetedCell targetedCell(int pos, float delay){
@@ -1291,13 +1476,9 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			if (doc == Document.ADVENTURERS_GUIDE){
 				if (!page.equals(Document.GUIDE_INTRO)) {
-					if (SPDSettings.interfaceSize() == 0) {
-						GLog.p(Messages.get(Guidebook.class, "hint_mobile"));
-					} else {
-						GLog.p(Messages.get(Guidebook.class, "hint_desktop", KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(SPDAction.JOURNAL, ControllerHandler.isControllerConnected()))));
-					}
+					GLog.绿(Messages.get(Guidebook.class,"hint_mobile"));
 				}
-				Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Guidebook.class, "hint_status"));
+				Dungeon.hero.sprite.showStatus(CharSprite.增强绿,Messages.get(Guidebook.class,"hint_status"));
 			}
 			scene.menu.flashForPage( doc, page );
 		}
@@ -1327,13 +1508,9 @@ public class GameScene extends PixelScene {
 				}
 			});
 			GameLog.wipe();
-			if (SPDSettings.interfaceSize() == 0){
-				GLog.p(Messages.get(GameScene.class, "tutorial_ui_mobile"));
-			} else {
-				GLog.p(Messages.get(GameScene.class, "tutorial_ui_desktop",
-						KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(SPDAction.HERO_INFO, ControllerHandler.isControllerConnected())),
-						KeyBindings.getKeyName(KeyBindings.getFirstKeyForAction(SPDAction.INVENTORY, ControllerHandler.isControllerConnected()))));
-			}
+
+			GLog.绿(Messages.get(GameScene.class,"tutorial_ui"));
+
 
 			//clear hidden doors, it's floor 1 so there are only the entrance ones
 			for (int i = 0; i < Dungeon.level.length(); i++){
@@ -1394,7 +1571,7 @@ public class GameScene extends PixelScene {
 			scene.raisedTerrain.updateMapCell( cell );
 			scene.walls.updateMapCell( cell );
 			for (Tilemap cust : scene.customTilemaps){
-				cust.updateMapCell( cell );
+				cust.updateMap();
 			}
 			//update adjacent cells too
 			updateFog( cell, 1 );
@@ -1510,7 +1687,13 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
 				if (mob.sprite != null) {
-					mob.sprite.visible = mob.sprite.visibleOutOfFFOV || Dungeon.level.heroFOV[mob.pos];
+					if (mob instanceof Mimic && mob.state == mob.PASSIVE && ((Mimic) mob).stealthy() && Dungeon.level.visited[mob.pos]){
+						//mimics stay visible in fog of war after being first seen
+						//TODO can probably migrate this to Charsprite.visibleOutOfFFOV
+						mob.sprite.visible = true;
+					} else {
+						mob.sprite.visible = mob.sprite.visibleOutOfFFOV || Dungeon.level.heroFOV[mob.pos];
+					}
 				}
 				if (mob instanceof Ghoul){
 					for (Ghoul.GhoulLifeLink link : mob.buffs(Ghoul.GhoulLifeLink.class)){
@@ -1533,12 +1716,12 @@ public class GameScene extends PixelScene {
 				public void call() {
 					//greater than 0 to account for negative values (which have the first bit set to 1)
 					if (scene != null) {
-						if (color > 0 && color < 0x01000000) {
-							scene.fadeIn(0xFF000000 | color, lightmode);
-						} else {
-							scene.fadeIn(color, lightmode);
-						}
+					if (color > 0 && color < 0x01000000) {
+						scene.fadeIn(0xFF000000 | color, lightmode);
+					} else {
+						scene.fadeIn(color, lightmode);
 					}
+				}
 				}
 			});
 		}
@@ -1554,9 +1737,21 @@ public class GameScene extends PixelScene {
 		StyledButton restart = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(StartScene.class, "new"), 9){
 			@Override
 			protected void onClick() {
-				GamesInProgress.selectedClass = Dungeon.hero.heroClass;
-				GamesInProgress.curSlot = GamesInProgress.firstEmpty();
-				ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+				Game.scene().add(new WndOptions(Icons.下楼.get(),
+												"新游戏",
+												"确定开始新游戏？不回档了？",
+												"确认",
+												"取消"){
+					@Override
+					protected void onSelect(int index) {
+						if (index == 0){
+
+							GamesInProgress.selectedClass = Dungeon.hero.heroClass;
+							GamesInProgress.curSlot = GamesInProgress.firstEmpty();
+							ShatteredPixelDungeon.switchScene(HeroSelectScene.class);
+						}
+					}
+				});
 			}
 
 			@Override
@@ -1565,7 +1760,7 @@ public class GameScene extends PixelScene {
 				super.update();
 			}
 		};
-		restart.icon(Icons.get(Icons.ENTER));
+		restart.icon(Icons.get(Icons.下楼));
 		restart.alpha(0);
 		restart.camera = uiCamera;
 		float offset = Camera.main.centerOffset.y;
@@ -1576,10 +1771,44 @@ public class GameScene extends PixelScene {
 		);
 		scene.add(restart);
 
+		StyledButton 时间回溯按钮=null;
+		if(!Dungeon.更改玩法(更改玩法.塔防地牢)){
+			时间回溯按钮=new StyledButton(Chrome.Type.GREY_BUTTON_TR,"我要回档",9){
+				@Override
+				protected void onClick(){
+					GameScene.show(new 时间回溯());
+				}
+
+				@Override
+				public void update(){
+					alpha((float)Math.pow(gameOver.am,2));
+					super.update();
+				}
+			};
+			时间回溯按钮.alpha(0);
+			时间回溯按钮.camera=uiCamera;
+			时间回溯按钮.setSize(Math.max(80,时间回溯按钮.reqWidth()),20);
+			时间回溯按钮.setPos(align(uiCamera,(时间回溯按钮.camera.width-时间回溯按钮.width())/2),restart.bottom()+2);
+
+			scene.add(时间回溯按钮);
+		}
+
 		StyledButton menu = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(WndKeyBindings.class, "menu"), 9){
 			@Override
 			protected void onClick() {
-				GameScene.show(new WndGame());
+				Game.scene().add(new WndOptions(Icons.PREFS.get(),
+												"主菜单",
+												"确定回到主菜单？不回档了？",
+												"确认",
+												"取消"){
+					@Override
+					protected void onSelect(int index) {
+						if (index == 0){
+
+							GameScene.show(new WndGame());
+						}
+					}
+				});
 			}
 
 			@Override
@@ -1594,7 +1823,7 @@ public class GameScene extends PixelScene {
 		menu.setSize(Math.max(80, menu.reqWidth()), 20);
 		menu.setPos(
 				align(uiCamera, (menu.camera.width - menu.width()) / 2),
-				restart.bottom() + 2
+				(时间回溯按钮!=null?时间回溯按钮.bottom():restart.bottom()) + 2
 		);
 		scene.add(menu);
 	}
@@ -1618,7 +1847,9 @@ public class GameScene extends PixelScene {
 			cellSelector.listener.onSelect(null);
 		}
 		cellSelector.listener = listener;
-		cellSelector.enabled = Dungeon.hero.ready;
+
+		//塔防地牢下英雄未ready也保持可选（否则Mob回合中点击后enabled被置false）
+		cellSelector.enabled = Dungeon.hero.ready || Dungeon.更改玩法(更改玩法.塔防地牢);
 		if (scene != null) {
 			scene.prompt(listener.prompt());
 		}
@@ -1666,7 +1897,7 @@ public class GameScene extends PixelScene {
 			for (Gizmo g : members.toArray(new Gizmo[0])){
 				if (g instanceof WndBag){
 					savedSelector = ((WndBag) g).getSelector();
-				//also keeps selector active over inventory scroll cancel and upgrade window
+					//also keeps selector active over inventory scroll cancel and upgrade window
 				} else if (g instanceof InventoryScroll.WndConfirmCancel){
 					savedSelector = ((InventoryScroll.WndConfirmCancel) g).getItemSelector();
 				} else if (g instanceof WndUpgrade){
@@ -1688,10 +1919,9 @@ public class GameScene extends PixelScene {
 			savedSelector = null;
 		}
 	}
-
 	public static boolean cancel() {
 		cellSelector.resetKeyHold();
-		if (Dungeon.hero != null && (Dungeon.hero.curAction != null || Dungeon.hero.resting)) {
+		if (Dungeon.hero() && (Dungeon.hero.curAction != null || Dungeon.hero.resting)) {
 			
 			Dungeon.hero.curAction = null;
 			Dungeon.hero.resting = false;
@@ -1722,38 +1952,77 @@ public class GameScene extends PixelScene {
 	public static void resetKeyHold(){
 		cellSelector.resetKeyHold();
 	}
-
+	public static String examineCell="";
 	public static void examineCell( Integer cell ) {
 		if (cell == null
 				|| cell < 0
 				|| cell > Dungeon.level.length()
 				|| (!Dungeon.level.visited[cell] && !Dungeon.level.mapped[cell])) {
+			examineCell="";
 			return;
 		}
 
 		ArrayList<Object> objects = getObjectsAtCell(cell);
 
 		if (objects.isEmpty()) {
-			GameScene.show(new WndInfoCell(cell));
+			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					GameScene.show(new WndInfoCell(cell));
+				}
+			});
 		} else if (objects.size() == 1){
-			examineObject(objects.get(0));
+			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					examineObject(objects.get(0));
+				}
+			});
 		} else {
 			String[] names = getObjectNames(objects).toArray(new String[0]);
 
-			GameScene.show(new WndOptions(Icons.get(Icons.INFO),
-					Messages.get(GameScene.class, "choose_examine"),
-					Messages.get(GameScene.class, "multiple_examine"),
-					names){
+			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
 				@Override
-				protected void onSelect(int index) {
-					examineObject(objects.get(index));
+				public void call() {
+					GameScene.show(new WndOptions(Icons.get(Icons.INFO),
+							Messages.get(GameScene.class, "choose_examine"),
+							Messages.get(GameScene.class, "multiple_examine"),
+							names){
+						@Override
+						protected void onSelect(int index) {
+							examineObject(objects.get(index));
+						}
+					});
 				}
 			});
 
 		}
 	}
 
-	private static ArrayList<Object> getObjectsAtCell( int cell ){
+	public static void examineCellinfo( Integer cell ) {
+		if (cell == null
+				|| cell < 0
+				|| cell > Dungeon.level.length()
+				|| (!Dungeon.level.visited[cell] && !Dungeon.level.mapped[cell])) {
+			examineCell="";
+			return;
+		}
+
+		ArrayList<Object> objects = getObjectsAtCell(cell);
+
+		if (objects.isEmpty()) {
+			examineCell=WndInfoCell.cellName(cell);
+		} else if (objects.size() == 1){
+			Object o=objects.get(0);
+			if (o instanceof Plant plant){
+				GameScene.examineCell=plant.name();
+			} else if ( o instanceof Trap trap){
+				GameScene.examineCell=trap.name();
+			}
+		}
+	}
+
+	public static ArrayList<Object> getObjectsAtCell(int cell){
 		ArrayList<Object> objects = new ArrayList<>();
 
 		Char ch = Actor.findChar(cell);
@@ -1794,10 +2063,17 @@ public class GameScene extends PixelScene {
 	public static void examineObject(Object o){
 		if (o == Dungeon.hero){
 			GameScene.show( new WndHero() );
-		} else if ( o instanceof Mob && ((Mob) o).isActive() ){
-			GameScene.show(new WndInfoMob((Mob) o));
+		} else if ( o instanceof Mob m&& m.isActive() &&m.nobuff(Invisibility.class)){//隐形检视不到
+			GameScene.show(new WndInfoMob(m));
 			if (o instanceof Snake && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_SURPRISE_ATKS)){
 				GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_SURPRISE_ATKS);
+			}
+			if(Dungeon.hero.符文("???")){
+				if(m.alignment==Char.Alignment.ENEMY)
+					Dungeon.hero.attack(m,1,m.已损失生命(0.15f),Char.INFINITE);
+				else
+					m.回百分比血(0.05f);
+				Dungeon.hero.spendAndNext(4);
 			}
 		} else if ( o instanceof Heap && !((Heap) o).isEmpty() ){
 			GameScene.show(new WndInfoItem((Heap)o));
@@ -1819,6 +2095,10 @@ public class GameScene extends PixelScene {
 		@Override
 		public void onSelect( Integer cell ) {
 			if (Dungeon.hero.handle( cell )) {
+				//塔防地牢：Mob回合中点击地板，把英雄时间轴提前，当前怪行动完立刻轮到英雄，不用等全部怪走完
+				if (!Dungeon.hero.ready && Dungeon.更改玩法(更改玩法.塔防地牢)){
+					Dungeon.hero.actNow();
+				}
 				Dungeon.hero.next();
 			}
 		}

@@ -24,11 +24,13 @@ package com.shatteredpixel.shatteredpixeldungeon.scenes;
 import com.badlogic.gdx.Input;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BadgeBanner;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock2;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Tooltip;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
@@ -110,11 +112,11 @@ public class PixelScene extends Scene {
 		}
 
 		float minWidth, minHeight, scaleFactor;
-		if (SPDSettings.interfaceSize() > 0){
+		if (SPDSettings.interfaceSize()){
 			minWidth = MIN_WIDTH_FULL;
 			minHeight = MIN_HEIGHT_FULL;
 			scaleFactor = 3.75f;
-		} else if (landscape()) {
+		} else if (横屏()) {
 			minWidth = MIN_WIDTH_L;
 			minHeight = MIN_HEIGHT_L;
 			scaleFactor = 2.5f;
@@ -123,21 +125,19 @@ public class PixelScene extends Scene {
 			minHeight = MIN_HEIGHT_P;
 			scaleFactor = 2.5f;
 		}
-
 		//TODO all insets? or just blockers?
 		RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_ALL);
 
 		float w = Game.width - insets.left - insets.right;
 		float h = Game.height - insets.top - insets.bottom;
-
 		maxDefaultZoom = (int)Math.min(w/minWidth, h/minHeight);
 		maxDefaultZoom = Math.max(2, maxDefaultZoom);
-		defaultZoom = SPDSettings.scale();
+			defaultZoom=SPDSettings.scale();
 
-		if (defaultZoom < Math.ceil( Game.density * 2 ) || defaultZoom > maxDefaultZoom){
-			defaultZoom = (int)GameMath.gate(2, (int)Math.ceil( Game.density * scaleFactor ), maxDefaultZoom);
+		if (defaultZoom < 2 || defaultZoom > maxDefaultZoom){
+			defaultZoom = (int)GameMath.gate(2,(int)Math.ceil(Game.density*scaleFactor),maxDefaultZoom);
 
-			if (SPDSettings.interfaceSize() > 0 && defaultZoom < (maxDefaultZoom+1)/2){
+			if (SPDSettings.interfaceSize() && defaultZoom < (maxDefaultZoom+1)/2){
 				defaultZoom = (maxDefaultZoom+1)/2;
 			}
 		}
@@ -178,7 +178,7 @@ public class PixelScene extends Scene {
 		Cursor.setCustomCursor(Cursor.Type.DEFAULT, defaultZoom);
 
 		// 0.8/0.91/1/1.11/1.25
-		NoosaScript.brightness(1f/(1f-SPDSettings.brightness()/10f));
+		NoosaScript.brightness(1f/(1f-SPDSettings.亮度()/10f));
 
 	}
 
@@ -196,7 +196,7 @@ public class PixelScene extends Scene {
 
 					//we don't use keybindings for these as we want the user to be able to
 					// bind these keys to other actions when pressed individually
-					if (keyEvent.code == Input.Keys.ALT_RIGHT){
+					if (keyEvent.code==Input.Keys.ALT_RIGHT){
 						alt = keyEvent.pressed;
 					} else if (keyEvent.code == Input.Keys.ENTER){
 						enter = keyEvent.pressed;
@@ -253,12 +253,12 @@ public class PixelScene extends Scene {
 					virtualCursorPos.y = Camera.main.screenHeight();
 				}
 
-				cameraShift.invScale(Camera.main.zoom);
-				cameraShift.x *= Camera.main.edgeScroll.x;
-				cameraShift.y *= Camera.main.edgeScroll.y;
-				if (cameraShift.length() > 0){
-					Camera.main.shift(cameraShift);
-				}
+			cameraShift.invScale(Camera.main.zoom);
+			cameraShift.x *= Camera.main.edgeScroll.x;
+			cameraShift.y *= Camera.main.edgeScroll.y;
+			if (cameraShift.length() > 0){
+				Camera.main.shift(cameraShift);
+			}
 				ControllerHandler.updateControllerPointer(virtualCursorPos, true);
 			}
 		}
@@ -326,8 +326,8 @@ public class PixelScene extends Scene {
 		}
 	}
 
-	public static boolean landscape(){
-		return SPDSettings.interfaceSize() > 0 || Game.width > Game.height;
+	public static boolean 横屏(){
+		return SPDSettings.interfaceSize()||Game.width > Game.height;
 	}
 
 
@@ -336,10 +336,18 @@ public class PixelScene extends Scene {
 	}
 
 	public static RenderedTextBlock renderTextBlock(String text, int size ){
-		//some systems (macOS mainly) require this back buffer check to ensure
-		// that we're working with real pixels, not logical ones
 		float scale = DeviceCompat.getRealPixelScaleX();
 		RenderedTextBlock result = new RenderedTextBlock( text, size*Math.round(defaultZoom*scale));
+		result.zoom(1/(float)Math.round(defaultZoom*scale));
+		return result;
+	}
+	public static RenderedTextBlock2 renderTextBlock2(int size ){
+		return renderTextBlock2("", size);
+	}
+
+	public static RenderedTextBlock2 renderTextBlock2(String text, int size ){
+		float scale = DeviceCompat.getRealPixelScaleX();
+		RenderedTextBlock2 result = new RenderedTextBlock2( text, size*Math.round(defaultZoom*scale));
 		result.zoom(1/(float)Math.round(defaultZoom*scale));
 		return result;
 	}
@@ -408,7 +416,7 @@ public class PixelScene extends Scene {
 	}
 	
 	public static void shake( float magnitude, float duration){
-		magnitude *= SPDSettings.screenShake();
+		magnitude *= SPDSettings.震屏强度();
 		Camera.main.shake(magnitude, duration);
 	}
 
@@ -503,4 +511,9 @@ public class PixelScene extends Scene {
 			
 		}
 	}
+	//4.0.3 横屏判定
+	public static boolean landscape(){
+		return uiCamera.width > uiCamera.height;
+	}
+
 }

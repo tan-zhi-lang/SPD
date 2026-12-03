@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
@@ -64,14 +65,10 @@ public class NewsScene extends PixelScene {
 		int h = Camera.main.height;
 		RectF insets = getCommonInsets();
 
-		TitleBackground BG = new TitleBackground(w, h);
+		int fullWidth = PixelScene.横屏() ? 202 : 100;
+		int left = (w - fullWidth)/2;
+		TitleBackground BG = new TitleBackground(w,h);
 		add(BG);
-
-		w -= insets.left + insets.right;
-		h -= insets.top + insets.bottom;
-
-		int fullWidth = PixelScene.landscape() ? 202 : 100;
-		int left = (int)insets.left + (w - fullWidth)/2;
 
 		ExitButton btnExit = new ExitButton();
 		btnExit.setPos(insets.left + w - btnExit.width(), insets.top);
@@ -104,14 +101,14 @@ public class NewsScene extends PixelScene {
 
 			float articleSpace = h - top - 2 + insets.top;
 			int rows = articles.size();
-			if (PixelScene.landscape()){
+			if (PixelScene.横屏()){
 				rows /= 2;
 			}
 			rows++;
 
 			while ((articleSpace) / (BTN_HEIGHT+0.5f) < rows) {
 				articles.remove(articles.size() - 1);
-				if (PixelScene.landscape()) {
+				if (PixelScene.横屏()) {
 					articles.remove(articles.size() - 1);
 				}
 				rows--;
@@ -131,7 +128,7 @@ public class NewsScene extends PixelScene {
 				}
 				align(b);
 				add(b);
-				if (!PixelScene.landscape()) {
+				if (!PixelScene.横屏()) {
 					top += BTN_HEIGHT;
 				} else {
 					if (rightCol){
@@ -226,7 +223,7 @@ public class NewsScene extends PixelScene {
 			if (message.startsWith("\n\n")) message = message.replaceFirst("\n\n", "");
 			
 			text = PixelScene.renderTextBlock(message, 6);
-			text.hardlight(CharSprite.WARNING);
+			text.hardlight(CharSprite.警告橙);
 			add(text);
 		}
 

@@ -33,12 +33,10 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
@@ -80,13 +78,14 @@ import com.watabou.utils.RectF;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Iterator;
 
 public class AlchemyScene extends PixelScene {
 
 	//max of 3 inputs, and 3 potential recipe outputs
-	private static final InputButton[] inputs = new InputButton[3];
-	private static final CombineButton[] combines = new CombineButton[3];
-	private static final OutputSlot[] outputs = new OutputSlot[3];
+	private static final InputButton[] inputs = new InputButton[6];
+	private static final CombineButton[] combines = new CombineButton[6];
+	private static final OutputSlot[] outputs = new OutputSlot[6];
 
 	private IconButton cancel;
 	private IconButton repeat;
@@ -169,11 +168,11 @@ public class AlchemyScene extends PixelScene {
 		int pos = (int)(insets.top) + (h - 120)/2;
 
 		if (splitAlchGuide &&
-				w >= 300 &&
-				h >= PixelScene.MIN_HEIGHT_FULL){
-			pw = Math.min(150, w/2);
-			left = (w/2 - pw);
-			centerW = left + pw/2;
+				Camera.main.width >= 300 &&
+				Camera.main.height >= 200){//高度修
+			w = Math.min(150, Camera.main.width/2);
+			left = (Camera.main.width/2 - w);
+			centerW = left + w/2;
 
 			NinePatch guideBG = Chrome.get(Chrome.Type.TOAST);
 			guideBG.size(126 + guideBG.marginHor(), Math.min(Camera.main.height - 18, 191 + guideBG.marginVer()));
@@ -201,13 +200,13 @@ public class AlchemyScene extends PixelScene {
 		pos += desc.height() + 6;
 
 		NinePatch inputBG = Chrome.get(Chrome.Type.TOAST_TR);
-		inputBG.x = left + 6;
+		inputBG.x = left + 6-10-2;
 		inputBG.y = pos;
-		inputBG.size(BTN_SIZE+8, 3*BTN_SIZE + 4 + 8);
+		inputBG.size(BTN_SIZE*2+2+8, 3*BTN_SIZE + 4 + 8);
 		add(inputBG);
 
 		pos += 4;
-
+		int pos2=pos;
 		synchronized (inputs) {
 			for (int i = 0; i < inputs.length; i++) {
 				if (inputs[i] == null) {
@@ -220,16 +219,22 @@ public class AlchemyScene extends PixelScene {
 						inputs[i].item(item);
 					}
 				}
-				inputs[i].setRect(left + 10, pos, BTN_SIZE, BTN_SIZE);
-				add(inputs[i]);
-				pos += BTN_SIZE + 2;
+				if(i>2){
+					inputs[i].setRect(left +BTN_SIZE+2-2, pos2, BTN_SIZE, BTN_SIZE);
+					add(inputs[i]);
+					pos2 += BTN_SIZE + 2;
+				}else{
+					inputs[i].setRect(left-2, pos, BTN_SIZE, BTN_SIZE);
+					add(inputs[i]);
+					pos += BTN_SIZE + 2;
+				}
 			}
 		}
 
 		Button invSelector = new Button(){
 			@Override
 			protected void onClick() {
-						if (Dungeon.hero != null) {
+						if (Dungeon.hero()) {
 							ArrayList<Bag> bags = Dungeon.hero.belongings.getBags();
 
 							String[] names = new String[bags.size()];
@@ -289,7 +294,7 @@ public class AlchemyScene extends PixelScene {
 												if (item != null && inputs[0] != null) {
 													for (int i = 0; i < inputs.length; i++) {
 														if (inputs[i].item() == null) {
-															if (item instanceof LiquidMetal || item instanceof MissileWeapon){
+															if (item.炼金全放){
 																inputs[i].item(item.detachAll(Dungeon.hero.belongings.backpack));
 															} else {
 																inputs[i].item(item.detach(Dungeon.hero.belongings.backpack));
@@ -333,7 +338,7 @@ public class AlchemyScene extends PixelScene {
 				return Messages.get(AlchemyScene.class, "cancel");
 			}
 		};
-		cancel.setRect(left + 8, pos + 2, 16, 16);
+		cancel.setRect(left + 4, pos + 2, 16, 16);
 		cancel.enable(false);
 		add(cancel);
 
@@ -356,7 +361,7 @@ public class AlchemyScene extends PixelScene {
 				return Messages.get(AlchemyScene.class, "repeat");
 			}
 		};
-		repeat.setRect(left + 24, pos + 2, 16, 16);
+		repeat.setRect(left + 24+10, pos + 2, 16, 16);
 		repeat.enable(false);
 		add(repeat);
 
@@ -372,8 +377,8 @@ public class AlchemyScene extends PixelScene {
 
 			if (i == 0){
 				//first ones are always visible
-				combines[i].setRect(left + (pw-30)/2f, inputs[1].top()+5, 30, inputs[1].height()-10);
-				outputs[i].setRect(left + pw - BTN_SIZE - 10, inputs[1].top(), BTN_SIZE, BTN_SIZE);
+				combines[i].setRect(left + (w-30)/2f+18, inputs[1].top()+5, 30, inputs[1].height()-10);
+				outputs[i].setRect(left + w - BTN_SIZE + 5, inputs[1].top(), BTN_SIZE, BTN_SIZE);
 			} else {
 				combines[i].visible = false;
 				outputs[i].visible = false;
@@ -471,7 +476,7 @@ public class AlchemyScene extends PixelScene {
 			@Override
 			protected void onClick() {
 				super.onClick();
-				if (Camera.main.width >= 300 && Camera.main.height >= PixelScene.MIN_HEIGHT_FULL){
+				if (Camera.main.width >= 300 && Camera.main.height >= 200){//高度修
 					splitAlchGuide = !splitAlchGuide;
 					ShatteredPixelDungeon.seamlessResetScene();
 				} else {
@@ -482,13 +487,9 @@ public class AlchemyScene extends PixelScene {
 						{
 							WndJournal.AlchemyTab t = new WndJournal.AlchemyTab();
 							int w, h;
-							if (landscape()) {
-								w = WndJournal.WIDTH_L;
-								h = WndJournal.HEIGHT_L+8;
-							} else {
-								w = WndJournal.WIDTH_P;
-								h = WndJournal.HEIGHT_P+10;
-							}
+							w = WndJournal.WIDTH_P;
+							h = WndJournal.HEIGHT_P+10;
+
 							resize(w, h);
 							add(t);
 							t.setRect(0, 0, w, h);
@@ -560,7 +561,7 @@ public class AlchemyScene extends PixelScene {
 				if (item != null && inputs[0] != null) {
 					for (int i = 0; i < inputs.length; i++) {
 						if (inputs[i].item() == null) {
-							if (item instanceof LiquidMetal || item instanceof MissileWeapon){
+							if (item.炼金全放){
 								inputs[i].item(item.detachAll(Dungeon.hero.belongings.backpack));
 							} else {
 								inputs[i].item(item.detach(Dungeon.hero.belongings.backpack));
@@ -590,6 +591,13 @@ public class AlchemyScene extends PixelScene {
 		repeat.enable(false);
 
 		ArrayList<Item> ingredients = filterInput(Item.class);
+		// ★ 过滤掉不可用物品
+		Iterator<Item> it = ingredients.iterator();
+		while (it.hasNext()) {
+			if (!Recipe.usableInRecipe(it.next())) {
+				it.remove();
+			}
+		}
 		ArrayList<Recipe> recipes = Recipe.findRecipes(ingredients);
 
 		//disables / hides unneeded buttons
@@ -609,6 +617,10 @@ public class AlchemyScene extends PixelScene {
 			combines[0].setPos(combines[0].left(), inputs[1].top()+5);
 			outputs[0].setPos(outputs[0].left(), inputs[1].top());
 			energyAddBlinking = false;
+			//无匹配配方时也要刷新炼金指南，否则从inputs取出物品后快捷配方状态不会自动更新
+			if (alchGuide != null){
+				alchGuide.updateList();
+			}
 			return;
 		}
 
@@ -700,9 +712,7 @@ public class AlchemyScene extends PixelScene {
 		}
 		
 		if (result != null){
-
 			craftItem(ingredients, result);
-
 		}
 
 		boolean foundItems = true;
@@ -738,10 +748,7 @@ public class AlchemyScene extends PixelScene {
 		Sample.INSTANCE.play( Assets.Sounds.PUFF );
 
 		int resultQuantity = result.quantity();
-		if (!result.collect()){
-			Dungeon.level.drop(result, Dungeon.hero.pos);
-		}
-
+		result.collect();
 		Statistics.itemsCrafted++;
 		Badges.validateItemsCrafted();
 
@@ -758,8 +765,12 @@ public class AlchemyScene extends PixelScene {
 			for (int i = 0; i < inputs.length; i++) {
 				if (inputs[i] != null && inputs[i].item() != null) {
 					Item item = inputs[i].item();
-					if (item.quantity() <= 0) {
-						inputs[i].item(null);
+					if (item.quantity()<=0) {
+						if(Dungeon.符文("智慧的宠爱")){
+//							item.数量0();
+						}else{
+							inputs[i].item(null);
+						}
 					} else {
 						inputs[i].slot.updateText();
 					}
@@ -781,12 +792,34 @@ public class AlchemyScene extends PixelScene {
 			int needed = finding.quantity();
 			ArrayList<Item> found = inventory.getAllSimilar(finding);
 			while (!found.isEmpty() && needed > 0){
+				Item item = found.get(0);
+
+				// ★ 先检查该物品是否可用
+				if (!Recipe.usableInRecipe(item)) {
+					found.remove(0);
+					continue;
+				}
+
 				Item detached;
-				if (finding instanceof LiquidMetal || finding instanceof MissileWeapon) {
+				if (finding.炼金全放&&finding.stackable) {
 					detached = found.get(0).detachAll(inventory.backpack);
 				} else {
 					detached = found.get(0).detach(inventory.backpack);
 				}
+
+				if (detached == null || detached.quantity() == 0) {
+					// 分离失败，可能物品已经没了
+					found.remove(0);
+					continue;
+				}
+
+				// ★ 再检查分离后的物品是否可用（双重保险）
+				if (!Recipe.usableInRecipe(detached)) {
+					detached.collect();  // 尝试放回
+					found.remove(0);
+					continue;
+				}
+
 				inputs[curslot].item(detached);
 				curslot++;
 				needed -= detached.quantity();
@@ -1051,7 +1084,7 @@ public class AlchemyScene extends PixelScene {
 		public void item( Item item ) {
 			if (item == null){
 				this.item = null;
-				slot.item(new WndBag.Placeholder(ItemSpriteSheet.SOMETHING));
+				slot.item(new WndBag.Placeholder(ItemSpriteSheet.ITEM));
 			} else {
 				slot.item(this.item = item);
 			}
@@ -1185,7 +1218,7 @@ public class AlchemyScene extends PixelScene {
 
 	private static AlchemistsToolkit toolkit;
 
-	public static void assignToolkit( AlchemistsToolkit toolkit ){
+	public static void assignToolkit( AlchemistsToolkit toolkit){
 		AlchemyScene.toolkit = toolkit;
 	}
 

@@ -28,7 +28,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.input.ControllerHandler;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
@@ -70,7 +76,7 @@ public class CellSelector extends ScrollArea {
 		//scale zoom difference so zooming is consistent
 		diff /= ((camera.zoom+1)/camera.zoom)-1;
 		diff = Math.min(1, diff);
-		mouseZoom = GameMath.gate( PixelScene.minZoom, mouseZoom - diff, PixelScene.maxZoom );
+		mouseZoom = GameMath.gate(PixelScene.minZoom,mouseZoom-diff,PixelScene.maxZoom);
 		
 		zoom( Math.round(mouseZoom) );
 	}
@@ -82,7 +88,7 @@ public class CellSelector extends ScrollArea {
 			dragging = false;
 			
 		} else {
-			
+
 			PointF p = Camera.main.screenToCamera( (int) event.current.x, (int) event.current.y );
 
 			//Prioritizes a sprite if it and a tile overlap, so long as that sprite isn't more than 4 pixels into another tile.
@@ -98,10 +104,10 @@ public class CellSelector extends ScrollArea {
 			}
 
 			//then mobs
-			for (Char mob : Dungeon.level.mobs.toArray(new Mob[0])){
-				if (mob.sprite != null && mob.sprite.overlapsPoint( p.x, p.y )){
-					PointF c = DungeonTilemap.tileCenterToWorld(mob.pos);
-					if (Math.abs(p.x - c.x) <= 12 && Math.abs(p.y - c.y) <= 12) {
+				for (Char mob : Dungeon.level.mobs.toArray(new Mob[0])){
+					if (mob.sprite != null && mob.sprite.overlapsPoint( p.x, p.y )){
+						PointF c = DungeonTilemap.tileCenterToWorld(mob.pos);
+						if (Math.abs(p.x - c.x) <= 12 && Math.abs(p.y - c.y) <= 12) {
 						select(mob.pos, event.button);
 						return;
 					}
@@ -109,26 +115,26 @@ public class CellSelector extends ScrollArea {
 			}
 
 			//then heaps
-			for (Heap heap : Dungeon.level.heaps.valueList()){
-				if (heap.sprite != null && heap.sprite.overlapsPoint( p.x, p.y)){
-					PointF c = DungeonTilemap.tileCenterToWorld(heap.pos);
-					if (Math.abs(p.x - c.x) <= 12 && Math.abs(p.y - c.y) <= 12) {
+				for (Heap heap : Dungeon.level.heaps.valueList()){
+					if (heap.sprite != null && heap.sprite.overlapsPoint( p.x, p.y)){
+						PointF c = DungeonTilemap.tileCenterToWorld(heap.pos);
+						if (Math.abs(p.x - c.x) <= 12 && Math.abs(p.y - c.y) <= 12) {
 						select(heap.pos, event.button);
 						return;
 					}
 				}
 			}
-			
+
 			select( ((DungeonTilemap)target).screenToTile(
-				(int) event.current.x,
-				(int) event.current.y,
+					(int) event.current.x,
+					(int) event.current.y,
 					true ), event.button );
 		}
 	}
 
 	private float zoom( float value ) {
 
-		value = GameMath.gate( PixelScene.minZoom, value, PixelScene.maxZoom );
+		value = GameMath.gate(PixelScene.minZoom,value,PixelScene.maxZoom);
 		SPDSettings.zoom((int) (value - PixelScene.defaultZoom));
 		camera.zoom( value );
 
@@ -150,8 +156,36 @@ public class CellSelector extends ScrollArea {
 	}
 	
 	public void select( int cell, int button ) {
-		if (enabled && Dungeon.hero.ready && !GameScene.interfaceBlockingHero()
-				&& listener != null && cell != -1) {
+		//塔防地牢下英雄未ready也允许点击
+		if (enabled&&(Dungeon.hero.ready || Dungeon.更改玩法(更改玩法.塔防地牢))&&!GameScene.interfaceBlockingHero()
+			&& listener != null&& cell != -1) {
+
+			if(Dungeon.hero())Dungeon.hero.点击位置=cell;
+			if(Dungeon.hero()&&Dungeon.更改玩法(更改玩法.塔防地牢)){
+				Heap heap = Dungeon.level.heaps.get(cell);
+				if (heap != null &&heap.type==Heap.Type.HEAP) {
+					//                Buff.施加(this, Hunger.class).吃饭(TIME_TO_SEARCH - HUNGER_FOR_SEARCH);
+					Item item = heap.peek();
+						if(item.doPickUp(Dungeon.hero)){
+
+							boolean important=item.isIdentified()&&(item instanceof Scroll||item instanceof Potion);
+							if(important){
+								GLog.绿(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",item.name())));
+							}else{
+								GLog.i(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",item.name())));
+							}
+							heap.pickUp();
+
+							//                    水袋 flask = belongings.getItem(水袋.class);
+							//                    if (item instanceof Dewdrop&&flask != null && !flask.isFull()){
+							//                        flask.collectDew((Dewdrop)item);
+							//                    }
+						}else{
+							heap.sprite().drop();
+						}
+					}
+
+			}
 
 			switch (button){
 				default:
@@ -229,7 +263,7 @@ public class CellSelector extends ScrollArea {
 			camera.zoom( GameMath.gate(
 				PixelScene.minZoom,
 					zoom - (zoom % 0.1f),
-				PixelScene.maxZoom ) );
+				PixelScene.maxZoom) );
 
 		} else {
 		
@@ -239,7 +273,8 @@ public class CellSelector extends ScrollArea {
 				lastPos.set( event.current );
 				
 			} else if (dragging) {
-				camera.shift( PointF.diff( lastPos, event.current ).invScale( camera.zoom ) );
+				PointF d = PointF.diff( lastPos, event.current );
+				camera.shift( d.invScale( camera.zoom ) );
 				lastPos.set( event.current );
 			}
 		}
@@ -341,7 +376,7 @@ public class CellSelector extends ScrollArea {
 				}
 
 				return true;
-			} else if (Dungeon.hero != null && Dungeon.hero.resting){
+			} else if (Dungeon.hero() && Dungeon.hero.resting){
 				Dungeon.hero.resting = false;
 				return true;
 			}
@@ -384,7 +419,7 @@ public class CellSelector extends ScrollArea {
 
 		if ((heldAction1 == SPDAction.NONE && leftStickAction == SPDAction.NONE)){
 			lastCellMoved = -1;
-		} else if (Dungeon.hero.ready){
+		} else if (Dungeon.hero.ready) {
 			processKeyHold();
 		}
 	}
@@ -407,8 +442,8 @@ public class CellSelector extends ScrollArea {
 		}
 		int cell = Dungeon.hero.pos;
 		//clamp to adjacent values (-1 to +1)
-		cell += GameMath.gate(-1, direction.x, +1);
-		cell += GameMath.gate(-1, direction.y, +1) * Dungeon.level.width();
+		cell += GameMath.gate(-1,direction.x,+1);
+		cell +=GameMath.gate(-1,direction.y,+1)*Dungeon.level.width();
 
 		if (cell != Dungeon.hero.pos && cell != lastCellMoved){
 			lastCellMoved = cell;
@@ -424,15 +459,19 @@ public class CellSelector extends ScrollArea {
 	}
 
 	private Point directionFromAction(GameAction action){
-		if (action == SPDAction.N)  return new Point( 0, -1);
-		if (action == SPDAction.NE) return new Point(+1, -1);
-		if (action == SPDAction.E)  return new Point(+1,  0);
-		if (action == SPDAction.SE) return new Point(+1, +1);
-		if (action == SPDAction.S)  return new Point( 0, +1);
-		if (action == SPDAction.SW) return new Point(-1, +1);;
-		if (action == SPDAction.W)  return new Point(-1,  0);
-		if (action == SPDAction.NW) return new Point(-1, -1);
+		if (action == SPDAction.N)  return screenDir( 0, -1);
+		if (action == SPDAction.NE) return screenDir(+1, -1);
+		if (action == SPDAction.E)  return screenDir(+1,  0);
+		if (action == SPDAction.SE) return screenDir(+1, +1);
+		if (action == SPDAction.S)  return screenDir( 0, +1);
+		if (action == SPDAction.SW) return screenDir(-1, +1);
+		if (action == SPDAction.W)  return screenDir(-1,  0);
+		if (action == SPDAction.NW) return screenDir(-1, -1);
 		else                        return new Point();
+	}
+
+	private Point screenDir( int sx, int sy ){
+		return new Point( sx, sy );
 	}
 
 	//~80% deadzone

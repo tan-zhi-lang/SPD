@@ -44,15 +44,14 @@ public class AboutScene extends PixelScene {
 	public void create() {
 		super.create();
 
-		final float colWidth = landscape() ? 120 : 130;
-		final float fullWidth = colWidth * (landscape() ? 2 : 1);
+		final float colWidth = 120;
+		final float fullWidth = colWidth * (横屏() ? 2 : 1);
 
 		int w = Camera.main.width;
 		int h = Camera.main.height;
-
 		RectF insets = getCommonInsets();
-
-		TitleBackground BG = new TitleBackground( w, h );
+		
+		TitleBackground BG = new TitleBackground(w,h );
 		add( BG );
 
 		//darkens the arches
@@ -68,12 +67,12 @@ public class AboutScene extends PixelScene {
 
 		CreditsBlock shpx = new CreditsBlock(true, Window.SHPX_COLOR,
 				"Shattered Pixel Dungeon",
-				Icons.SHPX.get(),
+				Icons.EVAN图标.get(),
 				"Developed by: _Evan Debenham_\nBased on Pixel Dungeon's open source",
 				"ShatteredPixel.com",
 				"https://ShatteredPixel.com");
-		if (landscape()){
-			shpx.setRect((w - fullWidth)/2f - 6, insets.top + 26, 120, 0);
+		if (横屏()){
+			shpx.setRect((w - fullWidth)/2f - 6, 10, 120, 0);
 		} else {
 			shpx.setRect((w - fullWidth)/2f, insets.top + 6, 120, 0);
 		}
@@ -83,11 +82,11 @@ public class AboutScene extends PixelScene {
 				"Splash & Dungeon Art:",
 				Icons.ALEKS.get(),
 				"Aleksandar Komitov",
-				"alekskomitov.com",
-				"https://www.alekskomitov.com/");
+				"akomitov.artstation.com",
+				"https://akomitov.artstation.com/");
 		aleks.setSize(colWidth/2f, 0);
-		if (landscape()){
-			aleks.setPos(shpx.right(), insets.top+6);
+		if (横屏()){
+			aleks.setPos(shpx.right(), shpx.top() + (shpx.height() - aleks.height()*2)/2f);
 		} else {
 			aleks.setPos(w/2f - colWidth/2f, shpx.bottom()+6);
 		}
@@ -140,7 +139,7 @@ public class AboutScene extends PixelScene {
 				"Developed by: _Watabou_\nInspired by Brian Walker's Brogue",
 				"watabou.itch.io",
 				"https://watabou.itch.io/");
-		if (landscape()){
+		if (横屏()){
 			wata.setRect(shpx.left(), alastair.bottom() + 8, colWidth, 0);
 		} else {
 			wata.setRect(shpx.left(), alastair.bottom() + 8, colWidth, 0);
@@ -156,7 +155,7 @@ public class AboutScene extends PixelScene {
 				null,
 				null);
 		cube.setSize(colWidth/2f, 0);
-		if (landscape()){
+		if (横屏()){
 			cube.setPos(wata.right() + colWidth/4f, wata.top() + (wata.height() - cube.height())/2f);
 		} else {
 			cube.setPos(aleks.left() + colWidth/4f, wata.bottom()+6);
@@ -173,7 +172,7 @@ public class AboutScene extends PixelScene {
 				"ShatteredPD is powered by _libGDX_!",
 				"libgdx.com",
 				"https://libgdx.com/");
-		if (landscape()){
+		if (横屏()){
 			gdx.setRect(wata.left(), wata.bottom() + 8, colWidth, 0);
 		} else {
 			gdx.setRect(wata.left(), cube.bottom() + 8, colWidth, 0);
@@ -189,7 +188,7 @@ public class AboutScene extends PixelScene {
 				"gamedev.place/@arcnor",
 				"https://mastodon.gamedev.place/@arcnor");
 		arcnor.setSize(colWidth/2f, 0);
-		if (landscape()){
+		if (横屏()){
 			arcnor.setPos(gdx.right(), gdx.top() + (gdx.height() - arcnor.height())/2f);
 		} else {
 			arcnor.setPos(aleks.left(), gdx.bottom()+6);
