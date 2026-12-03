@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CountBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CounterBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
@@ -139,11 +140,11 @@ public class HallowedGround extends TargetedClericSpell {
 		if (ch.alignment == Char.Alignment.ALLY){
 
 			if (ch == Dungeon.hero || ch.HP == ch.HT){
-				int barrierToGive = Math.min(15, 30 - ch.shielding());
+				int barrierToGive = Math.min(15, 30 - (int)ch.shielding());
 				Buff.affect(ch, Barrier.class).incShield(barrierToGive);
 				ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(barrierToGive), FloatingText.SHIELDING );
 			} else {
-				int barrier = 15 - (ch.HT - ch.HP);
+				int barrier = 15 - (int)(ch.HT - ch.HP);
 				barrier = Math.max(barrier, 0);
 				ch.HP += 15 - barrier;
 				ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(15-barrier), FloatingText.HEALING );
@@ -265,6 +266,12 @@ public class HallowedGround extends TargetedClericSpell {
 		}
 	}
 
-	public static class HallowedFurrowTracker extends CounterBuff{{revivePersists = true;}}
+	public static class HallowedFurrowTracker extends CountBuff {
+		{ revivePersists = true; }
+
+		public float count(){
+			return this.count;
+		}
+	}
 
 }

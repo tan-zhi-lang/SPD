@@ -116,7 +116,7 @@ public class LayOnHands extends TargetedClericSpell {
 			ch.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(totalBarrier), FloatingText.SHIELDING );
 		} else {
 			if (ch.HT - ch.HP < totalHeal){
-				totalBarrier = totalHeal - (ch.HT - ch.HP);
+				totalBarrier = totalHeal - (int)(ch.HT - ch.HP);
 				if (ch.HP != ch.HT) {
 					ch.HP = ch.HT;
 					ch.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(totalHeal - totalBarrier), FloatingText.HEALING);
