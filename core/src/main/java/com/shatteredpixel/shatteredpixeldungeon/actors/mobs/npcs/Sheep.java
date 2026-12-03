@@ -22,9 +22,13 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -35,10 +39,12 @@ import com.watabou.utils.Random;
 
 public class Sheep extends NPC {
 
-	private static final String[] LINE_KEYS = {"Baa!", "Baa?", "Baa.", "Baa..."};
+	private static final String[] LINE_KEYS = {"Baa!", "Baa?", "Baa.", "Baa...", "Baba"};
 
 	{
 		spriteClass = SheepSprite.class;
+		loot = Generator.Category.SEED;
+		properties.add(Property.动物);
 	}
 
 	private float lifespan;
@@ -48,7 +54,7 @@ public class Sheep extends NPC {
 		if (Dungeon.level.heroFOV[pos]){
 			Bestiary.setSeen(getClass());
 		}
-		HP = 0;
+		HP= 0;
 
 		destroy();
 		sprite.die();
@@ -62,11 +68,11 @@ public class Sheep extends NPC {
 
 	@Override
 	public int defenseSkill(Char enemy) {
-		return INFINITE_EVASION;
+		return Char.INFINITE;
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	public void damage(float dmg, Object 来源) {
 		//do nothing
 	}
 
@@ -78,8 +84,27 @@ public class Sheep extends NPC {
 	@Override
 	public boolean interact(Char c) {
 		Bestiary.setSeen(getClass());
-		sprite.showStatus( CharSprite.NEUTRAL, Messages.get(this, Random.element( LINE_KEYS )) );
+//		{
+//			LINE_KEYS = {"Baa!", "Baa?", "Baa.", "Baba"}
+//			LINE_KEYS = {"Baa!", "Baa?", " "Baba"}
+//			LINE_KEYS = {"Baa!", "Baba"}
+//			LINE_KEYS = {"Baba"}
+//		}
+		String s = Random.element(LINE_KEYS);
+		sprite.showStatus(CharSprite.中性黄,Messages.get(this,s));
+
 		if (c == Dungeon.hero) {
+			Badges.解锁兽灵();
+
+			if(Dungeon.hero.天赋概率(Talent.群羊牵引,25)){
+				s="咩咩咩";
+				Dungeon.level.drop(new MysteryMeat(this).quantity(Dungeon.hero.pointsInTalent(Talent.群羊牵引)),pos).sprite.drop();
+			}
+
+			if(s.equals("咩咩咩")){
+				Dungeon.hero.earnExp(Dungeon.真层数(0.5f),getClass());
+			}
+			if(Dungeon.符文("磨刀霍霍向猪羊"))Dungeon.hero.磨刀+=0.075f;
 			Dungeon.hero.spendAndNext(1f);
 			Sample.INSTANCE.play(Assets.Sounds.SHEEP, 1, Random.Float(0.91f, 1.1f));
 			//sheep summoned by woolly bomb can be dispelled by interacting

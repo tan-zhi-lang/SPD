@@ -43,12 +43,14 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 public class VaultLaser extends NPC {
 
 	{
 		spriteClass = SentrySprite.VaultLaser.class;
 
-		properties.add(Char.Property.IMMOVABLE);
+		properties.add(Property.IMMOVABLE);
 	}
 
 	//turn into int[][] if we ever want one laser to fire multiple shots per turn
@@ -94,7 +96,9 @@ public class VaultLaser extends NPC {
 				}
 				Char ch = Actor.findChar(cell);
 				if (ch != null && ch.alignment == Alignment.ALLY){
-					ch.damage(Random.NormalIntRange(10, 20), new Eye.DeathGaze());
+					ch.damage(Random.NormalFloat(10, 20)
+							  *Dungeon.难度攻击(this)
+							  *Dungeon.难度魔法(this), new Eye.DeathGaze());
 					if (ch.sprite.visible){
 						ch.sprite.flash();
 						CellEmitter.center( pos ).burst( PurpleParticle.BURST, Random.IntRange( 1, 2 ) );
@@ -188,6 +192,12 @@ public class VaultLaser extends NPC {
 	@Override
 	public boolean interact(Char c) {
 		return true;
+	}
+
+	@Override
+	public String description() {
+		return Messages.get(this, "desc",
+				kw2(Dungeon.难度攻击魔法(this, 10)), kw2(Dungeon.难度攻击魔法(this, 20)));
 	}
 
 	private static final String LASER_DIRS = "laser_dirs";

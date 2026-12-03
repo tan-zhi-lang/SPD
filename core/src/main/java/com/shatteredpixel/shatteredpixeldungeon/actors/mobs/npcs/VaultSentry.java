@@ -43,6 +43,8 @@ import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import java.util.ArrayList;
 
 public class VaultSentry extends NPC {
@@ -122,9 +124,13 @@ public class VaultSentry extends NPC {
 									&& ch.alignment == Alignment.ALLY
 									&& ch.invisible == 0) {
 								if (recentZaps.contains(ch.id())) {
-									ch.damage(Random.NormalIntRange(3, 6), new DM100.LightningBolt());
+									ch.damage(Random.NormalFloat(3, 6)
+											  *Dungeon.难度攻击(this)
+											  *Dungeon.难度魔法(this), new DM100.LightningBolt());
 								} else {
-									ch.damage(Random.NormalIntRange(6, 12), new DM100.LightningBolt());
+									ch.damage(Random.NormalFloat(6, 12)
+											  *Dungeon.难度攻击(this)
+											  *Dungeon.难度魔法(this), new DM100.LightningBolt());
 								}
 								curZaps.add(ch.id());
 								if (ch.sprite.visible || sprite.visible) {
@@ -206,7 +212,7 @@ public class VaultSentry extends NPC {
 						if (fieldOfView[cell]) {
 							//mainly to prevent the hero from auto-picking up items when targeted
 							Dungeon.hero.interrupt();
-							GameScene.targetedCell(cell, 0xFF0000, TICK);
+							GameScene.targetedCell(cell);
 						}
 					}
 				}
@@ -238,6 +244,13 @@ public class VaultSentry extends NPC {
 	@Override
 	public boolean interact(Char c) {
 		return true;
+	}
+
+	@Override
+	public String description() {
+		return Messages.get(this, "desc",
+				kw2(Dungeon.难度攻击魔法(this, 6)), kw2(Dungeon.难度攻击魔法(this, 12)),
+				kw2(Dungeon.难度攻击魔法(this, 3)), kw2(Dungeon.难度攻击魔法(this, 6)));
 	}
 
 	private static final String SCAN_WIDTH = "scan_width";

@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.DwarfToken;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.海克斯秘卷;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.AmbitiousImpRoom;
@@ -58,6 +59,7 @@ public class Imp extends NPC {
 		spriteClass = ImpSprite.class;
 
 		properties.add(Property.IMMOVABLE);
+		properties.add(Property.DEMONIC);
 	}
 	
 	private boolean seenBefore = false;
@@ -81,7 +83,7 @@ public class Imp extends NPC {
 			Quest.reward = null;
 		}
 
-		if (Quest.isCompleted() && Quest.score >= 1000
+		if (Quest.isCompleted() && Quest.score > 2000
 				&& fieldOfView != null && !fieldOfView[Dungeon.hero.pos]){
 			flee();
 		} else if (!Quest.given && Dungeon.level.visited[pos]) {
@@ -97,12 +99,12 @@ public class Imp extends NPC {
 	}
 	
 	@Override
-	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+	public int defenseSkill(Char enemy) {
+		return Char.INFINITE;
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	public void damage(float dmg, Object 来源) {
 		//do nothing
 	}
 
@@ -127,29 +129,31 @@ public class Imp extends NPC {
 
 		//pre v4.4.0 logic
 		if (Quest.oldQuest) {
-			if (Quest.given) {
-
-				DwarfToken tokens = Dungeon.hero.belongings.getItem(DwarfToken.class);
-				if (tokens != null && (tokens.quantity() >= 5 || (!Quest.alternative && tokens.quantity() >= 4))) {
-					Game.runOnRenderThread(new Callback() {
-						@Override
-						public void call() {
-							GameScene.show(new WndImpOld(Imp.this, tokens));
-						}
-					});
-				} else {
-					tell(Quest.alternative ?
+		if (Quest.given) {
+			
+			DwarfToken tokens = Dungeon.hero.belongings.getItem(DwarfToken.class);
+			if (tokens != null && (tokens.quantity()>=5||(!Quest.alternative&&tokens.quantity()>=4))) {
+				Game.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
+						GameScene.show( new WndImpOld(Imp.this,tokens ));
+					}
+				});
+			} else if (!Quest.isCompleted()) {
+				tell(Messages.get(Imp.this, "quest_in_progress"));
+			} else {
+				tell( Quest.alternative ?
 							Messages.get(this, "old_monks_2", Messages.titleCase(Dungeon.hero.name()))
 							: Messages.get(this, "old_golems_2", Messages.titleCase(Dungeon.hero.name())));
-				}
-
-			} else {
+			}
+			
+		} else {
 				tell(Messages.get(this, "old_intro") + "\n\n" + (Quest.alternative ?
 						Messages.get(this, "old_monks_1", Messages.titleCase(Dungeon.hero.name()))
 						: Messages.get(this, "old_golems_1", Messages.titleCase(Dungeon.hero.name()))));
-				Quest.given = true;
-				Quest.completed = false;
-			}
+			Quest.given = true;
+			Quest.completed = false;
+		}
 		} else {
 			if (!Quest.given()){
 				Game.runOnRenderThread(new Callback() {
@@ -171,7 +175,7 @@ public class Imp extends NPC {
 			} else if (!Quest.isCompleted()) {
 				tell(Messages.get(Imp.this, "quest_in_progress"));
 			} else {
-				if (Quest.score < 1000){
+				if (Quest.score <= 2000){
 					tell(Messages.get(Imp.this, "quest_completed_bad"));
 				} else if (Quest.score < 4000){
 					tell(Messages.get(Imp.this, "quest_completed_good"));
@@ -194,9 +198,8 @@ public class Imp extends NPC {
 	}
 
 	public void flee() {
-		
 		yell( Messages.get(this, "cya", Messages.titleCase(Dungeon.hero.name())) );
-		
+
 		destroy();
 		sprite.die();
 	}
@@ -214,7 +217,7 @@ public class Imp extends NPC {
 		private static boolean completed;
 		public static Item reward; //just used to hold the reward if her's inventory is full in new version
 
-		//variables exclusive to new quest
+		//variacles exclusive to new quest
 		public static ArrayList<Item> rewardOptions = new ArrayList<>();
 		public static int hazardFreebies; //player gets two free hits from hazards before they start penalizing score
 		public static boolean mirrorUsed = false;
@@ -231,16 +234,16 @@ public class Imp extends NPC {
 			score = 0;
 		}
 		
-		private static final String NODE        = "demon";
-
+		private static final String NODE		= "demon";
+		
 		private static final String SPAWNED     = "spawned";
 
 		private static final String OLD_QUEST   = "old_quest";
-		private static final String ALTERNATIVE = "alternative";
+		private static final String ALTERNATIVE	= "alternative";
 		private static final String REWARD      = "reward";
 
-		private static final String GIVEN       = "given";
-		private static final String COMPLETED   = "completed";
+		private static final String GIVEN		= "given";
+		private static final String COMPLETED	= "completed";
 
 		private static final String HAZRD_FREEBIES = "hazard_freebies";
 		private static final String SCORE       = "score";
@@ -283,7 +286,7 @@ public class Imp extends NPC {
 					oldQuest = true;
 				}
 				if (oldQuest){
-					alternative	= node.getBoolean( ALTERNATIVE );
+				alternative	= node.getBoolean( ALTERNATIVE );
 					score = 0;
 					rewardOptions.clear();
 					mirrorUsed = false;
@@ -292,18 +295,18 @@ public class Imp extends NPC {
 					hazardFreebies = node.getInt( HAZRD_FREEBIES );
 					mirrorUsed = node.getBoolean( MIRROR_USED );
 					score = node.getInt( SCORE );
-					rewardOptions = new ArrayList<>((Collection<Item>) (Collection<?>) node.getCollection( REWARD_OPTIONS ));
+					rewardOptions = new ArrayList<>((Collection<Item>) (Collection<?>) node.getCollection(REWARD_OPTIONS));
 				}
 
 				reward = (Item)node.get( REWARD );
-				
+
 				given = node.getBoolean( GIVEN );
 				completed = node.getBoolean( COMPLETED );
 			}
 		}
-
-		public static ArrayList<Room> spawn( ArrayList<Room> rooms ) {
-			if (!spawned && Dungeon.depth > 16 && Random.Int( 20 - Dungeon.depth ) == 0) {
+		
+		public static ArrayList<Room> spawn(ArrayList<Room> rooms) {
+			if (!spawned && Dungeon.相对层数() > 16 && Random.Int( 20 - Dungeon.相对层数() ) == 0) {
 
 				rooms.add(new AmbitiousImpRoom());
 				spawned = true;
@@ -323,7 +326,7 @@ public class Imp extends NPC {
 				} else {
 					artif = Generator.random(Generator.Category.RING);
 					//we delay the ID on rings until the boss is defeated
-					artif.level(Random.IntRange(2, 4));
+					artif.level(Random.IntRange(2,4));
 				}
 				rewardOptions.add(artif);
 
@@ -332,17 +335,17 @@ public class Imp extends NPC {
 					ring = Generator.random(Generator.Category.RING);
 				} while (ring.getClass() == artif.getClass()); //rare cases of the same kind of ring twice
 				//we delay the ID on rings until the boss is defeated
-				ring.level(Random.IntRange(2, 4));
+				ring.level(Random.IntRange(2,4));
 				rewardOptions.add(ring);
 
 				if (Random.Int(2) == 0) {
-					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T5)).enchant().identify(false).level(Random.IntRange(2, 4)));
-					rewardOptions.add(((Weapon)Generator.random(Generator.Category.MIS_T4)).enchant().identify(false).level(Random.IntRange(3, 5)));
+					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T5)).enchant().identify(false).level(Random.IntRange(2,4)));
+					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T4)).enchant().identify(false).level(Random.IntRange(3,5)));
 				} else {
-					rewardOptions.add(((Weapon)Generator.random(Generator.Category.MIS_T5)).enchant().identify(false).level(Random.IntRange(2, 4)));
-					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T4)).enchant().identify(false).level(Random.IntRange(3, 5)));
+					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T5)).enchant().identify(false).level(Random.IntRange(2,4)));
+					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T4)).enchant().identify(false).level(Random.IntRange(3,5)));
 				}
-				rewardOptions.add(new PlateArmor().inscribe().identify(false).level(Random.IntRange(2, 4)));
+				rewardOptions.add(new PlateArmor().inscribe().identify(false).level(Random.IntRange(2,4)));
 				Wand w = (Wand) Generator.random(Generator.Category.WAND);
 				w.identify(false).level(Random.IntRange(2, 4));
 				w.curCharges = w.maxCharges;
@@ -350,7 +353,7 @@ public class Imp extends NPC {
 
 				for (Item i : rewardOptions){
 					i.cursed = false;
-				}
+			}
 			}
 
 			return rooms;
@@ -359,17 +362,17 @@ public class Imp extends NPC {
 		public static boolean given(){
 			return given;
 		}
-
+		
 		public static boolean isOld(){
 			return oldQuest;
 		}
 
-		public static void oldProcess( Mob mob ) {
-			if (spawned && oldQuest && given && !completed && Dungeon.depth != 20) {
+		public static void oldProcess(Mob mob) {
+			if (spawned && oldQuest && given && !completed && Dungeon.相对层数() != 20) {
 				if ((alternative && mob instanceof Monk) ||
 					(!alternative && mob instanceof Golem)) {
 					
-					Dungeon.level.drop( new DwarfToken(), mob.pos ).sprite.drop();
+					Dungeon.level.drop(new DwarfToken(),mob.pos).sprite().drop();
 				}
 			}
 		}
@@ -388,6 +391,7 @@ public class Imp extends NPC {
 			Imp.Quest.score = score;
 			Statistics.questScores[3] += score;
 			Notes.remove( Notes.Landmark.IMP );
+			if(Dungeon.符文("海克斯获取:任务"))new 海克斯秘卷(true).collect();
 		}
 		
 		public static boolean isCompleted() {
@@ -395,7 +399,7 @@ public class Imp extends NPC {
 		}
 
 		public static boolean earnedShop() {
-			return completed && (oldQuest || score >= 1000);
+			return completed && (oldQuest || score > 2000);
 		}
 	}
 }

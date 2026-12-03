@@ -118,11 +118,11 @@ public class VaultTokenDoor extends NPC {
 
 	@Override
 	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+		return Char.INFINITE;
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	public void damage( float dmg, Object src ) {
 		//do nothing
 	}
 

@@ -39,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ScaleArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ParchmentScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.海克斯秘卷;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.SewerLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
@@ -67,6 +68,7 @@ public class Ghost extends NPC {
 
 		//not actually large of course, but this makes the ghost stick to the exit room
 		properties.add(Property.LARGE);
+		properties.add(Property.灵魂);
 	}
 
 	protected class Wandering extends Mob.Wandering{
@@ -97,8 +99,8 @@ public class Ghost extends NPC {
 	}
 
 	@Override
-	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+	public int defenseSkill(Char enemy) {
+		return Char.INFINITE;
 	}
 	
 	@Override
@@ -107,12 +109,12 @@ public class Ghost extends NPC {
 	}
 	
 	@Override
-	protected Char chooseEnemy() {
+	public Char chooseEnemy() {
 		return null;
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	public void damage(float dmg, Object 来源) {
 		//do nothing
 	}
 
@@ -181,7 +183,7 @@ public class Ghost extends NPC {
 					questBoss = new GreatCrab();
 					txt_quest = Messages.get(this, "crab_1", Messages.titleCase(Dungeon.hero.name())); break;
 			}
-
+			questBoss.HP=questBoss.HT=Math.round(questBoss.HT*Dungeon.难度生命(this));
 			questBoss.pos = Dungeon.level.randomRespawnCell( this );
 
 			if (questBoss.pos != -1) {
@@ -301,7 +303,7 @@ public class Ghost extends NPC {
 		}
 		
 		public static void spawn( SewerLevel level, Room room ) {
-			if (!spawned && Dungeon.depth > 1 && Random.Int( 5 - Dungeon.depth ) == 0) {
+			if (!spawned && Dungeon.相对层数() > 1 && Random.Int( 5 - Dungeon.相对层数() ) == 0) {
 				
 				Ghost ghost = new Ghost();
 				do {
@@ -312,7 +314,7 @@ public class Ghost extends NPC {
 				spawned = true;
 				//dungeon depth determines type of quest.
 				//depth2=fetid rat, 3=gnoll trickster, 4=great crab
-				type = Dungeon.depth-1;
+				type = Dungeon.相对层数()-1;
 				
 				given = false;
 				processed = false;
@@ -326,8 +328,20 @@ public class Ghost extends NPC {
 					case 4: armor = new ScaleArmor();   break;
 					case 5: armor = new PlateArmor();   break;
 				}
+				if(Dungeon.hero())switch (Random.chances(new float[]{0, 0, 10/Dungeon.hero.幸运值(),6/Dungeon.hero.幸运值(),
+						3*Dungeon.hero.幸运值(),1*Dungeon.hero.幸运值()})){
+					default:
+					case 2: armor = new LeatherArmor(); break;
+					case 3: armor = new MailArmor();    break;
+					case 4: armor = new ScaleArmor();   break;
+					case 5: armor = new PlateArmor();   break;
+				}
+
 				//50%:tier2, 30%:tier3, 15%:tier4, 5%:tier5
 				int wepTier = Random.chances(new float[]{0, 0, 10, 6, 3, 1});
+				if(Dungeon.hero())wepTier = Random.chances(new float[]{0, 0, 10/Dungeon.hero.幸运值(),6/Dungeon.hero.幸运值(),
+						3*Dungeon.hero.幸运值(),1*Dungeon.hero.幸运值()});
+
 				weapon = (Weapon) Generator.random(Generator.wepTiers[wepTier - 1]);
 
 				//clear weapon's starting properties
@@ -335,8 +349,11 @@ public class Ghost extends NPC {
 				weapon.enchant(null);
 				weapon.cursed = false;
 
+				float 概率=1;
+				if(Dungeon.hero()) 概率*=Dungeon.hero.幸运值();
+
 				//50%:+0, 30%:+1, 15%:+2, 5%:+3
-				float itemLevelRoll = Random.Float();
+				float itemLevelRoll = Random.Float()*概率;
 				int itemLevel;
 				if (itemLevelRoll < 0.5f){
 					itemLevel = 0;
@@ -347,15 +364,26 @@ public class Ghost extends NPC {
 				} else {
 					itemLevel = 3;
 				}
-				weapon.upgrade(itemLevel);
-				armor.upgrade(itemLevel);
+				float itemLevelRoll2 = Random.Float()*概率;
+				int itemLevel2;
+				if (itemLevelRoll2 < 0.5f){
+					itemLevel2 = 0;
+				} else if (itemLevelRoll2 < 0.8f){
+					itemLevel2 = 1;
+				} else if (itemLevelRoll2 < 0.95f){
+					itemLevel2 = 2;
+				} else {
+					itemLevel2 = 3;
+				}
+				weapon.升级(itemLevel);
+				armor.升级(itemLevel2);
 
 				// 20% base chance to be enchanted, stored separately so status isn't revealed early
 				//we generate first so that the outcome doesn't affect the number of RNG rolls
 				enchant = Weapon.Enchantment.random();
 				glyph = Armor.Glyph.random();
 
-				float enchantRoll = Random.Float();
+				float enchantRoll = Random.Float()*概率;
 				if (enchantRoll > 0.2f * ParchmentScrap.enchantChanceMultiplier()){
 					enchant = null;
 					glyph = null;
@@ -366,7 +394,7 @@ public class Ghost extends NPC {
 		
 		public static void process() {
 			if (spawned && given && !processed && (depth == Dungeon.depth)) {
-				GLog.n( Messages.get(Ghost.class, "find_me") );
+				GLog.n(Messages.get(Ghost.class,"find_me"));
 				Sample.INSTANCE.play( Assets.Sounds.GHOST );
 				processed = true;
 				Statistics.questScores[0] += 1000;
@@ -396,6 +424,7 @@ public class Ghost extends NPC {
 			armor = null;
 			
 			Notes.remove( Notes.Landmark.GHOST );
+			if(Dungeon.符文("海克斯获取:任务"))new 海克斯秘卷(true).collect();
 		}
 
 		public static boolean processed(){

@@ -22,34 +22,31 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.CorrosiveGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PrismaticGuard;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfAccuracy;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEvasion;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.PrismaticSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 public class PrismaticImage extends NPC {
 	
 	{
 		spriteClass = PrismaticSprite.class;
-		
-		HP = HT = 10;
+
+		HP=HT= 10;
 		defenseSkill = 1;
 		
 		alignment = Alignment.ALLY;
@@ -57,13 +54,11 @@ public class PrismaticImage extends NPC {
 		state = HUNTING;
 		
 		WANDERING = new Wandering();
-		
+		跟随英雄=true;
 		//before other mobs
 		actPriority = MOB_PRIO + 1;
 	}
-	
-	private Hero hero;
-	private int heroID;
+
 	public int armTier;
 	
 	private int deathTimer = -1;
@@ -90,6 +85,14 @@ public class PrismaticImage extends NPC {
 			sprite.resetColor();
 		}
 		
+		if(!Dungeon.level.heroFOV[pos]){
+			Buff.affect(hero, PrismaticGuard.class).set( PrismaticImage.this );
+			destroy();
+			CellEmitter.get(pos).start( Speck.factory(Speck.LIGHT), 0.2f, 3 );
+			sprite.die();
+			Sample.INSTANCE.play( Assets.Sounds.TELEPORT );
+			return true;
+		}
 		if ( hero == null ){
 			hero = (Hero) Actor.findById(heroID);
 			if ( hero == null ){
@@ -108,10 +111,10 @@ public class PrismaticImage extends NPC {
 	}
 	
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 		if (deathTimer == -1) {
-			if (cause == Chasm.class){
-				super.die( cause );
+			if (来源==Chasm.class){
+				super.die(来源);
 			} else {
 				deathTimer = 5;
 				sprite.add(CharSprite.State.PARALYSED);
@@ -141,79 +144,14 @@ public class PrismaticImage extends NPC {
 		deathTimer = bundle.getInt( TIMER );
 	}
 	
-	public void duplicate( Hero hero, int HP ) {
+	public void duplicate( Hero hero) {
 		this.hero = hero;
 		heroID = this.hero.id();
-		this.HP = HP;
-		HT = PrismaticGuard.maxHP( hero );
-	}
-	
-	@Override
-	public int damageRoll() {
-		if (hero != null) {
-			return Random.NormalIntRange( 2 + hero.lvl/4, 4 + hero.lvl/2 );
-		} else {
-			return Random.NormalIntRange( 2, 4 );
-		}
-	}
-	
-	@Override
-	public int attackSkill( Char target ) {
-		if (hero != null) {
-			//same base attack skill as hero, benefits from accuracy ring
-			return (int)((9 + hero.lvl) * RingOfAccuracy.accuracyMultiplier(hero));
-		} else {
-			return 0;
-		}
-	}
-	
-	@Override
-	public int defenseSkill(Char enemy) {
-		if (hero != null) {
-			int baseEvasion = 4 + hero.lvl;
-			int heroEvasion = (int)((4 + hero.lvl) * RingOfEvasion.evasionMultiplier( hero ));
-			if (hero.belongings.armor() != null){
-				heroEvasion = (int)hero.belongings.armor().evasionFactor(this, heroEvasion);
-			}
-
-			//if the hero has more/less evasion, 50% of it is applied
-			//includes ring of evasion and armor boosts
-			return super.defenseSkill(enemy) * (baseEvasion + heroEvasion) / 2;
-		} else {
-			return 0;
-		}
-	}
-	
-	@Override
-	public int drRoll() {
-		int dr = super.drRoll();
-		if (hero != null){
-			return dr + hero.drRoll();
-		} else {
-			return dr;
-		}
-	}
-	
-	@Override
-	public int defenseProc(Char enemy, int damage) {
-		if (hero != null && hero.belongings.armor() != null){
-			damage = hero.belongings.armor().proc( enemy, this, damage );
-		}
-		return super.defenseProc(enemy, damage);
+		this.HP=HT= hero.HT(0.1f);
 	}
 
 	@Override
-	public int glyphLevel(Class<? extends Armor.Glyph> cls) {
-		if (hero != null){
-			return Math.max(super.glyphLevel(cls), hero.glyphLevel(cls));
-		} else {
-			return super.glyphLevel(cls);
-		}
-	}
-
-	@Override
-	public int attackProc( Char enemy, int damage ) {
-		
+	public float attackProc(final Char enemy, float damage ) {
 		if (enemy instanceof Mob) {
 			((Mob)enemy).aggro( this );
 		}
@@ -236,10 +174,10 @@ public class PrismaticImage extends NPC {
 	}
 	
 	{
-		immunities.add( ToxicGas.class );
-		immunities.add( CorrosiveGas.class );
-		immunities.add( Burning.class );
-		immunities.add( AllyBuff.class );
+		immunities.add(ToxicGas.class);
+		immunities.add(CorrosiveGas.class);
+		immunities.add(Burning.class);
+		immunities.add(AllyBuff.class);
 	}
 	
 	private class Wandering extends Mob.Wandering{

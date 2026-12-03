@@ -36,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.quest.CeremonialCandle;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.CorpseDust;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Embers;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.海克斯秘卷;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
@@ -81,12 +82,12 @@ public class Wandmaker extends NPC {
 	}
 	
 	@Override
-	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+	public int defenseSkill(Char enemy) {
+		return Char.INFINITE;
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	public void damage(float dmg, Object 来源) {
 		//do nothing
 	}
 
@@ -157,10 +158,13 @@ public class Wandmaker extends NPC {
 			String msg1 = "";
 			String msg2 = "";
 			switch(Dungeon.hero.heroClass){
+				default:
+					msg1 += Messages.get(this, "英雄");
+					break;
 				case WARRIOR:
 					msg1 += Messages.get(this, "intro_warrior");
 					break;
-				case ROGUE:
+				case 盗贼:
 					msg1 += Messages.get(this, "intro_rogue");
 					break;
 				case MAGE:
@@ -333,7 +337,7 @@ public class Wandmaker extends NPC {
 				given = false;
 				wand1 = (Wand) Generator.random(Generator.Category.WAND);
 				wand1.cursed = false;
-				wand1.upgrade();
+				wand1.升级(3);
 
 				wand2 = (Wand) Generator.random(Generator.Category.WAND);
 				ArrayList<Item> toUndo = new ArrayList<>();
@@ -345,17 +349,17 @@ public class Wandmaker extends NPC {
 					Generator.undoDrop(i);
 				}
 				wand2.cursed = false;
-				wand2.upgrade();
+				wand2.升级(3);
 				
 			}
 		}
 		
 		public static ArrayList<Room> spawnRoom( ArrayList<Room> rooms) {
 			questRoomSpawned = false;
-			if (!spawned && (type != 0 || (Dungeon.depth > 6 && Random.Int( 10 - Dungeon.depth ) == 0))) {
+			if (!spawned && (type != 0 || (Dungeon.相对层数() > 6 && Random.Int( 10 - Dungeon.相对层数() ) == 0))) {
 
 				// decide between 1,2, or 3 for quest type.
-				if (type == 0) type = Random.Int(3)+1;
+				if (type == 0) type = Random.Int(1,3);
 				
 				switch (type){
 					case 1: default:
@@ -457,6 +461,7 @@ public class Wandmaker extends NPC {
 			if (Quest.type == 1) {
 				Statistics.questScores[1] += 2000;
 			}
+			if(Dungeon.符文("海克斯获取:任务"))new 海克斯秘卷(true).collect();
 		}
 	}
 }

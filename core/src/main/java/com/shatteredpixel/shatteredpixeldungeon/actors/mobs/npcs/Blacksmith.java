@@ -30,9 +30,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.DarkGold;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ParchmentScrap;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Pickaxe;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.海克斯秘卷;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.BlacksmithRoom;
@@ -76,6 +77,25 @@ public class Blacksmith extends NPC {
 	}
 	
 	@Override
+	public int defenseSkill(Char enemy) {
+		return Char.INFINITE;
+	}
+	
+	@Override
+	public void damage(float dmg, Object 来源) {
+		//do nothing
+	}
+	
+	@Override
+	public boolean add( Buff buff ) {
+		return false;
+	}
+	
+	@Override
+	public boolean reset() {
+		return true;
+	}
+	@Override
 	public boolean interact(Char c) {
 		
 		sprite.turnTo( pos, c.pos );
@@ -90,12 +110,15 @@ public class Blacksmith extends NPC {
 			String msg2 = "";
 
 			switch (Dungeon.hero.heroClass){
+				default:    msg1 += Messages.get(Blacksmith.this, "英雄"); break;
 				case WARRIOR:   msg1 += Messages.get(Blacksmith.this, "intro_quest_warrior"); break;
 				case MAGE:      msg1 += Messages.get(Blacksmith.this, "intro_quest_mage"); break;
-				case ROGUE:     msg1 += Messages.get(Blacksmith.this, "intro_quest_rogue"); break;
+				case 盗贼:     msg1 += Messages.get(Blacksmith.this, "intro_quest_rogue"); break;
 				case HUNTRESS:  msg1 += Messages.get(Blacksmith.this, "intro_quest_huntress"); break;
 				case DUELIST:   msg1 += Messages.get(Blacksmith.this, "intro_quest_duelist"); break;
 				case CLERIC:    msg1 += Messages.get(Blacksmith.this, "intro_quest_cleric"); break;
+				case 巫女:    msg1 += Messages.get(Blacksmith.this, "巫女"); break;
+				case 重武:    msg1 += Messages.get(Blacksmith.this, "重武"); break;
 			}
 
 			msg1 += "\n\n" + Messages.get(Blacksmith.this, "intro_quest_start");
@@ -120,9 +143,9 @@ public class Blacksmith extends NPC {
 							Quest.completed = false;
 							Item pick = Quest.pickaxe != null ? Quest.pickaxe : new Pickaxe();
 							if (pick.doPickUp( Dungeon.hero )) {
-								GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", pick.name()) ));
+								GLog.i(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",pick.name())));
 							} else {
-								Dungeon.level.drop( pick, Dungeon.hero.pos ).sprite.drop();
+								Dungeon.level.drop( pick, Dungeon.hero.pos ).sprite().drop();
 							}
 							Quest.pickaxe = null;
 
@@ -152,7 +175,7 @@ public class Blacksmith extends NPC {
 				public void call() {
 					//in case game was closed during smith reward selection
 					if (Quest.smithRewards != null && Quest.smiths > 0){
-						GameScene.show( new WndBlacksmith.WndSmith( Blacksmith.this, Dungeon.hero ) );
+						GameScene.show( new WndBlacksmith.WndUpgrade(Blacksmith.this,Dungeon.hero ));
 					} else {
 						GameScene.show(new WndBlacksmith(Blacksmith.this, Dungeon.hero));
 					}
@@ -177,25 +200,6 @@ public class Blacksmith extends NPC {
 		});
 	}
 
-	@Override
-	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
-	}
-	
-	@Override
-	public void damage( int dmg, Object src ) {
-		//do nothing
-	}
-
-	@Override
-	public boolean add( Buff buff ) {
-		return false;
-	}
-	
-	@Override
-	public boolean reset() {
-		return true;
-	}
 
 	public static class Quest {
 
@@ -215,6 +219,7 @@ public class Blacksmith extends NPC {
 		public static int favor;
 		public static Item pickaxe;
 		public static boolean freePickaxe;
+		public static int 修理;
 		public static int reforges;
 		public static int hardens;
 		public static int upgrades;
@@ -237,6 +242,7 @@ public class Blacksmith extends NPC {
 			favor       = 0;
 			pickaxe     = new Pickaxe().identify(false);
 			freePickaxe = false;
+			修理    = 0;
 			reforges    = 0;
 			hardens     = 0;
 			upgrades    = 0;
@@ -261,6 +267,7 @@ public class Blacksmith extends NPC {
 		private static final String FAVOR	    = "favor";
 		private static final String PICKAXE	    = "pickaxe";
 		private static final String FREE_PICKAXE= "free_pickaxe";
+		private static final String 修理x	= "修理";
 		private static final String REFORGES	= "reforges";
 		private static final String HARDENS	    = "hardens";
 		private static final String UPGRADES	= "upgrades";
@@ -286,6 +293,7 @@ public class Blacksmith extends NPC {
 				node.put( FAVOR, favor );
 				if (pickaxe != null) node.put( PICKAXE, pickaxe );
 				node.put( FREE_PICKAXE, freePickaxe );
+				node.put( 修理x, 修理 );
 				node.put( REFORGES, reforges );
 				node.put( HARDENS, hardens );
 				node.put( UPGRADES, upgrades );
@@ -324,6 +332,7 @@ public class Blacksmith extends NPC {
 				if (node.contains(FREE_PICKAXE)){
 					freePickaxe = node.getBoolean(FREE_PICKAXE);
 				}
+				修理 = node.getInt( 修理x );
 				reforges = node.getInt( REFORGES );
 				hardens = node.getInt( HARDENS );
 				upgrades = node.getInt( UPGRADES );
@@ -345,14 +354,15 @@ public class Blacksmith extends NPC {
 		}
 		
 		public static ArrayList<Room> spawn( ArrayList<Room> rooms ) {
-			if (!spawned && Dungeon.depth > 11 && Random.Int( 15 - Dungeon.depth ) == 0) {
+			if (!spawned && Dungeon.相对层数() > 11 && Random.Int( 15 - Dungeon.相对层数() ) == 0) {
 				
 				rooms.add(new BlacksmithRoom());
 				spawned = true;
 
 				//Currently cannot roll the fungi quest, as it is not fully implemented
-				type = Random.IntRange(1, 2);
-				
+//				type = 2;//水晶没问题 铁匠任务
+				type = Random.IntRange(1, 3);
+
 				given = false;
 				generateRewards( true );
 				
@@ -373,7 +383,7 @@ public class Blacksmith extends NPC {
 			for (Item i : toUndo){
 				Generator.undoDrop(i);
 			}
-			smithRewards.add(Generator.randomMissile(3, useDecks));
+			
 			smithRewards.add(Generator.randomArmor(3));
 
 			//30%:+0, 45%:+1, 20%:+2, 5%:+3
@@ -446,7 +456,7 @@ public class Blacksmith extends NPC {
 			favor = 0;
 			DarkGold gold = Dungeon.hero.belongings.getItem(DarkGold.class);
 			if (gold != null){
-				favor += Math.min(2000, gold.quantity()*50);
+				favor += Math.min(4000,gold.quantity()*100);
 				gold.detachAll(Dungeon.hero.belongings.backpack);
 			}
 
@@ -467,6 +477,7 @@ public class Blacksmith extends NPC {
 			if (favor >= 2500){
 				freePickaxe = true;
 			}
+			if(Dungeon.符文("海克斯获取:任务"))new 海克斯秘卷(true).collect();
 		}
 
 		public static boolean rewardsAvailable(){

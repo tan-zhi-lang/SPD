@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
-import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -36,7 +35,9 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.优惠卡;
+import com.shatteredpixel.shatteredpixeldungeon.items.商人信标;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.属性锻造器;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -45,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ShopkeeperSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.CurrencyIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
@@ -63,7 +65,8 @@ public class Shopkeeper extends NPC {
 
 	{
 		spriteClass = ShopkeeperSprite.class;
-
+		
+		loot = new 商人信标();
 		properties.add(Property.IMMOVABLE);
 	}
 
@@ -71,6 +74,7 @@ public class Shopkeeper extends NPC {
 	public ArrayList<Item> buybackItems = new ArrayList<>();
 
 	private int turnsSinceHarmed = -1;
+	public boolean 商人信标 = true;
 
 	@Override
 	public Notes.Landmark landmark() {
@@ -90,8 +94,9 @@ public class Shopkeeper extends NPC {
 	}
 	
 	@Override
-	public void damage( int dmg, Object src ) {
-		processHarm();
+	public void damage(float dmg, Object 来源) {
+		if(来源!=Dungeon.class)
+			processHarm();
 	}
 	
 	@Override
@@ -166,7 +171,7 @@ public class Shopkeeper extends NPC {
 
 		Notes.remove( landmark() );
 		GLog.newLine();
-		GLog.n(Messages.get(this, "flee"));
+		GLog.n(Messages.get(this,"flee"));
 
 		if (sprite != null) {
 			sprite.killAndErase();
@@ -199,7 +204,17 @@ public class Shopkeeper extends NPC {
 
 	//shopkeepers are greedy!
 	public static int sellPrice(Item item){
-		return item.value() * 5 * (Dungeon.depth / 5 + 1);
+		return 售价(item.金币提升());
+	}
+	public static int 售价(int g){
+		float 打折=10*Dungeon.打折;
+		打折*=优惠卡.打折();
+		if(Holiday.getCurrentHoliday()==Holiday._618){
+			打折*=.9f;
+		}
+		if(Dungeon.符文("我让你乱卖"))打折*=0.2f;
+		return Math.round(g*打折/2*(1/5f+1));
+//		return Math.round(item.金币() * 打折/2 * (Dungeon.相对层数() / 5f + 1));
 	}
 	
 	public static WndBag sell() {
@@ -208,9 +223,8 @@ public class Shopkeeper extends NPC {
 
 	public static boolean canSell(Item item){
 		if (item.value() <= 0)                                              return false;
-		if (item.unique && !item.stackable)                                 return false;
 		if (item instanceof Armor && ((Armor) item).checkSeal() != null)    return false;
-		if (item.isEquipped(Dungeon.hero) && item.cursed)                   return false;
+		if (item.isEquipped(Dungeon.hero))                   return false;
 		return true;
 	}
 
@@ -239,14 +253,23 @@ public class Shopkeeper extends NPC {
 		if (c != Dungeon.hero) {
 			return true;
 		}
+		if(buybackItems.size()>=6&&商人信标){
+			商人信标=false;
+			new 商人信标().collect();
+			Messages.get(Shopkeeper.this, "商人信标");
+		}
+
+//		Dungeon.保存游戏();
 		Game.runOnRenderThread(new Callback() {
 			@Override
 			public void call() {
-				String[] options = new String[2+ buybackItems.size()];
-				int maxLen = PixelScene.landscape() ? 30 : 25;
+				String[] options = new String[(Dungeon.符文("属性买买买")?3:2)+ buybackItems.size()];
+				int maxLen = PixelScene.横屏() ? 30 : 25;
 				int i = 0;
 				options[i++] = Messages.get(Shopkeeper.this, "sell");
 				options[i++] = Messages.get(Shopkeeper.this, "talk");
+				if(Dungeon.符文("属性买买买"))
+				options[i++] = Messages.get(Shopkeeper.this, "属性锻造器");
 				for (Item item : buybackItems){
 					options[i] = Messages.get(Heap.class, "for_sale", item.value(), Messages.titleCase(item.title()));
 					if (options[i].length() > maxLen) options[i] = options[i].substring(0, maxLen-3) + "...";
@@ -261,14 +284,22 @@ public class Shopkeeper extends NPC {
 							sell();
 						} else if (index == 1){
 							GameScene.show(new WndTitledMessage(sprite(), Messages.titleCase(name()), chatText()));
-						} else if (index > 1){
-							GLog.i(Messages.get(Shopkeeper.this, "buyback"));
-							Item returned = buybackItems.remove(index-2);
-							Dungeon.gold -= returned.value();
-							Statistics.goldCollected -= returned.value();
-							if (returned instanceof MissileWeapon && returned.isUpgradable()){
-								Buff.affect(Dungeon.hero, MissileWeapon.UpgradedSetTracker.class).levelThresholds.put(((MissileWeapon) returned).setID, returned.level());
+						}else if(Dungeon.符文("属性买买买")&&index == 2){
+							Item i=new 属性锻造器();
+							int g=sellPrice(i);
+							if(Dungeon.gold>=g){
+
+								Dungeon.gold(-g,pos);
+								if (!i.doPickUp(Dungeon.hero)){
+									Dungeon.level.drop(i, Dungeon.hero.pos);
+								}
+							}else {
+								GLog.w(Messages.get(Shopkeeper.this,"nogold"));
 							}
+						}else if (index > (Dungeon.符文("属性买买买")?2:1)){
+							GLog.i(Messages.get(Shopkeeper.this,"buyback"));
+							Item returned = buybackItems.remove(index-2);
+							Dungeon.gold(-returned.金币提升(),pos);
 							if (!returned.doPickUp(Dungeon.hero)){
 								Dungeon.level.drop(returned, Dungeon.hero.pos);
 							}
@@ -277,8 +308,8 @@ public class Shopkeeper extends NPC {
 
 					@Override
 					protected boolean enabled(int index) {
-						if (index > 1){
-							return Dungeon.gold >= buybackItems.get(index-2).value();
+						if (index > (Dungeon.符文("属性买买买")?2:1)){
+							return Dungeon.gold >= buybackItems.get(index-(Dungeon.符文("属性买买买")?3:2)).value();
 						} else {
 							return super.enabled(index);
 						}
@@ -286,13 +317,13 @@ public class Shopkeeper extends NPC {
 
 					@Override
 					protected boolean hasIcon(int index) {
-						return index > 1;
+						return index > (Dungeon.符文("属性买买买")?2:1);
 					}
 
 					@Override
 					protected Image getIcon(int index) {
-						if (index > 1){
-							return new ItemSprite(buybackItems.get(index-2));
+						if (index > (Dungeon.符文("属性买买买")?2:1)){
+							return new ItemSprite(buybackItems.get(index-(Dungeon.符文("属性买买买")?3:2)));
 						}
 						return null;
 					}
@@ -327,12 +358,14 @@ public class Shopkeeper extends NPC {
 	public static String BUYBACK_ITEMS = "buyback_items";
 
 	public static String TURNS_SINCE_HARMED = "turns_since_harmed";
+	public static String 商人信标x = "商人信标";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(BUYBACK_ITEMS, buybackItems);
 		bundle.put(TURNS_SINCE_HARMED, turnsSinceHarmed);
+		bundle.put(商人信标x, 商人信标);
 	}
 
 	@Override
@@ -345,5 +378,6 @@ public class Shopkeeper extends NPC {
 			}
 		}
 		turnsSinceHarmed = bundle.contains(TURNS_SINCE_HARMED) ? bundle.getInt(TURNS_SINCE_HARMED) : -1;
+		商人信标 = bundle.getBoolean(商人信标x);
 	}
 }

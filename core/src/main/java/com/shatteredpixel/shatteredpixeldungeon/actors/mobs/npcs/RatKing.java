@@ -21,12 +21,12 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs;
 
-import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -36,33 +36,33 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.Game;
-import com.watabou.utils.Callback;
+import com.watabou.utils.Bundle;
 
 public class RatKing extends NPC {
 
 	{
 		spriteClass = RatKingSprite.class;
-		
 		state = SLEEPING;
+		properties.add(Property.动物);
 	}
 	
 	@Override
-	public int defenseSkill( Char enemy ) {
-		return INFINITE_EVASION;
+	public int defenseSkill(Char enemy) {
+		return Char.INFINITE;
 	}
 	
 	@Override
 	public float speed() {
-		return 2f;
+		return 2;
 	}
 	
 	@Override
-	protected Char chooseEnemy() {
+	public Char chooseEnemy() {
 		return null;
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	public void damage(float dmg, Object 来源) {
 		//do nothing
 	}
 
@@ -112,7 +112,21 @@ public class RatKing extends NPC {
 	}
 
 	//***
-
+	public static boolean 库存=true;
+	private static final String 库存x=        "库存";
+	
+	@Override
+	public void storeInBundle( Bundle bundle) {
+		super.storeInBundle(bundle);
+		
+		bundle.put(库存x,库存);
+	}
+	
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle(bundle);
+		库存= bundle.getBoolean(库存x);
+	}
 	@Override
 	public boolean interact(Char c) {
 		sprite.turnTo( pos, c.pos );
@@ -122,45 +136,44 @@ public class RatKing extends NPC {
 		}
 
 		KingsCrown crown = Dungeon.hero.belongings.getItem(KingsCrown.class);
-		if (state == SLEEPING) {
+		if (Dungeon.hero.belongings.armorDR()==null){
+			yell(Messages.get(RatKing.class,"crown_clothes"));
+		}else if (state == SLEEPING) {
 			notice();
 			yell( Messages.get(this, "not_sleeping") );
 			state = WANDERING;
 		} else if (crown != null){
-			if (Dungeon.hero.belongings.armor() == null){
-				yell( Messages.get(RatKing.class, "crown_clothes") );
-			} else {
-				Badges.validateRatmogrify();
-				Game.runOnRenderThread(new Callback() {
-					@Override
-					public void call() {
-						GameScene.show(new WndOptions(
-								sprite(),
-								Messages.titleCase(name()),
-								Messages.get(RatKing.class, "crown_desc"),
-								Messages.get(RatKing.class, "crown_yes"),
-								Messages.get(RatKing.class, "crown_info"),
-								Messages.get(RatKing.class, "crown_no")
-						){
-							@Override
-							protected void onSelect(int index) {
-								if (index == 0){
-									crown.upgradeArmor(Dungeon.hero, Dungeon.hero.belongings.armor(), new Ratmogrify());
-									Statistics.qualifiedForRandomVictoryBadge = false;
-									((RatKingSprite)sprite).resetAnims();
-									yell(Messages.get(RatKing.class, "crown_thankyou"));
-								} else if (index == 1) {
-									GameScene.show(new WndInfoArmorAbility(Dungeon.hero.heroClass, new Ratmogrify()));
-								} else {
-									yell(Messages.get(RatKing.class, "crown_fine"));
-								}
+			if (库存){
+				库存=false;
+				crown.detach(Dungeon.hero.belongings.backpack);
+				for(int x=0;x<=100;x++){
+					Item i=Generator.random();
+					Dungeon.level.drop(i,pos);
+				}
+
+				yell("国库都归你你了！皇冠归我！而且我的子民也不会攻击你了，除了可恶的变异白鼠！");
+				
+				if(false){
+					Game.runOnRenderThread(()->GameScene.show(new WndOptions(sprite(),Messages.titleCase(name()),Messages.get(RatKing.class,"crown_desc"),Messages.get(RatKing.class,"crown_yes"),Messages.get(RatKing.class,"crown_info"),Messages.get(RatKing.class,"crown_no")){
+						@Override
+						protected void onSelect(int index){
+							if(index==0){
+								crown.upgradeArmor(Dungeon.hero,Dungeon.hero.belongings.armorDR(),null);
+								
+								Statistics.qualifiedForRandomVictoryBadge = false;
+								((RatKingSprite)sprite).resetAnims();
+								yell(Messages.get(RatKing.class,"crown_thankyou"));
+							}else if(index==1){
+								GameScene.show(new WndInfoArmorAbility(Dungeon.hero.heroClass,null));
+							}else{
+								yell(Messages.get(RatKing.class,"crown_fine"));
 							}
-						});
-					}
-				});
+						}
+					}));
+				}
 			}
-		} else if (Dungeon.hero.armorAbility instanceof Ratmogrify) {
-			yell( Messages.get(RatKing.class, "crown_after") );
+		} else if (!库存) {
+			yell( Messages.get(RatKing.class, "crown_item") );
 		} else {
 			yell( Messages.get(this, "what_is_it") );
 		}
@@ -169,11 +182,11 @@ public class RatKing extends NPC {
 	
 	@Override
 	public String description() {
-		if (Dungeon.hero != null && Dungeon.hero.armorAbility instanceof Ratmogrify){
+		if (Dungeon.hero() && !RatKing.库存){
 			return Messages.get(this, "desc_crown");
-		} else if (Holiday.getCurrentHoliday() == Holiday.APRIL_FOOLS){
+		} else if (Holiday.getCurrentHoliday() == Holiday.愚人节){
 			return Messages.get(this, "desc_birthday");
-		} else if (Holiday.getCurrentHoliday() == Holiday.WINTER_HOLIDAYS){
+		} else if (Holiday.getCurrentHoliday() == Holiday.圣诞节){
 			return Messages.get(this, "desc_winter");
 		} else {
 			return super.description();
