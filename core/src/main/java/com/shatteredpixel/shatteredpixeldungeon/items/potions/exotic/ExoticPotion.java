@@ -50,34 +50,34 @@ public class ExoticPotion extends Potion {
 	public static final LinkedHashMap<Class<?extends Potion>, Class<?extends ExoticPotion>> regToExo = new LinkedHashMap<>();
 	public static final LinkedHashMap<Class<?extends ExoticPotion>, Class<?extends Potion>> exoToReg = new LinkedHashMap<>();
 	static{
-		regToExo.put(PotionOfStrength.class, PotionOfMastery.class);
+		regToExo.put(PotionOfStrength.class,PotionOfMastery.class);
 		exoToReg.put(PotionOfMastery.class, PotionOfStrength.class);
 
 		regToExo.put(PotionOfHealing.class, PotionOfShielding.class);
 		exoToReg.put(PotionOfShielding.class, PotionOfHealing.class);
 
-		regToExo.put(PotionOfMindVision.class, PotionOfMagicalSight.class);
+		regToExo.put(PotionOfMindVision.class,PotionOfMagicalSight.class);
 		exoToReg.put(PotionOfMagicalSight.class, PotionOfMindVision.class);
 
-		regToExo.put(PotionOfFrost.class, PotionOfSnapFreeze.class);
+		regToExo.put(PotionOfFrost.class,PotionOfSnapFreeze.class);
 		exoToReg.put(PotionOfSnapFreeze.class, PotionOfFrost.class);
 
-		regToExo.put(PotionOfLiquidFlame.class, PotionOfDragonsBreath.class);
+		regToExo.put(PotionOfLiquidFlame.class,PotionOfDragonsBreath.class);
 		exoToReg.put(PotionOfDragonsBreath.class, PotionOfLiquidFlame.class);
 
-		regToExo.put(PotionOfToxicGas.class, PotionOfCorrosiveGas.class);
+		regToExo.put(PotionOfToxicGas.class,PotionOfCorrosiveGas.class);
 		exoToReg.put(PotionOfCorrosiveGas.class, PotionOfToxicGas.class);
 
 		regToExo.put(PotionOfHaste.class, PotionOfStamina.class);
 		exoToReg.put(PotionOfStamina.class, PotionOfHaste.class);
 
-		regToExo.put(PotionOfInvisibility.class, PotionOfShroudingFog.class);
+		regToExo.put(PotionOfInvisibility.class,PotionOfShroudingFog.class);
 		exoToReg.put(PotionOfShroudingFog.class, PotionOfInvisibility.class);
 		
-		regToExo.put(PotionOfLevitation.class, PotionOfStormClouds.class);
+		regToExo.put(PotionOfLevitation.class,PotionOfStormClouds.class);
 		exoToReg.put(PotionOfStormClouds.class, PotionOfLevitation.class);
 
-		regToExo.put(PotionOfParalyticGas.class, PotionOfEarthenArmor.class);
+		regToExo.put(PotionOfParalyticGas.class,PotionOfEarthenArmor.class);
 		exoToReg.put(PotionOfEarthenArmor.class, PotionOfParalyticGas.class);
 
 		regToExo.put(PotionOfPurity.class, PotionOfCleansing.class);
@@ -105,7 +105,7 @@ public class ExoticPotion extends Potion {
 	public void reset() {
 		super.reset();
 		if (handler != null && handler.contains(exoToReg.get(this.getClass()))) {
-			image = handler.image(exoToReg.get(this.getClass())) + 16;
+			image = handler.image(exoToReg.get(this.getClass())) + 32;
 			color = handler.label(exoToReg.get(this.getClass()));
 		}
 	}
@@ -141,7 +141,7 @@ public class ExoticPotion extends Potion {
 		@Override
 		public Item brew(ArrayList<Item> ingredients) {
 			for (Item i : ingredients){
-				i.quantity(i.quantity()-1);
+				i.数量减();
 			}
 
 			return Reflection.newInstance(regToExo.get(ingredients.get(0).getClass()));

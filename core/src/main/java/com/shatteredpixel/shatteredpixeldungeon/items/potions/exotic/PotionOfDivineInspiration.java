@@ -63,14 +63,14 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 			identifiedByUse = false;
 		}
 
-		boolean[] enabled = new boolean[5];
-		enabled[1] = enabled[2] = enabled[3] = enabled[4] = true;
+		boolean[] enabled = new boolean[4];
+		enabled[1] = enabled[2] = enabled[3]  = true;
 
 		DivineInspirationTracker tracker = hero.buff(DivineInspirationTracker.class);
 
 		if (tracker != null){
 			boolean allBoosted = true;
-			for (int i = 1; i <= 4; i++){
+			for (int i = 1; i <= 3; i++){
 				if (tracker.isBoosted(i)){
 					enabled[i] = false;
 				} else {
@@ -79,7 +79,7 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 			}
 
 			if (allBoosted){
-				GLog.w(Messages.get(this, "no_more_points"));
+				GLog.w(Messages.get(this,"no_more_points"));
 				return;
 			}
 		}
@@ -90,8 +90,7 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 				Messages.get(PotionOfDivineInspiration.class, "select_tier"),
 				Messages.titleCase(Messages.get(TalentsPane.class, "tier", 1)),
 				Messages.titleCase(Messages.get(TalentsPane.class, "tier", 2)),
-				Messages.titleCase(Messages.get(TalentsPane.class, "tier", 3)),
-				Messages.titleCase(Messages.get(TalentsPane.class, "tier", 4))
+				Messages.titleCase(Messages.get(TalentsPane.class, "tier", 3))
 		){
 			@Override
 			protected boolean enabled(int index) {
@@ -111,7 +110,7 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 					identifiedByUse = false;
 
 					curUser.busy();
-					curUser.sprite.operate(curUser.pos);
+					curUser.sprite.operate();
 
 					curUser.spendAndNext(1f);
 
@@ -130,15 +129,14 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 					GameScene.showlevelUpStars();
 
 					Sample.INSTANCE.play( Assets.Sounds.DRINK );
-					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.3f, 0.7f, 1.2f);
-					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.6f, 0.7f, 1.2f);
+					Sample.INSTANCE.playDelayed(Assets.Sounds.LEVELUP, 0.45f, 0.7f, 1.2f);
 					new Flare( 6, 32 ).color(0xFFFF00, true).show( curUser.sprite, 2f );
-					GLog.p(Messages.get(PotionOfDivineInspiration.class, "bonus"));
+					GLog.绿(Messages.get(PotionOfDivineInspiration.class,"bonus"));
 
 					if (!anonymous) {
 						Catalog.countUse(PotionOfDivineInspiration.class);
 						if (Random.Float() < talentChance) {
-							Talent.onPotionUsed(curUser, curUser.pos, talentFactor);
+							Talent.饮用药剂(curUser,curUser.pos,talentFactor,PotionOfDivineInspiration.this);
 						}
 					}
 

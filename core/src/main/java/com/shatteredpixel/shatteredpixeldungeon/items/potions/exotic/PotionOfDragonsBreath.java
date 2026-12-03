@@ -126,7 +126,7 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 				identifiedByUse = false;
 				curUser.busy();
 				Sample.INSTANCE.play( Assets.Sounds.DRINK );
-				curUser.sprite.operate(curUser.pos, new Callback() {
+				curUser.sprite.operate( new Callback() {
 					@Override
 					public void call() {
 
@@ -172,7 +172,7 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 											}
 
 											//only ignite cells directly near caster if they are flammable
-											if (Dungeon.level.adjacent(bolt.sourcePos, cell) && !Dungeon.level.flamable[cell]){
+											if (Dungeon.level.adjacent(bolt.sourcePos,cell)&&!Dungeon.level.flamable[cell]){
 												adjacentCells.add(cell);
 											} else {
 												GameScene.add( Blob.seed( cell, 5, Fire.class ) );
@@ -203,7 +203,7 @@ public class PotionOfDragonsBreath extends ExoticPotion {
 										if (!anonymous) {
 											Catalog.countUse(PotionOfDragonsBreath.class);
 											if (Random.Float() < talentChance) {
-												Talent.onPotionUsed(curUser, curUser.pos, talentFactor);
+												Talent.饮用药剂(curUser,curUser.pos,talentFactor,PotionOfDragonsBreath.this);
 											}
 										}
 									}
