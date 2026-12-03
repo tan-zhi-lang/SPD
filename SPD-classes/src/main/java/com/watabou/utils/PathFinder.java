@@ -44,6 +44,26 @@ public class PathFinder {
 	public static int[] NEIGHBOURS4;
 	public static int[] NEIGHBOURS8;
 	public static int[] NEIGHBOURS9;
+	public static int[] 范围2;
+	public static int[] 范围3;
+	public static int[] 范围4;
+	public static int[] 范围5;
+	public static int[] 范围6;
+	public static int[] 范围7;
+	public static int[] 范围8;
+	public static int[] 八卦;
+	public static int[] 垂直4;
+	public static int[] 水平4;
+	public static int[] 水平32;
+	public static int[] 垂直32;
+	public static int 八卦开门;
+	public static int 八卦休门;
+	public static int 八卦生门;
+	public static int 八卦伤门;
+	public static int 八卦杜门;
+	public static int 八卦景门;
+	public static int 八卦死门;
+	public static int 八卦惊门;
 
 	//similar to their equivalent neighbour arrays, but the order is clockwise.
 	//Useful for some logic functions, but is slower due to lack of array-access order.
@@ -66,12 +86,83 @@ public class PathFinder {
 		dir = new int[]{-1, +1, -width, +width, -width-1, -width+1, +width-1, +width+1};
 		dirLR = new int[]{-1-width, -1, -1+width, -width, +width, +1-width, +1, +1+width};
 
-		NEIGHBOURS4 = new int[]{-width, -1, +1, +width};
-		NEIGHBOURS8 = new int[]{-width-1, -width, -width+1, -1, +1, +width-1, +width, +width+1};
-		NEIGHBOURS9 = new int[]{-width-1, -width, -width+1, -1, 0, +1, +width-1, +width, +width+1};
+		NEIGHBOURS4= new int[]{-width, -1, +1, +width};
+		NEIGHBOURS8= new int[]{-width-1, -width,-width+1, -1, +1,+width-1, +width,+width+1};
+		NEIGHBOURS9= new int[]{-width-1, -width,-width+1, -1, 0, +1,+width-1, +width,+width+1};
+		
+		范围2=x格(width,2);
+		范围3=x格(width,3);
+		范围4=x格(width,4);
+		范围5=x格(width,5);
+		范围6=x格(width,6);
+		范围7=x格(width,7);
+		范围8=x格(width,8);
+		八卦=new int[]{-width*3,
+				-width*2-2,-width*2+2,
+				-3, +3,
+				+width*2-2,+width*2+2,
+				+width*3};
 
+		水平4= new int[]{
+				-4,-3,-2,-1,+1,+2,+3,+4
+		};
+		垂直4= new int[]{
+				-width*4,
+				-width*3,
+				-width*2,
+				-width,
+				+width,
+				+width*2,
+				+width*3,
+				+width*4,
+		};
+		八卦开门=+width*2+2;
+		八卦休门=+width*3;
+		八卦生门=+width*2-2;
+		八卦伤门=-3;
+		八卦杜门=-width*2-2;
+		八卦景门=-width*3;
+		八卦死门=-width*2+2;
+		八卦惊门=+3;
+
+		水平32=水平(32);
+		垂直32=垂直(width,32);
 		CIRCLE4 = new int[]{-width, +1, +width, -1};
 		CIRCLE8 = new int[]{-width-1, -width, -width+1, +1, +width+1, +width, +width-1, -1};
+	}
+	private static int[] 水平(int r){
+		int[] arr=new int[2*r];int idx=0;
+		for(int i=-r;i<=r;i++)if(i!=0)arr[idx++]=i;
+		return arr;
+	}
+	private static int[] 垂直(int w,int r){
+		int[] arr=new int[2*r];int idx=0;
+		for(int i=-r;i<=r;i++)if(i!=0)arr[idx++]=i*w;
+		return arr;
+	}
+	public static int[] x范围(int 范围) {
+		switch (范围) {
+			case 1:  return PathFinder.NEIGHBOURS8;
+			case 2:  return PathFinder.范围2;
+			case 3:  return PathFinder.范围3;
+			case 4:  return PathFinder.范围4;
+			case 5:  return PathFinder.范围5;
+			case 6:  return PathFinder.范围6;
+			case 7:  return PathFinder.范围7;
+			case 8:  return PathFinder.范围8;
+			default: return PathFinder.NEIGHBOURS8;
+		}
+	}
+	public static int[] x格(int width,int range) {
+		int[] S= new int[1 + 4 * range * (range + 1)];
+		int n=0;
+		for (int i = -range; i <= range; i++) {
+			for (int j = -range; j <= range; j++) {
+				S[n]=i * width + j;
+				n++;
+			}
+		}
+		return S;
 	}
 
 	public static Path find( int from, int to, boolean[] passable ) {

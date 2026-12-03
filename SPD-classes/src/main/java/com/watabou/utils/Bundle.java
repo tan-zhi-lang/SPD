@@ -449,7 +449,8 @@ public class Bundle {
 		try {
 			JSONArray jsonArray = new JSONArray();
 			for (int i=0; i < array.length; i++) {
-				jsonArray.put( i, array[i].getName() );
+				if (array[i] == null) continue; //null 类名跳过，防止崩溃
+				jsonArray.put( jsonArray.length(), array[i].getName() );
 			}
 			data.put( key, jsonArray );
 		} catch (JSONException e) {
@@ -531,6 +532,7 @@ public class Bundle {
 			throw new IOException();
 		}
 	}
+
 
 	public static boolean write( Bundle bundle, OutputStream stream ){
 		return write(bundle, stream, compressByDefault);

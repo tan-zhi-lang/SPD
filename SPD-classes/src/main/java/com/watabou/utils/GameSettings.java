@@ -55,7 +55,24 @@ public class GameSettings {
 		try {
 			int i = get().getInteger( key, defValue );
 			if (i < min || i > max){
-				int val = (int)GameMath.gate(min, i, max);
+				int val = (int)GameMath.gate(min,i,max);
+				put(key, val);
+				return val;
+			} else {
+				return i;
+			}
+		} catch (Exception e) {
+			Game.reportException(e);
+			put(key, defValue);
+			return defValue;
+		}
+	}
+
+	public static Float getFloat( String key, float defValue, float min, float max ) {
+		try {
+			float i = get().getFloat( key, defValue );
+			if (i < min || i > max){
+				float val = (float)GameMath.gate(min,i,max);
 				put(key, val);
 				return val;
 			} else {
@@ -76,7 +93,7 @@ public class GameSettings {
 		try {
 			long i = get().getLong( key, defValue );
 			if (i < min || i > max){
-				long val = (long)GameMath.gate(min, i, max);
+				long val = (long)GameMath.gate(min,i,max);
 				put(key, val);
 				return val;
 			} else {
@@ -120,6 +137,10 @@ public class GameSettings {
 	
 	public static void put( String key, int value ) {
 		get().putInteger(key, value);
+		get().flush();
+	}
+	public static void put( String key, float value ) {
+		get().putFloat(key, value);
 		get().flush();
 	}
 
