@@ -385,75 +385,9 @@ public class AndroidPlatformSupport extends PlatformSupport {
 		fonts = new HashMap<>();
 		basicFontGenerator = KRFontGenerator = ZHFontGenerator = JPFontGenerator = null;
 		
-		if (systemfont && Gdx.files.absolute("/system/fonts/Roboto-Regular.ttf").exists()) {
-			basicFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/Roboto-Regular.ttf"));
-		} else if (systemfont && Gdx.files.absolute("/system/fonts/DroidSans.ttf").exists()){
-			basicFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/DroidSans.ttf"));
-		} else {
-			basicFontGenerator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/pixel_font.ttf"));
-		}
-		
-		//android 7.0+. all asian fonts are nicely contained in one spot
-		if (Gdx.files.absolute("/system/fonts/NotoSansCJK-Regular.ttc").exists()) {
-			//typefaces are 0-JP, 1-KR, 2-SC, 3-TC.
-			int typeFace;
-			switch (SPDSettings.language()) {
-				case JAPANESE:
-					typeFace = 0;
-					break;
-				case KOREAN:
-					typeFace = 1;
-					break;
-				case CHI_SMPL:
-				default:
-					typeFace = 2;
-					break;
-				case CHI_TRAD:
-					typeFace = 3;
-					break;
-			}
-			KRFontGenerator = ZHFontGenerator = JPFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/NotoSansCJK-Regular.ttc"), typeFace);
-			
-		//otherwise we have to go over a few possibilities.
-		} else {
-			
-			//Korean font generators
-			if (Gdx.files.absolute("/system/fonts/NanumGothic.ttf").exists()){
-				KRFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/NanumGothic.ttf"));
-			} else if (Gdx.files.absolute("/system/fonts/NotoSansKR-Regular.otf").exists()){
-				KRFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/NotoSansKR-Regular.otf"));
-				koreanAndroid6OTF = true;
-			}
-			
-			//Chinese font generators
-			//we don't use a separate generator for traditional chinese because
-			// NotoSansTC-Regular and NotoSansHant-Regular seem to only contain some hant-specific
-			// ways to draw certain symbols, too much messing for old android
-			if (Gdx.files.absolute("/system/fonts/NotoSansSC-Regular.otf").exists()){
-				ZHFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/NotoSansSC-Regular.otf"));
-			} else if (Gdx.files.absolute("/system/fonts/NotoSansHans-Regular.otf").exists()){
-				ZHFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/NotoSansHans-Regular.otf"));
-			}
-			
-			//Japaneses font generators
-			if (Gdx.files.absolute("/system/fonts/NotoSansJP-Regular.otf").exists()){
-				JPFontGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/NotoSansJP-Regular.otf"));
-			}
-			
-			//set up a fallback generator for any remaining fonts
-			FreeTypeFontGenerator fallbackGenerator;
-			if (Gdx.files.absolute("/system/fonts/DroidSansFallback.ttf").exists()){
-				fallbackGenerator = new FreeTypeFontGenerator(Gdx.files.absolute("/system/fonts/DroidSansFallback.ttf"));
-			} else {
-				//no fallback font, just set to null =/
-				fallbackGenerator = null;
-			}
-			
-			if (KRFontGenerator == null) KRFontGenerator = fallbackGenerator;
-			if (ZHFontGenerator == null) ZHFontGenerator = fallbackGenerator;
-			if (JPFontGenerator == null) JPFontGenerator = fallbackGenerator;
-			
-		}
+		//只保留中文：统一使用内置字体，不再依赖系统字体
+		basicFontGenerator = KRFontGenerator = ZHFontGenerator = JPFontGenerator =
+				new FreeTypeFontGenerator(Gdx.files.internal("fonts/sy.otf"));
 
 		//Arabic font generators
 		//TODO arabic font might need its own splitting rules here, NotoNaskhArabic doesn't seem to include common english symbols like ( or )
