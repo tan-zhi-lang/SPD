@@ -47,43 +47,42 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.MailArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ScaleArmor;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLevitation;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLiquidFlame;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfMindVision;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfParalyticGas;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
-import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfMight;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfWealth;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAggression;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfBlast;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfBlink;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfClairvoyance;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfDeepSleep;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfFear;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfFlock;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfShock;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfDetectMagic;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfBlast;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorruption;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfTransfusion;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.GridBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -109,6 +108,7 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Stormvine;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Sungrass;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
+import com.shatteredpixel.shatteredpixeldungeon.高玩禁止;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.utils.Callback;
@@ -134,11 +134,14 @@ public class VaultLevel extends CityLevel {
 		for (int i = 0; i < 4; i++){
 			addItemToSpawn(createEquipment(0));
 		}
-		addItemToSpawn(new Dart());
+//		addItemToSpawn(new 飞镖());
 		for (int i = 0; i < 5; i++){
 			addItemToSpawn(createConsumabe(0));
 		}
 		addItemToSpawn(Generator.randomUsingDefaults(Generator.Category.FOOD));
+		addItemToSpawn(Generator.randomUsingDefaults(Generator.Category.FOOD));
+		addItemToSpawn(Generator.randomUsingDefaults(Generator.Category.FOOD));
+
 		addItemToSpawn(Generator.randomUsingDefaults(Generator.Category.FOOD));
 		addItemToSpawn(Generator.randomUsingDefaults(Generator.Category.FOOD));
 
@@ -308,16 +311,16 @@ public class VaultLevel extends CityLevel {
 			switch (lootTier) {
 				default:
 				case 0:
-					loot = Generator.randomUsingDefaults(Generator.Category.MIS_T2);
+					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T2);
 					break;
 				case 1:
-					loot = Generator.randomUsingDefaults(Generator.Category.MIS_T3);
+					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T3);
 					break;
 				case 2:
-					loot = Generator.randomUsingDefaults(Generator.Category.MIS_T4);
+					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T4);
 					break;
 				case 3:
-					loot = Generator.randomUsingDefaults(Generator.Category.MIS_T5);
+					loot = Generator.randomUsingDefaults(Generator.Category.WEP_T5);
 					break;
 			}
 		} while (generatedClasses.contains(loot.getClass()));
@@ -369,8 +372,8 @@ public class VaultLevel extends CityLevel {
 		//ring (some rings are banned)
 		do {
 			loot = Generator.randomUsingDefaults(Generator.Category.RING);
-		} while (generatedClasses.contains(loot.getClass()) || loot instanceof RingOfWealth
-				|| loot instanceof RingOfMight || loot instanceof RingOfForce);
+		} while (generatedClasses.contains(loot.getClass())||loot instanceof RingOfWealth
+				 ||loot instanceof RingOfMight||loot instanceof RingOfForce);
 		generatedClasses.add(loot.getClass());
 		loot.level(lootTier);
 		lootList.add(loot);
@@ -439,45 +442,45 @@ public class VaultLevel extends CityLevel {
 		//T0, floor loot
 		if (consumableLoot.get(0).isEmpty()){
 			consumableLoot.get(0).addAll(Arrays.asList(
-					Reflection.newInstance(Random.oneOf(PotionOfFrost.class, PotionOfLevitation.class)),
+					Reflection.newInstance(Random.oneOf(PotionOfFrost.class,PotionOfLevitation.class)),
 					Reflection.newInstance(Random.oneOf(Mageroyal.Seed.class, Icecap.Seed.class, Stormvine.Seed.class)),
-					Reflection.newInstance(Random.oneOf(ScrollOfMirrorImage.class, ScrollOfTeleportation.class)),
+					Reflection.newInstance(Random.oneOf(ScrollOfMirrorImage.class,ScrollOfTeleportation.class)),
 					Reflection.newInstance(Random.oneOf(StoneOfFlock.class, StoneOfShock.class, StoneOfFear.class))));
 			Collections.shuffle(consumableLoot.get(0));
 			//first item in each tier is always a potion of healing (except T3, which has one randomly)
-			consumableLoot.get(0).add(0, new PotionOfHealing());
+			consumableLoot.get(0).add(0, new PotionOfHealing().quantity(2).quantity(2));
 		}
 
 		//T1
 		if (consumableLoot.get(1).isEmpty()){
 			consumableLoot.get(1).addAll(Arrays.asList(
-					Reflection.newInstance(Random.oneOf(PotionOfToxicGas.class, PotionOfParalyticGas.class)),
+					Reflection.newInstance(Random.oneOf(PotionOfToxicGas.class,PotionOfParalyticGas.class)),
 					Reflection.newInstance(Random.oneOf(Firebloom.Seed.class, Sorrowmoss.Seed.class, Blindweed.Seed.class)),
-					Reflection.newInstance(Random.oneOf(ScrollOfRecharging.class, ScrollOfTerror.class)),
+					Reflection.newInstance(Random.oneOf(ScrollOfRecharging.class,ScrollOfTerror.class)),
 					Reflection.newInstance(Random.oneOf(StoneOfDeepSleep.class, StoneOfClairvoyance.class, StoneOfAggression.class))));
 			Collections.shuffle(consumableLoot.get(1));
-			consumableLoot.get(1).add(0, new PotionOfHealing());
+			consumableLoot.get(1).add(0, new PotionOfHealing().quantity(2));
 		}
 
 		//T2
 		if (consumableLoot.get(2).isEmpty()){
 			consumableLoot.get(2).addAll(Arrays.asList(
-					Reflection.newInstance(Random.oneOf(PotionOfMindVision.class, PotionOfLiquidFlame.class)),
+					Reflection.newInstance(Random.oneOf(PotionOfMindVision.class,PotionOfLiquidFlame.class)),
 					Reflection.newInstance(Random.oneOf(Swiftthistle.Seed.class, Sungrass.Seed.class)),
-					Reflection.newInstance(Random.oneOf(ScrollOfLullaby.class, ScrollOfMagicMapping.class)),
-					Reflection.newInstance(Random.oneOf(StoneOfBlast.class, StoneOfBlink.class))));
+					Reflection.newInstance(Random.oneOf(ScrollOfLullaby.class,ScrollOfMagicMapping.class)),
+					Reflection.newInstance(Random.oneOf(StoneOfBlast.class,StoneOfBlink.class))));
 			Collections.shuffle(consumableLoot.get(2));
-			consumableLoot.get(2).add(0, new PotionOfHealing());
+			consumableLoot.get(2).add(0, new PotionOfHealing().quantity(2));
 		}
 
 		//T3
 		if (consumableLoot.get(3).isEmpty()){
 			consumableLoot.get(3).addAll(Arrays.asList(
-					Reflection.newInstance(Random.oneOf(PotionOfExperience.class, PotionOfInvisibility.class)),
+					Reflection.newInstance(Random.oneOf(PotionOfExperience.class,PotionOfInvisibility.class)),
 					Reflection.newInstance(Random.oneOf(Earthroot.Seed.class, Starflower.Seed.class)),
-					Reflection.newInstance(Random.oneOf(ScrollOfRetribution.class, ScrollOfTransmutation.class)),
-					Reflection.newInstance(Random.oneOf(StoneOfEnchantment.class, StoneOfAugmentation.class)),
-					new PotionOfHealing()));
+					Reflection.newInstance(Random.oneOf(ScrollOfRetribution.class,ScrollOfTransmutation.class)),
+					Reflection.newInstance(Random.oneOf(StoneOfDetectMagic.class,StoneOfAugmentation.class)),
+					new PotionOfHealing().quantity(2)));
 			Collections.shuffle(consumableLoot.get(3));
 		}
 	}
@@ -562,11 +565,6 @@ public class VaultLevel extends CityLevel {
 		return Reflection.newInstance(cls);
 	}
 
-	@Override
-	public void rollForChampion(Mob m) {
-		//no champions on this level
-	}
-
 	//important to try and preserve mobs that can't spawn in a certain place (e.g. corridors)
 	public void returnMob( Class<?extends Mob> cls){
 		mobsToSpawn.add(0, cls);
@@ -616,6 +614,7 @@ public class VaultLevel extends CityLevel {
 		}
 
 		//also generate 2 torches if into darkness is enabled. Separate seed to avoid affecting other parts of levelgen
+		if(!Dungeon.高玩禁止(高玩禁止.火把禁止))
 		if (Dungeon.isChallenged(Challenges.DARKNESS)){
 			Random.pushGenerator(Random.Long());
 			for (int i = 0; i < 2; i++){

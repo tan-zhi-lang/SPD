@@ -30,28 +30,21 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Ripple;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
-import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.真正护符;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.SewerPainter;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.AlarmTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ChillingTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ConfusionTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlockTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GatewayTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GeyserTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.OozeTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TeleportationTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ToxicTrap;
-import com.shatteredpixel.shatteredpixeldungeon.levels.traps.WornDartTrap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.SurfaceScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
+import com.shatteredpixel.shatteredpixeldungeon.高玩禁止;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
+import com.watabou.noosa.Halo;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
@@ -119,11 +112,10 @@ public class SewerLevel extends RegularLevel {
 	@Override
 	protected Class<?>[] trapClasses() {
 		return Dungeon.depth == 1 ?
-				new Class<?>[]{ WornDartTrap.class } :
+				new Class<?>[]{ GeyserTrap.class } :
 				new Class<?>[]{
-						ChillingTrap.class, ShockingTrap.class, ToxicTrap.class, WornDartTrap.class,
-						AlarmTrap.class, OozeTrap.class,
-						ConfusionTrap.class, FlockTrap.class, SummoningTrap.class, TeleportationTrap.class, GatewayTrap.class };
+						GeyserTrap.class, OozeTrap.class,
+				};
 }
 
 	@Override
@@ -131,9 +123,7 @@ public class SewerLevel extends RegularLevel {
 		return Dungeon.depth == 1 ?
 				new float[]{1} :
 				new float[]{
-						4, 4, 4, 4,
-						2, 2,
-						1, 1, 1, 1, 1};
+						 1, 1};
 	}
 
 	@Override
@@ -145,7 +135,7 @@ public class SewerLevel extends RegularLevel {
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.SURFACE){
-			if (hero.belongings.getItem( Amulet.class ) == null) {
+			if (hero.belongings.getItem( 真正护符.class ) == null) {
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {
@@ -164,7 +154,7 @@ public class SewerLevel extends RegularLevel {
 					@Override
 					public void afterCreate() {
 						Badges.validateHappyEnd();
-						Dungeon.win( Amulet.class );
+						Dungeon.win( 真正护符.class);
 						Dungeon.deleteGame( GamesInProgress.curSlot, true );
 						Badges.saveGlobal();
 					}
@@ -211,6 +201,12 @@ public class SewerLevel extends RegularLevel {
 		for (int i=0; i < level.length(); i++) {
 			if (level.map[i] == Terrain.WALL_DECO) {
 				group.add( new Sink( i ) );
+			}
+
+			if(Dungeon.相对层数()==1)
+			if (level.map[i] == Terrain.ENTRANCE) {
+				if(!Dungeon.高玩禁止(高玩禁止.火把禁止))
+					group.add( new SewerLevel.Torch(i ));
 			}
 		}
 	}
@@ -306,6 +302,33 @@ public class SewerLevel extends RegularLevel {
 			speed.set( Random.Float( -2, +2 ), 0 );
 			
 			left = lifespan = 0.4f;
+		}
+	}
+
+
+
+	public static class Torch extends Emitter {
+
+		private int pos;
+
+		public Torch( int pos ) {
+			super();
+
+			this.pos = pos;
+
+			PointF p = DungeonTilemap.tileCenterToWorld( pos );
+			pos( p.x - 1, p.y + 2, 2, 0 );
+
+//			pour(FlameParticle.FACTORY,0.15f);
+
+			add( new Halo(24,0xFFFFCC,0.4f ).point(p.x,p.y+1));
+		}
+
+		@Override
+		public void update() {
+			if (visible = (pos < Dungeon.level.heroFOV.length && Dungeon.level.heroFOV[pos])) {
+				super.update();
+			}
 		}
 	}
 }

@@ -37,7 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Torch;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.DarkGold;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.FigureEightBuilder;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -56,6 +56,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.BlacksmithSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
+import com.shatteredpixel.shatteredpixeldungeon.高玩禁止;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Image;
@@ -74,6 +75,8 @@ public class MiningLevel extends CavesLevel {
 		switch (Blacksmith.Quest.Type()){
 			default:
 				return Assets.Environment.TILES_CAVES;
+			case Blacksmith.Quest.FUNGI:
+				return Assets.Environment.TILES_CAVES_蘑菇;
 			case Blacksmith.Quest.CRYSTAL:
 				return Assets.Environment.TILES_CAVES_CRYSTAL;
 			case Blacksmith.Quest.GNOLL:
@@ -84,7 +87,7 @@ public class MiningLevel extends CavesLevel {
 
 	@Override
 	public void playLevelMusic() {
-		Music.INSTANCE.play(Assets.Music.CAVES_TENSE, true);
+		Music.INSTANCE.play(Assets.Music.恐怖氛围, true);
 	}
 
 	@Override
@@ -152,7 +155,7 @@ public class MiningLevel extends CavesLevel {
 	@Override
 	public int mobLimit() {
 		//1 fewer than usual
-		return super.mobLimit()-1;
+		return super.mobLimit()-2;//怪数量
 	}
 
 	@Override
@@ -176,8 +179,15 @@ public class MiningLevel extends CavesLevel {
 
 	@Override
 	public float respawnCooldown() {
-		//normal enemies respawn much more slowly here
-		return 3*TIME_TO_RESPAWN;
+		switch (Blacksmith.Quest.Type()){
+			default:
+				//normal enemies respawn much more slowly here
+				return 3*TIME_TO_RESPAWN;
+			case Blacksmith.Quest.GNOLL:
+				return 5*TIME_TO_RESPAWN;
+			case Blacksmith.Quest.FUNGI:
+				return 7*TIME_TO_RESPAWN;
+		}
 	}
 
 	@Override
@@ -211,6 +221,9 @@ public class MiningLevel extends CavesLevel {
 			}
 			drop( Generator.randomUsingDefaults(Generator.Category.FOOD), cell );
 		}
+		if (Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI){
+			drop( Generator.randomUsingDefaults(Generator.Category.FOOD), cell );
+		}
 
 		if (Dungeon.isChallenged(Challenges.DARKNESS)){
 			cell = randomDropCell();
@@ -218,6 +231,7 @@ public class MiningLevel extends CavesLevel {
 				map[cell] = Terrain.GRASS;
 				losBlocking[cell] = false;
 			}
+			if(!Dungeon.高玩禁止(高玩禁止.火把禁止))
 			drop( new Torch(), cell );
 		}
 	}
@@ -241,11 +255,11 @@ public class MiningLevel extends CavesLevel {
 	}
 
 	@Override
-	public boolean activateTransition(Hero hero, LevelTransition transition) {
+	public boolean activateTransition(Hero hero,LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.BRANCH_ENTRANCE
 				&& !Blacksmith.Quest.completed()) {
 
-			if (hero.belongings.getItem(Pickaxe.class) == null){
+			if (hero.belongings.getItem(Pickaxe.class)==null){
 				Game.runOnRenderThread(new Callback() {
 					@Override
 					public void call() {

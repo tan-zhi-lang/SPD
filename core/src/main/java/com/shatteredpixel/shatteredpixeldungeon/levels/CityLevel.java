@@ -138,26 +138,25 @@ public class CityLevel extends RegularLevel {
 	}
 
 	@Override
-	public boolean activateTransition(Hero hero, LevelTransition transition) {
+	public boolean activateTransition(Hero hero,LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT) {
-
+			
 			if ( Imp.Quest.isOld() || Imp.Quest.isCompleted() || !Imp.Quest.given()
 					|| hero.buff(AscensionChallenge.class) != null
-					|| hero.buff(LostInventory.class) != null){
+				||hero.buff(LostInventory.class)!=null){
 				return false;
 			}
-
-			Game.runOnRenderThread(new Callback() {
-				@Override
-				public void call() {
+				Game.runOnRenderThread(new Callback() {
+					@Override
+					public void call() {
 					GameScene.show( new WndOptions( new ImpSprite(),
 							Messages.titleCase(Messages.get(Imp.class, "name")),
 							Messages.get(Imp.class, "enter_text"),
 							Messages.get(Imp.class, "enter_yes"),
 							Messages.get(Imp.class, "enter_no")){
-						@Override
-						protected void onSelect(int index) {
-							if (index == 0){
+							@Override
+							protected void onSelect(int index) {
+								if (index == 0){
 
 								Dungeon.hero.live(); //clears all non-persist buffs, resets hunger/regen
 								hero.HP = hero.HT; //full heal
@@ -174,20 +173,20 @@ public class CityLevel extends RegularLevel {
 								crystal.collect();
 								hero.belongings.armor = new ClothArmor();
 								hero.belongings.armor.identify();
-								hero.updateHT( false );
-								CityLevel.super.activateTransition(hero, transition);
+								hero.更新数据( );
+									CityLevel.super.activateTransition(hero, transition);
+								}
 							}
-						}
-					} );
-				}
-			});
+						});
+					}
+				});
 			return false;
-
+			
 		} else {
 			return super.activateTransition(hero, transition);
 		}
 	}
-
+	
 	@Override
 	protected ArrayList<Room> initRooms() {
 		return Imp.Quest.spawn(super.initRooms());
@@ -316,7 +315,8 @@ public class CityLevel extends RegularLevel {
 			
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
-				SmokeParticle p = (SmokeParticle)emitter.recycle( SmokeParticle.class );
+				SmokeParticle
+						p = (SmokeParticle)emitter.recycle(SmokeParticle.class);
 				p.reset( x, y );
 			}
 		};

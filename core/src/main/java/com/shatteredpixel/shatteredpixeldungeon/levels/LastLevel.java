@@ -27,7 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.真正护符;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -47,8 +47,8 @@ public class LastLevel extends Level {
 	{
 		color1 = 0x801500;
 		color2 = 0xa68521;
-
-		viewDistance = Math.min(4, viewDistance);
+		
+		视野范围= Math.min(4,视野范围);
 	}
 
 	@Override
@@ -121,8 +121,8 @@ public class LastLevel extends Level {
 
 	@Override
 	protected boolean build() {
-
-		setSize(16, 64);
+		
+		setSize(16, 48);
 		Arrays.fill( map, Terrain.CHASM );
 
 		final int MID = width/2;
@@ -154,7 +154,7 @@ public class LastLevel extends Level {
 		Painter.fill( this, MID - 3, 10, 7, 5, Terrain.EMPTY);
 
 		feeling = Feeling.NONE;
-		viewDistance = 4;
+		视野范围= 4;
 
 		CustomTilemap vis = new CustomFloor();
 		vis.setRect( 5, 0, 7, height - ROOM_TOP);
@@ -186,7 +186,7 @@ public class LastLevel extends Level {
 
 	@Override
 	protected void createItems() {
-		drop( new Amulet(), AMULET_POS );
+		drop(new 真正护符(),AMULET_POS);
 	}
 
 	@Override

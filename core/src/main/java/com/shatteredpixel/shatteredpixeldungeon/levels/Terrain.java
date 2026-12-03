@@ -23,52 +23,52 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 public class Terrain {
 
-	public static final int CHASM			= 0;
-	public static final int EMPTY			= 1;
-	public static final int GRASS			= 2;
-	public static final int EMPTY_WELL		= 3;
-	public static final int WALL			= 4;
-	public static final int DOOR			= 5;
-	public static final int OPEN_DOOR		= 6;
-	public static final int ENTRANCE		= 7;
+	public static final int CHASM			= 0;//深渊
+	public static final int EMPTY			= 1;//地板
+	public static final int GRASS			= 2;//踩踏草
+	public static final int EMPTY_WELL		= 3;//干涸井
+	public static final int WALL			= 4;//墙
+	public static final int DOOR			= 5;//关门
+	public static final int OPEN_DOOR		= 6;//开门
+	public static final int ENTRANCE		= 7;//出口
 	public static final int ENTRANCE_SP		= 37;
-	public static final int EXIT			= 8;
-	public static final int EMBERS			= 9;
-	public static final int LOCKED_DOOR		= 10;
+	public static final int EXIT			= 8;//入口
+	public static final int EMBERS			= 9;//余烬
+	public static final int LOCKED_DOOR		= 10;//锁门
 	public static final int HERO_LKD_DR     = 38; //a door that was locked by the skeleton key
-	public static final int CRYSTAL_DOOR	= 31;
-	public static final int PEDESTAL		= 11;
-	public static final int WALL_DECO		= 12;
-	public static final int BARRICADE		= 13;
-	public static final int EMPTY_SP		= 14;
-	public static final int HIGH_GRASS		= 15;
-	public static final int FURROWED_GRASS	= 30;
+	public static final int CRYSTAL_DOOR	= 31;//水晶门
+	public static final int PEDESTAL		= 11;//基座
+	public static final int WALL_DECO		= 12;//装饰墙
+	public static final int BARRICADE		= 13;//木障碍
+	public static final int EMPTY_SP		= 14;//木地板
+	public static final int HIGH_GRASS		= 15;//高草
+	public static final int FURROWED_GRASS	= 30;//女猎草
 
-	public static final int SECRET_DOOR	    = 16;
-	public static final int SECRET_TRAP     = 17;
-	public static final int TRAP            = 18;
-	public static final int INACTIVE_TRAP   = 19;
+	public static final int SECRET_DOOR	    = 16;//秘密门
+	public static final int SECRET_TRAP     = 17;//秘密陷阱
+	public static final int TRAP            = 18;//陷阱
+	public static final int INACTIVE_TRAP   = 19;//死陷阱
 
-	public static final int EMPTY_DECO		= 20;
-	public static final int LOCKED_EXIT		= 21;
-	public static final int UNLOCKED_EXIT	= 22;
-	public static final int WELL			= 24;
-	public static final int BOOKSHELF		= 27;
-	public static final int ALCHEMY			= 28;
+	public static final int EMPTY_DECO		= 20;//装饰地板
+	public static final int LOCKED_EXIT		= 21;//锁入口
+	public static final int UNLOCKED_EXIT	= 22;//开放入口
+	public static final int WELL			= 24;//井
+	public static final int BOOKSHELF		= 27;//书架
+	public static final int ALCHEMY			= 28;//炼金釜
 
 	public static final int CUSTOM_DECO_EMPTY = 32; //regular empty tile that can't be overridden, used for custom visuals mainly
 	//solid environment decorations
-	public static final int CUSTOM_DECO	    = 23; //invisible decoration that will also be a custom visual, re-uses the old terrain ID for signs
+	public static final int CUSTOM_DECO	    = 23;//王座 //invisible decoration that will also be a custom visual, re-uses the old terrain ID for signs
 	public static final int CUSTOM_DECO_WTR = 39; //invisible decoration that needs water-passthrough, not floor
-	public static final int STATUE			= 25;
+	public static final int STATUE			= 25;//雕像
 	public static final int STATUE_SP		= 26;
 	//These decorations are environment-specific
-	public static final int REGION_DECO		= 33;
+	public static final int REGION_DECO		= 33;//木桶
 	public static final int REGION_DECO_ALT = 34; //alt visual for region deco, sometimes SP, sometimes other
-	public static final int MINE_CRYSTAL    = 35;
-	public static final int MINE_BOULDER    = 36;
+	public static final int MINE_CRYSTAL    = 35;//水晶
+	public static final int MINE_BOULDER    = 36;//岩
 
-	public static final int WATER		    = 29;
+	public static final int WATER		    = 29;//水
 	
 	public static final int PASSABLE		= 0x01;
 	public static final int LOS_BLOCKING	= 0x02;
@@ -136,6 +136,53 @@ public class Terrain {
 			return TRAP;
 		default:
 			return terr;
+		}
+	}
+
+	// 反查地形常量值对应的常量名（如 29 -> "WATER"），用于点击日志
+	public static String 名(int terr){
+		switch (terr){
+			case CHASM: return "CHASM";
+			case EMPTY: return "EMPTY";
+			case GRASS: return "GRASS";
+			case EMPTY_WELL: return "EMPTY_WELL";
+			case WALL: return "WALL";
+			case DOOR: return "DOOR";
+			case OPEN_DOOR: return "OPEN_DOOR";
+			case ENTRANCE: return "ENTRANCE";
+			case ENTRANCE_SP: return "ENTRANCE_SP";
+			case EXIT: return "EXIT";
+			case EMBERS: return "EMBERS";
+			case LOCKED_DOOR: return "LOCKED_DOOR";
+			case HERO_LKD_DR: return "HERO_LKD_DR";
+			case CRYSTAL_DOOR: return "CRYSTAL_DOOR";
+			case PEDESTAL: return "PEDESTAL";
+			case WALL_DECO: return "WALL_DECO";
+			case BARRICADE: return "BARRICADE";
+			case EMPTY_SP: return "EMPTY_SP";
+			case HIGH_GRASS: return "HIGH_GRASS";
+			case FURROWED_GRASS: return "FURROWED_GRASS";
+			case SECRET_DOOR: return "SECRET_DOOR";
+			case SECRET_TRAP: return "SECRET_TRAP";
+			case TRAP: return "TRAP";
+			case INACTIVE_TRAP: return "INACTIVE_TRAP";
+			case EMPTY_DECO: return "EMPTY_DECO";
+			case LOCKED_EXIT: return "LOCKED_EXIT";
+			case UNLOCKED_EXIT: return "UNLOCKED_EXIT";
+			case WELL: return "WELL";
+			case BOOKSHELF: return "BOOKSHELF";
+			case ALCHEMY: return "ALCHEMY";
+			case CUSTOM_DECO_EMPTY: return "CUSTOM_DECO_EMPTY";
+			case CUSTOM_DECO: return "CUSTOM_DECO";
+			case CUSTOM_DECO_WTR: return "CUSTOM_DECO_WTR";
+			case STATUE: return "STATUE";
+			case STATUE_SP: return "STATUE_SP";
+			case REGION_DECO: return "REGION_DECO";
+			case REGION_DECO_ALT: return "REGION_DECO_ALT";
+			case MINE_CRYSTAL: return "MINE_CRYSTAL";
+			case MINE_BOULDER: return "MINE_BOULDER";
+			case WATER: return "WATER";
+			default: return "TERRAIN(" + terr + ")";
 		}
 	}
 

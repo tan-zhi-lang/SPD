@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
@@ -45,8 +46,10 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ShockingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.SummoningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TeleportationTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ToxicTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.WornDartTrap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.高玩禁止;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Halo;
@@ -72,10 +75,19 @@ public class PrisonLevel extends RegularLevel {
 
 	@Override
 	public void playLevelMusic() {
-		if (Wandmaker.Quest.active() || Statistics.amuletObtained){
-			Music.INSTANCE.play(Assets.Music.PRISON_TENSE, true);
-		} else {
-			Music.INSTANCE.playTracks(PRISON_TRACK_LIST, PRISON_TRACK_CHANCES, false);
+		if(Dungeon.符文("骷髅打金服")){
+			SPDSettings.music(true);
+			SPDSettings.musicVol(10);
+			Music.INSTANCE.enable(SPDSettings.music());
+			Music.INSTANCE.volume(SPDSettings.musicVol()*SPDSettings.musicVol()/100f);
+
+			Music.INSTANCE.play(Assets.Music.骷髅打金服,true);
+		}else{
+			if(Wandmaker.Quest.active()||Statistics.amuletObtained){
+				Music.INSTANCE.play(Assets.Music.PRISON_TENSE,true);
+			}else{
+				Music.INSTANCE.playTracks(PRISON_TRACK_LIST,PRISON_TRACK_CHANCES,false);
+			}
 		}
 		wandmakerQuestWasActive = Wandmaker.Quest.active();
 	}
@@ -126,7 +138,9 @@ public class PrisonLevel extends RegularLevel {
 	@Override
 	protected Class<?>[] trapClasses() {
 		return new Class[]{
-				ChillingTrap.class, ShockingTrap.class, ToxicTrap.class, BurningTrap.class, PoisonDartTrap.class,
+				WornDartTrap.class,
+				ChillingTrap.class,
+				ShockingTrap.class, ToxicTrap.class, BurningTrap.class, PoisonDartTrap.class,
 				AlarmTrap.class, OozeTrap.class, GrippingTrap.class,
 				ConfusionTrap.class, FlockTrap.class, SummoningTrap.class, TeleportationTrap.class, GatewayTrap.class, GeyserTrap.class };
 	}
@@ -134,7 +148,9 @@ public class PrisonLevel extends RegularLevel {
 	@Override
 	protected float[] trapChances() {
 		return new float[]{
-				4, 4, 4, 4, 4,
+				4,
+				4,
+				4, 4, 4, 4,
 				2, 2, 2,
 				1, 1, 1, 1, 1, 1 };
 	}
@@ -213,7 +229,8 @@ public class PrisonLevel extends RegularLevel {
 	public static void addPrisonVisuals(Level level, Group group){
 		for (int i=0; i < level.length(); i++) {
 			if (level.map[i] == Terrain.WALL_DECO) {
-				group.add( new Torch( i ) );
+				if(!Dungeon.高玩禁止(高玩禁止.火把禁止))
+				group.add( new Torch(i ));
 			}
 			//alt deco is a chasm visual in the prison
 			if (level.map[i] == Terrain.REGION_DECO_ALT) {

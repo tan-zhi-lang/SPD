@@ -40,7 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.HeavyBoomerang;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.TenguDartTrap;
@@ -50,7 +50,6 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator;
-import com.watabou.utils.BArray;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -58,6 +57,7 @@ import com.watabou.noosa.Tilemap;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.AlphaTweener;
+import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -75,7 +75,7 @@ public class PrisonBossLevel extends Level {
 		color2 = 0x88924c;
 		
 		//the player should be able to see all of Tengu's arena
-		viewDistance = 12;
+		视野范围= 12;
 	}
 	
 	public enum State {
@@ -335,7 +335,7 @@ public class PrisonBossLevel extends Level {
 			}
 		}
 		
-		for (HeavyBoomerang.CircleBack b : Dungeon.hero.buffs(HeavyBoomerang.CircleBack.class)){
+		for (Weapon.CircleBack b : Dungeon.hero.buffs(Weapon.CircleBack.class)){
 			if (b.activeDepth() == Dungeon.depth
 					&& (safeArea == null || !safeArea.inside(cellToPoint(b.returnPos())))){
 				storedItems.add(b.cancel());
@@ -432,7 +432,6 @@ public class PrisonBossLevel extends Level {
 				Statistics.qualifiedForBossChallengeBadge = true;
 				set(pointToCell(tenguCellDoor), Terrain.LOCKED_DOOR);
 				GameScene.updateMap(pointToCell(tenguCellDoor));
-
 				int tenguDoorPos = pointToCell(tenguCellDoor);
 				Heap h = heaps.get(tenguDoorPos);
 				if (h != null){
@@ -442,6 +441,7 @@ public class PrisonBossLevel extends Level {
 					h.destroy();
 				}
 
+
 				//moves intelligent allies with the hero, preferring closer pos to cell door
 				int doorPos = pointToCell(tenguCellDoor);
 				Mob.holdAllies(this, doorPos);
@@ -449,7 +449,7 @@ public class PrisonBossLevel extends Level {
 				
 				tengu.state = tengu.HUNTING;
 				tengu.pos = tenguPos;
-				GameScene.add( tengu, 1 );
+				GameScene.add( tengu,1);
 				tengu.notice();
 
 				CellEmitter.get( tengu.pos ).burst( Speck.factory( Speck.WOOL ), 6 );
@@ -622,7 +622,7 @@ public class PrisonBossLevel extends Level {
 		do {
 			pos = randomPrisonCellPos();
 		} while (solid[pos]);
-		drop(new IronKey(10), pos);
+		drop(new IronKey(Dungeon.depth), pos);
 	}
 
 	@Override
@@ -722,7 +722,6 @@ public class PrisonBossLevel extends Level {
 		GameScene.updateMap();
 		
 		FadingTraps t = new FadingTraps();
-		t.fadeDelay = 2f;
 		t.setCoveringArea(tenguCell);
 		GameScene.add(t, false);
 		customTiles.add(t);
@@ -786,7 +785,7 @@ public class PrisonBossLevel extends Level {
 		
 		private float fadeDuration = 1f;
 		private float initialAlpha = .4f;
-		private float fadeDelay = 1f;
+		private float fadeDelay = 4;//天狗陷阱显示2
 		
 		public void setCoveringArea(Rect area){
 			tileX = area.left;

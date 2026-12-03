@@ -49,6 +49,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.WarpingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.WeakeningTrap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.高玩禁止;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Group;
@@ -63,7 +64,7 @@ public class HallsLevel extends RegularLevel {
 
 	{
 		
-		viewDistance = Math.min( 26 - Dungeon.depth, viewDistance );
+		视野范围= Math.min(26-Dungeon.相对层数(),视野范围);
 		
 		color1 = 0x801500;
 		color2 = 0xa68521;
@@ -117,8 +118,10 @@ public class HallsLevel extends RegularLevel {
 	
 	@Override
 	public void create() {
-		addItemToSpawn( new Torch() );
-		addItemToSpawn( new Torch() );
+		if(!Dungeon.高玩禁止(高玩禁止.火把禁止)){
+			addItemToSpawn(new Torch());
+			addItemToSpawn(new Torch());
+		}
 		super.create();
 	}
 	

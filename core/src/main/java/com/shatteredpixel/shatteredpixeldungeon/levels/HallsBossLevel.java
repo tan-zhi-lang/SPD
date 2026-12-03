@@ -36,9 +36,9 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.真正护符;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -64,8 +64,8 @@ public class HallsBossLevel extends Level {
 	{
 		color1 = 0x801500;
 		color2 = 0xa68521;
-
-		viewDistance = Math.min(4, viewDistance);
+		
+		视野范围= Math.min(4,视野范围);
 	}
 
 	private static final int WIDTH = 32;
@@ -138,7 +138,7 @@ public class HallsBossLevel extends Level {
 		boolean[] patch = Patch.generate(width, height, 0.20f, 0, true);
 		for (int i = 0; i < length(); i++) {
 			if (map[i] == Terrain.EMPTY && patch[i]) {
-				map[i] = distance(i, bossPos)+Random.Int(5) >= 10 ? Terrain.REGION_DECO : Terrain.STATUE;
+				map[i] =distance(i,bossPos)+Random.Int(5)>=10 ? Terrain.REGION_DECO : Terrain.STATUE;
 			}
 		}
 
@@ -242,7 +242,7 @@ public class HallsBossLevel extends Level {
 	@Override
 	public void occupyCell( Char ch ) {
 		if (map[entrance()] == Terrain.ENTRANCE && map[exit()] != Terrain.EXIT
-				&& ch == Dungeon.hero && Dungeon.level.distance(ch.pos, entrance()) >= 2) {
+				&& ch == Dungeon.hero &&Dungeon.level.distance(ch.pos,entrance())>=2) {
 			seal();
 		}
 
@@ -334,17 +334,17 @@ public class HallsBossLevel extends Level {
 	@Override
 	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.REGULAR_ENTRANCE
-				&& hero.belongings.getItem(Amulet.class) != null
+				&& hero.belongings.getItem(真正护符.class) != null
 				&& hero.buff(AscensionChallenge.class) == null) {
 
 			Game.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
 					GameScene.show( new WndOptions( new ItemSprite(ItemSpriteSheet.AMULET),
-							Messages.get(Amulet.class, "ascent_title"),
-							Messages.get(Amulet.class, "ascent_desc"),
-							Messages.get(Amulet.class, "ascent_yes"),
-							Messages.get(Amulet.class, "ascent_no")){
+							Messages.get(真正护符.class, "ascent_title"),
+							Messages.get(真正护符.class,"ascent_desc"),
+							Messages.get(真正护符.class, "ascent_yes"),
+							Messages.get(真正护符.class, "ascent_no")){
 						@Override
 						protected void onSelect(int index) {
 							if (index == 0){
