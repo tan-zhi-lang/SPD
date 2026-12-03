@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -53,7 +54,7 @@ public abstract class InventoryStone extends Runestone {
 	public void execute(Hero hero, String action) {
 		super.execute(hero, action);
 		if (action.equals(AC_USE) && hero.buff(MagicImmune.class) == null){
-			activate(curUser.pos);
+			activate(hero.pos);
 		}
 	}
 	
@@ -68,11 +69,12 @@ public abstract class InventoryStone extends Runestone {
 	
 	protected void useAnimation() {
 		curUser.spend( 1f );
+
 		curUser.busy();
-		curUser.sprite.operate(curUser.pos);
+		curUser.sprite.operate();
 
 		Sample.INSTANCE.play( Assets.Sounds.READ );
-		Invisibility.dispel();
+		Invisibility.notimedispel();
 	}
 
 	private String inventoryTitle(){

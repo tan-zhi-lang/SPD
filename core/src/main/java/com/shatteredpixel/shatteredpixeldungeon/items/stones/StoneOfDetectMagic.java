@@ -28,7 +28,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -65,7 +64,7 @@ public class StoneOfDetectMagic extends InventoryStone {
 			}
 		}
 
-		positiveMagic = item.trueLevel() > 0;
+		positiveMagic = item.真等级() > 0;
 		if (!positiveMagic){
 			if (item instanceof Weapon && ((Weapon) item).hasGoodEnchant()){
 				positiveMagic = true;
@@ -75,13 +74,13 @@ public class StoneOfDetectMagic extends InventoryStone {
 		}
 
 		if (!positiveMagic && !negativeMagic){
-			GLog.i(Messages.get(this, "detected_none"));
+			GLog.i(Messages.get(this,"detected_none"));
 		} else if (positiveMagic && negativeMagic) {
-			GLog.h(Messages.get(this, "detected_both"));
+			GLog.黄(Messages.get(this,"detected_both"));
 		} else if (positiveMagic){
-			GLog.p(Messages.get(this, "detected_good"));
+			GLog.绿(Messages.get(this,"detected_good"));
 		} else if (negativeMagic){
-			GLog.w(Messages.get(this, "detected_bad"));
+			GLog.w(Messages.get(this,"detected_bad"));
 		}
 
 		if (!anonymous) {

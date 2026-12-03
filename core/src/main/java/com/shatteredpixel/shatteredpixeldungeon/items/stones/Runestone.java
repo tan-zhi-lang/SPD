@@ -33,8 +33,9 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 public abstract class Runestone extends Item {
 	
 	{
-		stackable = true;
+		stackable= true;
 		defaultAction = AC_THROW;
+		物品 = true;
 	}
 
 	//anonymous stones don't count as consumed, do not drop, etc.
@@ -57,23 +58,15 @@ public abstract class Runestone extends Item {
 				Catalog.countUse(getClass());
 				Talent.onRunestoneUsed(curUser, cell, getClass());
 			}
+
 			activate(cell);
 			if (Actor.findChar(cell) == null) Dungeon.level.pressCell( cell );
-			Invisibility.dispel();
+			Invisibility.notimedispel();
 		}
 	}
 	
 	protected abstract void activate(int cell);
 	
-	@Override
-	public boolean isUpgradable() {
-		return false;
-	}
-	
-	@Override
-	public boolean isIdentified() {
-		return true;
-	}
 	
 	@Override
 	public int value() {

@@ -77,7 +77,7 @@ public class StoneOfIntuition extends InventoryStone {
 	@Override
 	public String desc() {
 		String text = super.desc();
-		if (Dungeon.hero != null){
+		if (Dungeon.hero()){
 			if (Dungeon.hero.buff(IntuitionUseTracker.class) == null){
 				text += "\n\n" + Messages.get(this, "break_info");
 			} else {
@@ -122,10 +122,10 @@ public class StoneOfIntuition extends InventoryStone {
 						} else {
 							item.identify();
 						}
-						GLog.p( Messages.get(WndGuess.class, "correct") );
+						GLog.绿(Messages.get(WndGuess.class,"correct"));
 						curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
 					} else {
-						GLog.w( Messages.get(WndGuess.class, "incorrect") );
+						GLog.w(Messages.get(WndGuess.class,"incorrect"));
 					}
 					if (!anonymous) {
 						Catalog.countUse(StoneOfIntuition.class);
