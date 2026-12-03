@@ -29,8 +29,10 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
+import com.watabou.utils.ColorMath;
 
 public class IconTitle extends Component {
 
@@ -41,6 +43,9 @@ public class IconTitle extends Component {
 	protected Image imIcon;
 	protected RenderedTextBlock tfLabel;
 	protected HealthBar health;
+
+	//物品光效果：记录当前展示的物品，update() 中逐帧套用 彩光/单色流光
+	private Item uiItem;
 
 	private float healthLvl = Float.NaN;
 
@@ -53,14 +58,16 @@ public class IconTitle extends Component {
 		icon( icon );
 		label( Messages.titleCase( item.title() ) );
 		icon.view( item );
+		uiItem = item;
 		layout();
 	}
-	
+
 	public IconTitle( Heap heap ){
 		ItemSprite icon = new ItemSprite();
 		icon( icon );
 		label( Messages.titleCase( heap.title() ) );
 		icon.view( heap );
+		if (heap.size() > 0 && heap.items != null) uiItem = heap.peek();
 		layout();
 	}
 
@@ -85,16 +92,39 @@ public class IconTitle extends Component {
 	}
 
 	@Override
+	public void update() {
+		super.update();
+
+		//物品光效果：图标逐帧流光，与背包/地面表现一致
+		if (uiItem != null && imIcon instanceof ItemSprite) {
+			ItemSprite s = (ItemSprite) imIcon;
+			if (uiItem.彩光()) {
+				int c = ColorMath.rainbow( Game.timeTotal / 2f );
+				s.rm = s.gm = s.bm = 1f;
+				s.ra = ((c >> 16) & 0xFF) / 255f * 0.6f;
+				s.ga = ((c >> 8) & 0xFF) / 255f * 0.6f;
+				s.ba = (c & 0xFF) / 255f * 0.6f;
+			} else {
+				ItemSprite.单色流光( s, uiItem );
+			}
+		}
+	}
+
+	@Override
 	protected void layout() {
 
 		health.visible = !Float.isNaN( healthLvl );
 
-		imIcon.x = x + (Math.max(0, 8 - imIcon.width()/2));
-		imIcon.y = y + (Math.max(0, 8 - imIcon.height()/2));
+		//以视觉中心对齐 16x16 槽位：中心偏移 = origin + (帧中心-origin)*scale（右上角/maximage 缩放均围绕中心）
+		float cx = imIcon.origin.x + (imIcon.width / 2f - imIcon.origin.x) * imIcon.scale.x;
+		float cy = imIcon.origin.y + (imIcon.height / 2f - imIcon.origin.y) * imIcon.scale.y;
+
+		imIcon.x = x + 8 - cx;
+		imIcon.y = y + 8 - cy;
 		PixelScene.align(imIcon);
 
-		int imWidth = (int)Math.max(imIcon.width(), 16);
-		int imHeight = (int)Math.max(imIcon.height(), 16);
+		int imWidth = (int)Math.max(imIcon.width() * imIcon.scale.x, 16);
+		int imHeight = (int)Math.max(imIcon.height() * imIcon.scale.y, 16);
 
 		tfLabel.maxWidth((int)(width - (imWidth + GAP)));
 		tfLabel.setPos(x + imWidth + GAP,
@@ -110,7 +140,7 @@ public class IconTitle extends Component {
 	}
 
 	public float reqWidth(){
-		return imIcon.width() + tfLabel.width() + GAP;
+		return imIcon.width() * imIcon.scale.x + tfLabel.width() + GAP;
 	}
 
 	public void icon( Image icon ) {

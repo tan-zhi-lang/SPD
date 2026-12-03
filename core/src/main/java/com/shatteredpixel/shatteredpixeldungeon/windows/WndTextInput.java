@@ -50,7 +50,7 @@ public class WndTextInput extends Window {
 		super();
 
 		final int width;
-		if (PixelScene.landscape() && (multiLine || body != null)) {
+		if (PixelScene.横屏() && (multiLine || body != null)) {
 			width = W_LAND_EXTRA; //more space for landscape users
 		} else {
 			width = WIDTH;

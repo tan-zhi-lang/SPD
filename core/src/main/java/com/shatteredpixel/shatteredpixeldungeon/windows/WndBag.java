@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.宝物袋;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -41,14 +42,18 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.InventorySlot;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RightClickMenu;
+import com.shatteredpixel.shatteredpixeldungeon.utils.游戏日志;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.input.GameAction;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.BitmapText;
+import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.ui.Component;
 import com.watabou.utils.PointF;
 
 public class WndBag extends WndTabbed {
@@ -59,11 +64,11 @@ public class WndBag extends WndTabbed {
 	protected static final int COLS_P   = 5;
 	protected static final int COLS_L   = 5;
 	
-	protected static int SLOT_WIDTH_P   = 28;
-	protected static int SLOT_WIDTH_L   = 28;
+	protected static int SLOT_WIDTH_P   = 26;
+	protected static int SLOT_HEIGHT_P	= 26;
 
-	protected static int SLOT_HEIGHT_P	= 28;
-	protected static int SLOT_HEIGHT_L	= 28;
+	protected static int SLOT_WIDTH_L   = 22;
+	protected static int SLOT_HEIGHT_L	= 22;
 
 	protected static final int SLOT_MARGIN	= 1;
 	
@@ -80,7 +85,9 @@ public class WndBag extends WndTabbed {
 	protected int count;
 	protected int col;
 	protected int row;
-	
+
+	private Component itemsGrid;
+
 	private static Bag lastBag;
 
 	public WndBag( Bag bag ) {
@@ -88,44 +95,55 @@ public class WndBag extends WndTabbed {
 	}
 
 	public WndBag( Bag bag, ItemSelector selector ) {
-		
+
 		super();
-		
+
 		if( INSTANCE != null ){
 			INSTANCE.hide();
 		}
 		INSTANCE = this;
-		
+
 		this.selector = selector;
-		
+
 		lastBag = bag;
 
-		slotWidth = PixelScene.landscape() ? SLOT_WIDTH_L : SLOT_WIDTH_P;
-		slotHeight = PixelScene.landscape() ? SLOT_HEIGHT_L : SLOT_HEIGHT_P;
+		//容量变动时把超出 capacity 的物品 drop 到地面（背包/绒布袋等）；
+		//当前选中的 Bag 除外（避免打开瞬间里面的东西被 drop）
+		for (Bag b : Dungeon.hero.belongings.getBags()) {
+			b.处理容量();
+		}
 
-		nCols = PixelScene.landscape() ? COLS_L : COLS_P;
-		nRows = (int)Math.ceil(25/(float)nCols); //we expect to lay out 25 slots in all cases
+		slotWidth = PixelScene.横屏() ? SLOT_WIDTH_L : SLOT_WIDTH_P;
+		slotHeight = PixelScene.横屏() ? SLOT_HEIGHT_L : SLOT_HEIGHT_P;
+
+		nCols = PixelScene.横屏() ? COLS_L : COLS_P;
+		int totalSlots = 20 + bag.capacity();
+		nRows = (int)Math.ceil( totalSlots / (float)nCols );
+		int desiredRows = COLS_P+3;//背包高度
+		if (nRows > desiredRows-1) nRows = desiredRows;
+//		if (nRows < 4) nRows = 4;
 
 		int windowWidth = slotWidth * nCols + SLOT_MARGIN * (nCols - 1);
 		int windowHeight = TITLE_HEIGHT + slotHeight * nRows + SLOT_MARGIN * (nRows - 1);
 
-		if (PixelScene.landscape()){
-			while (slotHeight >= 24 && (windowHeight + 20 + chrome.marginTop()) > PixelScene.uiCamera.height){
-				slotHeight--;
-				windowHeight -= nRows;
-			}
-		} else {
-			while (slotWidth >= 26 && (windowWidth + chrome.marginHor()) > PixelScene.uiCamera.width){
-				slotWidth--;
-				windowWidth -= nCols;
-			}
+		while (slotWidth >= 26 && (windowWidth + chrome.marginHor()) > PixelScene.uiCamera.width){
+			slotWidth--;slotHeight--;
+			windowWidth -= nCols;
+			windowHeight -= nRows;
 		}
 
-		placeTitle( bag, windowWidth );
-		
-		placeItems( bag );
+		itemsGrid = new Component();
+		itemsGrid.setSize( windowWidth, slotHeight * nRows + SLOT_MARGIN * (nRows - 1) );
+		placeItems( bag );   // placeItem 通过 Math.max 把 itemsGrid 扩展到容纳所有物品
 
-		resize( windowWidth, windowHeight );
+		placeTitle( bag, windowWidth );
+
+		resize( windowWidth, windowHeight );   // 先把 Window.camera 放到正确位置
+
+		ScrollPane scroll = new ScrollPane( itemsGrid );
+		scroll.neverBlockPointer();   // 物品格先于滚动面板创建，需放行指针事件才能点击
+		add( scroll );   // 先 add 进父链（camera() 才能向上找到 Window.camera），再 setRect 触发 layout
+		scroll.setRect( 0, TITLE_HEIGHT, windowWidth, windowHeight - TITLE_HEIGHT );
 
 		int i = 1;
 		for (Bag b : Dungeon.hero.belongings.getBags()) {
@@ -140,13 +158,15 @@ public class WndBag extends WndTabbed {
 		}
 
 		layoutTabs();
-	}
 
+
+//		Dungeon.保存游戏();
+	}
+	
 	public ItemSelector getSelector() {
 		return selector;
 	}
-
-	public static WndBag lastBag(ItemSelector selector ) {
+	public static WndBag lastBag(ItemSelector selector) {
 		
 		if (lastBag != null && Dungeon.hero.belongings.backpack.contains( lastBag )) {
 			
@@ -244,22 +264,38 @@ public class WndBag extends WndTabbed {
 		
 		// Equipped items
 		Belongings stuff = Dungeon.hero.belongings;
-		placeItem( stuff.weapon != null ? stuff.weapon : new Placeholder( ItemSpriteSheet.WEAPON_HOLDER ) );
-		placeItem( stuff.armor != null ? stuff.armor : new Placeholder( ItemSpriteSheet.ARMOR_HOLDER ) );
-		placeItem( stuff.artifact != null ? stuff.artifact : new Placeholder( ItemSpriteSheet.ARTIFACT_HOLDER ) );
-		placeItem( stuff.misc != null ? stuff.misc : new Placeholder( ItemSpriteSheet.SOMETHING ) );
-		placeItem( stuff.ring != null ? stuff.ring : new Placeholder( ItemSpriteSheet.RING_HOLDER ) );
+		//固定20格装备区，顺序与 InventoryPane.updateInventory 一致
+		placeItem(stuff.weapon == null ? new Placeholder( ItemSpriteSheet.WEAPON_HOLDER ) : stuff.weapon);
+		placeItem(stuff.主手套 == null ? new Placeholder( ItemSpriteSheet.手套 ) : stuff.主手套);
+		placeItem(new Placeholder( ItemSpriteSheet.NULL ));
+		placeItem(stuff.副手套 == null ? new Placeholder( ItemSpriteSheet.手套2 ) : stuff.副手套);
+		placeItem(stuff.secondWep == null ? new Placeholder( ItemSpriteSheet.WEAPON_HOLDER2 ) : stuff.secondWep);
 
-		int equipped = 5;
+		placeItem(stuff.misc == null ? new Placeholder( ItemSpriteSheet.ITEM) : stuff.misc);
+		placeItem(stuff.misc2 == null ? new Placeholder( ItemSpriteSheet.ITEM) : stuff.misc2);
+		placeItem(stuff.armor == null ? new Placeholder( ItemSpriteSheet.ARMOR_HOLDER ) : stuff.armor);
+		placeItem(stuff.misc3 == null ? new Placeholder( ItemSpriteSheet.ITEM) : stuff.misc3);
+		placeItem(stuff.misc4 == null ? new Placeholder( ItemSpriteSheet.ITEM) : stuff.misc4);
+
+		placeItem(stuff.misc5 == null ? new Placeholder( ItemSpriteSheet.ITEM) : stuff.misc5);
+		placeItem(stuff.misc6 == null ? new Placeholder(ItemSpriteSheet.ITEM) : stuff.misc6);
+		placeItem(stuff.armor2 == null ? new Placeholder( ItemSpriteSheet.ARMOR_HOLDER ) : stuff.armor2);
+		placeItem(stuff.misc7 == null ? new Placeholder(ItemSpriteSheet.ITEM) : stuff.misc7);
+		placeItem(stuff.misc8 == null ? new Placeholder(ItemSpriteSheet.ITEM) : stuff.misc8);
+
+		placeItem(stuff.misc9 == null ? new Placeholder(ItemSpriteSheet.ITEM) : stuff.misc9);
+		placeItem(new Placeholder( ItemSpriteSheet.NULL ));
+		if(Dungeon.hero.男人()) placeItem(stuff.Lucky == null ? new Placeholder(ItemSpriteSheet.感叹) : stuff.Lucky);
+		else placeItem(new Placeholder( ItemSpriteSheet.NULL ));
+		placeItem(new Placeholder( ItemSpriteSheet.NULL ));
+		placeItem(stuff.misc10==null? new Placeholder(ItemSpriteSheet.ITEM):stuff.misc10);
+
+		int equipped = 20;
 
 		//the container itself if it's not the root backpack
 		if (container != Dungeon.hero.belongings.backpack){
 			placeItem(container);
 			count--; //don't count this one, as it's not actually inside of itself
-		} else if (stuff.secondWep != null) {
-			//second weapon always goes to the front of view on main bag
-			placeItem(stuff.secondWep);
-			equipped++;
 		}
 
 		// Items in the bag, except other containers (they have tags at the bottom)
@@ -280,82 +316,96 @@ public class WndBag extends WndTabbed {
 	protected void placeItem( final Item item ) {
 
 		count++;
-		
-		int x = col * (slotWidth + SLOT_MARGIN);
-		int y = TITLE_HEIGHT + row * (slotHeight + SLOT_MARGIN);
 
-		InventorySlot slot = new InventorySlot( item ){
+		int x = col * (slotWidth + SLOT_MARGIN);
+		int y = row * (slotHeight + SLOT_MARGIN);
+
+		if (item == null) {
+			//空格子只画底色：空位不可点击，完整InventorySlot(Button+ItemSprite+4个BitmapText)
+			//在大容量背包(符文/戒指可达200+格)下开包会因创建数百个重控件而卡顿
+			ColorBlock empty = new ColorBlock( slotWidth, slotHeight, 0x9953564D );
+			empty.x = x;
+			empty.y = y;
+			itemsGrid.add( empty );
+		} else {
+
+			InventorySlot slot = new InventorySlot( item ){
 			@Override
 			protected void onClick() {
+				游戏日志.记录点击("物品",item.name());
 				if (lastBag != item && !lastBag.contains(item) && !item.isEquipped(Dungeon.hero)){
 
-					hide();
-
-				} else if (selector != null) {
-
-					if (selector.hideAfterSelecting()){
 						hide();
-					}
-					selector.onSelect( item );
 
-				} else {
+					} else if (selector != null) {
 
-					Game.scene().addToFront(new WndUseItem( WndBag.this, item ) );
-
-				}
-			}
-
-			@Override
-			protected void onRightClick() {
-				if (lastBag != item && !lastBag.contains(item) && !item.isEquipped(Dungeon.hero)){
-
-					hide();
-
-				} else if (selector != null) {
-
-					if (selector.hideAfterSelecting()){
-						hide();
-					}
-					selector.onSelect( item );
-
-				} else {
-
-					RightClickMenu r = new RightClickMenu(item){
-						@Override
-						public void onSelect(int index) {
-							WndBag.this.hide();
+						if (selector.hideAfterSelecting()){
+							hide();
 						}
-					};
-					parent.addToFront(r);
-					r.camera = camera();
-					PointF mousePos = PointerEvent.currentHoverPos();
-					mousePos = camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
-					r.setPos(mousePos.x-3, mousePos.y-3);
+						selector.onSelect( item );
 
+					} else {
+
+						Game.scene().addToFront(new WndUseItem( WndBag.this, item ) );
+
+					}
 				}
-			}
 
-			@Override
-			protected boolean onLongClick() {
-				if (selector == null && item.defaultAction() != null) {
-					hide();
-					QuickSlotButton.set( item );
-					return true;
-				} else if (selector != null) {
-					Game.scene().addToFront(new WndInfoItem(item));
-					return true;
-				} else {
-					return false;
+				@Override
+				protected void onRightClick() {
+					if (lastBag != item && !lastBag.contains(item) && !item.isEquipped(Dungeon.hero)){
+
+						hide();
+
+					} else if (selector != null) {
+
+						if (selector.hideAfterSelecting()){
+							hide();
+						}
+						selector.onSelect( item );
+
+					} else {
+
+						RightClickMenu r = new RightClickMenu(item){
+							@Override
+							public void onSelect(int index) {
+								WndBag.this.hide();
+							}
+						};
+						Game.scene().addToFront(r);
+						r.camera = camera();
+						PointF mousePos = PointerEvent.currentHoverPos();
+						mousePos = camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
+						r.setPos(mousePos.x-3, mousePos.y-3);
+
+					}
 				}
-			}
-		};
-		slot.setRect( x, y, slotWidth, slotHeight );
-		add(slot);
 
-		if (item == null || (selector != null && !selector.itemSelectable(item))){
-			slot.enable(false);
+				@Override
+				protected boolean onLongClick() {
+					if (selector == null && item.defaultAction() != null) {
+						hide();
+						QuickSlotButton.set( item );
+						return true;
+					} else if (selector != null) {
+						Game.scene().addToFront(new WndInfoItem(item));
+						return true;
+					} else {
+						return false;
+					}
+				}
+			};
+			slot.setRect( x, y, slotWidth, slotHeight );
+			itemsGrid.add(slot);
+
+			if (selector != null && !selector.itemSelectable(item)){
+				slot.enable(false);
+			}
 		}
-		
+
+		itemsGrid.setSize( Math.max(itemsGrid.width(), x + slotWidth),
+				Math.max(itemsGrid.height(), y + slotHeight) );
+
 		if (++col >= nCols) {
 			col = 0;
 			row++;
@@ -414,6 +464,8 @@ public class WndBag extends WndTabbed {
 			return Icons.get( Icons.WAND_HOLSTER );
 		} else if (bag instanceof PotionBandolier) {
 			return Icons.get( Icons.POTION_BANDOLIER );
+		} else if (bag instanceof 宝物袋) {
+			return Icons.get( Icons.宝物袋);
 		} else {
 			return Icons.get( Icons.BACKPACK );
 		}
@@ -444,6 +496,8 @@ public class WndBag extends WndTabbed {
 					return SPDAction.BAG_4;
 				case 5:
 					return SPDAction.BAG_5;
+				case 6:
+					return SPDAction.BAG_6;
 			}
 		}
 

@@ -36,7 +36,7 @@ import com.watabou.noosa.Image;
 public class WndVictoryCongrats extends Window {
 
 	public WndVictoryCongrats(){
-		int width = PixelScene.landscape() ? 180 : 120;
+		int width = PixelScene.横屏() ? 180 : 120;
 		int height = 0;
 
 		IconTitle title = new IconTitle( new ItemSprite(ItemSpriteSheet.AMULET), Messages.get(this, "title"));
@@ -128,7 +128,7 @@ public class WndVictoryCongrats extends Window {
 				hide();
 			}
 		};
-		btnClose.icon(Icons.EXIT.get());
+		btnClose.icon(Icons.退出.get());
 		btnClose.setRect(btnSupport.right() + 1, height, width / 2 - 1, 18);
 		add(btnClose);
 

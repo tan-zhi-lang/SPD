@@ -79,7 +79,7 @@ public class WndChooseSubclass extends Window {
 			@Override
 			public void update() {
 				if (Statistics.qualifiedForRandomVictoryBadge){
-					icon.tint(1, 1, 1, (float)Math.abs(Math.cos(1.5f*Math.PI* Game.timeTotal)/2f));
+					icon.tint(1, 1, 1, (float)Math.abs(Math.cos(1.5f*Math.PI*Game.timeTotal)/2f));
 				}
 				super.update();
 			}
@@ -91,7 +91,6 @@ public class WndChooseSubclass extends Window {
 		};
 		random.setRect(WIDTH-16, 0, 16, 16);
 		add(random);
-
 		RenderedTextBlock message = PixelScene.renderTextBlock( 6 );
 		message.text( Messages.get(this, "message"), WIDTH );
 		message.setPos( titlebar.left(), titlebar.bottom() + GAP );
@@ -122,8 +121,9 @@ public class WndChooseSubclass extends Window {
 			};
 			btnCls.leftJustify = true;
 			btnCls.multiline = true;
+			btnCls.text.setSize(1.5f,1.5f);
 			btnCls.setSize(WIDTH-20, btnCls.reqHeight()+2);
-			btnCls.setRect( 0, pos, WIDTH-20, btnCls.reqHeight()+2);
+			btnCls.setRect( 0, pos, WIDTH-20, btnCls.reqHeight()+6);
 			add( btnCls );
 
 			IconButton clsInfo = new IconButton(Icons.get(Icons.INFO)){

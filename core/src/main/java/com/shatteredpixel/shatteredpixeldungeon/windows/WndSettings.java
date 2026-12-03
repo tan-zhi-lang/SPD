@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.badlogic.gdx.Gdx;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
@@ -37,6 +38,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox;
 import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.OptionSlider;
+import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
@@ -45,7 +47,7 @@ import com.watabou.input.ControllerHandler;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
-import com.watabou.noosa.NoosaScript;
+import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.Callback;
@@ -56,7 +58,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Locale;
 
-public class WndSettings extends WndTabbed {
+public class WndSettings extends WndTabbed {//WndSettings
 
 	private static final int WIDTH_P	    = 122;
 	private static final int WIDTH_L	    = 223;
@@ -65,8 +67,9 @@ public class WndSettings extends WndTabbed {
 	private static final int BTN_HEIGHT	    = 16;
 	private static final float GAP          = 1;
 
-	private DisplayTab  display;
-	private UITab       ui;
+	private DisplayTab 显示设置;
+
+	private 游戏设置 游戏设置;
 	private InputTab    input;
 	private DataTab     data;
 	private AudioTab    audio;
@@ -79,32 +82,32 @@ public class WndSettings extends WndTabbed {
 
 		float height;
 
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		int width = PixelScene.横屏() ? WIDTH_L : WIDTH_P;
 
-		display = new DisplayTab();
-		display.setSize(width, 0);
-		height = display.height();
-		add( display );
+		显示设置 = new DisplayTab();
+		显示设置.setSize(width, 0);
+		height = 显示设置.height();
+		add(显示设置);
 
 		add( new IconTab(Icons.get(Icons.DISPLAY)){
 			@Override
 			protected void select(boolean value) {
 				super.select(value);
-				display.visible = display.active = value;
+				显示设置.visible = 显示设置.active = value;
 				if (value) last_index = 0;
 			}
 		});
 
-		ui = new UITab();
-		ui.setSize(width, 0);
-		height = Math.max(height, ui.height());
-		add( ui );
+		游戏设置 = new 游戏设置();
+		游戏设置.setSize(width, 0);
+		height = Math.max(height, 游戏设置.height());
+		add(游戏设置);
 
-		add( new IconTab(Icons.get(Icons.PREFS)){
+		add( new IconTab(Icons.get(Icons.CONTROLLER)){
 			@Override
 			protected void select(boolean value) {
 				super.select(value);
-				ui.visible = ui.active = value;
+				游戏设置.visible = 游戏设置.active = value;
 				if (value) last_index = 1;
 			}
 		});
@@ -134,16 +137,16 @@ public class WndSettings extends WndTabbed {
 		data = new DataTab();
 		data.setSize(width, 0);
 		height = Math.max(height, data.height());
-		add( data );
+//		add( data );
 
-		add( new IconTab(Icons.get(Icons.DATA)){
-			@Override
-			protected void select(boolean value) {
-				super.select(value);
-				data.visible = data.active = value;
-				if (value) last_index = 3;
-			}
-		});
+//		add( new IconTab(Icons.get(Icons.DATA)){
+//			@Override
+//			protected void select(boolean value) {
+//				super.select(value);
+//				data.visible = data.active = value;
+//				if (value) last_index = 3;
+//			}
+//		});
 
 		audio = new AudioTab();
 		audio.setSize(width, 0);
@@ -155,15 +158,14 @@ public class WndSettings extends WndTabbed {
 			protected void select(boolean value) {
 				super.select(value);
 				audio.visible = audio.active = value;
-				if (value) last_index = 4;
+				if (value) last_index = 3;
 			}
 		});
 
 		langs = new LangsTab();
 		langs.setSize(width, 0);
 		height = Math.max(height, langs.height());
-		add( langs );
-
+//		add( langs );
 
 		IconTab langsTab = new IconTab(Icons.get(Icons.LANGS)){
 			@Override
@@ -187,18 +189,23 @@ public class WndSettings extends WndTabbed {
 			}
 
 		};
-		add( langsTab );
+//		add( langsTab );
 
 		resize(width, (int)Math.ceil(height));
 
 		layoutTabs();
 
-		if (tabs.size() == 5 && last_index >= 3){
+//		if (tabs.size() == 4 && last_index >= 3){
+		int index = last_index;
+		if (tabs.size() == 3 && index >= 2){
 			//input tab isn't visible
-			select(last_index-1);
-		} else {
-			select(last_index);
+			index--;
 		}
+		if (index >= tabs.size()){
+			//防止旧版本残留的last_index越界
+			index = tabs.size()-1;
+		}
+		select(index);
 
 	}
 
@@ -222,14 +229,16 @@ public class WndSettings extends WndTabbed {
 
 		RenderedTextBlock title;
 		ColorBlock sep1;
-		CheckBox chkFullscreen;
-		CheckBox chkLandscape;
+		RedButton 所有开关;
 		ColorBlock sep2;
-		OptionSlider optBrightness;
-		OptionSlider optVisGrid;
-		OptionSlider optFollowIntensity;
-		OptionSlider optScreenShake;
+		RedButton 所有拖条;
+		ColorBlock sep3;
 
+		RedButton btnToolbarSettings;
+		ColorBlock sep4;
+		CheckBox chkLandscape;
+
+		
 		@Override
 		protected void createChildren() {
 			title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
@@ -238,209 +247,324 @@ public class WndSettings extends WndTabbed {
 
 			sep1 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep1);
-
-			String fullscreenText = Messages.get(this, "fullscreen");
-			if (DeviceCompat.isAndroid()){
-				fullscreenText = Messages.get(this, "hide_navigation");
-			} else if (DeviceCompat.isiOS()){
-				fullscreenText = Messages.get(this, "hide_gesture");
-			}
-			chkFullscreen = new CheckBox( fullscreenText ) {
+			所有开关= new RedButton("所有开关"){
 				@Override
 				protected void onClick() {
-					super.onClick();
-					SPDSettings.fullscreen(checked());
+					ShatteredPixelDungeon.scene().addToFront(new Window(){
+						CheckBox chkFullscreen;
+						CheckBox optUIMode;
+						CheckBox 动画加快;
+						CheckBox 透明界面;
+						CheckBox 更多按钮;
+						CheckBox 四舍五入;
+						CheckBox chkFont;
+						CheckBox chkVibrate;
+						CheckBox 画面同步;
+						
+						{
+							String fullscreenText = "全屏模式";
+							if (DeviceCompat.isAndroid()){
+								fullscreenText = "隐藏导航栏";
+							}
+							chkFullscreen = new CheckBox(fullscreenText ) {
+								@Override
+								protected void onClick() {
+									super.onClick();
+									SPDSettings.fullscreen(checked());
+								}
+							};
+							if (DeviceCompat.supportsFullScreen()){
+								chkFullscreen.checked(SPDSettings.fullscreen());
+							} else {
+								chkFullscreen.checked(true);
+								chkFullscreen.enable(false);
+							}
+							add(chkFullscreen);
+
+								optUIMode=new CheckBox(Messages.get(WndSettings.DisplayTab.this,"ui_mode")){
+									@Override
+									protected void onClick(){
+										super.onClick();
+										SPDSettings.interfaceSize(checked());
+										if(SPDSettings.interfaceSize()){
+											SPDSettings.quickSwapper(false);
+										}
+										ShatteredPixelDungeon.seamlessResetScene();
+									}
+								};
+								optUIMode.enable(PixelScene.横屏());
+								if (optUIMode.active) {
+									optUIMode.checked(SPDSettings.interfaceSize());
+								}
+								add(optUIMode);
+
+							动画加快 = new CheckBox("动画加快") {
+								@Override
+								protected void onClick() {
+									super.onClick();
+									SPDSettings.动画加快(checked());
+								}
+							};
+							动画加快.checked(SPDSettings.动画加快());
+							add(动画加快);
+							
+							透明界面 = new CheckBox("透明界面") {
+								@Override
+								protected void onClick() {
+									super.onClick();
+									SPDSettings.透明界面(checked());
+								}
+							};
+							透明界面.checked(SPDSettings.透明界面());
+							add(透明界面);
+
+
+							更多按钮 = new CheckBox("更多按钮(快捷栏位、上下楼栏)") {
+								@Override
+								protected void onClick() {
+									super.onClick();
+									SPDSettings.更多按钮(checked());
+								}
+							};
+							更多按钮.checked(SPDSettings.更多按钮());
+							add(更多按钮);
+
+							四舍五入 = new CheckBox("四舍五入(四舍五入保留位数)") {
+								@Override
+								protected void onClick() {
+									super.onClick();
+									SPDSettings.四舍五入(checked());
+								}
+							};
+							四舍五入.checked(SPDSettings.四舍五入());
+							add(四舍五入);
+
+
+							chkFont = new CheckBox(Messages.get(DisplayTab.class, "system_font")){
+								@Override
+								protected void onClick() {
+									super.onClick();
+									ShatteredPixelDungeon.seamlessResetScene(new Game.SceneChangeCallback() {
+										@Override
+										public void beforeCreate() {
+											SPDSettings.systemFont(checked());
+										}
+										
+										@Override
+										public void afterCreate() {
+											//do nothing
+										}
+									});
+								}
+							};
+							chkFont.checked(SPDSettings.systemFont());
+//							add(chkFont);
+							
+							chkVibrate = new CheckBox(Messages.get(DisplayTab.class, "vibration")){
+								@Override
+								protected void onClick() {
+									super.onClick();
+									SPDSettings.vibration(checked());
+									if (checked()){
+										Game.vibrate(250);
+									}
+								}
+							};
+							chkVibrate.enable(Game.platform.supportsVibration());
+							if (chkVibrate.active) {
+								chkVibrate.checked(SPDSettings.vibration());
+							}
+							add(chkVibrate);
+							
+							画面同步 = new CheckBox(Messages.get(WndSettings.DisplayTab.this, "画面同步")){
+								@Override
+								protected void onClick() {
+									super.onClick();
+									SPDSettings.画面同步(checked());
+									Gdx.graphics.setVSync(checked());
+								}
+							};
+							画面同步.checked(SPDSettings.画面同步());
+							add(画面同步);
+
+							
+							//layout
+							resize(WIDTH_P, 0);
+							chkFullscreen.setRect(0,  GAP, width, BTN_HEIGHT);
+							optUIMode.setRect(0,  chkFullscreen.bottom()+GAP, width, BTN_HEIGHT);
+							动画加快.setRect(0,  optUIMode.bottom()+GAP, width, BTN_HEIGHT);
+							透明界面.setRect(0,  动画加快.bottom()+GAP, width, BTN_HEIGHT);
+							更多按钮.setRect(0,  透明界面.bottom()+GAP, width, BTN_HEIGHT);
+							四舍五入.setRect(0,  更多按钮.bottom()+GAP, width, BTN_HEIGHT);
+							chkFont.setRect(0,  四舍五入.bottom()+GAP, width, BTN_HEIGHT);
+							chkVibrate.setRect(0,  chkFont.bottom()+GAP, width, BTN_HEIGHT);
+							画面同步.setRect(0,  chkVibrate.bottom()+GAP, width, BTN_HEIGHT);
+							
+							resize(WIDTH_P, (int) 画面同步.bottom());
+							
+						}
+					});
 				}
 			};
-			if (Game.platform.supportsFullScreen()){
-				chkFullscreen.checked(SPDSettings.fullscreen());
-			} else {
-				chkFullscreen.checked(true);
-				chkFullscreen.enable(false);
-			}
-			add(chkFullscreen);
-
-			if (DeviceCompat.isAndroid()) {
-				chkLandscape = new CheckBox(Messages.get(this, "landscape")) {
-					@Override
-					protected void onClick() {
-						super.onClick();
-						SPDSettings.landscape(checked());
-					}
-				};
-				chkLandscape.checked(SPDSettings.landscape());
-				add(chkLandscape);
-			}
-
+			add(所有开关);
+			
 			sep2 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep2);
-
-			optBrightness = new OptionSlider(Messages.get(this, "brightness"),
-					Messages.get(this, "dark"), Messages.get(this, "bright"), -2, 2) {
+			
+			所有拖条= new RedButton("所有拖条"){
 				@Override
-				protected void onChange() {
-					SPDSettings.brightness(getSelectedValue());
-					// 0.8/0.91/1/1.11/1.25
-					NoosaScript.brightness(1f/(1f-getSelectedValue()/10f));
-					GameScene.updateFog();
-				}
-			};
-			optBrightness.setSelectedValue(SPDSettings.brightness());
-			add(optBrightness);
+				protected void onClick() {
+					ShatteredPixelDungeon.scene().addToFront(new Window(){
+						OptionSlider optBrightness;
+						OptionSlider optVisGrid;
+						OptionSlider optFollowIntensity;
+						OptionSlider optScreenShake;
+						OptionSlider 游戏帧率;
+						OptionSlider 文字寿命;
+						OptionSlider 缓冲效果;
+						OptionSlider 提示行数;
+						OptionSlider optUIScale;
+						
+						{
+							
+							
+							optBrightness = new OptionSlider(Messages.get(DisplayTab.class, "brightness"),
+															 Messages.get(DisplayTab.class, "dark"), Messages.get(DisplayTab.class, "bright"), 0, 3) {
+								@Override
+								protected void onChange() {
+									SPDSettings.亮度(getSelectedValue());
+								}
+							};
+							optBrightness.setSelectedValue(SPDSettings.亮度());
+							add(optBrightness);
+							
+							optVisGrid = new OptionSlider(Messages.get(DisplayTab.class, "visual_grid"),
+														  Messages.get(DisplayTab.class, "off"), Messages.get(DisplayTab.class, "high"), -1, 2) {
+								@Override
+								protected void onChange() {
+									SPDSettings.网格可视度(getSelectedValue());
+								}
+							};
+							optVisGrid.setSelectedValue(SPDSettings.网格可视度());
+							add(optVisGrid);
+							
+							
+							optFollowIntensity = new OptionSlider(Messages.get(DisplayTab.class, "camera_follow"),
+																  Messages.get(DisplayTab.class, "low"), Messages.get(DisplayTab.class, "high"), 1, 4) {
+								@Override
+								protected void onChange() {
+									SPDSettings.镜头追踪强度(getSelectedValue());
+								}
+							};
+							optFollowIntensity.setSelectedValue(SPDSettings.镜头追踪强度());
+							add(optFollowIntensity);
+							
+							optScreenShake = new OptionSlider(Messages.get(DisplayTab.class, "screenshake"),
+															  Messages.get(DisplayTab.class, "off"), Messages.get(DisplayTab.class, "high"), 0, 4) {
+								@Override
+								protected void onChange() {
+									SPDSettings.震屏强度(getSelectedValue());
+								}
+							};
+							optScreenShake.setSelectedValue(SPDSettings.震屏强度());
+							add(optScreenShake);
+							
+							
+							游戏帧率 = new OptionSlider("游戏帧率",
+														"30", "160", 1, 6) {//30 60 90 120 140 160
+								@Override
+								protected void onChange() {
+									SPDSettings.游戏帧率(getSelectedValue());
+									Gdx.graphics.setForegroundFPS(getSelectedValue()*30);
+								}
+							};
+							游戏帧率.setSelectedValue(SPDSettings.游戏帧率());
+							add(游戏帧率);
 
-			optVisGrid = new OptionSlider(Messages.get(this, "visual_grid"),
-					Messages.get(this, "off"), Messages.get(this, "high"), -1, 2) {
-				@Override
-				protected void onChange() {
-					SPDSettings.visualGrid(getSelectedValue());
-				}
-			};
-			optVisGrid.setSelectedValue(SPDSettings.visualGrid());
-			add(optVisGrid);
+							文字寿命 = new OptionSlider("文字寿命",
+														"0.25s", "4s", 0, 6) {
+								@Override
+								protected void onChange() {
+									SPDSettings.文字寿命(getSelectedValue());
+								}
+							};
+							文字寿命.setSelectedValue(SPDSettings.文字寿命());
+							add(文字寿命);
 
-			optFollowIntensity = new OptionSlider(Messages.get(this, "camera_follow"),
-					Messages.get(this, "low"), Messages.get(this, "high"), 1, 4) {
-				@Override
-				protected void onChange() {
-					SPDSettings.cameraFollow(getSelectedValue());
-				}
-			};
-			optFollowIntensity.setSelectedValue(SPDSettings.cameraFollow());
-			add(optFollowIntensity);
 
-			optScreenShake = new OptionSlider(Messages.get(this, "screenshake"),
-					Messages.get(this, "off"), Messages.get(this, "high"), 0, 4) {
-				@Override
-				protected void onChange() {
-					SPDSettings.screenShake(getSelectedValue());
-				}
-			};
-			optScreenShake.setSelectedValue(SPDSettings.screenShake());
-			add(optScreenShake);
+							缓冲效果= new OptionSlider("血条缓冲",//(包含敌人和老鬼、英雄红绿蓝条的缓冲效果)
+													   "更慢","更快",1,3) {
+								@Override
+								protected void onChange() {
+									SPDSettings.缓冲(getSelectedValue());
+								}
+							};
+							缓冲效果.setSelectedValue(SPDSettings.缓冲());
+							add(缓冲效果);
 
-		}
 
-		@Override
-		protected void layout() {
+							提示行数 = new OptionSlider("提示行数",
+														"4", "7", 4, 7) {
+								@Override
+								protected void onChange() {
+									SPDSettings.提示行数(getSelectedValue());
+								}
+							};
+							提示行数.setSelectedValue(SPDSettings.提示行数());
+							add(提示行数);
 
-			float bottom = y;
+							if (PixelScene.maxDefaultZoom > 1){
+								optUIScale=new OptionSlider("界面尺寸","2X",PixelScene.maxDefaultZoom+"X",2,PixelScene.maxDefaultZoom){
+									@Override
+									protected void onChange(){
+										if(getSelectedValue()!=SPDSettings.scale()){
+											SPDSettings.scale(getSelectedValue());
+											ShatteredPixelDungeon.seamlessResetScene();
+										}
+									}
+								};
+								optUIScale.setSelectedValue(SPDSettings.scale());
+								add(optUIScale);
+							}
+							//layout
+							resize(WIDTH_P, 0);
+							optBrightness.setRect(0,  GAP, width, BTN_HEIGHT);
+							optVisGrid.setRect(0,  optBrightness.bottom()+GAP, width, BTN_HEIGHT);
+							optFollowIntensity.setRect(0,  optVisGrid.bottom()+GAP, width, BTN_HEIGHT);
+							optScreenShake.setRect(0,  optFollowIntensity.bottom()+GAP, width, BTN_HEIGHT);
+							游戏帧率.setRect(0,  optScreenShake.bottom()+GAP, width, BTN_HEIGHT);
 
-			title.setPos((width - title.width())/2, bottom + GAP);
-			sep1.size(width, 1);
-			sep1.y = title.bottom() + 3*GAP;
+							文字寿命.setRect(0,  游戏帧率.bottom()+GAP, width, BTN_HEIGHT);
+							缓冲效果.setRect(0,文字寿命.bottom()+GAP,width,BTN_HEIGHT);
+							提示行数.setRect(0,缓冲效果.bottom()+GAP,width,BTN_HEIGHT);
 
-			bottom = sep1.y + 1;
+							float sliderBottom = 提示行数.bottom();
+							if (optUIScale != null) {
+								optUIScale.setRect(0, sliderBottom + GAP, width, BTN_HEIGHT);
+								sliderBottom = optUIScale.bottom();
+							}
 
-			chkFullscreen.setRect(0, bottom + GAP, width, BTN_HEIGHT);
-			bottom = chkFullscreen.bottom();
-
-			if (chkLandscape != null) {
-				chkLandscape.setRect(0, bottom + GAP, width, BTN_HEIGHT);
-				bottom = chkLandscape.bottom();
-			}
-
-			sep2.size(width, 1);
-			sep2.y = bottom + GAP;
-			bottom = sep2.y + 1;
-
-			if (width > 200){
-				optBrightness.setRect(0, bottom + GAP, width/2-GAP/2, SLIDER_HEIGHT);
-				optVisGrid.setRect(optBrightness.right() + GAP, optBrightness.top(), width/2-GAP/2, SLIDER_HEIGHT);
-
-				optFollowIntensity.setRect(0, optVisGrid.bottom() + GAP, width/2-GAP/2, SLIDER_HEIGHT);
-				optScreenShake.setRect(optFollowIntensity.right() + GAP, optFollowIntensity.top(), width/2-GAP/2, SLIDER_HEIGHT);
-			} else {
-				optBrightness.setRect(0, bottom + GAP, width, SLIDER_HEIGHT);
-				optVisGrid.setRect(0, optBrightness.bottom() + GAP, width, SLIDER_HEIGHT);
-
-				optFollowIntensity.setRect(0, optVisGrid.bottom() + GAP, width, SLIDER_HEIGHT);
-				optScreenShake.setRect(0, optFollowIntensity.bottom() + GAP, width, SLIDER_HEIGHT);
-			}
-
-			height = optScreenShake.bottom();
-		}
-
-	}
-
-	private static class UITab extends Component {
-
-		RenderedTextBlock title;
-
-		ColorBlock sep1;
-		OptionSlider optUIMode;
-		OptionSlider optUIScale;
-		RedButton btnToolbarSettings;
-		CheckBox chkFlipTags;
-		ColorBlock sep2;
-		CheckBox chkFont;
-		CheckBox chkVibrate;
-
-		@Override
-		protected void createChildren() {
-			title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
-			title.hardlight(TITLE_COLOR);
-			add(title);
-
-			sep1 = new ColorBlock(1, 1, 0xFF000000);
-			add(sep1);
-
-			//add slider for UI size only if device has enough space to support it
-			float wMin = Game.width / PixelScene.MIN_WIDTH_FULL;
-			float hMin = Game.height / PixelScene.MIN_HEIGHT_FULL;
-			if (Math.min(wMin, hMin) >= 2*Game.density){
-				optUIMode = new OptionSlider(
-						Messages.get(this, "ui_mode"),
-						Messages.get(this, "mobile"),
-						Messages.get(this, "full"),
-						0,
-						2
-				) {
-					@Override
-					protected void onChange() {
-						SPDSettings.interfaceSize(getSelectedValue());
-						ShatteredPixelDungeon.seamlessResetScene();
-					}
-				};
-				optUIMode.setSelectedValue(SPDSettings.interfaceSize());
-				add(optUIMode);
-			}
-
-			if ((int)Math.ceil(2* Game.density) < PixelScene.maxDefaultZoom) {
-				optUIScale = new OptionSlider(Messages.get(this, "scale"),
-						(int)Math.ceil(2* Game.density)+ "X",
-						PixelScene.maxDefaultZoom + "X",
-						(int)Math.ceil(2* Game.density),
-						PixelScene.maxDefaultZoom ) {
-					@Override
-					protected void onChange() {
-						if (getSelectedValue() != SPDSettings.scale()) {
-							SPDSettings.scale(getSelectedValue());
-							ShatteredPixelDungeon.seamlessResetScene();
+							resize(WIDTH_P, (int) sliderBottom);
 						}
-					}
-				};
-				optUIScale.setSelectedValue(PixelScene.defaultZoom);
-				add(optUIScale);
-			}
+					});
+				}
+			};
+			add(所有拖条);
+			
+			sep3 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep3);
 
-			if (SPDSettings.interfaceSize() == 0) {
-				btnToolbarSettings = new RedButton(Messages.get(this, "toolbar_settings"), 9){
+				btnToolbarSettings = new RedButton(Messages.get(DisplayTab.class, "toolbar_settings"), 9){
 					@Override
 					protected void onClick() {
 						ShatteredPixelDungeon.scene().addToFront(new Window(){
 
-							RenderedTextBlock barDesc;
 							RedButton btnSplit; RedButton btnGrouped; RedButton btnCentered;
+
 							CheckBox chkQuickSwapper;
-							RenderedTextBlock swapperDesc;
-							CheckBox chkFlipToolbar;
-							CheckBox chkFlipTags;
 
 							{
-								barDesc = PixelScene.renderTextBlock(Messages.get(WndSettings.UITab.this, "mode"), 9);
-								add(barDesc);
-
-								btnSplit = new RedButton(Messages.get(WndSettings.UITab.this, "split")) {
+								btnSplit = new RedButton(Messages.get(WndSettings.DisplayTab.this, "split")) {
 									@Override
 									protected void onClick() {
 										textColor(TITLE_COLOR);
@@ -455,7 +579,7 @@ public class WndSettings extends WndTabbed {
 								}
 								add(btnSplit);
 
-								btnGrouped = new RedButton(Messages.get(WndSettings.UITab.this, "group")) {
+								btnGrouped = new RedButton(Messages.get(WndSettings.DisplayTab.this, "group")) {
 									@Override
 									protected void onClick() {
 										btnSplit.textColor(WHITE);
@@ -470,7 +594,7 @@ public class WndSettings extends WndTabbed {
 								}
 								add(btnGrouped);
 
-								btnCentered = new RedButton(Messages.get(WndSettings.UITab.this, "center")) {
+								btnCentered = new RedButton(Messages.get(WndSettings.DisplayTab.this, "center")) {
 									@Override
 									protected void onClick() {
 										btnSplit.textColor(WHITE);
@@ -485,68 +609,38 @@ public class WndSettings extends WndTabbed {
 								}
 								add(btnCentered);
 
-								chkQuickSwapper = new CheckBox(Messages.get(WndSettings.UITab.this, "quickslot_swapper")) {
-									@Override
-									protected void onClick() {
-										super.onClick();
-										SPDSettings.quickSwapper(checked());
-										Toolbar.updateLayout();
-									}
-								};
-								chkQuickSwapper.checked(SPDSettings.quickSwapper());
-								add(chkQuickSwapper);
 
-								swapperDesc = PixelScene.renderTextBlock(Messages.get(WndSettings.UITab.this, "swapper_desc"), 5);
-								swapperDesc.hardlight(0x888888);
-								add(swapperDesc);
 
-								chkFlipToolbar = new CheckBox(Messages.get(WndSettings.UITab.this, "flip_toolbar")) {
-									@Override
-									protected void onClick() {
-										super.onClick();
-										SPDSettings.flipToolbar(checked());
-										Toolbar.updateLayout();
+									chkQuickSwapper = new CheckBox(Messages.get(WndSettings.DisplayTab.this, "quickslot_swapper")) {
+										@Override
+										protected void onClick() {
+											super.onClick();
+											SPDSettings.quickSwapper(checked());
+											if(SPDSettings.quickSwapper()){
+												SPDSettings.interfaceSize(false);
+											}
+											Toolbar.updateLayout();
+										}
+									};
+									chkQuickSwapper.enable(!PixelScene.横屏());
+									if (chkQuickSwapper.active) {
+										chkQuickSwapper.checked(SPDSettings.quickSwapper());
 									}
-								};
-								chkFlipToolbar.checked(SPDSettings.flipToolbar());
-								add(chkFlipToolbar);
+									add(chkQuickSwapper);
 
-								chkFlipTags = new CheckBox(Messages.get(WndSettings.UITab.this, "flip_indicators")){
-									@Override
-									protected void onClick() {
-										super.onClick();
-										SPDSettings.flipTags(checked());
-										GameScene.layoutTags();
-									}
-								};
-								chkFlipTags.checked(SPDSettings.flipTags());
-								add(chkFlipTags);
 
 								//layout
 								resize(WIDTH_P, 0);
 
-								barDesc.setPos((width - barDesc.width()) / 2f, GAP);
-								PixelScene.align(barDesc);
-
 								int btnWidth = (int) (width - 2 * GAP) / 3;
-								btnSplit.setRect(0, barDesc.bottom() + GAP, btnWidth, BTN_HEIGHT-2);
+								btnSplit.setRect(0, GAP, btnWidth, BTN_HEIGHT-2);
 								btnGrouped.setRect(btnSplit.right() + GAP, btnSplit.top(), btnWidth, BTN_HEIGHT-2);
 								btnCentered.setRect(btnGrouped.right() + GAP, btnSplit.top(), btnWidth, BTN_HEIGHT-2);
 
 								chkQuickSwapper.setRect(0, btnGrouped.bottom() + GAP, width, BTN_HEIGHT);
 
-								swapperDesc.maxWidth(width);
-								swapperDesc.setPos(0, chkQuickSwapper.bottom()+1);
 
-								if (width > 200) {
-									chkFlipToolbar.setRect(0, swapperDesc.bottom() + GAP, width / 2 - 1, BTN_HEIGHT);
-									chkFlipTags.setRect(chkFlipToolbar.right() + GAP, chkFlipToolbar.top(), width / 2 - 1, BTN_HEIGHT);
-								} else {
-									chkFlipToolbar.setRect(0, swapperDesc.bottom() + GAP, width, BTN_HEIGHT);
-									chkFlipTags.setRect(0, chkFlipToolbar.bottom() + GAP, width, BTN_HEIGHT);
-								}
-
-								resize(WIDTH_P, (int)chkFlipTags.bottom());
+								resize(WIDTH_P, (int)chkQuickSwapper.bottom());
 
 							}
 						});
@@ -554,106 +648,572 @@ public class WndSettings extends WndTabbed {
 				};
 				add(btnToolbarSettings);
 
-			} else {
 
-				chkFlipTags = new CheckBox(Messages.get(this, "flip_indicators")) {
+			sep4 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep4);
+
+			if (DeviceCompat.isAndroid()) {
+				chkLandscape = new CheckBox(Messages.get(this, "landscape")) {
 					@Override
 					protected void onClick() {
 						super.onClick();
-						SPDSettings.flipTags(checked());
-						GameScene.layoutTags();
+						SPDSettings.landscape(checked());
+
+						if(SPDSettings.landscape())
+							SPDSettings.scale(5);
+						else
+							SPDSettings.scale(7);
+
+						ShatteredPixelDungeon.seamlessResetScene();
 					}
 				};
-				chkFlipTags.checked(SPDSettings.flipTags());
-				add(chkFlipTags);
+				chkLandscape.checked(SPDSettings.landscape());
+				add(chkLandscape);
 
 			}
 
-			sep2 = new ColorBlock(1, 1, 0xFF000000);
-			add(sep2);
 
-			chkFont = new CheckBox(Messages.get(this, "system_font")){
+		}
+
+		@Override
+		protected void layout() {
+
+			float bottom = y;
+
+			title.setPos((width - title.width())/2, bottom + GAP);
+			sep1.size(width, 1);
+			sep1.y = title.bottom() + 3*GAP;
+
+			bottom = sep1.y + 1;
+			
+			if (所有开关!=null) {
+				所有开关.setRect(0,bottom+GAP,width,BTN_HEIGHT);
+				bottom = 所有开关.bottom();
+			}
+			sep2.size(width, 1);
+			sep2.y = bottom + GAP;
+			bottom = sep2.y + 1;
+			
+			if (所有拖条!=null) {
+				所有拖条.setRect(0,bottom+GAP,width,BTN_HEIGHT);
+				bottom = 所有拖条.bottom();
+			}
+			sep3.size(width, 1);
+			sep3.y = bottom + GAP;
+			bottom = sep3.y + 1;
+
+
+			btnToolbarSettings.setRect(0,bottom+GAP,width,BTN_HEIGHT);
+			bottom=btnToolbarSettings.bottom();
+
+			sep4.size(width, 1);
+			sep4.y = bottom + GAP;
+			bottom = sep4.y + 1;
+			if(chkLandscape!=null){
+				chkLandscape.setRect(0,bottom+GAP,width,BTN_HEIGHT);
+				bottom=chkLandscape.bottom();
+			}
+
+			height = bottom;
+		}
+
+	}
+
+	private static class 游戏设置 extends Component {
+
+		RenderedTextBlock title;
+
+		ColorBlock sep1;
+		RedButton 所有开关;
+		ColorBlock sep2;
+		RedButton 所有拖条;
+
+		@Override
+		protected void createChildren() {
+			title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
+			title.hardlight(TITLE_COLOR);
+			add(title);
+
+			sep1 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep1);
+
+			所有开关= new RedButton("所有开关"){
 				@Override
 				protected void onClick() {
-					super.onClick();
-					ShatteredPixelDungeon.seamlessResetScene(new Game.SceneChangeCallback() {
-						@Override
-						public void beforeCreate() {
-							SPDSettings.systemFont(checked());
-						}
+                        ShatteredPixelDungeon.scene().addToFront(new Window(){
 
-						@Override
-						public void afterCreate() {
-							//do nothing
+							RedButton 简单开关;
+							RedButton 复杂开关;
+
+						{
+							简单开关 = new RedButton(Messages.get(WndSettings.游戏设置.this, "简单开关")){
+								@Override
+								protected void onClick() {
+									super.onClick();
+
+									ShatteredPixelDungeon.scene().addToFront(new Window(){
+
+										CheckBox 新手引导;
+										CheckBox 应对使用;
+										CheckBox 物品命名;
+										CheckBox 主要战技;
+										CheckBox 隐藏细节;
+										CheckBox 打断英雄;
+										CheckBox 从不过节;
+										CheckBox 弹道辅助;
+										CheckBox 视野红绿;
+										CheckBox 辅助格子;
+
+										{
+
+											新手引导= new CheckBox(Messages.get(WndSettings.游戏设置.this,"新手引导")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.新手引导(checked());
+												}
+											};
+											新手引导.checked(SPDSettings.新手引导());
+											add(新手引导);
+
+
+											应对使用= new CheckBox(Messages.get(WndSettings.游戏设置.this,"应对使用")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.应对使用(checked());
+												}
+											};
+											应对使用.checked(SPDSettings.应对使用());
+											add(应对使用);
+
+											物品命名 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "物品命名")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.物品命名(checked());
+												}
+											};
+											物品命名.checked(SPDSettings.物品命名());
+											add(物品命名);
+											主要战技 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "主要战技")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.主要战技(checked());
+												}
+											};
+											主要战技.checked(SPDSettings.主要战技());
+											add(主要战技);
+
+											隐藏细节 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "隐藏细节")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.隐藏细节(checked());
+												}
+											};
+											隐藏细节.checked(SPDSettings.隐藏细节());
+											add(隐藏细节);
+
+
+											打断英雄= new CheckBox(Messages.get(WndSettings.游戏设置.this,"打断英雄")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.打断英雄(checked());
+												}
+											};
+											打断英雄.checked(SPDSettings.打断英雄());
+											add(打断英雄);
+
+											从不过节 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "从不过节")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.从不过节(checked());
+												}
+											};
+											从不过节.checked(SPDSettings.从不过节());
+											add(从不过节);
+
+											弹道辅助 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "弹道辅助")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.弹道辅助(checked());
+												}
+											};
+											弹道辅助.checked(SPDSettings.弹道辅助());
+											add(弹道辅助);
+
+											视野红绿 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "视野红绿")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.视野红绿(checked());
+												}
+											};
+											视野红绿.checked(SPDSettings.视野红绿());
+											add(视野红绿);
+
+											辅助格子 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "辅助格子")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.辅助格子(checked());
+												}
+											};
+											辅助格子.checked(SPDSettings.辅助格子());
+											add(辅助格子);
+
+
+											resize(WIDTH_P, 0);
+
+											新手引导.setRect(0,  GAP, width, BTN_HEIGHT);
+											应对使用.setRect(0,  新手引导.bottom()+GAP, width, BTN_HEIGHT);
+											物品命名.setRect(0,  应对使用.bottom()+GAP, width, BTN_HEIGHT);
+											主要战技.setRect(0,  物品命名.bottom()+GAP, width, BTN_HEIGHT);
+
+											隐藏细节.setRect(0,  主要战技.bottom()+GAP, width, BTN_HEIGHT);
+
+											打断英雄.setRect(0,隐藏细节.bottom()+GAP,width,BTN_HEIGHT);
+											从不过节.setRect(0,打断英雄.bottom()+GAP,width,BTN_HEIGHT);
+											弹道辅助.setRect(0,从不过节.bottom()+GAP,width,BTN_HEIGHT);
+											视野红绿.setRect(0,弹道辅助.bottom()+GAP,width,BTN_HEIGHT);
+											辅助格子.setRect(0,视野红绿.bottom()+GAP,width,BTN_HEIGHT);
+
+
+											resize(WIDTH_P, (int) 辅助格子.bottom());
+
+										}
+									});
+
+								}
+							};
+							add(简单开关);
+
+							复杂开关 = new RedButton(Messages.get(WndSettings.游戏设置.this, "复杂开关")){
+								@Override
+								protected void onClick() {
+									super.onClick();
+
+									ShatteredPixelDungeon.scene().addToFront(new Window()
+									{
+
+										CheckBox 安全行走;
+										RenderedTextBlock 安全行走str;
+										CheckBox 自动拾取;
+										RenderedTextBlock 自动拾取str;
+										CheckBox 装备武器;
+										RenderedTextBlock 装备武器str;
+										CheckBox 战斗快速;
+										RenderedTextBlock 战斗快速str;
+										RedButton 目标优先;
+										RenderedTextBlock 目标优先str;
+										{
+
+											安全行走 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "安全行走")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.安全行走(checked());
+												}
+											};
+											安全行走.checked(SPDSettings.安全行走());
+											add(安全行走);
+
+											安全行走str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "安全行走str"), 5);
+											安全行走str.hardlight(0x888888);
+											add(安全行走str);
+
+											自动拾取 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "自动拾取")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.自动拾取(checked());
+												}
+											};
+											自动拾取.checked(SPDSettings.自动拾取());
+											add(自动拾取);
+											自动拾取str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "自动拾取str"), 5);
+											自动拾取str.hardlight(0x888888);
+											add(自动拾取str);
+
+
+											装备武器 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "装备武器")){
+												@Override
+												protected void onClick() {
+													super.onClick();
+													SPDSettings.装备武器(checked());
+												}
+											};
+											装备武器.checked(SPDSettings.装备武器());
+											add(装备武器);
+											装备武器str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "装备武器str"), 5);
+											装备武器str.hardlight(0x888888);
+											add(装备武器str);
+
+
+											战斗快速 = new CheckBox(Messages.get(WndSettings.游戏设置.this, "战斗快速")){
+											@Override
+											protected void onClick() {
+												super.onClick();
+												SPDSettings.战斗快速(checked());
+											}
+										};
+										战斗快速.checked(SPDSettings.战斗快速());
+										add(战斗快速);
+										战斗快速str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "战斗快速str"), 5);
+										战斗快速str.hardlight(0x888888);
+										add(战斗快速str);
+
+
+										目标优先 = new RedButton(目标优先文本()){
+											@Override
+											protected void onClick() {
+												super.onClick();
+												SPDSettings.目标优先级(SPDSettings.目标优先级());
+												目标优先.text(目标优先文本());
+												layout();
+											}
+										};
+										add(目标优先);
+										目标优先str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "目标优先str"), 5);
+										目标优先str.hardlight(0x888888);
+										add(目标优先str);
+
+
+											resize(WIDTH_P, 0);
+
+											安全行走.setRect(0,  GAP, width, BTN_HEIGHT);
+											安全行走str.maxWidth(width);
+											安全行走str.setPos(0, 安全行走.bottom()+1);
+
+											自动拾取.setRect(0,  安全行走str.bottom()+GAP, width, BTN_HEIGHT);
+											自动拾取str.maxWidth(width);
+											自动拾取str.setPos(0, 自动拾取.bottom()+1);
+
+											装备武器.setRect(0,  自动拾取str.bottom()+GAP, width, BTN_HEIGHT);
+											装备武器str.maxWidth(width);
+											装备武器str.setPos(0, 装备武器.bottom()+1);
+
+											战斗快速.setRect(0,  装备武器str.bottom()+GAP, width, BTN_HEIGHT);
+										战斗快速str.maxWidth(width);
+										战斗快速str.setPos(0, 战斗快速.bottom()+1);
+
+										目标优先.setRect(0,  战斗快速str.bottom()+GAP, width, BTN_HEIGHT);
+										目标优先str.maxWidth(width);
+										目标优先str.setPos(0, 目标优先.bottom()+1);
+
+										resize(WIDTH_P, (int) 目标优先str.bottom());
+
+									}
+
+									//当前目标优先级的显示文本
+									private String 目标优先文本(){
+										String 模式;
+										if (SPDSettings.目标优先级() == QuickSlotButton.目标优先_最远){
+											模式 = "距离最远";
+										} else if (SPDSettings.目标优先级() == QuickSlotButton.目标优先_残血){
+											模式 = "残血最近";
+										} else if (SPDSettings.目标优先级() == QuickSlotButton.目标优先_满血){
+											模式 = "满血最近";
+										} else {
+											模式 = "距离最近";
+										}
+										return Messages.get(WndSettings.游戏设置.this, "目标优先") + ":" + 模式;
+									}
+								});
+
+								}
+							};
+							add(复杂开关);
+
+
+							resize(WIDTH_P, 0);
+
+							简单开关.setRect(0,  GAP, width, BTN_HEIGHT);
+							复杂开关.setRect(0,简单开关.bottom()+GAP,width,BTN_HEIGHT);
+
+							resize(WIDTH_P, (int) 复杂开关.bottom());
+
+						}
+					});
+
+				}
+			};
+			add(所有开关);
+
+			sep2 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep2);
+			
+			所有拖条= new RedButton("所有拖条"){
+				@Override
+				protected void onClick() {
+					ShatteredPixelDungeon.scene().addToFront(new Window(){
+						
+						OptionSlider 固定攻速;
+						RenderedTextBlock 固定攻速str;
+						OptionSlider 固定移速;
+						RenderedTextBlock 固定移速str;
+						OptionSlider 受伤打断;
+						RenderedTextBlock 受伤打断str;
+						OptionSlider 数值显示;
+						RenderedTextBlock 数值显示str;
+						OptionSlider 获取显示;
+						RenderedTextBlock 获取显示str;
+						OptionSlider 休息速度;
+						OptionSlider 弹道速度;
+						{
+							
+							固定攻速 = new OptionSlider("固定攻速",
+														"1", "无限", 1, 5) {
+								@Override
+								protected void onChange() {
+									SPDSettings.固定攻速(getSelectedValue());
+								}
+							};
+							固定攻速.setSelectedValue(SPDSettings.固定攻速());
+							add(固定攻速);
+
+							固定攻速str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "固定攻速str"), 5);
+							固定攻速str.hardlight(0x888888);
+							add(固定攻速str);
+
+
+							固定移速 = new OptionSlider("固定移速",
+														"1", "无限", 1, 5) {
+								@Override
+								protected void onChange() {
+									SPDSettings.固定移速(getSelectedValue());
+								}
+							};
+							固定移速.setSelectedValue(SPDSettings.固定移速());
+							add(固定移速);
+							固定移速str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "固定移速str"), 5);
+							固定移速str.hardlight(0x888888);
+							add(固定移速str);
+
+
+							受伤打断 = new OptionSlider("受伤打断",
+														"15%", "60%", 1, 4) {
+								@Override
+								protected void onChange() {
+									SPDSettings.受伤打断(getSelectedValue());
+								}
+							};
+							受伤打断.setSelectedValue(SPDSettings.受伤打断());
+							add(受伤打断);
+							受伤打断str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "受伤打断str"), 5);
+							受伤打断str.hardlight(0x888888);
+							add(受伤打断str);
+
+
+							数值显示 = new OptionSlider("数值显示",
+														"2%", "10%", 1, 5) {
+								@Override
+								protected void onChange() {
+									SPDSettings.数值显示(getSelectedValue());
+								}
+							};
+							数值显示.setSelectedValue(SPDSettings.数值显示());
+							add(数值显示);
+							数值显示str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "数值显示str"), 5);
+							数值显示str.hardlight(0x888888);
+							add(数值显示str);
+
+
+
+							获取显示 = new OptionSlider("获取显示",
+														"10", "100", 1, 10) {
+								@Override
+								protected void onChange() {
+									SPDSettings.获取显示(getSelectedValue());
+								}
+							};
+							获取显示.setSelectedValue(SPDSettings.获取显示());
+							add(获取显示);
+							获取显示str = PixelScene.renderTextBlock(Messages.get(WndSettings.游戏设置.this, "获取显示str"), 5);
+							获取显示str.hardlight(0x888888);
+							add(获取显示str);
+
+
+							休息速度 = new OptionSlider("休息速度",
+														"1", "5", 1, 5) {
+								@Override
+								protected void onChange() {
+									SPDSettings.休息速度(getSelectedValue());
+								}
+							};
+							休息速度.setSelectedValue(SPDSettings.休息速度());
+							add(休息速度);
+
+
+							弹道速度 = new OptionSlider("弹道速度",
+														"减慢", "加快", 1, 5) {
+								@Override
+								protected void onChange() {
+									SPDSettings.弹道速度(getSelectedValue());
+								}
+							};
+							弹道速度.setSelectedValue(SPDSettings.弹道速度());
+							add(弹道速度);
+
+
+
+							resize(WIDTH_P, 0);
+							固定攻速.setRect(0,  GAP, width, BTN_HEIGHT);
+							固定攻速str.maxWidth(width);
+							固定攻速str.setPos(0, 固定攻速.bottom()+1);
+
+							固定移速.setRect(0,  固定攻速str.bottom()+GAP, width, BTN_HEIGHT);
+							固定移速str.maxWidth(width);
+							固定移速str.setPos(0, 固定移速.bottom()+1);
+
+							受伤打断.setRect(0,  固定移速str.bottom()+GAP, width, BTN_HEIGHT);
+							受伤打断str.maxWidth(width);
+							受伤打断str.setPos(0, 受伤打断.bottom()+1);
+
+							数值显示.setRect(0,  受伤打断str.bottom()+GAP, width, BTN_HEIGHT);
+							数值显示str.maxWidth(width);
+							数值显示str.setPos(0, 数值显示.bottom()+1);
+
+							获取显示.setRect(0,  数值显示str.bottom()+GAP, width, BTN_HEIGHT);
+							获取显示str.maxWidth(width);
+							获取显示str.setPos(0, 获取显示.bottom()+1);
+
+
+							休息速度.setRect(0,  获取显示str.bottom()+GAP, width, BTN_HEIGHT);
+							弹道速度.setRect(0,  休息速度.bottom()+GAP, width, BTN_HEIGHT);
+							resize(WIDTH_P, (int) 弹道速度.bottom());
+							
 						}
 					});
 				}
 			};
-			chkFont.checked(SPDSettings.systemFont());
-			add(chkFont);
-
-			chkVibrate = new CheckBox(Messages.get(this, "vibration")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					SPDSettings.vibration(checked());
-					if (checked()){
-						Game.vibrate(250);
-					}
-				}
-			};
-			chkVibrate.enable(Game.platform.supportsVibration());
-			if (chkVibrate.active) {
-				chkVibrate.checked(SPDSettings.vibration());
-			}
-			add(chkVibrate);
+			add(所有拖条);
+			
 		}
 
 		@Override
 		protected void layout() {
 			title.setPos((width - title.width())/2, y + GAP);
+			
 			sep1.size(width, 1);
 			sep1.y = title.bottom() + 3*GAP;
-
 			height = sep1.y + 1;
-
-			if (optUIMode != null && optUIScale != null && width > 200){
-				optUIMode.setRect(0, height + GAP, width/2-1, SLIDER_HEIGHT);
-				optUIScale.setRect(width/2+1, height + GAP, width/2-1, SLIDER_HEIGHT);
-				height = optUIScale.bottom();
-			} else {
-				if (optUIMode != null) {
-					optUIMode.setRect(0, height + GAP, width, SLIDER_HEIGHT);
-					height = optUIMode.bottom();
-				}
-
-				if (optUIScale != null) {
-					optUIScale.setRect(0, height + GAP, width, SLIDER_HEIGHT);
-					height = optUIScale.bottom();
-				}
-			}
-
-			if (btnToolbarSettings != null) {
-				btnToolbarSettings.setRect(0, height + GAP, width, BTN_HEIGHT);
-				height = btnToolbarSettings.bottom();
-			} else {
-				chkFlipTags.setRect(0, height + GAP, width, BTN_HEIGHT);
-				height = chkFlipTags.bottom();
-			}
-
+			
+			所有开关.setRect(0,height+GAP,width,BTN_HEIGHT);
+			
+			sep2.y =所有开关.bottom()+GAP;
 			sep2.size(width, 1);
-			sep2.y = height + GAP;
+			height = sep2.y + 1;
+			
+			所有拖条.setRect(0,sep2.bottom()+GAP,width,BTN_HEIGHT);
 
-			if (width > 200) {
-				chkFont.setRect(0, sep2.y + 1 + GAP, width/2-1, BTN_HEIGHT);
-				chkVibrate.setRect(chkFont.right()+2, chkFont.top(), width/2-1, BTN_HEIGHT);
-				height = chkVibrate.bottom();
+			height = 所有拖条.bottom();
 
-			} else {
-				chkFont.setRect(0, sep2.y + 1 + GAP, width, BTN_HEIGHT);
-				chkVibrate.setRect(0, chkFont.bottom() + GAP, width, BTN_HEIGHT);
-				height = chkVibrate.bottom();
-			}
 		}
 
 	}
@@ -951,6 +1511,8 @@ public class WndSettings extends WndTabbed {
 				protected void onClick() {
 					super.onClick();
 					SPDSettings.music(!checked());
+					Music.INSTANCE.volume( SPDSettings.musicVol()*SPDSettings.musicVol()/100f );
+					Music.INSTANCE.enable( SPDSettings.music() );
 				}
 			};
 			chkMusicMute.checked(!SPDSettings.music());
@@ -963,16 +1525,9 @@ public class WndSettings extends WndTabbed {
 				@Override
 				protected void onChange() {
 					SPDSettings.SFXVol(getSelectedValue());
-					if (Random.Int(100) == 0){
-						Sample.INSTANCE.play(Assets.Sounds.MIMIC);
-					} else {
-						Sample.INSTANCE.play(Random.oneOf(Assets.Sounds.GOLD,
-								Assets.Sounds.HIT,
-								Assets.Sounds.ITEM,
-								Assets.Sounds.SHATTER,
-								Assets.Sounds.EVOKE,
-								Assets.Sounds.SECRET));
-					}
+					Sample.INSTANCE.enable( SPDSettings.soundFx() );
+					Sample.INSTANCE.volume( SPDSettings.SFXVol()*SPDSettings.SFXVol()/100f );
+					Sample.INSTANCE.play(Random.oneOf(Assets.Sounds.all));
 				}
 			};
 			optSFX.setSelectedValue(SPDSettings.SFXVol());
@@ -1109,8 +1664,8 @@ public class WndSettings extends WndTabbed {
 			else if (currLang.status() == Languages.Status.X_UNFINISH) info += Messages.get(this, "unfinished");
 			txtLangInfo.text(info);
 
-			if (currLang.status() == Languages.Status.__UNREVIEW) txtLangInfo.setHightlighting(true, CharSprite.WARNING);
-			else if (currLang.status() == Languages.Status.X_UNFINISH) txtLangInfo.setHightlighting(true, CharSprite.NEGATIVE);
+			if (currLang.status() == Languages.Status.__UNREVIEW) txtLangInfo.setHightlighting(true, CharSprite.警告橙);
+			else if (currLang.status() == Languages.Status.X_UNFINISH) txtLangInfo.setHightlighting(true, CharSprite.削弱红);
 			add(txtLangInfo);
 
 			sep2 = new ColorBlock(1, 1, 0xFF000000);
@@ -1226,7 +1781,7 @@ public class WndSettings extends WndTabbed {
 
 						Window credits = new Window(0, 0, Chrome.get(Chrome.Type.TOAST));
 
-						int w = PixelScene.landscape() ? 120 : 80;
+						int w = PixelScene.横屏() ? 120 : 80;
 						if (totalCredits >= 25) w *= 1.5f;
 
 						RenderedTextBlock title = PixelScene.renderTextBlock(9);
@@ -1274,7 +1829,7 @@ public class WndSettings extends WndTabbed {
 			sep2.y = y;
 			y += 2;
 
-			int cols = PixelScene.landscape() ? COLS_L : COLS_P;
+			int cols = PixelScene.横屏() ? COLS_L : COLS_P;
 			int btnWidth = (int)Math.floor((width - (cols-1)) / cols);
 			for (RedButton btn : lanBtns){
 				btn.setRect(x, y, btnWidth, BTN_HEIGHT);

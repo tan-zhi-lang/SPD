@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
@@ -56,14 +57,14 @@ public class WndResurrect extends Window {
 
 	RedButton btnContinue;
 	
-	public WndResurrect( final Ankh ankh ) {
+	public WndResurrect() {
 		
 		super();
 		
 		instance = this;
 		
 		IconTitle titlebar = new IconTitle();
-		titlebar.icon( new ItemSprite( ankh.image(), null ) );
+		titlebar.icon( new ItemSprite(ItemSpriteSheet.ITEM));
 		titlebar.label( Messages.titleCase(Messages.get(this, "title")) );
 		titlebar.setRect( 0, 0, WIDTH, 0 );
 		add( titlebar );
@@ -80,7 +81,7 @@ public class WndResurrect extends Window {
 				GameScene.selectItem( itemSelector );
 			}
 		};
-		btnItem1.item(Dungeon.hero.belongings.weapon());
+		btnItem1.item(Dungeon.hero.belongings.weaponDPS());
 		btnItem1.setRect( (WIDTH - BTN_GAP) / 2 - BTN_SIZE, message.bottom() + BTN_GAP, BTN_SIZE, BTN_SIZE );
 		add( btnItem1 );
 
@@ -91,7 +92,7 @@ public class WndResurrect extends Window {
 				GameScene.selectItem( itemSelector );
 			}
 		};
-		btnItem2.item(Dungeon.hero.belongings.armor());
+		btnItem2.item(Dungeon.hero.belongings.armorDR());
 		btnItem2.setRect( btnItem1.right() + BTN_GAP, btnItem1.top(), BTN_SIZE, BTN_SIZE );
 		add( btnItem2 );
 		
@@ -107,12 +108,12 @@ public class WndResurrect extends Window {
 						@Override
 						protected void onSelect(int index) {
 							if (index == 0){
-								resurrect(ankh);
+								resurrect();
 							}
 						}
 					});
 				} else {
-					resurrect( ankh );
+					resurrect();
 				}
 			}
 		};
@@ -122,14 +123,16 @@ public class WndResurrect extends Window {
 		resize( WIDTH, (int)btnContinue.bottom() );
 	}
 
-	private void resurrect( final Ankh ankh ){
+	private void resurrect(){
 		hide();
 
 		Statistics.ankhsUsed++;
 		Catalog.countUse(Ankh.class);
 
-		ankh.detach(Dungeon.hero.belongings.backpack);
-
+//		for (Item i : Dungeon.hero.belongings) {
+//			if(i.isEquipped(Dungeon.hero))
+//			i.keptThoughLostInvent=true;
+//		}
 		if (btnItem1.item() != null){
 			btnItem1.item().keptThoughLostInvent = true;
 		}
@@ -151,7 +154,7 @@ public class WndResurrect extends Window {
 		@Override
 		public boolean itemSelectable(Item item) {
 			//cannot select ankhs or bags or equippable items that aren't equipped
-			return !(item instanceof Ankh || item instanceof Bag);
+			return !(item instanceof Ankh || item instanceof Bag|| !item.isEquipped(Dungeon.hero));
 		}
 
 		@Override

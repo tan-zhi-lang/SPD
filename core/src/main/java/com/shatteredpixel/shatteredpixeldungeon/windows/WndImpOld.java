@@ -39,7 +39,7 @@ public class WndImpOld extends Window {
 	private static final int BTN_HEIGHT = 20;
 	private static final int GAP        = 2;
 
-	public WndImpOld( final Imp imp, final DwarfToken tokens ) {
+	public WndImpOld(final Imp imp,final DwarfToken tokens) {
 		
 		super();
 		
@@ -66,18 +66,18 @@ public class WndImpOld extends Window {
 		resize( WIDTH, (int)btnReward.bottom() );
 	}
 	
-	private void takeReward( Imp imp, DwarfToken tokens, Item reward ) {
+	private void takeReward(Imp imp,DwarfToken tokens,Item reward) {
 		
 		hide();
 		
-		tokens.detachAll( Dungeon.hero.belongings.backpack );
+//		tokens.detachAll( Dungeon.hero.belongings.backpack );
 		if (reward == null) return;
 
 		reward.identify(false);
 		if (reward.doPickUp( Dungeon.hero )) {
-			GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", reward.name())) );
+			GLog.i(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",reward.name())));
 		} else {
-			Dungeon.level.drop( reward, imp.pos ).sprite.drop();
+			Dungeon.level.drop( reward, imp.pos ).sprite().drop();
 		}
 		
 		imp.flee();

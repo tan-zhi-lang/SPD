@@ -24,19 +24,17 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
-import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
-import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.锻造锤;
+import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -54,14 +52,13 @@ import java.util.ArrayList;
 public class WndBlacksmith extends Window {
 
 	private static final int WIDTH_P = 120;
-	private static final int WIDTH_L = 180;
 
 	private static final int GAP  = 2;
 
 	public WndBlacksmith( Blacksmith troll, Hero hero ) {
 		super();
 
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
+		int width = WIDTH_P;
 
 		IconTitle titlebar = new IconTitle();
 		titlebar.icon( troll.sprite() );
@@ -91,9 +88,9 @@ public class WndBlacksmith extends Window {
 					protected void onSelect(int index) {
 						if (index == 0){
 							if (Blacksmith.Quest.pickaxe.doPickUp( Dungeon.hero )) {
-								GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ));
+								GLog.i(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",Blacksmith.Quest.pickaxe.name())));
 							} else {
-								Dungeon.level.drop( Blacksmith.Quest.pickaxe, Dungeon.hero.pos ).sprite.drop();
+								Dungeon.level.drop( Blacksmith.Quest.pickaxe, Dungeon.hero.pos ).sprite().drop();
 							}
 							Blacksmith.Quest.favor -= pickaxeCost;
 							Blacksmith.Quest.pickaxe = null;
@@ -110,6 +107,20 @@ public class WndBlacksmith extends Window {
 		pickaxe.enable(Blacksmith.Quest.pickaxe != null && Blacksmith.Quest.favor >= pickaxeCost);
 		buttons.add(pickaxe);
 
+		int 修理费用 = 50 + 100*Blacksmith.Quest.修理;
+		RedButton 修理 = new RedButton(Messages.get(this, "修理", 修理费用), 6){
+			@Override
+			protected void onClick() {
+				hero.回满护甲();
+				Blacksmith.Quest.favor -= 修理费用;
+				Blacksmith.Quest.修理++;
+				WndBlacksmith.this.hide();
+				
+			}
+		};
+		修理.enable(Blacksmith.Quest.favor >= 修理费用&&hero.护甲<hero.最大护甲);
+		buttons.add(修理);
+
 		int reforgecost = 500 + 1000*Blacksmith.Quest.reforges;
 		RedButton reforge = new RedButton(Messages.get(this, "reforge", reforgecost), 6){
 			@Override
@@ -120,35 +131,25 @@ public class WndBlacksmith extends Window {
 		reforge.enable(Blacksmith.Quest.favor >= reforgecost);
 		buttons.add(reforge);
 
-		int hardenCost = 500 + 1000*Blacksmith.Quest.hardens;
-		RedButton harden = new RedButton(Messages.get(this, "harden", hardenCost), 6){
-			@Override
-			protected void onClick() {
-				GameScene.selectItem(new HardenSelector());
-			}
-		};
-		harden.enable(Blacksmith.Quest.favor >= hardenCost);
-		buttons.add(harden);
-
 		int upgradeCost = 1000 + 1000*Blacksmith.Quest.upgrades;
-		RedButton upgrade = new RedButton(Messages.get(this, "upgrade", upgradeCost), 6){
+		RedButton smith = new RedButton(Messages.get(this, "smith", upgradeCost), 6){
 			@Override
 			protected void onClick() {
-				GameScene.selectItem(new UpgradeSelector());
+				GameScene.selectItem(new SmithSelector());
 			}
 		};
-		upgrade.enable(Blacksmith.Quest.favor >= upgradeCost);
-		buttons.add(upgrade);
+		smith.enable(Blacksmith.Quest.favor >= upgradeCost);
+		buttons.add(smith);
 
-		RedButton smith = new RedButton(Messages.get(this, "smith", 2000), 6){
+		RedButton upgrade2= new RedButton(Messages.get(this,"upgrade",2000),6){
 			@Override
 			protected void onClick() {
 				GameScene.show(new WndOptions(
 						troll.sprite(),
 						Messages.titleCase( troll.name() ),
-						Messages.get(WndBlacksmith.class, "smith_verify"),
-						Messages.get(WndBlacksmith.class, "smith_yes"),
-						Messages.get(WndBlacksmith.class, "smith_no")
+						Messages.get(WndBlacksmith.class, "upgrade_verify"),
+						Messages.get(WndBlacksmith.class, "upgrade_yes"),
+						Messages.get(WndBlacksmith.class, "upgrade_no")
 				){
 					@Override
 					protected void onSelect(int index) {
@@ -156,14 +157,53 @@ public class WndBlacksmith extends Window {
 							Blacksmith.Quest.favor -= 2000;
 							Blacksmith.Quest.smiths++;
 							WndBlacksmith.this.hide();
-							GameScene.show(new WndSmith(troll, hero));
+							GameScene.show(new WndUpgrade(troll,hero));
 						}
 					}
 				});
 			}
 		};
-		smith.enable(Blacksmith.Quest.favor >= 2000);
-		buttons.add(smith);
+		upgrade2.enable(Blacksmith.Quest.favor>=2000);
+		buttons.add(upgrade2);
+
+		RedButton 升阶 = new RedButton(Messages.get(this, "升阶", 4500), 6){
+			@Override
+			protected void onClick() {
+				GameScene.show(new WndOptions(
+						troll.sprite(),
+						Messages.titleCase( troll.name() ),
+						Messages.get(WndBlacksmith.class, "升阶_verify"),
+						Messages.get(WndBlacksmith.class, "升阶_yes"),
+						Messages.get(WndBlacksmith.class, "升阶_no")
+				){
+					@Override
+					protected void onSelect(int index) {
+						if (index == 0){
+							Blacksmith.Quest.favor -= 4500;
+							Blacksmith.Quest.smiths++;
+							WndBlacksmith.this.hide();
+							GameScene.selectItem(new 升阶());
+						}
+					}
+				});
+			}
+		};
+		升阶.enable(Blacksmith.Quest.favor >= 4500);
+		buttons.add(升阶);
+
+		RedButton 人情 = new RedButton(Messages.get(this, "人情", 5000), 6){
+			@Override
+			protected void onClick() {
+				Dungeon.level.drop(new 锻造锤(),Dungeon.hero.pos).sprite().drop();
+				GLog.绿("正好这有一把我曾经一直使用的锻造锤，非常好用，送给你了。");
+
+				Blacksmith.Quest.favor -= 5000;
+
+				WndBlacksmith.this.hide();
+			}
+		};
+		人情.enable(Blacksmith.Quest.favor >= 5000);
+		buttons.add(人情);
 
 		RedButton cashOut = new RedButton(Messages.get(this, "cashout"), 6){
 			@Override
@@ -171,14 +211,15 @@ public class WndBlacksmith extends Window {
 				GameScene.show(new WndOptions(
 						troll.sprite(),
 						Messages.titleCase( troll.name() ),
-						Messages.get(WndBlacksmith.class, "cashout_verify", Blacksmith.Quest.favor),
+						Messages.get(WndBlacksmith.class, "cashout_verify", Blacksmith.Quest.favor/10),
 						Messages.get(WndBlacksmith.class, "cashout_yes"),
 						Messages.get(WndBlacksmith.class, "cashout_no")
 				){
 					@Override
 					protected void onSelect(int index) {
 						if (index == 0){
-							new Gold(Blacksmith.Quest.favor).doPickUp(Dungeon.hero, Dungeon.hero.pos);
+							Dungeon.gold(Blacksmith.Quest.favor/10);
+
 							Blacksmith.Quest.favor = 0;
 							WndBlacksmith.this.hide();
 						}
@@ -257,7 +298,7 @@ public class WndBlacksmith extends Window {
 				protected void onClick() {
 
 					Item first, second;
-					if (btnItem1.item().trueLevel() >= btnItem2.item().trueLevel()) {
+					if (btnItem1.item().真等级() >= btnItem2.item().真等级()) {
 						first = btnItem1.item();
 						second = btnItem2.item();
 					} else {
@@ -279,18 +320,15 @@ public class WndBlacksmith extends Window {
 						if (seal != null){
 							Dungeon.level.drop( seal, Dungeon.hero.pos );
 						}
-					} else if (second instanceof MissileWeapon){
-						Buff.affect(Dungeon.hero, MissileWeapon.UpgradedSetTracker.class)
-								.levelThresholds.put(((MissileWeapon) second).setID, Integer.MAX_VALUE);
 					}
 
 					//preserves enchant/glyphs if present
 					if (first instanceof Weapon && ((Weapon) first).hasGoodEnchant()){
-						((Weapon) first).upgrade(true);
+						((Weapon) first).升级(true);
 					} else if (first instanceof Armor && ((Armor) first).hasGoodGlyph()){
-						((Armor) first).upgrade(true);
+						((Armor) first).升级(true);
 					} else {
-						first.upgrade();
+						first.升级();
 					}
 					Badges.validateItemLevelAquired( first );
 					Item.updateQuickslot();
@@ -362,51 +400,8 @@ public class WndBlacksmith extends Window {
 
 	}
 
-	private class HardenSelector extends WndBag.ItemSelector {
 
-		@Override
-		public String textPrompt() {
-			return Messages.get(this, "prompt");
-		}
-
-		@Override
-		public Class<?extends Bag> preferredBag(){
-			return Belongings.Backpack.class;
-		}
-
-		@Override
-		public boolean itemSelectable(Item item) {
-			return item.isUpgradable()
-					&& item.isIdentified() && !item.cursed
-					&& ((item instanceof Weapon && !((Weapon) item).enchantHardened)
-					|| (item instanceof Armor && !((Armor) item).glyphHardened));
-		}
-
-		@Override
-		public void onSelect(Item item) {
-			if (item != null) {
-				if (item instanceof Weapon){
-					((Weapon) item).enchantHardened = true;
-				} else if (item instanceof Armor){
-					((Armor) item).glyphHardened = true;
-				}
-
-				Blacksmith.Quest.favor -= 500 + 1000*Blacksmith.Quest.hardens;
-				Blacksmith.Quest.hardens++;
-
-				WndBlacksmith.this.hide();
-
-				Sample.INSTANCE.play(Assets.Sounds.EVOKE);
-				Item.evoke( Dungeon.hero );
-
-				if (!Blacksmith.Quest.rewardsAvailable()){
-					Notes.remove( Notes.Landmark.TROLL );
-				}
-			}
-		}
-	}
-
-	private class UpgradeSelector extends WndBag.ItemSelector {
+	private class SmithSelector extends WndBag.ItemSelector {
 
 		@Override
 		public String textPrompt() {
@@ -423,13 +418,13 @@ public class WndBlacksmith extends Window {
 			return item.isUpgradable()
 					&& item.isIdentified()
 					&& !item.cursed
-					&& item.level() < 2;
+					&&item.level()<2;
 		}
 
 		@Override
 		public void onSelect(Item item) {
 			if (item != null) {
-				item.upgrade();
+				item.升级();
 				int upgradeCost = 1000 + 1000*Blacksmith.Quest.upgrades;
 				Blacksmith.Quest.favor -= upgradeCost;
 				Blacksmith.Quest.upgrades++;
@@ -450,15 +445,73 @@ public class WndBlacksmith extends Window {
 			}
 		}
 	}
+	private class 升阶 extends WndBag.ItemSelector {
 
-	public static class WndSmith extends Window {
+		@Override
+		public String textPrompt() {
+			return Messages.get(this, "prompt");
+		}
+
+		@Override
+		public Class<?extends Bag> preferredBag(){
+			return Belongings.Backpack.class;
+		}
+
+		@Override
+		public boolean itemSelectable(Item item) {
+			if(item.isUpgradable()
+			   && item.isIdentified()
+			   && !item.cursed){
+				if(item instanceof Weapon w&&w.tier()+1<5){
+					return true;
+				}
+				if(item instanceof Armor a&&a.tier()+1<5){
+					if(a.BrokenSeal==null)return true;
+
+					return false;
+				}
+			}
+			return false;
+		}
+
+		@Override
+		public void onSelect(Item item) {
+			if (item != null) {
+			if(item instanceof Weapon w){
+				w.tier++;
+			}
+			if(item instanceof Armor a){
+				a.tier++;
+			}
+
+			WndBlacksmith.this.hide();
+
+				Blacksmith.Quest.upgrades++;
+
+				Sample.INSTANCE.play(Assets.Sounds.EVOKE);
+				ScrollOfUpgrade.upgrade( Dungeon.hero );
+				Item.evoke( Dungeon.hero );
+
+				Badges.validateItemLevelAquired( item );
+
+				if (!Blacksmith.Quest.rewardsAvailable()){
+					Notes.remove( Notes.Landmark.TROLL );
+				}
+
+				Catalog.countUse(item.getClass());
+			}
+		}
+
+	}
+
+	public static class WndUpgrade extends Window {
 
 		private static final int WIDTH      = 128;
 		private static final int BTN_SIZE	= 28;
 		private static final int BTN_GAP	= 4;
 		private static final int GAP		= 2;
 
-		public WndSmith( Blacksmith troll, Hero hero ){
+		public WndUpgrade(Blacksmith troll,Hero hero){
 			super();
 
 			IconTitle titlebar = new IconTitle();
@@ -524,11 +577,11 @@ public class WndBlacksmith extends Window {
 						Sample.INSTANCE.play(Assets.Sounds.EVOKE);
 						Item.evoke( Dungeon.hero );
 						if (item.doPickUp( Dungeon.hero )) {
-							GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", item.name())) );
+							GLog.i(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",item.name())));
 						} else {
-							Dungeon.level.drop( item, Dungeon.hero.pos ).sprite.drop();
+							Dungeon.level.drop( item, Dungeon.hero.pos ).sprite().drop();
 						}
-						WndSmith.this.hide();
+						WndUpgrade.this.hide();
 						Blacksmith.Quest.smithRewards = null;
 
 						if (!Blacksmith.Quest.rewardsAvailable()){

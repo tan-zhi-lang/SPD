@@ -30,7 +30,9 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.CheckBox;
 import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
 
@@ -40,11 +42,13 @@ public class WndChallenges extends Window {
 	private static final int TTL_HEIGHT = 16;
 	private static final int BTN_HEIGHT = 16;
 	private static final int GAP        = 1;
+	//最多显示9行，超出部分滚动
+	private static final int MAX_HEIGHT = 9 * BTN_HEIGHT + 8 * GAP;
 
 	private boolean editable;
 	private ArrayList<CheckBox> boxes;
 
-	public WndChallenges( int checked, boolean editable ) {
+	public WndChallenges( boolean[] checked, boolean editable ) {
 
 		super();
 
@@ -61,13 +65,15 @@ public class WndChallenges extends Window {
 
 		boxes = new ArrayList<>();
 
-		float pos = TTL_HEIGHT;
+		Component content = new Component();
+
+		float pos = 0;
 		for (int i=0; i < Challenges.NAME_IDS.length; i++) {
 
 			final String challenge = Challenges.NAME_IDS[i];
-			
+
 			CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, challenge)) );
-			cb.checked( (checked & Challenges.MASKS[i]) != 0 );
+			cb.checked( checked[Challenges.MASKS[i]] );
 			cb.active = editable;
 
 			if (i > 0) {
@@ -75,39 +81,48 @@ public class WndChallenges extends Window {
 			}
 			cb.setRect( 0, pos, WIDTH-16, BTN_HEIGHT );
 
-			add( cb );
+			content.add( cb );
 			boxes.add( cb );
-			
+
 			IconButton info = new IconButton(Icons.get(Icons.INFO)){
 				@Override
 				protected void onClick() {
 					super.onClick();
 					ShatteredPixelDungeon.scene().add(
-							new WndMessage(Messages.get(Challenges.class, challenge+"_desc"))
+							new WndMessage(Messages.get(Challenges.class,challenge)+":\n"+Messages.get(Challenges.class,challenge+"_desc"))
 					);
 				}
 			};
 			info.setRect(cb.right(), pos, 16, BTN_HEIGHT);
-			add(info);
-			
+			content.add(info);
+
 			pos = cb.bottom();
 		}
 
-		resize( WIDTH, (int)pos );
+		content.setRect( 0, 0, WIDTH, pos );
+
+		float listH = Math.min( pos, MAX_HEIGHT );
+		resize( WIDTH, TTL_HEIGHT + (int)listH );
+		//内容先建、滚动面板后建：控制器后注册优先收拖拽，neverBlockPointer 放行点击
+		ScrollPane list = new ScrollPane( content );
+		list.neverBlockPointer();
+		add( list );
+		list.setRect( 0, TTL_HEIGHT, WIDTH, listH );
+
 	}
 
 	@Override
 	public void onBackPressed() {
 
 		if (editable) {
-			int value = 0;
+			boolean[] value = new boolean[Challenges.MAX_CHALS+1];
 			for (int i=0; i < boxes.size(); i++) {
-				if (boxes.get( i ).checked()) {
-					value |= Challenges.MASKS[i];
-				}
+			    if (boxes.get( i ).checked()) {
+			        value[Challenges.MASKS[i]] = true;
+			    }
 			}
 			SPDSettings.challenges( value );
-		}
+			}
 
 		super.onBackPressed();
 	}

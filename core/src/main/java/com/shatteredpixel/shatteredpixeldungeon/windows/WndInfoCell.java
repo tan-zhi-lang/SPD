@@ -101,10 +101,10 @@ public class WndInfoCell extends Window {
 				if ((x >= i.tileX && x < i.tileX+i.tileW) &&
 						(y >= i.tileY && y < i.tileY+i.tileH)){
 					if (i.image(x - i.tileX, y - i.tileY) != null) {
-						customTile = i;
+					customTile = i;
 					}
-				}
 			}
+		}
 		}
 		if (customTile != null){
 			x -= customTile.tileX;
@@ -129,9 +129,23 @@ public class WndInfoCell extends Window {
 			if ((x >= i.tileX && x < i.tileX+i.tileW) &&
 					(y >= i.tileY && y < i.tileY+i.tileH)){
 				if (i.image(x - i.tileX, y - i.tileY) != null) {
-					customTile = i;
+						customTile = i;
+				}
 				}
 			}
+		if (customTile == null){
+			for (CustomTilemap i : Dungeon.level.customTerrain){
+				if ((x >= i.tileX && x < i.tileX+i.tileW) &&
+						(y >= i.tileY && y < i.tileY+i.tileH)){
+					if (i.image(x - i.tileX, y - i.tileY) != null) {
+						customTile = i;
+		}
+				}
+			}
+		}
+		if (customTile != null){
+			x -= customTile.tileX;
+			y -= customTile.tileY;
 		}
 		if (customTile == null){
 			for (CustomTilemap i : Dungeon.level.customTerrain){
@@ -172,11 +186,15 @@ public class WndInfoCell extends Window {
 		RenderedTextBlock info = PixelScene.renderTextBlock(6);
 		add(info);
 
-		for (Blob blob : Dungeon.level.blobs.values()) {
+		if (Dungeon.level.heroFOV[cell]) {
+			for (Blob blob : Dungeon.level.blobs.values()) {
 			if ((Dungeon.level.heroFOV[cell] || blob.alwaysVisible)
 					&& blob.volume > 0 && blob.cur[cell] > 0 && blob.tileDesc() != null) {
-				if (desc.length() > 0) {
-					desc += "\n\n";
+					if (desc.length() > 0) {
+						desc += "\n\n";
+					}
+					desc += "地牢中有"+blob.volume+"点此元素\n";
+					desc += blob.tileDesc();
 				}
 				desc += blob.tileDesc();
 			}

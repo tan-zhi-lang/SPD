@@ -21,10 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
@@ -32,14 +33,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.MagicalInfusion;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Crossbow;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Greatshield;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.RoundShield;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.Tomahawk;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.枪械.枪械;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -113,7 +108,7 @@ public class WndUpgrade extends Window {
 				|| (toUpgrade instanceof Wand && ((Wand) toUpgrade).curseInfusionBonus);
 
 		if (curseInfused){
-			if (toUpgrade.trueLevel()/6 < (toUpgrade.trueLevel()+1)/6){
+			if (toUpgrade.真等级()/6 < (toUpgrade.真等级()+1)/6){
 				//new level bracket for curse infusion bonus
 				levelTo++;
 			}
@@ -122,12 +117,12 @@ public class WndUpgrade extends Window {
 		// *** Sprites, showing item at current level and with +1 ***
 
 		ColorBlock bg1 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 0x9953564D);
-		bg1.x = COL_2 - ITEMSLOT_SIZE/2f;
+		bg1.x = COL_2 - ITEMSLOT_SIZE/2f-25;//
 		bg1.y = message.bottom() + 2*GAP;
 		add(bg1);
 
 		ColorBlock bg2 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 0x9953564D);
-		bg2.x = COL_3 - ITEMSLOT_SIZE/2f;
+		bg2.x = COL_3 - ITEMSLOT_SIZE/2f-10;//
 		bg2.y = message.bottom() + 2*GAP;
 		add(bg2);
 
@@ -147,7 +142,7 @@ public class WndUpgrade extends Window {
 		ItemSprite i1 = new ItemSprite();
 		add(i1);
 		i1.view(toUpgrade);
-		i1.x = COL_2 - i1.width()/2f;
+		i1.x = COL_2 - i1.width()/2f-25;//
 		i1.y = bg1.y + (ITEMSLOT_SIZE-i1.height())/2f;
 		PixelScene.align(i1);
 		add(i1);
@@ -155,7 +150,7 @@ public class WndUpgrade extends Window {
 		ItemSprite i2 = new ItemSprite();
 		add(i2);
 		i2.view(toUpgrade);
-		i2.x = COL_3 - i2.width()/2f;
+		i2.x = COL_3 - i2.width()/2f-10;//
 		i2.y = i1.y;
 		PixelScene.align(i2);
 		add(i2);
@@ -183,12 +178,12 @@ public class WndUpgrade extends Window {
 			t2.hardlight(ItemSlot.UPGRADED);
 		}
 		t1.measure();
-		t1.x = COL_2 + ITEMSLOT_SIZE/2f - t1.width();
+		t1.x = COL_2 + ITEMSLOT_SIZE/2f - t1.width()-10;//
 		t1.y = bg1.y + ITEMSLOT_SIZE - t1.baseLine() - 1;
 		add(t1);
 
 		t2.measure();
-		t2.x = COL_3 + ITEMSLOT_SIZE/2f - t2.width();
+		t2.x = COL_3 + ITEMSLOT_SIZE/2f - t2.width()+5;//
 		t2.y = bg2.y + ITEMSLOT_SIZE - t2.baseLine() - 1;
 		add(t2);
 
@@ -200,81 +195,69 @@ public class WndUpgrade extends Window {
 		if (toUpgrade instanceof Weapon){
 			Weapon.Augment aug = ((Weapon) toUpgrade).augment;
 			bottom = fillFields(Messages.get(this, "damage"),
-					aug.damageFactor(((Weapon) toUpgrade).min(levelFrom)) + "-" + aug.damageFactor(((Weapon) toUpgrade).max(levelFrom)),
-					aug.damageFactor(((Weapon) toUpgrade).min(levelTo)) + "-" + aug.damageFactor(((Weapon) toUpgrade).max(levelTo)),
+								String.format("%.2f",aug.damageFactor(((Weapon) toUpgrade).min(levelFrom))) + "-" + String.format("%.2f",aug.damageFactor(((Weapon) toUpgrade).max(levelFrom))),
+											  String.format("%.2f",aug.damageFactor(((Weapon) toUpgrade).min(levelTo))) + "-" + String.format("%.2f",aug.damageFactor(((Weapon) toUpgrade).max(levelTo))),
 					bottom);
+			if (((Weapon) toUpgrade).upgradeStat1(levelFrom) != null){
+				bottom = fillFields(Messages.get(toUpgrade, "upgrade_stat_name_1"),
+									((Weapon) toUpgrade).upgradeStat1(levelFrom),
+									((Weapon) toUpgrade).upgradeStat1(levelTo),
+									bottom);
+			}
+			if (((Weapon) toUpgrade).upgradeStat2(levelFrom) != null){
+				bottom = fillFields(Messages.get(toUpgrade, "upgrade_stat_name_2"),
+									((Weapon) toUpgrade).upgradeStat2(levelFrom),
+									((Weapon) toUpgrade).upgradeStat2(levelTo),
+									bottom);
+			}
+			if (((Weapon) toUpgrade).upgradeStat3(levelFrom) != null){
+				bottom = fillFields(Messages.get(toUpgrade, "upgrade_stat_name_3"),
+									((Weapon) toUpgrade).upgradeStat3(levelFrom),
+									((Weapon) toUpgrade).upgradeStat3(levelTo),
+									bottom);
+			}
 		}
-
-		if (toUpgrade instanceof Crossbow){
-			bottom = fillFields(Messages.get(this, "dart_damage"),
-					((Crossbow) toUpgrade).dartMin(levelFrom) + "-" + ((Crossbow) toUpgrade).dartMax(levelFrom),
-					((Crossbow) toUpgrade).dartMin(levelTo) + "-" + ((Crossbow) toUpgrade).dartMax(levelTo),
-					bottom);
-		}
-
-		//bleeding (tomahawk)
-		if (toUpgrade instanceof Tomahawk){
-			bottom = fillFields(Messages.get(this, "bleeding"),
-					Math.round(((Tomahawk) toUpgrade).minBleed(levelFrom)) + "-" + Math.round(((Tomahawk) toUpgrade).maxBleed(levelFrom)),
-					Math.round(((Tomahawk) toUpgrade).minBleed(levelTo)) + "-" + Math.round(((Tomahawk) toUpgrade).maxBleed(levelTo)),
-					bottom);
-		}
-
-		if (Dungeon.hero != null && Dungeon.hero.heroClass == HeroClass.DUELIST
-				&& toUpgrade instanceof MeleeWeapon && ((MeleeWeapon) toUpgrade).upgradeAbilityStat(levelFrom) != null){
-			bottom = fillFields(Messages.get(toUpgrade, "upgrade_ability_stat_name"),
-					((MeleeWeapon) toUpgrade).upgradeAbilityStat(levelFrom),
-					((MeleeWeapon) toUpgrade).upgradeAbilityStat(levelTo),
-					bottom);
-		}
+		
+//升级武技
+//		if (Dungeon.hero() && Dungeon.hero.heroClass(HeroClass.DUELIST)
+//				&& toUpgrade instanceof Weapon && ((Weapon) toUpgrade).upgradeAbilityStat(levelFrom) != null){
+//			bottom = fillFields(Messages.get(toUpgrade, "upgrade_ability_stat_name"),
+//					((Weapon) toUpgrade).upgradeAbilityStat(levelFrom),
+//					((Weapon) toUpgrade).upgradeAbilityStat(levelTo),
+//					bottom);
+//		}
 
 		//blocking (armor and shields)
 		if (toUpgrade instanceof Armor){
 			Armor.Augment aug = ((Armor) toUpgrade).augment;
 			bottom = fillFields(Messages.get(this, "blocking"),
-					((Armor) toUpgrade).DRMin(levelFrom) + "-" + (((Armor) toUpgrade).DRMax(levelFrom)),
-					((Armor) toUpgrade).DRMin(levelTo) + "-" +  (((Armor) toUpgrade).DRMax(levelTo)),
+								kw2(((Armor) toUpgrade).最小防御(levelFrom)) + "-" + kw2((((Armor) toUpgrade).最大防御(levelFrom))),
+								kw2(((Armor) toUpgrade).最小防御(levelTo)) + "~" +  kw2((((Armor) toUpgrade).最大防御(levelTo))),
 					bottom);
-		} else if (toUpgrade instanceof RoundShield){
+		} else if (toUpgrade instanceof Weapon m&&m.最大防御()>0){
 			bottom = fillFields(Messages.get(this, "blocking"),
-					0 + "-" + ((RoundShield) toUpgrade).DRMax(levelFrom),
-					0 + "-" + ((RoundShield) toUpgrade).DRMax(levelTo),
-					bottom);
-		} else if (toUpgrade instanceof Greatshield){
-			bottom = fillFields(Messages.get(this, "blocking"),
-					0 + "-" + ((Greatshield) toUpgrade).DRMax(levelFrom),
-					0 + "-" + ((Greatshield) toUpgrade).DRMax(levelTo),
+								kw2(m.最小防御(levelFrom)) + "-" + kw2(m.最大防御(levelFrom)),
+								kw2(m.最小防御(levelTo)) + "~~" + kw2(m.最大防御(levelTo)),
 					bottom);
 		}
 
 		//weight (i.e. strength requirement)
 		if (toUpgrade instanceof Weapon){
 			bottom = fillFields(Messages.get(this, "weight"),
-					Integer.toString((((Weapon) toUpgrade).STRReq(levelFrom))),
-					Integer.toString((((Weapon) toUpgrade).STRReq(levelTo))),
+								kw2((((Weapon) toUpgrade).strength(levelFrom))),
+								kw2((((Weapon) toUpgrade).strength(levelTo))),
 					bottom);
 		} else if (toUpgrade instanceof Armor) {
 			bottom = fillFields(Messages.get(this, "weight"),
-					Integer.toString((((Armor) toUpgrade).STRReq(levelFrom))),
-					Integer.toString((((Armor) toUpgrade).STRReq(levelTo))),
-					bottom);
-		}
-
-		//durability
-		if (toUpgrade instanceof MissileWeapon){
-			int uses1, uses2;
-			uses1 = (int) Math.ceil(100f / ((MissileWeapon) toUpgrade).durabilityPerUse(levelFrom));
-			uses2 = (int) Math.ceil(100f / ((MissileWeapon) toUpgrade).durabilityPerUse(levelTo));
-			bottom = fillFields(Messages.get(this, "durability"),
-					uses1 > 100 ? "∞" : Integer.toString(uses1),
-					uses2 > 100 ? "∞" : Integer.toString(uses2),
+								kw2((((Armor) toUpgrade).strength(levelFrom))),
+								kw2((((Armor) toUpgrade).strength(levelTo))),
 					bottom);
 
-			bottom = fillFields(Messages.get(this, "quantity"),
-					Integer.toString(toUpgrade.quantity()),
-					Integer.toString(((MissileWeapon) toUpgrade).defaultQuantity()),
-					bottom);
-
+		}if (toUpgrade instanceof 枪械 q){
+			bottom = fillFields("射击伤害",
+								kw2(q.最小枪械攻击(levelFrom))+"~"+kw2(q.最大枪械攻击(levelFrom)),
+								kw2(q.最小枪械攻击(levelTo))+"~"+kw2(q.最大枪械攻击(levelTo)),
+								bottom);
 		}
 
 		//we use a separate reference for wand properties so that mage's staff can include them
@@ -319,20 +302,20 @@ public class WndUpgrade extends Window {
 			if (((Ring) toUpgrade).isKnown()) {
 				if (((Ring) toUpgrade).upgradeStat1(levelFrom) != null) {
 					bottom = fillFields(Messages.get(toUpgrade, "upgrade_stat_name_1"),
-							((Ring) toUpgrade).upgradeStat1(levelFrom),
-							((Ring) toUpgrade).upgradeStat1(levelTo),
+							((Ring) toUpgrade).upgradeStat1(Ring.新等级(levelFrom)),
+							((Ring) toUpgrade).upgradeStat1(Ring.新等级(levelTo)),
 							bottom);
 				}
 				if (((Ring) toUpgrade).upgradeStat2(levelFrom) != null) {
 					bottom = fillFields(Messages.get(toUpgrade, "upgrade_stat_name_2"),
-							((Ring) toUpgrade).upgradeStat2(levelFrom),
-							((Ring) toUpgrade).upgradeStat2(levelTo),
+							((Ring) toUpgrade).upgradeStat2(Ring.新等级(levelFrom)),
+							((Ring) toUpgrade).upgradeStat2(Ring.新等级(levelTo)),
 							bottom);
 				}
 				if (((Ring) toUpgrade).upgradeStat3(levelFrom) != null) {
 					bottom = fillFields(Messages.get(toUpgrade, "upgrade_stat_name_3"),
-							((Ring) toUpgrade).upgradeStat3(levelFrom),
-							((Ring) toUpgrade).upgradeStat3(levelTo),
+							((Ring) toUpgrade).upgradeStat3(Ring.新等级(levelFrom)),
+							((Ring) toUpgrade).upgradeStat3(Ring.新等级(levelTo)),
 							bottom);
 				}
 			}
@@ -341,13 +324,13 @@ public class WndUpgrade extends Window {
 		//visual separators for each column
 		ColorBlock sep = new ColorBlock(1, 1, 0xFF222222);
 		sep.size(1, bottom - message.bottom());
-		sep.x = WIDTH/2f;
+		sep.x = WIDTH/2f-25;//
 		sep.y = message.bottom() + GAP;
 		add(sep);
 
 		sep = new ColorBlock(1, 1, 0xFF222222);
 		sep.size(1, bottom - message.bottom());
-		sep.x = 3*WIDTH/4f;
+		sep.x = 3*WIDTH/4f-12.5f;//
 		sep.y = message.bottom() + GAP;
 		add(sep);
 
@@ -356,74 +339,15 @@ public class WndUpgrade extends Window {
 		//warning relating to identification
 		if (!toUpgrade.isIdentified()){
 			if (toUpgrade instanceof Ring && !((Ring) toUpgrade).isKnown()){
-				bottom = addMessage(Messages.get(this, "unknown_ring"), CharSprite.WARNING, bottom);
+				bottom = addMessage(Messages.get(this, "unknown_ring"),CharSprite.警告橙,bottom);
 			} else {
-				bottom = addMessage(Messages.get(this, "unided"), CharSprite.WARNING, bottom);
-			}
-		}
-
-		// various messages relating to enchantments and curses
-		if (!(upgrader instanceof MagicalInfusion)) {
-
-			if ((toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasGoodEnchant())
-					|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasGoodGlyph())) {
-				int lossChance;
-				if ((toUpgrade instanceof Weapon && ((Weapon) toUpgrade).enchantHardened)
-						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).glyphHardened)) {
-					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 6));
-				} else {
-					lossChance = Math.min(100, 10 * (int) Math.pow(2, levelFrom - 4));
-					if (Dungeon.hero != null && Dungeon.hero.heroClass != HeroClass.WARRIOR && Dungeon.hero.hasTalent(Talent.RUNIC_TRANSFERENCE)){
-						if (levelFrom < 5+Dungeon.hero.pointsInTalent(Talent.RUNIC_TRANSFERENCE)){
-							lossChance = 0;
-						}
-					}
-				}
-
-				if (lossChance >= 10) {
-					String warn;
-					if (toUpgrade instanceof Weapon) {
-						if (((Weapon) toUpgrade).enchantHardened) {
-							warn = Messages.get(this, "harden", lossChance);
-						} else {
-							warn = Messages.get(this, "enchant", lossChance);
-						}
-					} else {
-						if (((Armor) toUpgrade).glyphHardened) {
-							warn = Messages.get(this, "harden", lossChance);
-						} else {
-							warn = Messages.get(this, "glyph", lossChance);
-						}
-					}
-					bottom = addMessage(warn, CharSprite.WARNING, bottom);
-				}
-			}
-
-			if ((toUpgrade.cursed
-					|| (toUpgrade instanceof Weapon && ((Weapon) toUpgrade).hasCurseEnchant())
-					|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph()))
-					&& toUpgrade.cursedKnown) {
-
-				if (toUpgrade.cursed && (toUpgrade instanceof MeleeWeapon && ((Weapon) toUpgrade).hasCurseEnchant())
-						|| (toUpgrade instanceof Armor && ((Armor) toUpgrade).hasCurseGlyph())){
-					bottom = addMessage(Messages.get(this, "cursed_weaken"), CharSprite.POSITIVE, bottom);
-				} else {
-					bottom = addMessage(Messages.get(this, "cursed"), CharSprite.POSITIVE, bottom);
-				}
-
-				if (curseInfused) {
-					bottom = addMessage(Messages.get(this, "curse_infusion"), CharSprite.WARNING, bottom);
-				}
+				bottom = addMessage(Messages.get(this, "unided"),CharSprite.警告橙,bottom);
 			}
 		}
 
 		//warning relating to arcane resin
 		if (toUpgrade instanceof Wand && ((Wand) toUpgrade).resinBonus > 0){
-			bottom = addMessage(Messages.get(this, "resin"), CharSprite.WARNING, bottom);
-		}
-
-		if (toUpgrade instanceof MissileWeapon && ((MissileWeapon) toUpgrade).extraThrownLeft){
-			bottom = addMessage(Messages.get(this, "thrown_dust"), CharSprite.WARNING, bottom);
+			bottom = addMessage(Messages.get(this, "resin"),CharSprite.警告橙,bottom);
 		}
 
 		// *** Buttons for confirming/cancelling ***
@@ -477,7 +401,7 @@ public class WndUpgrade extends Window {
 		btnUpgrade.enable(Dungeon.hero.ready);
 
 		btnUpgrade.icon(new ItemSprite(upgrader));
-		btnCancel.icon(Icons.EXIT.get());
+		btnCancel.icon(Icons.退出.get());
 
 		bottom = (int)btnCancel.bottom();
 
@@ -515,25 +439,25 @@ public class WndUpgrade extends Window {
 	private float fillFields(String title, String msg1, String msg2, float bottom){
 
 		//the ~ symbol is more commonly used in Chinese
-		if (Messages.lang() == Languages.CHI_SMPL || Messages.lang() == Languages.CHI_TRAD){
-			msg1 = msg1.replace('-', '~');
-			msg2 = msg2.replace('-', '~');
-		}
+//		if (Messages.lang() == Languages.CHI_SMPL || Messages.lang() == Languages.CHI_TRAD){
+//			msg1 = msg1.replace('-', '~');
+//			msg2 = msg2.replace('-', '~');
+//		}
 
 		RenderedTextBlock ttl = PixelScene.renderTextBlock(6);
 		ttl.align(RenderedTextBlock.CENTER_ALIGN);
 		ttl.text(title, WIDTH/2);
-		ttl.setPos(COL_1 - ttl.width() / 2f, bottom + GAP);
+		ttl.setPos(COL_1 - ttl.width() / 2f-17.5f, bottom + GAP);//
 		PixelScene.align(ttl);
 		add(ttl);
 
 		RenderedTextBlock m1 = PixelScene.renderTextBlock(msg1, 6);
-		m1.setPos(COL_2 - m1.width() / 2f, ttl.top());
+		m1.setPos(COL_2 - m1.width() / 2f-17f, ttl.top());//
 		PixelScene.align(m1);
 		add(m1);
 
 		RenderedTextBlock m2 = PixelScene.renderTextBlock(msg2, 6);
-		m2.setPos(COL_3 - m2.width() / 2f, ttl.top());
+		m2.setPos(COL_3 - m2.width() / 2f-3f, ttl.top());//
 		PixelScene.align(m2);
 		add(m2);
 

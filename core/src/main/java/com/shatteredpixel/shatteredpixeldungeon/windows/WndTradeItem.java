@@ -24,26 +24,23 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
-import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MasterThievesArmband;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.CurrencyIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
-import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 
 public class WndTradeItem extends WndInfoItem {
 
@@ -75,18 +72,9 @@ public class WndTradeItem extends WndInfoItem {
 		}
 		final Shopkeeper finalShop = shop;
 
-		if (item.quantity() == 1 || (item instanceof MissileWeapon && item.isUpgradable())) {
+		if (item.quantity()==1) {
 
-			if (item instanceof MissileWeapon && ((MissileWeapon) item).extraThrownLeft){
-				RenderedTextBlock warn = PixelScene.renderTextBlock(Messages.get(WndUpgrade.class, "thrown_dust"), 6);
-				warn.hardlight(CharSprite.WARNING);
-				warn.maxWidth(this.width);
-				warn.setPos(0, pos + GAP);
-				add(warn);
-				pos = warn.bottom();
-			}
-
-			RedButton btnSell = new RedButton( Messages.get(this, "sell", item.value()) ) {
+			RedButton btnSell = new RedButton( Messages.get(this, "sell", item.金币提升()) ) {
 				@Override
 				protected void onClick() {
 					sell( item, finalShop);
@@ -101,7 +89,7 @@ public class WndTradeItem extends WndInfoItem {
 
 		} else {
 
-			int priceAll= item.value();
+			int priceAll= item.金币提升();
 			RedButton btnSell1 = new RedButton( Messages.get(this, "sell_1", priceAll / item.quantity()) ) {
 				@Override
 				protected void onClick() {
@@ -159,7 +147,7 @@ public class WndTradeItem extends WndInfoItem {
 		pos = btnBuy.bottom();
 
 		final MasterThievesArmband.Thievery thievery = Dungeon.hero.buff(MasterThievesArmband.Thievery.class);
-		if (thievery != null && !thievery.isCursed() && thievery.chargesToUse(item) > 0) {
+		if (thievery != null  && thievery.chargesToUse(item) > 0) {
 			final float chance = thievery.stealChance(item);
 			final int chargesToUse = thievery.chargesToUse(item);
 			RedButton btnSteal = new RedButton(Messages.get(this, "steal", Math.min(100, (int) (chance * 100)), chargesToUse), 6) {
@@ -172,7 +160,7 @@ public class WndTradeItem extends WndInfoItem {
 						hide();
 
 						if (!item.doPickUp(hero)) {
-							Dungeon.level.drop(item, heap.pos).sprite.drop();
+							Dungeon.level.drop(item, heap.pos).sprite().drop();
 						}
 					} else {
 						GameScene.show(new WndOptions(new ItemSprite(ItemSpriteSheet.ARTIFACT_ARMBAND),
@@ -190,7 +178,7 @@ public class WndTradeItem extends WndInfoItem {
 										WndTradeItem.this.hide();
 
 										if (!item.doPickUp(hero)) {
-											Dungeon.level.drop(item, heap.pos).sprite.drop();
+											Dungeon.level.drop(item, heap.pos).sprite().drop();
 										}
 									} else {
 										for (Mob mob : Dungeon.level.mobs) {
@@ -239,19 +227,24 @@ public class WndTradeItem extends WndInfoItem {
 		
 		Hero hero = Dungeon.hero;
 		
-		if (item.isEquipped( hero ) && !((EquipableItem)item).doUnequip( hero, false )) {
+		if (item.isEquipped( hero )) {
+//		if (item.isEquipped( hero ) && !((EquipableItem)item).doUnequip( hero, false )) {
 			return;
+		}
+		if(hero.符文("出售武器Bug")&&item instanceof Weapon w){
+			hero.攻击成长+=w.max();
+		}
+		if(hero.符文("出售防具Bug")&&item instanceof Armor a){
+			hero.防御成长+=a.最大防御();
 		}
 		item.detachAll( hero.belongings.backpack );
 
-		if (item instanceof MissileWeapon && item.isUpgradable()){
-			Buff.affect(hero, MissileWeapon.UpgradedSetTracker.class).levelThresholds.put(((MissileWeapon) item).setID, Integer.MAX_VALUE);
-		}
-
 		//selling items in the sell interface doesn't spend time
 		hero.spend(-hero.cooldown());
-
-		new Gold( item.value() ).doPickUp( hero );
+		if(shop!=null&&shop.pos!=-1)
+			Dungeon.gold(item.金币提升(),shop.pos);
+		else
+			Dungeon.gold(item.金币提升(),hero.pos);
 
 		if (shop != null){
 			shop.buybackItems.add(item);
@@ -267,7 +260,7 @@ public class WndTradeItem extends WndInfoItem {
 
 	public static void sellOne( Item item, Shopkeeper shop ) {
 		
-		if (item.quantity() <= 1) {
+		if (item.quantity()<=1) {
 			sell( item, shop );
 		} else {
 			
@@ -278,7 +271,7 @@ public class WndTradeItem extends WndInfoItem {
 			//selling items in the sell interface doesn't spend time
 			hero.spend(-hero.cooldown());
 
-			new Gold( item.value() ).doPickUp( hero );
+			Dungeon.gold(item.金币提升());
 
 			if (shop != null){
 				shop.buybackItems.add(item);
@@ -295,11 +288,15 @@ public class WndTradeItem extends WndInfoItem {
 		if (item == null) return;
 		
 		int price = Shopkeeper.sellPrice( item );
-		Dungeon.gold -= price;
+		if(Dungeon.符文("手慢无")&&算法.概率学(1/3f)){
+
+		}else
+		Dungeon.gold(-price,heap.pos);
+
 		Catalog.countUses(Gold.class, price);
 		
 		if (!item.doPickUp( Dungeon.hero )) {
-			Dungeon.level.drop( item, heap.pos ).sprite.drop();
+			Dungeon.level.drop( item, heap.pos ).sprite().drop();
 		}
 	}
 }

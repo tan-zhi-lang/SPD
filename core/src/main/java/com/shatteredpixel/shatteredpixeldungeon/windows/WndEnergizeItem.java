@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
@@ -51,9 +52,9 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		float pos = height;
 
-		if (item.quantity() == 1) {
+		if (item.quantity()==1) {
 
-			RedButton btnEnergize = new RedButton( Messages.get(this, "energize", item.energyVal()) ) {
+			RedButton btnEnergize = new RedButton( Messages.get(this, "energize", item.能量提升()) ) {
 				@Override
 				protected void onClick() {
 					if (item instanceof Trinket){
@@ -90,12 +91,34 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		} else {
 
-			int energyAll = item.energyVal();
+			int energyAll = item.能量提升();
 			RedButton btnEnergize1 = new RedButton( Messages.get(this, "energize_1", energyAll / item.quantity()) ) {
 				@Override
 				protected void onClick() {
-					energizeOne( item );
+					if (item instanceof Trinket){
+					Game.scene().addToFront(new WndOptions(new ItemSprite(item),Messages.titleCase(item.name()),
+														   Messages.get(WndEnergizeItem.class, "trinket_warn"),
+														   Messages.get(WndEnergizeItem.class, "trinket_yes"),
+														   Messages.get(WndEnergizeItem.class, "trinket_no")){
+						
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0) {
+								energizeAll(item);
+							}
+							openItemSelector();
+						}
+						
+						@Override
+						public void hide() {
+							super.hide();
+							WndEnergizeItem.this.hide();
+						}
+					});
+				} else {
+					energizeOne(item);
 					hide();
+				}
 				}
 			};
 			btnEnergize1.setRect( 0, pos + GAP, width, BTN_HEIGHT );
@@ -133,16 +156,16 @@ public class WndEnergizeItem extends WndInfoItem {
 
 	public static void energizeAll(Item item ) {
 
-		if (item.isEquipped( Dungeon.hero ) && !((EquipableItem)item).doUnequip( Dungeon.hero, false )) {
-			return;
-		}
+//		if (item.isEquipped( Dungeon.hero ) && !((EquipableItem)item).doUnequip( Dungeon.hero, false )) {
+//			return;
+//		}
 		item.detachAll( Dungeon.hero.belongings.backpack );
 		energize(item);
 	}
 
 	public static void energizeOne( Item item ) {
 
-		if (item.quantity() <= 1) {
+		if (item.quantity()<=1) {
 			energizeAll( item );
 		} else {
 			energize(item.detach( Dungeon.hero.belongings.backpack ));
@@ -154,7 +177,7 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		if (ShatteredPixelDungeon.scene() instanceof AlchemyScene){
 
-			Dungeon.energy += item.energyVal();
+			Dungeon.energy(item.能量提升());
 			((AlchemyScene) ShatteredPixelDungeon.scene()).createEnergy();
 			if (!item.isIdentified()){
 				((AlchemyScene) ShatteredPixelDungeon.scene()).showIdentify(item);
@@ -164,9 +187,9 @@ public class WndEnergizeItem extends WndInfoItem {
 
 			//energizing items doesn't spend time
 			hero.spend(-hero.cooldown());
-			new EnergyCrystal(item.energyVal()).doPickUp(hero);
+			new EnergyCrystal(item.能量提升()).doPickUp(hero);
 			item.identify();
-			GLog.h("You energized: " + item.name());
+			GLog.黄("精力充沛: "+item.name());//You energized
 
 		}
 	}
@@ -189,7 +212,11 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		@Override
 		public boolean itemSelectable(Item item) {
-			return item.energyVal() > 0;
+			if(item instanceof EquipableItem e&&e.isEquipped(Dungeon.hero)){
+				return false;
+			}
+			if(item instanceof Bag)return false;
+			return item.能量提升() > 0;
 		}
 
 		@Override

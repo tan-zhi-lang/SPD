@@ -27,7 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.圣光;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -122,10 +122,9 @@ public class WndClericSpells extends Window {
 
 		resize(WIDTH, top + BTN_SIZE);
 
-		//if we are on mobile, offset the window down to just above the toolbar
-		if (SPDSettings.interfaceSize() != 2){
-			offset(0, (int) (GameScene.uiCamera.height/2 - 30 - height/2));
-		}
+
+		//偏移到工具栏上面
+		offset(0, (int) (GameScene.uiCamera.height/2 - 30 - height/2));
 
 	}
 
@@ -146,7 +145,7 @@ public class WndClericSpells extends Window {
 
 			if (!tome.canCast(Dungeon.hero, spell)){
 				icon.alpha( 0.3f );
-			} else if (spell == GuidingLight.INSTANCE && spell.chargeUse(Dungeon.hero) == 0){
+			} else if (spell==圣光.INSTANCE&&spell.chargeUse(Dungeon.hero)==0){
 				icon.brightness(3);
 			}
 
@@ -157,7 +156,7 @@ public class WndClericSpells extends Window {
 		@Override
 		protected void onPointerDown() {
 			super.onPointerDown();
-			if (spell == GuidingLight.INSTANCE && spell.chargeUse(Dungeon.hero) == 0){
+			if (spell == 圣光.INSTANCE && spell.chargeUse(Dungeon.hero) == 0){
 				icon.brightness(4);
 			}
 		}
@@ -167,7 +166,7 @@ public class WndClericSpells extends Window {
 			super.onPointerUp();
 			if (!tome.canCast(Dungeon.hero, spell)){
 				icon.alpha( 0.3f );
-			} else if (spell == GuidingLight.INSTANCE && spell.chargeUse(Dungeon.hero) == 0){
+			} else if (spell == 圣光.INSTANCE && spell.chargeUse(Dungeon.hero) == 0){
 				icon.brightness(3);
 			}
 		}
@@ -192,7 +191,7 @@ public class WndClericSpells extends Window {
 
 
 				if(!tome.canCast(Dungeon.hero, spell)){
-					GLog.w(Messages.get(HolyTome.class, "no_spell"));
+					GLog.w(Messages.get(HolyTome.class,"no_spell"));
 				} else {
 					spell.onCast(tome, Dungeon.hero);
 
@@ -229,7 +228,7 @@ public class WndClericSpells extends Window {
 						case 0:
 							hide();
 							if(!tome.canCast(Dungeon.hero, spell)){
-								GLog.w(Messages.get(HolyTome.class, "no_spell"));
+								GLog.w(Messages.get(HolyTome.class,"no_spell"));
 							} else {
 								spell.onCast(tome, Dungeon.hero);
 

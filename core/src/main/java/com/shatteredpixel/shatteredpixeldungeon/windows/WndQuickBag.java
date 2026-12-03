@@ -28,7 +28,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.叛忍护额;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.四叶草法典;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.鬼帝钟;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -58,7 +61,7 @@ public class WndQuickBag extends Window {
 		WndQuickBag.bag = bag;
 
 		float width = 0, height = 0;
-		int maxWidth = PixelScene.landscape() ? 240 : 135;
+		int maxWidth = PixelScene.横屏() ? 240 : 135;
 		int left = 0;
 		int top = 10;
 
@@ -73,8 +76,11 @@ public class WndQuickBag extends Window {
 			}
 			if (i instanceof Artifact
 					&& !i.isEquipped(Dungeon.hero)
-					&& (!(i instanceof CloakOfShadows) || !Dungeon.hero.hasTalent(Talent.LIGHT_CLOAK))
-					&& (!(i instanceof HolyTome) || !Dungeon.hero.hasTalent(Talent.LIGHT_READING))){
+					&& (!(i instanceof 四叶草法典)||!Dungeon.hero.hasTalent(Talent.轻便法典))
+					&& (!(i instanceof CloakOfShadows)||!Dungeon.hero.hasTalent(Talent.轻便斗篷))
+					&& (!(i instanceof 叛忍护额)||!Dungeon.hero.hasTalent(Talent.轻便护额))
+					&& (!(i instanceof 鬼帝钟)||!Dungeon.hero.hasTalent(Talent.轻便帝钟))
+					&& (!(i instanceof HolyTome) || !Dungeon.hero.hasTalent(Talent.轻量阅读))){
 				continue;
 			}
 			items.add(i);
@@ -125,7 +131,7 @@ public class WndQuickBag extends Window {
 					return null; //no tooltips here
  				}
 			};
-			slot.showExtraInfo(false);
+//			slot.showExtraInfo(false);
 			slot.setRect(left, top, btnWidth, btnHeight);
 			add(slot);
 

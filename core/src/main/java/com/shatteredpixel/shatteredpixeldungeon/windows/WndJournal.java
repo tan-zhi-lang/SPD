@@ -45,9 +45,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfWarding;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.枪械.灵能短弓;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
@@ -72,6 +72,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollingGridPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollingListPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.input.KeyBindings;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.BitmapText;
@@ -91,9 +93,6 @@ public class WndJournal extends WndTabbed {
 	public static final int WIDTH_P     = 126;
 	public static final int HEIGHT_P    = 180;
 	
-	public static final int WIDTH_L     = 216;
-	public static final int HEIGHT_L    = 130;
-	
 	private static final int ITEM_HEIGHT	= 18;
 	
 	private GuideTab guideTab;
@@ -104,7 +103,7 @@ public class WndJournal extends WndTabbed {
 	
 	public static int last_index = 0;
 
-	private static WndJournal INSTANCE = null;
+	public static WndJournal INSTANCE = null;
 	
 	public WndJournal(){
 
@@ -112,8 +111,8 @@ public class WndJournal extends WndTabbed {
 			INSTANCE.hide();
 		}
 		
-		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
-		int height = PixelScene.landscape() ? HEIGHT_L : HEIGHT_P;
+		int width =  WIDTH_P;
+		int height =HEIGHT_P;
 		
 		resize(width, height);
 		
@@ -121,11 +120,12 @@ public class WndJournal extends WndTabbed {
 		add(guideTab);
 		guideTab.setRect(0, 0, width, height);
 		guideTab.updateList();
-		
-		alchemyTab = new AlchemyTab();
-		add(alchemyTab);
-		alchemyTab.setRect(0, 0, width, height);
-		
+		alchemyTab=new AlchemyTab();
+		if(!Dungeon.更改玩法(更改玩法.简单模式)){
+			add(alchemyTab);
+			alchemyTab.setRect(0,0,width,height);
+		}//D:\FSPD\core\src\main\java\com\shatteredpixel\shatteredpixeldungeon\windows\WndJournal.java
+		// alchemyTab Dungeon.更改玩法(更改玩法.简单模式)就不显示
 		notesTab = new NotesTab();
 		add(notesTab);
 		notesTab.setRect(0, 0, width, height);
@@ -166,7 +166,7 @@ public class WndJournal extends WndTabbed {
 						return Messages.get(guideTab, "title");
 					}
 				},
-				new IconTab( Icons.ALCHEMY.get() ) {
+				Dungeon.更改玩法(更改玩法.简单模式) ? null : new IconTab( Icons.ALCHEMY.get() ) {
 					protected void select( boolean value ) {
 						super.select( value );
 						alchemyTab.active = alchemyTab.visible = value;
@@ -205,12 +205,12 @@ public class WndJournal extends WndTabbed {
 		};
 
 		for (Tab tab : tabs) {
-			add( tab );
+			if (tab != null) add( tab );
 		}
 		
 		layoutTabs();
 		
-		select(last_index);
+		select( Math.min( last_index, this.tabs.size()-1 ) );
 
 		INSTANCE = this;
 	}
@@ -289,18 +289,24 @@ public class WndJournal extends WndTabbed {
 	public static class AlchemyTab extends Component {
 		
 		private RedButton[] pageButtons;
-		private static final int NUM_BUTTONS = 9;
-		
+		private static final int NUM_BUTTONS = 4+4+4;
+
 		private static final int[] sprites = {
 				ItemSpriteSheet.SEED_HOLDER,
-				ItemSpriteSheet.STONE_HOLDER,
-				ItemSpriteSheet.FOOD_HOLDER,
 				ItemSpriteSheet.POTION_HOLDER,
+				ItemSpriteSheet.STONE_HOLDER,
 				ItemSpriteSheet.SCROLL_HOLDER,
-				ItemSpriteSheet.BOMB_HOLDER,
-				ItemSpriteSheet.MISSILE_HOLDER,
+
+				ItemSpriteSheet.FOOD_HOLDER,
 				ItemSpriteSheet.ELIXIR_HOLDER,
-				ItemSpriteSheet.SPELL_HOLDER
+				ItemSpriteSheet.BOMB_HOLDER,
+				ItemSpriteSheet.SPELL_HOLDER,
+
+				ItemSpriteSheet.ITEM,//杂项
+				ItemSpriteSheet.WEAPON_HOLDER,
+				ItemSpriteSheet.WEAPON_HOLDER,
+				ItemSpriteSheet.WEAPON_HOLDER2,
+
 		};
 		
 		public static int currentPageIdx   = 0;
@@ -326,7 +332,7 @@ public class WndJournal extends WndTabbed {
 				if (Document.ALCHEMY_GUIDE.isPageFound(i)) {
 					pageButtons[i].icon(new ItemSprite(sprites[i], null));
 				} else {
-					pageButtons[i].icon(new ItemSprite(ItemSpriteSheet.SOMETHING, null));
+					pageButtons[i].icon(new ItemSprite(ItemSpriteSheet.ITEM,null));
 					pageButtons[i].enable(false);
 				}
 				add( pageButtons[i] );
@@ -353,19 +359,18 @@ public class WndJournal extends WndTabbed {
 					PixelScene.align(pageButtons[i]);
 				}
 			} else {
-				//for first row
-				float buttonWidth = width()/5;
+				//行拆分 5/4/5，每行单独算按钮宽
 				float y = 0;
-				float x = 0;
-				for (int i = 0; i < NUM_BUTTONS; i++) {
-					pageButtons[i].setRect(this.x + x, this.y + y, buttonWidth, ITEM_HEIGHT);
-					PixelScene.align(pageButtons[i]);
-					x += buttonWidth;
-					if (i == 4){
-						y += ITEM_HEIGHT;
-						x = 0;
-						buttonWidth = width()/4;
+				int i = 0;
+				int[] 每行 = {4, 4, 4};
+				for (int 行 : 每行){
+					float buttonWidth = width()/行;
+					for (int j = 0; j < 行; j++){
+						pageButtons[i].setRect(this.x + j*buttonWidth, this.y + y, buttonWidth, ITEM_HEIGHT);
+						PixelScene.align(pageButtons[i]);
+						i++;
 					}
+					y += ITEM_HEIGHT;
 				}
 			}
 			
@@ -749,7 +754,7 @@ public class WndJournal extends WndTabbed {
 	private static void addGridItems( ScrollingGridPane grid, Collection<Class<?>> classes) {
 		for (Class<?> itemClass : classes) {
 
-			boolean seen = Catalog.isSeen(itemClass);;
+			boolean seen = Catalog.isSeen(itemClass);
 			ItemSprite sprite = null;
 			Image secondIcon = null;
 			String title = "";
@@ -769,7 +774,8 @@ public class WndJournal extends WndTabbed {
 					}
 				}
 
-				sprite = new ItemSprite(item.image, seen ? item.glowing() : null);
+				sprite = new ItemSprite(item);
+				if (!seen) sprite.glow(null);
 				if (!seen)  {
 					if (item instanceof ExoticPotion){
 						sprite.frame(ItemSpriteSheet.POTION_CRIMSON);
@@ -778,10 +784,13 @@ public class WndJournal extends WndTabbed {
 					title = "???";
 					desc = Messages.get(CatalogTab.class, "not_seen_item");
 					desc += "\n\n" + Messages.get(item, "discover_hint");
+					if(item instanceof Weapon w&&算法.isDebug()){
+						desc+="\n\n"+w.DPS();
+					}
 				} else {
 					title = Messages.titleCase( item.name() );
 					//some items don't include direct stats, generally when they're not applicable
-					if (item instanceof ClassArmor || item instanceof SpiritBow){
+					if (item instanceof ClassArmor || item instanceof 灵能短弓){
 						desc += item.desc();
 					} else {
 						desc += item.info();
@@ -890,7 +899,7 @@ public class WndJournal extends WndTabbed {
 			if (Mob.class.isAssignableFrom(entityCls)) {
 
 				mob = (Mob) Reflection.newInstance(entityCls);
-
+				if(mob==null)break;//新加的
 				if (mob instanceof Mimic || mob instanceof Pylon || mob instanceof CrystalSpire) {
 					mob.alignment = Char.Alignment.ENEMY;
 				}
@@ -1089,7 +1098,7 @@ public class WndJournal extends WndTabbed {
 		@Override
 		protected void createChildren() {
 
-			if (Dungeon.hero != null) {
+			if (Dungeon.hero()) {
 				btnLocal = new RedButton(Messages.get(this, "this_run")) {
 					@Override
 					protected void onClick() {

@@ -25,8 +25,9 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
-import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
+
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -37,7 +38,6 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
-import com.watabou.noosa.Game;
 import com.watabou.utils.Random;
 
 public class WndChooseAbility extends Window {
@@ -79,21 +79,12 @@ public class WndChooseAbility extends Window {
 			}
 
 			@Override
-			public void update() {
-				if (Statistics.qualifiedForRandomVictoryBadge){
-					icon.tint(1, 1, 1, (float)Math.abs(Math.cos(1.5f*Math.PI* Game.timeTotal)/2f));
-				}
-				super.update();
-			}
-
-			@Override
 			protected String hoverText() {
 				return Messages.get(WndChooseAbility.class, "random_title");
 			}
 		};
 		random.setRect(WIDTH-16, 0, 16, 16);
 		if (crown != null) add(random);
-
 		RenderedTextBlock body = PixelScene.renderTextBlock( 6 );
 		if (crown != null) {
 			body.text(Messages.get(this, "message"), WIDTH);
@@ -125,7 +116,7 @@ public class WndChooseAbility extends Window {
 								} else {
 									new KingsCrown().upgradeArmor(hero, null, ability);
 								}
-								Statistics.qualifiedForRandomVictoryBadge = false;
+//								Statistics.qualifiedForRandomVictoryBadge = false;
 							}
 						}
 					});
