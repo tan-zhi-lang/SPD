@@ -21,12 +21,14 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GnollSapperSprite;
 import com.watabou.utils.Bundle;
@@ -42,14 +44,15 @@ public class GnollSapper extends Mob {
 
 		spriteClass = GnollSapperSprite.class;
 
-		HP = HT = 45;
-		defenseSkill = 15;
+		HP=HT= 45;
+		defenseSkill = 13;
 
-		EXP = 10;
-		maxLvl = -2;
+		EXP= 10;
+		maxLvl= -2;
 
 		properties.add(Property.MINIBOSS);
-
+		
+		properties.add(Property.动物);
 		HUNTING = new Hunting();
 		WANDERING = new Wandering();
 		state = SLEEPING;
@@ -58,7 +61,7 @@ public class GnollSapper extends Mob {
 	public int spawnPos;
 	private int partnerID = -1;
 
-	private int abilityCooldown = Random.NormalIntRange(4, 6);
+	private int abilityCooldown = Random.NormalIntRange(6, 8);
 	private boolean lastAbilityWasRockfall = false;
 
 	public int throwingRockFromPos = -1;
@@ -90,30 +93,34 @@ public class GnollSapper extends Mob {
 	}
 
 	@Override
-	public void die(Object cause) {
-		super.die(cause);
+	public void die(Object 来源) {
+		super.die(来源);
 		losePartner();
 	}
-
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1, 6 );
+	public float attackProc(Char enemy,float damage){
+
+		return super.attackProc(enemy,damage);
+	}
+	@Override
+	public float max() {
+		return 6;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
-		return 18;
+	public int attackSkill(Char target) {
+		return 16;
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		super.damage(dmg, src);
+	public void damage(float dmg, Object 来源) {
+		super.damage(dmg,来源);
 		abilityCooldown -= dmg/10f;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 6);
+	public float drRoll() {
+		return super.drRoll()+4;
 	}
 
 	@Override
@@ -151,7 +158,7 @@ public class GnollSapper extends Mob {
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
 			if (!enemyInFOV) {
-				if (Dungeon.level.distance(spawnPos, target) > 3){
+				if (Dungeon.level.distance(spawnPos,target)>3){
 					//don't chase something more than a few tiles out of spawning position
 					target = pos;
 				}
@@ -166,7 +173,7 @@ public class GnollSapper extends Mob {
 				}
 
 				if (Actor.findById(partnerID) != null
-						&& Dungeon.level.distance(pos, enemy.pos) <= 3){
+						&&Dungeon.level.distance(pos,enemy.pos)<=3){
 					Mob partner = (Mob) Actor.findById(partnerID);
 					if (partner.state == partner.SLEEPING){
 						partner.notice();
@@ -200,17 +207,17 @@ public class GnollSapper extends Mob {
 						float delay = GameMath.gate(TICK, (int)Math.ceil(enemy.cooldown()), 3*TICK);
 						Ballistica warnPath = new Ballistica(aim.sourcePos, aim.collisionPos, Ballistica.STOP_SOLID);
 						for (int i : warnPath.subPath(0, warnPath.dist)){
-							GameScene.targetedCell(i, delay);
+							GameScene.targetedCell(i);
 						}
 
 						Dungeon.hero.interrupt();
 						abilityCooldown = Random.NormalIntRange(4, 6);
-						spend(delay);
+						spend(GameMath.gate(TICK,(int)Math.ceil(enemy.cooldown()),3*TICK));
 						return true;
 					} else if (GnollGeomancer.prepRockFallAttack(enemy, GnollSapper.this, 2, true)) {
 						lastAbilityWasRockfall = true;
 						Dungeon.hero.interrupt();
-						spend(GameMath.gate(TICK, (int)Math.ceil(enemy.cooldown()), 3*TICK));
+						spend(GameMath.gate(TICK,(int)Math.ceil(enemy.cooldown()),3*TICK));
 						abilityCooldown = Random.NormalIntRange(4, 6);
 						return true;
 					}
@@ -232,6 +239,12 @@ public class GnollSapper extends Mob {
 		protected int randomDestination() {
 			return spawnPos;
 		}
+	}
+
+	@Override
+	public String description() {
+		return Messages.get(this,"desc",
+							kw2(Dungeon.难度攻击魔法(this, 6)),kw2(Dungeon.难度攻击魔法(this, 12)));
 	}
 
 	private static final String SPAWN_POS = "spawn_pos";

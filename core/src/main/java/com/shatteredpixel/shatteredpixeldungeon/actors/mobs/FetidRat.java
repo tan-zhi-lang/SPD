@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StenchGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FetidRatSprite;
 import com.watabou.utils.PathFinder;
@@ -39,11 +40,12 @@ public class FetidRat extends Rat {
 	{
 		spriteClass = FetidRatSprite.class;
 
-		HP = HT = 20;
+		HP=HT= 20;
 		defenseSkill = 5;
+		普通=false;
 
-		EXP = 4;
-
+		EXP= 4;
+		loot =RatSkull.class;
 		WANDERING = new Wandering();
 		state = WANDERING;
 
@@ -52,17 +54,17 @@ public class FetidRat extends Rat {
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 12;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 2);
+	public float drRoll() {
+		return super.drRoll()+2;
 	}
 
 	@Override
-	public int attackProc( Char enemy, int damage ) {
+	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );
 		if (Random.Int(3) == 0) {
 			Buff.affect(enemy, Ooze.class).set( Ooze.DURATION );
@@ -76,16 +78,16 @@ public class FetidRat extends Rat {
 	}
 
 	@Override
-	public int defenseProc( Char enemy, int damage ) {
+	public float 防御时(Char enemy, float damage ) {
 
 		GameScene.add(Blob.seed(pos, 20, StenchGas.class));
 
-		return super.defenseProc(enemy, damage);
+		return super.防御时(enemy, damage);
 	}
 
 	@Override
-	public void die( Object cause ) {
-		super.die( cause );
+	public void die(Object 来源) {
+		super.die(来源);
 
 		Ghost.Quest.process();
 	}
@@ -106,6 +108,6 @@ public class FetidRat extends Rat {
 	}
 	
 	{
-		immunities.add( StenchGas.class );
+		immunities.add(StenchGas.class);
 	}
 }

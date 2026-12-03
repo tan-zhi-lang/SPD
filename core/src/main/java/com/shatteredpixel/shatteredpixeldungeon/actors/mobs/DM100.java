@@ -21,10 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -34,44 +34,58 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.DM100Sprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.watabou.utils.Callback;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
-public class DM100 extends Mob {
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
+public class DM100 extends Mob{
 
 	private static final float TIME_TO_ZAP	= 1f;
 	
 	{
 		spriteClass = DM100Sprite.class;
-		
-		HP = HT = 20;
+
+		HP=HT= 20;
 		defenseSkill = 8;
-		
-		EXP = 6;
-		maxLvl = 13;
+
+		EXP= 6;
+		maxLvl= 13;
 		
 		loot = Generator.Category.SCROLL;
 		lootChance = 0.25f;
+		properties.add(Property.机械);
 		
-		properties.add(Property.ELECTRIC);
+		properties.add(Property.电);
 		properties.add(Property.INORGANIC);
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 2, 8 );
+	public float min() {
+		return 2;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public float max() {
+		return 8;
+	}
+	
+	@Override
+	public int attackSkill(Char target) {
 		return 11;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 4);
+	public float drRoll() {
+		return super.drRoll()+4;
 	}
+	
+	@Override
+	public float 防御时(Char enemy,float damage){
 
+		return super.防御时(enemy,damage);
+	}
+	
 	@Override
 	protected boolean canAttack( Char enemy ) {
 		return super.canAttack(enemy)
@@ -83,20 +97,22 @@ public class DM100 extends Mob {
 	
 	@Override
 	protected boolean doAttack( Char enemy ) {
-
-		if (Dungeon.level.adjacent( pos, enemy.pos )
+		
+		Badges.解锁机器();
+		if (Dungeon.level.adjacent(pos,enemy.pos)
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos != enemy.pos) {
 			
 			return super.doAttack( enemy );
 			
 		} else {
-			
+
 			spend( TIME_TO_ZAP );
+			Sample.INSTANCE.play( Assets.Sounds.故障警报 );
 
 			Invisibility.dispel(this);
 			if (hit( this, enemy, true )) {
-				int dmg = Random.NormalIntRange(3, 10);
-				dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
+				float dmg = Random.NormalIntRange(4, 12);
+				dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
 				enemy.damage( dmg, new LightningBolt() );
 
 				if (enemy.sprite.visible) {
@@ -111,11 +127,11 @@ public class DM100 extends Mob {
 					if (!enemy.isAlive()) {
 						Badges.validateDeathFromEnemyMagic();
 						Dungeon.fail( this );
-						GLog.n( Messages.get(this, "zap_kill") );
+						GLog.n(Messages.get(this,"zap_kill"));
 					}
 				}
 			} else {
-				enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );
+				enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());
 			}
 			
 			if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
@@ -126,5 +142,11 @@ public class DM100 extends Mob {
 			}
 		}
 	}
-	
+
+	@Override
+	public String description() {
+		return Messages.get(this, "desc",
+				kw2(Dungeon.难度攻击魔法(this, 4)), kw2(Dungeon.难度攻击魔法(this, 12)));
+	}
+
 }

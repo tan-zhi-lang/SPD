@@ -26,11 +26,9 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RotLasherSprite;
 import com.watabou.utils.Random;
 
@@ -39,10 +37,10 @@ public class RotLasher extends Mob {
 	{
 		spriteClass = RotLasherSprite.class;
 
-		HP = HT = 80;
+		HP=HT= 80;
 		defenseSkill = 0;
 
-		EXP = 1;
+		EXP= 1;
 
 		loot = Generator.Category.SEED;
 		lootChance = 0.75f;
@@ -52,24 +50,24 @@ public class RotLasher extends Mob {
 
 		properties.add(Property.IMMOVABLE);
 		properties.add(Property.MINIBOSS);
+		properties.add(Property.树妖);
 	}
 
 	@Override
 	protected boolean act() {
-		if (HP < HT && (enemy == null || !Dungeon.level.adjacent(pos, enemy.pos))) {
-			sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(Math.min(5, HT - HP)), FloatingText.HEALING);
-			HP = Math.min(HT, HP + 5);
+		if (HP<HT&&(enemy==null||!Dungeon.level.adjacent(pos,enemy.pos))) {
+			回百分比血(0.05f);
 		}
 		return super.act();
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		if (src instanceof Burning) {
+	public void damage(float dmg, Object 来源) {
+		if (来源 instanceof Burning) {
 			destroy();
 			sprite.die();
 		} else {
-			super.damage(dmg, src);
+			super.damage(dmg,来源);
 		}
 	}
 
@@ -82,8 +80,9 @@ public class RotLasher extends Mob {
 	}
 
 	@Override
-	public int attackProc(Char enemy, int damage) {
+	public float attackProc(final Char enemy, float damage) {
 		damage = super.attackProc( enemy, damage );
+		if(Random.Int(0,1)==0)
 		Buff.affect( enemy, Cripple.class, 2f );
 		return super.attackProc(enemy, damage);
 	}
@@ -104,22 +103,26 @@ public class RotLasher extends Mob {
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange(10, 20);
+	public float min() {
+		return 10;
+	}
+	@Override
+	public float max() {
+		return 20;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 25;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 8);
+	public float drRoll() {
+		return super.drRoll()+8;
 	}
 	
 	{
-		immunities.add( ToxicGas.class );
+		immunities.add(ToxicGas.class);
 	}
 
 	private class Waiting extends Mob.Wandering{

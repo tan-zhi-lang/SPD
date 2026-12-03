@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -32,21 +34,32 @@ public class Albino extends Rat {
 
 	{
 		spriteClass = AlbinoSprite.class;
+
+		HP=HT= Dungeon.老鼠蝙蝠?60:12;
+		EXP= Dungeon.老鼠蝙蝠?8:2;
+		普通=false;
 		
-		HP = HT = 12;
-		EXP = 2;
+		loot = new MysteryMeat(this);
 		
-		loot = MysteryMeat.class;
-		lootChance = 1f;
+		properties.add(Property.动物);
 	}
 	
 	@Override
-	public int attackProc( Char enemy, int damage ) {
+	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );
 		if (damage > 0 && Random.Int( 2 ) == 0) {
-			Buff.affect( enemy, Bleeding.class ).set( Random.NormalFloat(2, 3) );
+			float dmg= Random.NormalIntRange(Dungeon.老鼠蝙蝠?8:2, Dungeon.老鼠蝙蝠?12:3);
+			dmg*=Dungeon.难度攻击(this);
+			Buff.affect( enemy, Bleeding.class ).set(dmg);
 		}
 		
 		return damage;
+	}
+	
+	@Override
+	public void die(Object 来源){
+		
+		Badges.解锁鼠弟();
+		super.die(来源);
 	}
 }

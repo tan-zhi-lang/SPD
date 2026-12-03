@@ -21,52 +21,49 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
-import com.shatteredpixel.shatteredpixeldungeon.Badges;
-import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
-import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SnakeSprite;
-import com.watabou.utils.Random;
+import com.watabou.noosa.audio.Sample;
 
 public class Snake extends Mob {
 	
 	{
 		spriteClass = SnakeSprite.class;
-		
-		HP = HT = 4;
-		defenseSkill = 25;
-		
-		EXP = 2;
-		maxLvl = 7;
-		
+
+		HP=HT= 10;
+		defenseSkill = 5;
+
+		EXP= 2;
+		maxLvl= 8;
 		loot = Generator.Category.SEED;
 		lootChance = 0.25f;
+		properties.add(Property.动物);
+	}
+
+	@Override
+	public float 暴击率(){
+		return super.暴击率()+0.1f;
+	}
+
+	@Override
+	public float max() {
+		return 7;
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1, 4 );
-	}
-	
-	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 10;
 	}
-
-	private static int dodges = 0;
-
 	@Override
-	public String defenseVerb() {
-		if (Dungeon.level.heroFOV[pos]) {
-			dodges++;
-		}
-		if ((dodges >= 2 && !Document.ADVENTURERS_GUIDE.isPageRead(Document.GUIDE_SURPRISE_ATKS))
-				|| (dodges >= 4 && !Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_1))){
-			GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_SURPRISE_ATKS);
-			dodges = 0;
-		}
-		return super.defenseVerb();
+	public float drRoll() {
+		return super.drRoll()+1;
+	}
+	
+	@Override
+	public float attackProc(Char enemy,float damage){
+		Sample.INSTANCE.play(Assets.Sounds.蛇叫);
+		return super.attackProc(enemy,damage);
 	}
 }

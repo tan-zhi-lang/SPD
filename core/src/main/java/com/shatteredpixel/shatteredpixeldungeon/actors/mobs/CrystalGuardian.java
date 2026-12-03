@@ -48,11 +48,11 @@ public class CrystalGuardian extends Mob{
 	{
 		spriteClass = CrystalGuardianSprite.class;
 
-		HP = HT = 100;
-		defenseSkill = 14;
+		HP=HT= 80;
+		defenseSkill = 12;
 
-		EXP = 10;
-		maxLvl = -2;
+		EXP= 10;
+		maxLvl= -2;
 
 		SLEEPING = new Sleeping();
 		state = SLEEPING;
@@ -75,11 +75,8 @@ public class CrystalGuardian extends Mob{
 			}
 			processSwarmIntel(false);
 			throwItems();
-			HP = Math.min(HT, HP+5);
-			if (Dungeon.level.heroFOV[pos]) {
-				sprite.showStatusWithIcon(CharSprite.POSITIVE, "5", FloatingText.HEALING);
-			}
-			if (HP == HT){
+			回百分比血(0.05f);
+			if (HP==HT){
 				recovering = false;
 				if (sprite instanceof CrystalGuardianSprite) ((CrystalGuardianSprite) sprite).endCrumple();
 			}
@@ -90,13 +87,17 @@ public class CrystalGuardian extends Mob{
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 10, 16 );
+	public float min() {
+		return 10;
+	}
+	@Override
+	public float max() {
+		return 16;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
-		return 20;
+	public int attackSkill(Char target) {
+		return 18;
 	}
 
 	@Override
@@ -112,8 +113,8 @@ public class CrystalGuardian extends Mob{
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 10);
+	public float drRoll() {
+		return super.drRoll()+8;
 	}
 
 	@Override
@@ -127,7 +128,7 @@ public class CrystalGuardian extends Mob{
 		if (enemy == Dungeon.hero){
 			boolean spireNear = false;
 			for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
-				if (m instanceof CrystalSpire && m.HP != m.HT && Dungeon.level.distance(pos, m.pos) <= 8){
+				if (m instanceof CrystalSpire&&m.HP!=m.HT&&Dungeon.level.distance(pos,m.pos)<=8){
 					spireNear = true;
 				}
 			}
@@ -139,21 +140,21 @@ public class CrystalGuardian extends Mob{
 	}
 
 	@Override
-	public int defenseProc(Char enemy, int damage) {
+	public float 防御时(Char enemy, float damage) {
 		if (recovering){
 			//this triggers before blocking, so the dmg as block-bypassing
-			sprite.showStatusWithIcon(CharSprite.NEGATIVE, Integer.toString(damage), FloatingText.PHYS_DMG_NO_BLOCK);
-			HP = Math.max(1, HP-damage);
+			sprite.showStatusWithIcon(CharSprite.削弱红,damage,FloatingText.PHYS_DMG_NO_BLOCK);
+			HP= Math.max(1,HP-damage);
 			damage = -1;
 		}
 
-		return super.defenseProc(enemy, damage);
+		return super.防御时(enemy, damage);
 	}
 
 	@Override
 	public boolean isAlive() {
-		if (HP <= 0){
-			HP = 1;
+		if (HP<=0){
+			HP= 1;
 
 			for (Buff b : buffs()){
 				if (!(b instanceof Doom || b instanceof Cripple)) {
@@ -205,7 +206,7 @@ public class CrystalGuardian extends Mob{
 	public float speed() {
 		//crystal guardians take up to 4 turns when moving through an enclosed space
 		if (!Dungeon.level.openSpace[pos]) {
-			return Math.max(0.25f, super.speed() / 4f);
+			return Math.max(0.25f,super.speed()/4f);
 		}
 		return super.speed();
 	}
@@ -231,7 +232,7 @@ public class CrystalGuardian extends Mob{
 		if (state == HUNTING && target != -1){
 			PathFinder.buildDistanceMap(target, passable);
 
-			if (PathFinder.distance[pos] > 2*Dungeon.level.distance(pos, target)) {
+			if (PathFinder.distance[pos] > 2*Dungeon.level.distance(pos,target)) {
 				for (int i = 0; i < Dungeon.level.length(); i++) {
 					passable[i] = passable[i] || Dungeon.level.map[i] == Terrain.MINE_CRYSTAL;
 				}

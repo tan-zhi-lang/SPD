@@ -30,12 +30,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
@@ -43,9 +40,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Vertigo;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.WallOfLight;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.土遁;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
-import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
@@ -81,30 +80,40 @@ public class DM300 extends Mob {
 	{
 		spriteClass = DM300Sprite.class;
 
-		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 400 : 300;
-		EXP = 30;
+		HP=HT= Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 400 : 300;
+		EXP= 30;
 		defenseSkill = 15;
 
 		properties.add(Property.BOSS);
 		properties.add(Property.INORGANIC);
 		properties.add(Property.LARGE);
+		properties.add(Property.机械);
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 15, 25 );
+	public float min() {
+		return 15;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public float max() {
+		return 30;
+	}
+
+	@Override
+	public int attackSkill(Char target) {
 		return 20;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 10);
+	public float drRoll() {
+		return super.drRoll()+10;
 	}
+	@Override
+	public float 防御时(Char enemy,float damage){
 
+		return super.防御时(enemy,damage);
+	}
 	public int pylonsActivated = 0;
 	public boolean supercharged = false;
 	public boolean chargeAnnounced = false;
@@ -176,13 +185,13 @@ public class DM300 extends Mob {
 			//determine if DM can reach its enemy
 			boolean canReach;
 			if (enemy == null || !enemy.isAlive()){
-				if (Dungeon.level.adjacent(pos, Dungeon.hero.pos)){
+				if (Dungeon.level.adjacent(pos,Dungeon.hero.pos)){
 					canReach = true;
 				} else {
 					canReach = (Dungeon.findStep(this, Dungeon.hero.pos, Dungeon.level.openSpace, fieldOfView, true) != -1);
 				}
 			} else {
-				if (Dungeon.level.adjacent(pos, enemy.pos)){
+				if (Dungeon.level.adjacent(pos,enemy.pos)){
 					canReach = true;
 				} else {
 					canReach = (Dungeon.findStep(this, enemy.pos, Dungeon.level.openSpace, fieldOfView, true) != -1);
@@ -254,7 +263,7 @@ public class DM300 extends Mob {
 						}
 
 						//doesn't spend a turn if enemy is at a distance
-						if (Dungeon.level.adjacent(pos, enemy.pos)){
+						if (Dungeon.level.adjacent(pos,enemy.pos)){
 							spend(TICK);
 						}
 
@@ -310,7 +319,7 @@ public class DM300 extends Mob {
 	}
 
 	@Override
-	protected Char chooseEnemy() {
+	public Char chooseEnemy() {
 		Char enemy = super.chooseEnemy();
 		if (supercharged && enemy == null){
 			enemy = Dungeon.hero;
@@ -332,22 +341,22 @@ public class DM300 extends Mob {
 			}
 
 			if (Dungeon.level.heroFOV[pos]) {
-				if (buff(Barrier.class) == null) {
-					GLog.w(Messages.get(this, "shield"));
+				if (buff(Barrier.class)==null) {
+					GLog.w(Messages.get(this,"shield"));
 				}
 				Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
 				sprite.emitter().start(SparkParticle.STATIC, 0.05f, 20);
-				sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(30 + (HT - HP)/10), FloatingText.SHIELDING);
+				sprite.showStatusWithIcon(CharSprite.增强绿,30+(HT-HP)/10,FloatingText.护盾护甲数值);
 			}
 
-			Buff.affect(this, Barrier.class).setShield( 30 + (HT - HP)/10);
+			Buff.affect(this, Barrier.class).设置(30+(HT-HP)/10);
 
 		}
 	}
 
 	@Override
 	public float speed() {
-		return super.speed() * (supercharged ? 2 : 1);
+		return super.speed()*(supercharged ? 2 : 1);
 	}
 
 	@Override
@@ -412,7 +421,7 @@ public class DM300 extends Mob {
 		final int rockCenter;
 
 		//knock back 2 tiles if adjacent
-		if (Dungeon.level.adjacent(pos, target.pos)){
+		if (Dungeon.level.adjacent(pos,target.pos)){
 			int oppositeAdjacent = target.pos + (target.pos - pos);
 			Ballistica trajectory = new Ballistica(target.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(target, trajectory, 2, false, false, this);
@@ -422,7 +431,7 @@ public class DM300 extends Mob {
 			rockCenter = trajectory.path.get(Math.min(trajectory.dist, 2));
 
 		//knock back 1 tile if there's 1 tile of space
-		} else if (fieldOfView[target.pos] && Dungeon.level.distance(pos, target.pos) == 2) {
+		} else if (fieldOfView[target.pos] &&Dungeon.level.distance(pos,target.pos)==2) {
 			int oppositeAdjacent = target.pos + (target.pos - pos);
 			Ballistica trajectory = new Ballistica(target.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(target, trajectory, 1, false, false, this);
@@ -455,7 +464,7 @@ public class DM300 extends Mob {
 					continue;
 				}
 				//add rock cell to pos, if it is not solid, and isn't the safecell
-				if (!Dungeon.level.solid[pos] && pos != safeCell && Random.Int(Dungeon.level.distance(rockCenter, pos)) == 0) {
+				if (!Dungeon.level.solid[pos] && pos != safeCell &&Random.Int(Dungeon.level.distance(rockCenter,pos))==0) {
 					rockCells.add(pos);
 				}
 				pos++;
@@ -463,45 +472,45 @@ public class DM300 extends Mob {
 		}
 		float delay = GameMath.gate(TICK, (int)Math.ceil(target.cooldown()), 3*TICK);
 		for (int i : rockCells){
-			GameScene.targetedCell(i, delay);
+			GameScene.targetedCell(i);
 		}
 		//don't want to overly punish players with slow move or attack speed
-		Buff.append(this, FallingRockBuff.class, delay).setRockPositions(rockCells);
+		Buff.新增(this, FallingRockBuff.class, GameMath.gate(TICK,(int)Math.ceil(target.cooldown()),3*TICK)).setRockPositions(rockCells);
 
 	}
 
 	private boolean invulnWarned = false;
 
 	@Override
-	public void damage(int dmg, Object src) {
+	public void damage(float dmg, Object 来源) {
 		if (!BossHealthBar.isAssigned()){
 			notice();
 		}
 
-		int preHP = HP;
-		super.damage(dmg, src);
-		if (isInvulnerable(src.getClass())){
+		float preHP =HP;
+		super.damage(dmg,来源);
+		if (isInvulnerable(来源.getClass())){
 			return;
 		}
 
-		int dmgTaken = preHP - HP;
+		float dmgTaken =preHP-HP;
 		if (dmgTaken > 0) {
 			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-			if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
+			if (lock != null&&!isImmune(来源.getClass())&&!isInvulnerable(来源.getClass())){
 				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmgTaken/2f);
 				else                                                    lock.addTime(dmgTaken);
 			}
 		}
 
-		int threshold;
+		float threshold;
 		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
-			threshold = HT / 4 * (3 - pylonsActivated);
+			threshold =HT/4*(3-pylonsActivated);
 		} else {
-			threshold = HT / 3 * (2 - pylonsActivated);
+			threshold =HT/3*(2-pylonsActivated);
 		}
 
-		if (HP <= threshold && threshold > 0){
-			HP = threshold;
+		if (HP<=threshold&&threshold>0){
+			HP= threshold;
 			supercharge();
 		}
 
@@ -515,19 +524,20 @@ public class DM300 extends Mob {
 	public boolean isInvulnerable(Class effect) {
 		if (supercharged && !invulnWarned){
 			invulnWarned = true;
-			GLog.w(Messages.get(this, "charging_hint"));
+			GLog.w(Messages.get(this,"charging_hint"));
 		}
 		return supercharged || super.isInvulnerable(effect);
 	}
 
 	public void supercharge(){
+		Sample.INSTANCE.play( Assets.Sounds.故障警报 );
 		supercharged = true;
 		((CavesBossLevel)Dungeon.level).activatePylon();
 		pylonsActivated++;
 
 		spend(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 2f : 3f);
 		yell(Messages.get(this, "charging"));
-		sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
+		sprite.showStatus(CharSprite.增强绿,Messages.get(this,"invulnerable"));
 		((DM300Sprite)sprite).updateChargeState(true);
 		((DM300Sprite)sprite).charge();
 		chargeAnnounced = false;
@@ -540,6 +550,7 @@ public class DM300 extends Mob {
 
 	public void loseSupercharge(){
 		supercharged = false;
+		Sample.INSTANCE.play( Assets.Sounds.故障警报 );
 		((DM300Sprite)sprite).updateChargeState(false);
 
 		//adjust turns since last ability to prevent DM immediately using an ability when charge ends
@@ -570,9 +581,9 @@ public class DM300 extends Mob {
 	}
 
 	@Override
-	public void die( Object cause ) {
+	public void die(Object 来源) {
 
-		super.die( cause );
+		super.die(来源);
 
 		GameScene.bossSlain();
 		Dungeon.level.unseal();
@@ -580,11 +591,7 @@ public class DM300 extends Mob {
 		//60% chance of 2 shards, 30% chance of 3, 10% chance for 4. Average of 2.5
 		int shards = Random.chances(new float[]{0, 0, 6, 3, 1});
 		for (int i = 0; i < shards; i++){
-			int ofs;
-			do {
-				ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];
-			} while (!Dungeon.level.passable[pos + ofs]);
-			Dungeon.level.drop( new MetalShard(), pos + ofs ).sprite.drop( pos );
+			Dungeon.level.dropRandomCell( new MetalShard(), pos  );
 		}
 
 		Badges.validateBossSlain();
@@ -595,7 +602,7 @@ public class DM300 extends Mob {
 
 		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
 		if (beacon != null) {
-			beacon.upgrade();
+			beacon.升级();
 		}
 
 		yell( Messages.get(this, "defeated") );
@@ -607,7 +614,7 @@ public class DM300 extends Mob {
 			return true;
 		} else {
 
-			if (!supercharged || state != HUNTING || rooted || target == pos || Dungeon.level.adjacent(pos, target)) {
+			if (!supercharged || state != HUNTING || rooted || target == pos || Dungeon.level.adjacent(pos,target)) {
 				return false;
 			}
 
@@ -634,8 +641,8 @@ public class DM300 extends Mob {
 						Level.set(pos+i, Terrain.EMPTY_DECO);
 						GameScene.updateMap(pos+i);
 					}
-					if (Dungeon.level.blobs.get(WallOfLight.LightWall.class) != null){
-						Dungeon.level.blobs.get(WallOfLight.LightWall.class).clear(pos+i);
+					if (Dungeon.level.blobs.get(土遁.LightWall.class)!=null){
+						Dungeon.level.blobs.get(土遁.LightWall.class).clear(pos+i);
 					}
 				}
 				Dungeon.level.cleanWalls();
@@ -674,34 +681,41 @@ public class DM300 extends Mob {
 	{
 		immunities.add(Sleep.class);
 
-		resistances.add(Terror.class);
-		resistances.add(Charm.class);
-		resistances.add(Vertigo.class);
-		resistances.add(Cripple.class);
-		resistances.add(Chill.class);
-		resistances.add(Frost.class);
-		resistances.add(Roots.class);
-		resistances.add(Slow.class);
+		抗性表.add(Terror.class);
+		抗性表.add(Charm.class);
+		抗性表.add(Vertigo.class);
+		抗性表.add(Cripple.class);
+		抗性表.add(Chill.class);
+		抗性表.add(Frost.class);
+		抗性表.add(Roots.class);
+		抗性表.add(Slow.class);
 	}
 
-	public static class FallingRockBuff extends DelayedRockFall {
-
+	public static class FallingRockBuff extends DelayedRockFall{
+		
 		@Override
-		public void affectChar(Char ch) {
-			if (!(ch instanceof DM300 || ch instanceof Pylon)){
-				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) {
-					ch.damage(Random.NormalIntRange(10, 20), this);
-				} else {
-					ch.damage(Random.NormalIntRange(6, 12), this);
+		public void affectChar(Char ch){
+			if(!(ch instanceof DM300||ch instanceof Pylon)){
+				if(Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
+					float dmg=Random.NormalIntRange(10, 20);
+					
+					dmg=dmg*Dungeon.难度攻击(new DM300());
+					ch.damage(dmg,this);
+				}else{
+					float dmg=Random.NormalIntRange(6, 12);
+					
+					dmg=dmg*Dungeon.难度攻击(new DM300());
+					ch.damage(dmg,this);
 				}
-				if (ch.isAlive()) {
-					Buff.prolong(ch, Paralysis.class, Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 5 : 3);
-				} else if (ch == Dungeon.hero){
-					Dungeon.fail( target );
-					GLog.n( Messages.get( GnollGeomancer.class, "rockfall_kill") );
+				if(ch.isAlive()){
+					Buff.prolong(ch,Paralysis.class,Dungeon.isChallenged(Challenges.STRONGER_BOSSES)?
+							5:
+							3);
+				}else if(ch==Dungeon.hero){
+					Dungeon.fail(target);
+					GLog.n(Messages.get(GnollGeomancer.class,"rockfall_kill"));
 				}
 			}
 		}
-
 	}
 }

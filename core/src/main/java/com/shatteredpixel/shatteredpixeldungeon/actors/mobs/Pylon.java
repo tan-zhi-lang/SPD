@@ -30,11 +30,16 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.元素.火毒;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.levels.CavesBossLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.PylonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
@@ -51,21 +56,116 @@ public class Pylon extends Mob {
 	{
 		spriteClass = PylonSprite.class;
 
-		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 80 : 50;
+		HP=HT= (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 80 : 50);
 
-		maxLvl = -2;
+		maxLvl= -2;
 
 		properties.add(Property.MINIBOSS);
-		properties.add(Property.BOSS_MINION);
+		properties.add(Property.老鬼傀儡);
 		properties.add(Property.INORGANIC);
-		properties.add(Property.ELECTRIC);
+		properties.add(Property.电);
 		properties.add(Property.IMMOVABLE);
 		properties.add(Property.STATIC);
+		properties.add(Property.机械);
 
 		state = PASSIVE;
 		alignment = Alignment.NEUTRAL;
 	}
 
+	private static final float SPLIT_DELAY	= 1f;
+	@Override
+	public float 防御时(Char enemy, float damage ) {
+
+		if (Random.Int(2)==0) {
+			ArrayList<Integer> candidates = new ArrayList<>();
+
+
+			int[] neighbours = {pos + 1,
+					pos - 1,
+					pos + Dungeon.level.width(),
+					pos - Dungeon.level.width(),
+					pos + Dungeon.level.width()+1,
+					pos + Dungeon.level.width()-1,
+					pos - Dungeon.level.width()+1,
+					pos - Dungeon.level.width()-1,
+			};
+			for (int n : neighbours) {
+				if (validSplitCell( n )) {
+					candidates.add( n );
+				}
+			}
+
+			if (candidates.size() > 0) {
+
+				分裂DM100 clone = split();
+				clone.pos = Random.element( candidates );
+				if (!validSplitCell( clone.pos )) {
+					int safeCell = findSafeCell();
+					if (safeCell == -1) {
+						return super.防御时(enemy, damage);
+					}
+					clone.pos = safeCell;
+				}
+				GameScene.add( clone, SPLIT_DELAY ); //we add before assigning HP due to ascension
+				clone.HP=Math.round(clone.HT*Dungeon.难度生命(this));
+
+				Actor.add( new Pushing(clone,pos,clone.pos ));
+
+				Dungeon.level.occupyCell(clone);
+			}
+		}
+
+		return super.防御时(enemy, damage);
+	}
+
+	private boolean validSplitCell( int cell ){
+		return cell >= 0
+			   && cell < Dungeon.level.length()
+			   && !Dungeon.level.solid[cell]
+			   && Actor.findChar( cell ) == null
+			   && (Dungeon.level.passable[cell] || Dungeon.level.avoid[cell])
+			   && (!properties().contains(Property.LARGE) || Dungeon.level.openSpace[cell]);
+	}
+	private int findSafeCell(){
+		for (int c : PathFinder.NEIGHBOURS4){
+			int cell = pos + c;
+			if (cell >= 0 && cell < Dungeon.level.length()
+				&& !Dungeon.level.solid[cell]
+				&& Actor.findChar( cell ) == null){
+				return cell;
+			}
+		}
+		return -1;
+	}
+
+	private 分裂DM100 split() {
+		分裂DM100 clone =new 分裂DM100();
+		clone.EXP= 0;
+		if (buff( Burning.class)!=null) {
+			Buff.affect( clone, Burning.class ).reignite( clone );
+		}
+		if (buff( 火毒.class)!=null) {
+			Buff.affect( clone, 火毒.class ).reignite( clone );
+		}
+		if (buff( Poison.class)!=null) {
+			Buff.affect( clone, Poison.class ).set(2);
+		}
+		for (Buff b : buffs()){
+			if (b.revivePersists) {
+				Buff.affect(clone, b.getClass());
+			}
+		}
+		return clone;
+	}
+
+	public static class 分裂DM100 extends DM100{
+		{
+			properties.add(Property.老鬼傀儡);
+			state = HUNTING;
+			loot=null;
+			EXP=0;
+		}
+	}
 	private int targetNeighbor = Random.Int(8);
 
 	@Override
@@ -77,9 +177,6 @@ public class Pylon extends Mob {
 		Dungeon.level.updateFieldOfView( this, fieldOfView );
 
 		throwItems();
-
-		sprite.hideAlert();
-		sprite.hideLost();
 
 		//mob logic
 		enemy = chooseEnemy();
@@ -122,6 +219,7 @@ public class Pylon extends Mob {
 		}
 
 		for (int cell : shockCells) {
+			GameScene.targetedCell(cell);
 			shockChar(Actor.findChar(cell));
 		}
 
@@ -135,14 +233,16 @@ public class Pylon extends Mob {
 	private void shockChar( Char ch ){
 		if (ch != null && !(ch instanceof DM300)){
 			ch.sprite.flash();
-			ch.damage(Random.NormalIntRange(10, 20), new Electricity());
+			float dmg=Random.NormalIntRange(10, 20);
+			dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
+			ch.damage(dmg, new Electricity());
 
 			if (ch == Dungeon.hero) {
 				Statistics.qualifiedForBossChallengeBadge = false;
 				Statistics.bossScores[2] -= 100;
 				if (!ch.isAlive()) {
 					Dungeon.fail(DM300.class);
-					GLog.n(Messages.get(Electricity.class, "ondeath"));
+					GLog.n(Messages.get(Electricity.class,"ondeath"));
 				}
 			}
 		}
@@ -196,23 +296,23 @@ public class Pylon extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	public void damage(float dmg, Object 来源) {
 		if (dmg >= 15){
 			//takes 15/16/17/18/19/20 dmg at 15/17/20/24/29/36 incoming dmg
 			dmg = 14 + (int)(Math.sqrt(8*(dmg - 14) + 1) - 1)/2;
 		}
 
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-		if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
+		if (lock != null&&!isImmune(来源.getClass())&&!isInvulnerable(来源.getClass())){
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmg/2f);
 			else                                                    lock.addTime(dmg);
 		}
-		super.damage(dmg, src);
+		super.damage(dmg,来源);
 	}
 
 	@Override
-	public void die(Object cause) {
-		super.die(cause);
+	public void die(Object 来源) {
+		super.die(来源);
 		((CavesBossLevel)Dungeon.level).eliminatePylon();
 	}
 

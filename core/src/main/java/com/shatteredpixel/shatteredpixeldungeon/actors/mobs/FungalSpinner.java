@@ -35,11 +35,11 @@ public class FungalSpinner extends Spinner {
 	{
 		spriteClass = FungalSpinnerSprite.class;
 
-		HP = HT = 40;
+		HP=HT= 40;
 		defenseSkill = 16;
 
-		EXP = 7;
-		maxLvl = -2;
+		EXP= 7;
+		maxLvl= -2;
 	}
 
 	@Override
@@ -48,7 +48,7 @@ public class FungalSpinner extends Spinner {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	public void damage(float dmg, Object 来源) {
 		int grassCells = 0;
 		for (int i : PathFinder.NEIGHBOURS9) {
 			if (Dungeon.level.map[pos+i] == Terrain.FURROWED_GRASS
@@ -59,11 +59,11 @@ public class FungalSpinner extends Spinner {
 		//first adjacent grass cell reduces damage taken by 30%, each one after reduces by another 10%
 		if (grassCells > 0) dmg = Math.round(dmg * (8-grassCells)/10f);
 
-		super.damage(dmg, src);
+		super.damage(dmg,来源);
 	}
 
 	@Override
-	public int attackProc(Char enemy, int damage) {
+	public float attackProc(final Char enemy, float damage) {
 		return damage; //does not apply poison
 	}
 

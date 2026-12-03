@@ -29,13 +29,17 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Doom;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LifeLink;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.巫术;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.忍术;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.法术;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.道术;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Sheep;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -46,12 +50,12 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Viscosity;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfForce;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.魔攻之戒;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.狂妄皇冠;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
@@ -64,6 +68,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.KingSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -82,27 +87,36 @@ public class DwarfKing extends Mob {
 	{
 		spriteClass = KingSprite.class;
 
-		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 450 : 300;
-		EXP = 40;
+		HP=HT= Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 450 : 300;
+		EXP= 40;
 		defenseSkill = 22;
 
 		properties.add(Property.BOSS);
 		properties.add(Property.UNDEAD);
+		properties.add(Property.活尸);
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 15, 25 );
+	public float 暴击率(){
+		return super.暴击率()+0.1f;
+	}
+	@Override
+	public float min() {
+		return 25;
+	}
+	@Override
+	public float max() {
+		return 35;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
-		return 26;
+	public int attackSkill(Char target) {
+		return 28;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 10);
+	public float drRoll() {
+		return super.drRoll()+10;
 	}
 
 	private int phase = 1;
@@ -205,22 +219,22 @@ public class DwarfKing extends Mob {
 				if (summonsMade < 6){
 					if (summonsMade == 0) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_1"));
 					}
-					summonSubject(3, DKGhoul.class);
-					summonSubject(3, DKGhoul.class);
+					summonSubject(3, DKSkeleton.class);
+					summonSubject(3, DKGhoul.class);//2
 					spend(3 * TICK);
 					summonsMade += 2;
 					return true;
 				} else if (shielding() <= 300 && summonsMade < 12){
 					if (summonsMade == 6) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_2"));
 					}
-					summonSubject(3, DKGhoul.class);
-					summonSubject(3, DKGhoul.class);
+					summonSubject(3, DKSkeleton.class);
+					summonSubject(3, DKGhoul.class);//2
 					if (summonsMade == 6) {
 						summonSubject(3, DKMonk.class);
 					} else {
@@ -232,12 +246,12 @@ public class DwarfKing extends Mob {
 				} else if (shielding() <= 150 && summonsMade < 18) {
 					if (summonsMade == 12) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_3"));
 						summonSubject(3, DKWarlock.class);
 						summonSubject(3, DKMonk.class);
-						summonSubject(3, DKGhoul.class);
-						summonSubject(3, DKGhoul.class);
+						summonSubject(3, DKSkeleton.class);
+						summonSubject(3, DKGhoul.class);//2
 						summonsMade += 4;
 						spend(3*TICK);
 					} else {
@@ -256,7 +270,7 @@ public class DwarfKing extends Mob {
 				if (summonsMade < 4) {
 					if (summonsMade == 0) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_1"));
 					}
 					summonSubject(3, DKGhoul.class);
@@ -266,7 +280,7 @@ public class DwarfKing extends Mob {
 				} else if (shielding() <= 200 && summonsMade < 8) {
 					if (summonsMade == 4) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_2"));
 					}
 					if (summonsMade == 7) {
@@ -279,12 +293,12 @@ public class DwarfKing extends Mob {
 					return true;
 				} else if (shielding() <= 100 && summonsMade < 12) {
 					sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-					Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+					Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 					yell(Messages.get(this, "wave_3"));
 					summonSubject(4, DKWarlock.class);
 					summonSubject(4, DKMonk.class);
-					summonSubject(4, DKGhoul.class);
-					summonSubject(4, DKGhoul.class);
+					summonSubject(4, DKSkeleton.class);
+					summonSubject(4, DKGhoul.class);//2
 					summonsMade = 12;
 					spend(TICK);
 					return true;
@@ -353,15 +367,15 @@ public class DwarfKing extends Mob {
 				if (l.object == id()) alreadyLinked = true;
 			}
 			if (!alreadyLinked) {
-				if (furthest == null || Dungeon.level.distance(pos, furthest.pos) < Dungeon.level.distance(pos, m.pos)){
+				if (furthest == null ||Dungeon.level.distance(pos,furthest.pos)<Dungeon.level.distance(pos,m.pos)){
 					furthest = m;
 				}
 			}
 		}
 
 		if (furthest != null) {
-			Buff.append(furthest, LifeLink.class, 100f).object = id();
-			Buff.append(this, LifeLink.class, 100f).object = furthest.id();
+			Buff.新增(furthest, LifeLink.class, 100f).object = id();
+			Buff.新增(this, LifeLink.class, 100f).object = furthest.id();
 			yell(Messages.get(this, "lifelink_" + Random.IntRange(1, 2)));
 			sprite.parent.add(new Beam.HealthRay(sprite.destinationCenter(), furthest.sprite.destinationCenter()));
 			Sample.INSTANCE.play( Assets.Sounds.RAY );
@@ -377,7 +391,7 @@ public class DwarfKing extends Mob {
 		Mob furthest = null;
 
 		for (Mob m : getSubjects()){
-			if (furthest == null || Dungeon.level.distance(pos, furthest.pos) < Dungeon.level.distance(pos, m.pos)){
+			if (furthest == null ||Dungeon.level.distance(pos,furthest.pos)<Dungeon.level.distance(pos,m.pos)){
 				furthest = m;
 			}
 		}
@@ -422,7 +436,7 @@ public class DwarfKing extends Mob {
 				}
 			}
 
-			if (bestPos != enemy.pos) ScrollOfTeleportation.appear(furthest, bestPos);
+			if (bestPos != enemy.pos) ScrollOfTeleportation.appear(furthest,bestPos);
 			yell(Messages.get(this, "teleport_" + Random.IntRange(1, 2)));
 			return true;
 		}
@@ -453,54 +467,55 @@ public class DwarfKing extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	public void damage(float dmg, Object 来源) {
 		//hero counts as unarmed if they aren't attacking with a weapon and aren't benefiting from force
-		if (src == Dungeon.hero && (!RingOfForce.fightingUnarmed(Dungeon.hero) || Dungeon.hero.buff(RingOfForce.Force.class) != null)){
+		if (来源==Dungeon.hero&&(!RingOfForce.空手(Dungeon.hero)||Dungeon.hero.buff(RingOfForce.Force.class)!=null)){
 			Statistics.qualifiedForBossChallengeBadge = false;
 		//Corrosion, corruption, and regrowth do no direct damage and so have their own custom logic
 		//Transfusion damages DK and so doesn't need custom logic
 		//Lightning has custom logic so that chaining it doesn't DQ for the badge
-		} else if (src instanceof Wand && !(src instanceof WandOfLightning)){
+		} else if (来源 instanceof Wand&&!(来源 instanceof WandOfLightning)){
+			Statistics.qualifiedForBossChallengeBadge = false;
+			//Only damage-dealing spells from the Cleric
+		} else if (来源 instanceof 魔攻之戒||来源 instanceof 法术||来源 instanceof ClericSpell||来源 instanceof 巫术||来源 instanceof 道术||来源 instanceof 忍术){
 			Statistics.qualifiedForBossChallengeBadge = false;
 		//Only damage-dealing spells from the Cleric
-		} else if (src instanceof ClericSpell){
+		} else if (来源 instanceof ClericSpell){
 			Statistics.qualifiedForBossChallengeBadge = false;
 		}
 
-		if (isInvulnerable(src.getClass())){
-			super.damage(dmg, src);
+		if (isInvulnerable(来源.getClass())){
+			super.damage(dmg,来源);
 			return;
-		} else if (phase == 3 && !(src instanceof Viscosity.DeferedDamage)){
-			if (dmg >= 0) {
-				Viscosity.DeferedDamage deferred = Buff.affect( this, Viscosity.DeferedDamage.class );
-				deferred.extend( dmg );
-
-				sprite.showStatus( CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", dmg) );
-			}
-			return;
+		} else if (phase == 3 ){//&& !(来源 instanceof Viscosity.DeferedDamage)
+				dmg=算法.固衰(dmg,5);
+//				Viscosity.DeferedDamage deferred = Buff.施加( this, Viscosity.DeferedDamage.class );
+//				deferred.extend( dmg );
+//				sprite.showStatus( CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", dmg) );
 		}
-		int preHP = HP;
-		super.damage(dmg, src);
+		float preHP =HP;
+		super.damage(dmg,来源);
 
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-		if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
+		if (lock != null&&!isImmune(来源.getClass())&&!isInvulnerable(来源.getClass())){
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmg/5f);
 			else                                                    lock.addTime(dmg/3f);
 		}
 
 		if (phase == 1) {
-			int dmgTaken = preHP - HP;
+			Sample.INSTANCE.play(Assets.Sounds.我的王冠);
+			float dmgTaken =preHP-HP;
 			abilityCooldown -= dmgTaken/8f;
 			summonCooldown -= dmgTaken/8f;
-			if (HP <= (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50)) {
-				HP = (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50);
-				sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
-				ScrollOfTeleportation.appear(this, CityBossLevel.throne);
+			if (HP<=(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50)/1.25f) {
+				HP= (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50)*1.25f;
+				sprite.showStatus(CharSprite.增强绿,Messages.get(this,"invulnerable"));
+				ScrollOfTeleportation.appear(this,CityBossLevel.throne);
 				properties.add(Property.IMMOVABLE);
 				phase = 2;
 				summonsMade = 0;
 				sprite.idle();
-				Buff.affect(this, DKBarrior.class).setShield(HT);
+				Buff.affect(this, DKBarrior.class).设置(HT);
 				for (Summoning s : buffs(Summoning.class)) {
 					s.detach();
 				}
@@ -520,7 +535,7 @@ public class DwarfKing extends Mob {
 			phase = 3;
 			summonsMade = 1; //monk/warlock on 3rd summon
 			sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.4f, 2 );
-			Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
+			Sample.INSTANCE.play( Assets.Sounds.矮人愤怒 );
 			yell(  Messages.get(this, "enraged", Dungeon.hero.name()) );
 			BossHealthBar.bleed(true);
 			Game.runOnRenderThread(new Callback() {
@@ -534,7 +549,7 @@ public class DwarfKing extends Mob {
 					});
 				}
 			});
-		} else if (phase == 3 && preHP > 20 && HP < 20 && isAlive()){
+		} else if (phase == 3&& preHP > 20&&HP<20&&isAlive()){
 			yell( Messages.get(this, "losing") );
 		}
 	}
@@ -545,11 +560,11 @@ public class DwarfKing extends Mob {
 	}
 
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 
 		GameScene.bossSlain();
 
-		super.die( cause );
+		super.die(来源);
 
 		Heap h = Dungeon.level.heaps.get(CityBossLevel.throne);
 		if (h != null) {
@@ -559,10 +574,11 @@ public class DwarfKing extends Mob {
 			h.destroy();
 		}
 
+		Sample.INSTANCE.play(Assets.Sounds.国王死亡);
 		if (pos == CityBossLevel.throne){
-			Dungeon.level.drop(new KingsCrown(), pos + Dungeon.level.width()).sprite.drop(pos);
+			Dungeon.level.drop(new 狂妄皇冠(),pos+Dungeon.level.width()).sprite().drop(pos);
 		} else {
-			Dungeon.level.drop(new KingsCrown(), pos).sprite.drop();
+			Dungeon.level.drop(new 狂妄皇冠(), pos).sprite().drop();
 		}
 
 		Badges.validateBossSlain();
@@ -581,7 +597,7 @@ public class DwarfKing extends Mob {
 
 		LloydsBeacon beacon = Dungeon.hero.belongings.getItem(LloydsBeacon.class);
 		if (beacon != null) {
-			beacon.upgrade();
+			beacon.升级();
 		}
 
 		//cleanses degrade that may have been applied by a DK warlock, mainly for convenience
@@ -601,9 +617,15 @@ public class DwarfKing extends Mob {
 		return super.isImmune(effect);
 	}
 
+	public static class DKSkeleton extends 矮人官臣{
+		{
+			properties.add(Property.老鬼傀儡);
+			state = HUNTING;
+		}
+	}
 	public static class DKGhoul extends Ghoul {
 		{
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.老鬼傀儡);
 			state = HUNTING;
 		}
 
@@ -616,14 +638,14 @@ public class DwarfKing extends Mob {
 
 	public static class DKMonk extends Monk {
 		{
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.老鬼傀儡);
 			state = HUNTING;
 		}
 	}
 
 	public static class DKWarlock extends Warlock {
 		{
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.老鬼傀儡);
 			state = HUNTING;
 		}
 
@@ -638,7 +660,7 @@ public class DwarfKing extends Mob {
 
 	public static class DKGolem extends Golem {
 		{
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.老鬼傀儡);
 			state = HUNTING;
 		}
 	}
@@ -696,7 +718,7 @@ public class DwarfKing extends Mob {
 				if (Actor.findChar(pos) == null) {
 					Mob m = Reflection.newInstance(summon);
 					m.pos = pos;
-					m.maxLvl = -2;
+					m.maxLvl= -2;
 					GameScene.add(m);
 					Dungeon.level.occupyCell(m);
 					m.state = m.HUNTING;
@@ -705,17 +727,20 @@ public class DwarfKing extends Mob {
 					}
 				} else {
 					Char ch = Actor.findChar(pos);
-					ch.damage(Random.NormalIntRange(20, 40), this);
+					float dmg=Random.NormalIntRange(20, 40);
+					
+					dmg=dmg*Dungeon.难度攻击(new DwarfKing());
+					ch.damage(dmg, this);
 					if (((DwarfKing)target).phase == 2){
 						if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
-							target.damage(target.HT/18, new KingDamager());
+							target.damage(target.HT/18,new KingDamager());
 						} else {
-							target.damage(target.HT/12, new KingDamager());
+							target.damage(target.HT/12,new KingDamager());
 						}
 					}
 					if (!ch.isAlive() && ch == Dungeon.hero) {
 						Dungeon.fail(DwarfKing.class);
-						GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(DwarfKing.class, "name"))));
+						GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",Messages.get(DwarfKing.class,"name"))));
 					}
 				}
 
@@ -787,7 +812,7 @@ public class DwarfKing extends Mob {
 			super.detach();
 			for (Mob m : Dungeon.level.mobs){
 				if (m instanceof DwarfKing){
-					int damage = m.HT / (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 18 : 12);
+					float damage =m.HT/(Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 18 : 12);
 					m.damage(damage, this);
 				}
 			}
@@ -798,7 +823,7 @@ public class DwarfKing extends Mob {
 
 		@Override
 		public boolean act() {
-			incShield();
+			增加();
 			return super.act();
 		}
 

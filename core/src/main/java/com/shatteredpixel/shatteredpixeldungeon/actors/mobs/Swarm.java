@@ -21,18 +21,23 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.元素.火毒;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SwarmSprite;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -41,17 +46,18 @@ public class Swarm extends Mob {
 
 	{
 		spriteClass = SwarmSprite.class;
-		
-		HP = HT = 50;
+
+		HP=HT= 50;
 		defenseSkill = 5;
 
-		EXP = 3;
-		maxLvl = 9;
+		EXP= 3;
+		maxLvl= 9;
 		
 		flying = true;
 
 		loot = PotionOfHealing.class;
 		lootChance = 0.1667f; //by default, see lootChance()
+		properties.add(Property.昆虫);
 	}
 	
 	private static final float SPLIT_DELAY	= 1f;
@@ -70,66 +76,106 @@ public class Swarm extends Mob {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		generation = bundle.getInt( GENERATION );
-		if (generation > 0) EXP = 0;
+		if (generation > 0) EXP= 0;
 	}
 
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 		flying = false;
-		super.die(cause);
+		super.die(来源);
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1, 4 );
+	public float max() {
+		return 4;
 	}
 	
 	@Override
-	public int defenseProc( Char enemy, int damage ) {
+	public float 防御时(Char enemy, float damage ) {
 
-		if (HP >= damage + 2) {
+		if (HP>=damage+2) {
+
+			Sample.INSTANCE.play(Assets.Sounds.苍蝇);
 			ArrayList<Integer> candidates = new ArrayList<>();
-			
-			int[] neighbours = {pos + 1, pos - 1, pos + Dungeon.level.width(), pos - Dungeon.level.width()};
+
+
+			int[] neighbours = {pos + 1,
+					pos - 1,
+					pos + Dungeon.level.width(),
+					pos - Dungeon.level.width(),
+					pos + Dungeon.level.width()+1,
+					pos + Dungeon.level.width()-1,
+					pos - Dungeon.level.width()+1,
+					pos - Dungeon.level.width()-1,
+			};
 			for (int n : neighbours) {
-				if (!Dungeon.level.solid[n]
-						&& Actor.findChar( n ) == null
-						&& (Dungeon.level.passable[n] || Dungeon.level.avoid[n])
-						&& (!properties().contains(Property.LARGE) || Dungeon.level.openSpace[n])) {
+				if (validSplitCell( n )) {
 					candidates.add( n );
 				}
 			}
-	
+
 			if (candidates.size() > 0) {
-				
+
 				Swarm clone = split();
 				clone.pos = Random.element( candidates );
+				if (!validSplitCell( clone.pos )) {
+					int safeCell = findSafeCell();
+					if (safeCell == -1) {
+						return super.防御时(enemy, damage);
+					}
+					clone.pos = safeCell;
+				}
 				clone.state = clone.HUNTING;
 				GameScene.add( clone, SPLIT_DELAY ); //we add before assigning HP due to ascension
-
-				clone.HP = (HP - damage) / 2;
+				clone.HT=Math.round(clone.HT*Dungeon.难度生命(this));
+				clone.HP=(HP-damage)/2;
 				Actor.add( new Pushing( clone, pos, clone.pos ) );
 
 				Dungeon.level.occupyCell(clone);
-				
-				HP -= clone.HP;
+
+				damage(clone.HP);
+//				HP-= clone.HP;
 			}
 		}
-		
-		return super.defenseProc(enemy, damage);
+
+		return super.防御时(enemy, damage);
+	}
+
+	private boolean validSplitCell( int cell ){
+		return cell >= 0
+				&& cell < Dungeon.level.length()
+				&& !Dungeon.level.solid[cell]
+				&& Actor.findChar( cell ) == null
+				&& (Dungeon.level.passable[cell] || Dungeon.level.avoid[cell])
+				&& (!properties().contains(Property.LARGE) || Dungeon.level.openSpace[cell]);
+	}
+
+	private int findSafeCell(){
+		for (int c : PathFinder.NEIGHBOURS4){
+			int cell = pos + c;
+			if (cell >= 0 && cell < Dungeon.level.length()
+					&& !Dungeon.level.solid[cell]
+					&& Actor.findChar( cell ) == null){
+				return cell;
+			}
+		}
+		return -1;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 10;
 	}
 	
 	private Swarm split() {
 		Swarm clone = new Swarm();
 		clone.generation = generation + 1;
-		clone.EXP = 0;
+		clone.EXP= 0;
 		if (buff( Burning.class ) != null) {
 			Buff.affect( clone, Burning.class ).reignite( clone );
+		}
+		if (buff( 火毒.class)!=null) {
+			Buff.affect( clone, 火毒.class ).reignite( clone );
 		}
 		if (buff( Poison.class ) != null) {
 			Buff.affect( clone, Poison.class ).set(3);
@@ -150,6 +196,7 @@ public class Swarm extends Mob {
 	
 	@Override
 	public Item createLoot(){
+		if(!Dungeon.更改玩法(更改玩法.循环周目))
 		Dungeon.LimitedDrops.SWARM_HP.count++;
 		return super.createLoot();
 	}

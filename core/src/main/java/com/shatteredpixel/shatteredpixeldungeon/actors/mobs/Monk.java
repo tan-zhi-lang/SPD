@@ -38,26 +38,31 @@ public class Monk extends Mob {
 	
 	{
 		spriteClass = MonkSprite.class;
-		
-		HP = HT = 70;
+
+		HP=HT= 60;
 		defenseSkill = 30;
-		
-		EXP = 11;
-		maxLvl = 21;
+
+		EXP= 11;
+		maxLvl= 21;
 		
 		loot = Food.class;
 		lootChance = 0.083f;
 
 		properties.add(Property.UNDEAD);
+		properties.add(Property.活尸);
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 12, 25 );
+	public float min() {
+		return 12;
+	}
+	@Override
+	public float max() {
+		return 25;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 30;
 	}
 	
@@ -67,13 +72,13 @@ public class Monk extends Mob {
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 2);
+	public float drRoll() {
+		return super.drRoll()+2;
 	}
 	
 	@Override
 	public void rollToDropLoot() {
-		Imp.Quest.oldProcess( this );
+		Imp.Quest.oldProcess(this);
 		
 		super.rollToDropLoot();
 	}
@@ -104,11 +109,11 @@ public class Monk extends Mob {
 	}
 	
 	@Override
-	public int defenseSkill( Char enemy ) {
+	public int defenseSkill(Char enemy) {
 		if (buff(Focus.class) != null && paralysed == 0 && state != SLEEPING){
-			return INFINITE_EVASION;
+			return Char.INFINITE;
 		}
-		return super.defenseSkill( enemy );
+		return super.defenseSkill(enemy);
 	}
 	
 	@Override
@@ -119,7 +124,7 @@ public class Monk extends Mob {
 		} else {
 			f.detach();
 			if (sprite != null && sprite.visible) {
-				Sample.INSTANCE.play(Assets.Sounds.HIT_PARRY, 1, Random.Float(0.96f, 1.05f));
+				Sample.INSTANCE.play(Assets.Sounds.攻击格挡,1,Random.Float(0.96f,1.05f));
 			}
 			focusCooldown = Random.NormalFloat( 6, 7 );
 			return Messages.get(this, "parried");

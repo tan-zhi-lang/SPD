@@ -26,7 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.金苹果;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -43,16 +43,16 @@ public class DemonSpawner extends Mob {
 	{
 		spriteClass = SpawnerSprite.class;
 
-		HP = HT = 120;
+		HP=HT= 120;
 		defenseSkill = 0;
 
-		EXP = 15;
-		maxLvl = 29;
+		EXP= 15;
+		maxLvl= 29;
 
 		state = PASSIVE;
 
-		loot = PotionOfHealing.class;
-		lootChance = 1f;
+		loot = 金苹果.class;
+		
 
 		properties.add(Property.IMMOVABLE);
 		properties.add(Property.MINIBOSS);
@@ -61,8 +61,8 @@ public class DemonSpawner extends Mob {
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 12);
+	public float drRoll() {
+		return super.drRoll()+12;
 	}
 
 	@Override
@@ -131,14 +131,14 @@ public class DemonSpawner extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	public void damage(float dmg, Object 来源) {
 		if (dmg >= 20){
 			//takes 20/21/22/23/24/25/26/27/28/29/30 dmg
 			// at   20/22/25/29/34/40/47/55/64/74/85 incoming dmg
 			dmg = 19 + (int)(Math.sqrt(8*(dmg - 19) + 1) - 1)/2;
 		}
 		spawnCooldown -= dmg;
-		super.damage(dmg, src);
+		super.damage(dmg,来源);
 	}
 
 	@Override
@@ -147,13 +147,13 @@ public class DemonSpawner extends Mob {
 	}
 
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 		if (spawnRecorded){
 			Statistics.spawnersAlive--;
 			Notes.remove(landmark());
 		}
-		GLog.h(Messages.get(this, "on_death"));
-		super.die(cause);
+		GLog.黄(Messages.get(this,"on_death"));
+		super.die(来源);
 	}
 
 	public static final String SPAWN_COOLDOWN = "spawn_cooldown";

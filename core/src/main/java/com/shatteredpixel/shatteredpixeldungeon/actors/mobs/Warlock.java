@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
@@ -37,8 +36,11 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WarlockSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
+
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
 
 public class Warlock extends Mob {
 	
@@ -46,32 +48,37 @@ public class Warlock extends Mob {
 	
 	{
 		spriteClass = WarlockSprite.class;
-		
-		HP = HT = 70;
+
+		HP=HT= 70;
 		defenseSkill = 18;
-		
-		EXP = 11;
-		maxLvl = 21;
+
+		EXP= 11;
+		maxLvl= 21;
 		
 		loot = Generator.Category.POTION;
 		lootChance = 0.5f;
 
 		properties.add(Property.UNDEAD);
+		properties.add(Property.活尸);
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 12, 18 );
+	public float min() {
+		return 12;
+	}
+	@Override
+	public float max() {
+		return 18;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 25;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 8);
+	public float drRoll() {
+		return super.drRoll()+8;
 	}
 	
 	@Override
@@ -82,7 +89,7 @@ public class Warlock extends Mob {
 	
 	protected boolean doAttack( Char enemy ) {
 
-		if (Dungeon.level.adjacent( pos, enemy.pos )
+		if (Dungeon.level.adjacent(pos,enemy.pos)
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos != enemy.pos) {
 			
 			return super.doAttack( enemy );
@@ -113,19 +120,19 @@ public class Warlock extends Mob {
 				Buff.prolong( enemy, Degrade.class, Degrade.DURATION );
 				Sample.INSTANCE.play( Assets.Sounds.DEGRADE );
 			}
-			
-			int dmg = Random.NormalIntRange( 12, 18 );
-			dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
+
+			float dmg = Random.NormalIntRange( 12, 18 );
+			dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
 
 			enemy.damage( dmg, new DarkBolt() );
 			
 			if (enemy == Dungeon.hero && !enemy.isAlive()) {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail( this );
-				GLog.n( Messages.get(this, "bolt_kill") );
+				GLog.n(Messages.get(this,"bolt_kill"));
 			}
 		} else {
-			enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );
+			enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());
 		}
 	}
 	
@@ -139,6 +146,8 @@ public class Warlock extends Mob {
 
 		// 1/6 chance for healing, scaling to 0 over 8 drops
 		if (Random.Int(3) == 0 && Random.Int(8) > Dungeon.LimitedDrops.WARLOCK_HP.count ){
+			
+			if(!Dungeon.更改玩法(更改玩法.循环周目))
 			Dungeon.LimitedDrops.WARLOCK_HP.count++;
 			return new PotionOfHealing();
 		} else {
@@ -149,5 +158,11 @@ public class Warlock extends Mob {
 			return i;
 		}
 
+	}
+
+	@Override
+	public String description() {
+		return Messages.get(this, "desc",
+				kw2(Dungeon.难度攻击魔法(this, 12)), kw2(Dungeon.难度攻击魔法(this, 18)));
 	}
 }

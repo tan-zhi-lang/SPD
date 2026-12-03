@@ -27,12 +27,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
-import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ThiefSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
@@ -42,22 +42,27 @@ public class Thief extends Mob {
 	
 	{
 		spriteClass = ThiefSprite.class;
-		
-		HP = HT = 20;
+
+		HP=HT= 20;
 		defenseSkill = 12;
-		
-		EXP = 5;
-		maxLvl = 11;
+
+		EXP= 5;
+		maxLvl= 11;
 
 		loot = Random.oneOf(Generator.Category.RING, Generator.Category.ARTIFACT);
-		lootChance = 0.03f; //initially, see lootChance()
+		lootChance = 0.03f/10f; //initially, see lootChance()
 
 		WANDERING = new Wandering();
 		FLEEING = new Fleeing();
 
 		properties.add(Property.UNDEAD);
+		properties.add(Property.活尸);
 	}
 
+	@Override
+	public float 暴击率(){
+		return super.暴击率()+0.1f;
+	}
 	private static final String ITEM = "item";
 
 	@Override
@@ -74,18 +79,18 @@ public class Thief extends Mob {
 
 	@Override
 	public float speed() {
-		if (item != null) return (5*super.speed())/6;
-		else return super.speed();
+		if (item != null) return super.speed()*5/6f;
+		else return super.speed()*9/6f;
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1, 10 );
+	public float max() {
+		return 10;
 	}
 
 	@Override
 	public float attackDelay() {
-		return super.attackDelay()*0.5f;
+		return super.attackDelay()*0.75f;
 	}
 
 	@Override
@@ -98,7 +103,7 @@ public class Thief extends Mob {
 	@Override
 	public void rollToDropLoot() {
 		if (item != null) {
-			Dungeon.level.drop( item, pos ).sprite.drop();
+			Dungeon.level.drop( item, pos ).sprite().drop();
 			//updates position
 			if (item instanceof Honeypot.ShatteredPot) ((Honeypot.ShatteredPot)item).dropPot( this, pos );
 			item = null;
@@ -108,48 +113,50 @@ public class Thief extends Mob {
 
 	@Override
 	public Item createLoot() {
+		if(!Dungeon.更改玩法(更改玩法.循环周目))
 		Dungeon.LimitedDrops.THEIF_MISC.count++;
 		return super.createLoot();
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 12;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 3);
+	public float drRoll() {
+		return super.drRoll()+3;
 	}
 
 	@Override
-	public int attackProc( Char enemy, int damage ) {
+	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );
 		
 		if (alignment == Alignment.ENEMY && item == null
 				&& enemy instanceof Hero && steal( (Hero)enemy )) {
 			state = FLEEING;
+			sprite.绿说("拿来吧你！");
 		}
 
 		return damage;
 	}
 
 	@Override
-	public int defenseProc(Char enemy, int damage) {
+	public float 防御时(Char enemy, float damage) {
 		if (state == FLEEING) {
-			Dungeon.level.drop( new Gold(), pos ).sprite.drop();
+			Dungeon.gold(1);
 		}
 
-		return super.defenseProc(enemy, damage);
+		return super.防御时(enemy, damage);
 	}
 
 	protected boolean steal( Hero hero ) {
 
 		Item toSteal = hero.belongings.randomUnequipped();
 
-		if (toSteal != null && !toSteal.unique && toSteal.level() < 1 ) {
-
-			GLog.w( Messages.get(Thief.class, "stole", toSteal.name()) );
+		if (toSteal != null&&toSteal.level()<1 ) {
+			hero.sprite.愤怒();
+			GLog.w(Messages.get(Thief.class,"stole",toSteal.name()));
 			if (!toSteal.stackable) {
 				Dungeon.quickslot.convertToPlaceholder(toSteal);
 			}
@@ -199,7 +206,7 @@ public class Thief extends Mob {
 		protected void escaped() {
 			if (item != null
 					&& !Dungeon.level.heroFOV[pos]
-					&& Dungeon.level.distance(Dungeon.hero.pos, pos) >= 6) {
+					&&Dungeon.level.distance(Dungeon.hero.pos,pos)>=6) {
 
 				int count = 32;
 				int newPos;
@@ -208,7 +215,7 @@ public class Thief extends Mob {
 					if (count-- <= 0) {
 						break;
 					}
-				} while (newPos == -1 || Dungeon.level.heroFOV[newPos] || Dungeon.level.distance(newPos, pos) < (count/3));
+				} while (newPos == -1 || Dungeon.level.heroFOV[newPos] ||Dungeon.level.distance(newPos,pos)<(count/3));
 
 				if (newPos != -1) {
 
@@ -219,7 +226,10 @@ public class Thief extends Mob {
 
 				}
 
-				if (item != null) GLog.n( Messages.get(Thief.class, "escapes", item.name()));
+				if (item != null) GLog.n(Messages.get(Thief.class,"escapes",item.name()));
+				
+				if(Dungeon.hero.sprite!=null)Dungeon.hero.sprite.哭泣();
+				
 				item = null;
 				state = WANDERING;
 			} else {

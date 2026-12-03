@@ -27,12 +27,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
-import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
-import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.火毒箭矢;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GnollTricksterSprite;
@@ -45,36 +43,45 @@ public class GnollTrickster extends Gnoll {
 	{
 		spriteClass = GnollTricksterSprite.class;
 
-		HP = HT = 20;
+		HP=HT= 20;
 		defenseSkill = 5;
 
-		EXP = 5;
+		EXP= 5;
 
 		WANDERING = new Wandering();
 		state = WANDERING;
 
 		//at quantity of 1 and no upgrades
-		loot = Generator.Category.MISSILE;
-		lootChance = 1f;
+//		loot = Generator.Category.WEAPON;
+		loot =火毒箭矢.class;
+		
 
 		properties.add(Property.MINIBOSS);
+		properties.add(Property.动物);
 	}
 
 	private int combo = 0;
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 16;
 	}
-
+	
+	@Override
+	public float speed() {
+		if(enemy!=null&&Dungeon.level.distance(enemy.pos,pos)<=2)
+		return super.speed()*5/6f;
+		else
+		return super.speed()*9/6f;
+	}
 	@Override
 	protected boolean canAttack( Char enemy ) {
-		return !Dungeon.level.adjacent( pos, enemy.pos )
+		return !Dungeon.level.adjacent(pos,enemy.pos)
 				&& (super.canAttack(enemy) || new Ballistica( pos, enemy.pos, Ballistica.PROJECTILE).collisionPos == enemy.pos);
 	}
 
 	@Override
-	public int attackProc( Char enemy, int damage ) {
+	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );
 
 		if (combo >= 1){
@@ -124,22 +131,8 @@ public class GnollTrickster extends Gnoll {
 	}
 	
 	@Override
-	public Item createLoot() {
-		MissileWeapon drop = (MissileWeapon)super.createLoot();
-		drop.level(0);
-		if (drop.hasCurseEnchant()){
-			drop.enchant(null);
-		}
-		drop.cursed = false;
-		drop.identify(false);
-		//half quantity, rounded up
-		drop.quantity((drop.quantity()+1)/2);
-		return drop;
-	}
-	
-	@Override
-	public void die( Object cause ) {
-		super.die( cause );
+	public void die(Object 来源) {
+		super.die(来源);
 
 		Ghost.Quest.process();
 	}

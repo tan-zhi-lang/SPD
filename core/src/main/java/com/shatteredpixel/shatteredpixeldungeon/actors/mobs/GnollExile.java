@@ -51,33 +51,38 @@ public class GnollExile extends Gnoll {
 		state = PASSIVE;
 
 		defenseSkill = 6;
-		HP = HT = 24;
-
+		HP=HT= 24;
+		
+		properties.add(Property.动物);
 		lootChance = 0f; //see rollToDropLoot
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1, 10 );
+	public float max() {
+		return 10;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 15;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 1);
+	public float drRoll() {
+		return super.drRoll()+1;
 	}
+	@Override
+	public float attackProc(Char enemy,float damage){
 
+		return super.attackProc(enemy,damage);
+	}
 	@Override
 	protected boolean canAttack( Char enemy ) {
-		if (Dungeon.level.adjacent( pos, enemy.pos )){
+		if (Dungeon.level.adjacent(pos,enemy.pos)){
 			return true;
 		}
 
-		if (Dungeon.level.distance( pos, enemy.pos ) <= 2){
+		if (Dungeon.level.distance(pos,enemy.pos)<=2){
 			boolean[] passable = BArray.not(Dungeon.level.solid, null);
 
 			for (Char ch : Actor.chars()) {
@@ -99,7 +104,7 @@ public class GnollExile extends Gnoll {
 	public void rollToDropLoot() {
 		super.rollToDropLoot();
 
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (Dungeon.hero.lvl>maxLvl+2) return;
 
 		//drops 2 or 3 random items
 		ArrayList<Item> items = new ArrayList<>();
@@ -112,7 +117,7 @@ public class GnollExile extends Gnoll {
 			do {
 				ofs = PathFinder.NEIGHBOURS9[Random.Int(9)];
 			} while (Dungeon.level.solid[pos + ofs] && !Dungeon.level.passable[pos + ofs]);
-			Dungeon.level.drop( item, pos + ofs ).sprite.drop( pos );
+			Dungeon.level.drop( item, pos + ofs ).sprite().drop( pos );
 		}
 
 	}
@@ -158,7 +163,7 @@ public class GnollExile extends Gnoll {
 
 			if (fieldOfView[Dungeon.hero.pos] && Dungeon.level.heroFOV[pos]){
 				if (seenNotifyCooldown <= 0){
-					GLog.p(Messages.get(GnollExile.class, "seen_passive"));
+					GLog.绿(Messages.get(GnollExile.class,"seen_passive"));
 				}
 				seenNotifyCooldown = 30;
 			} else {
@@ -168,7 +173,7 @@ public class GnollExile extends Gnoll {
 			if (enemyInFOV && justAlerted) {
 
 				if (Dungeon.level.heroFOV[pos]) {
-					GLog.w(Messages.get(GnollExile.class, "seen_aggro"));
+					GLog.w(Messages.get(GnollExile.class,"seen_aggro"));
 				}
 				return noticeEnemy();
 
@@ -198,7 +203,7 @@ public class GnollExile extends Gnoll {
 	private class Wandering extends Mob.Wandering {
 		@Override
 		protected boolean noticeEnemy() {
-			GLog.w(Messages.get(GnollExile.class, "seen_aggro"));
+			GLog.w(Messages.get(GnollExile.class,"seen_aggro"));
 			return super.noticeEnemy();
 		}
 	}

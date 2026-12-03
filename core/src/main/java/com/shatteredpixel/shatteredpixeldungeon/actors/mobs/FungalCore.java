@@ -27,14 +27,15 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.FungalCoreSprite;
 public class FungalCore extends Mob {
 
 	{
-		HP = HT = 300;
+		HP=HT= 300;
 		spriteClass = FungalCoreSprite.class;
 
-		EXP = 20;
+		EXP= 20;
 
 		state = PASSIVE;
 
 		properties.add(Property.IMMOVABLE);
+		properties.add(Property.穴居);
 		properties.add(Property.BOSS);
 	}
 
@@ -49,8 +50,8 @@ public class FungalCore extends Mob {
 	}
 
 	@Override
-	public void die(Object cause) {
-		super.die(cause);
+	public void die(Object 来源) {
+		super.die(来源);
 		Blacksmith.Quest.beatBoss();
 	}
 }

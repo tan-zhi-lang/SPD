@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GolemSprite;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -42,36 +43,41 @@ public class Golem extends Mob {
 	
 	{
 		spriteClass = GolemSprite.class;
-		
-		HP = HT = 120;
+
+		HP=HT= 120;
 		defenseSkill = 15;
-		
-		EXP = 12;
-		maxLvl = 22;
+
+		EXP= 12;
+		maxLvl= 22;
 
 		loot = Random.oneOf(Generator.Category.WEAPON, Generator.Category.ARMOR);
-		lootChance = 0.2f; //initially, see lootChance()
+		lootChance = 0.2f/10f; //initially, see lootChance()
 
 		properties.add(Property.INORGANIC);
 		properties.add(Property.LARGE);
+		properties.add(Property.机械);
 
 		WANDERING = new Wandering();
 		HUNTING = new Hunting();
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 25, 30 );
+	public float min() {
+		return 25;
+	}
+	@Override
+	public float max() {
+		return 30;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 28;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 12);
+	public float drRoll() {
+		return super.drRoll()+12;
 	}
 
 	@Override
@@ -83,11 +89,12 @@ public class Golem extends Mob {
 
 	@Override
 	public void rollToDropLoot() {
-		Imp.Quest.oldProcess( this );
+		Imp.Quest.oldProcess(this);
 		super.rollToDropLoot();
 	}
 
 	public Item createLoot() {
+		if(!Dungeon.更改玩法(更改玩法.循环周目))
 		Dungeon.LimitedDrops.GOLEM_EQUIP.count++;
 		//uses probability tables for demon halls
 		if (loot == Generator.Category.WEAPON){
@@ -127,8 +134,10 @@ public class Golem extends Mob {
 		enemyTeleCooldown--;
 		if (teleporting){
 			((GolemSprite)sprite).teleParticles(false);
-			if (!selfTeleport(target)){
-				//try one more time
+			if (Actor.findChar(target) == null && Dungeon.level.openSpace[target]) {
+				ScrollOfTeleportation.appear(this,target);
+				selfTeleCooldown = 30;
+			} else {
 				target = Dungeon.level.randomDestination(this);
 				selfTeleport(target);
 			}
@@ -175,7 +184,7 @@ public class Golem extends Mob {
 		}
 
 		if (bestPos != enemy.pos){
-			ScrollOfTeleportation.appear(enemy, bestPos);
+			ScrollOfTeleportation.appear(enemy,bestPos);
 			if (enemy instanceof Hero){
 				((Hero) enemy).interrupt();
 				Dungeon.observe();
@@ -188,7 +197,7 @@ public class Golem extends Mob {
 
 	private boolean canTele(int target){
 		if (enemyTeleCooldown > 0) return false;
-		PathFinder.buildDistanceMap(target, BArray.not(Dungeon.level.solid, null), Dungeon.level.distance(pos, target)+1);
+		PathFinder.buildDistanceMap(target, BArray.not(Dungeon.level.solid, null),Dungeon.level.distance(pos,target)+1);
 		//zaps can go around blocking terrain, but not through it
 		if (PathFinder.distance[pos] == Integer.MAX_VALUE){
 			return false;
@@ -204,7 +213,7 @@ public class Golem extends Mob {
 
 			int oldPos = pos;
 			if (target != -1 && getCloser( target )) {
-				spend( 1 / speed() );
+				spend(1/speed());
 				return moveSprite( oldPos, pos );
 			} else if (!Dungeon.bossLevel() && target != -1 && target != pos && selfTeleCooldown <= 0) {
 				((GolemSprite)sprite).teleParticles(true);
@@ -236,8 +245,8 @@ public class Golem extends Mob {
 
 				int oldPos = pos;
 
-				if (distance(enemy) >= 1 && Random.Int(100/distance(enemy)) == 0
-						&& !Char.hasProp(enemy, Property.IMMOVABLE) && canTele(target)){
+				if (distance(enemy)>=1&&Random.Int(100/distance(enemy))==0
+					&&!Char.hasProp(enemy, Property.IMMOVABLE)&&canTele(target)){
 					if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
 						sprite.zap( enemy.pos );
 						return false;
@@ -247,7 +256,7 @@ public class Golem extends Mob {
 					}
 
 				} else if (getCloser( target )) {
-					spend( 1 / speed() );
+					spend(1/speed());
 					return moveSprite( oldPos,  pos );
 
 				} else if (!Char.hasProp(enemy, Property.IMMOVABLE) && canTele(target)) {
@@ -260,7 +269,8 @@ public class Golem extends Mob {
 					}
 
 				} else {
-					//attempt to swap targets if the current one can't be reached or teleported
+					//attempt to swap targets if the current one can't be reached or vented at
+					
 					return handleUnreachableTarget(enemyInFOV, justAlerted);
 				}
 

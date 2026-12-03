@@ -24,29 +24,31 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Spear;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.长矛;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GnollGuardSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
+
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
 
 public class GnollGuard extends Mob {
 
 	{
 		spriteClass = GnollGuardSprite.class;
 
-		HP = HT = 35;
-		defenseSkill = 15;
+		HP=HT= 35;
+		defenseSkill = 13;
 
-		EXP = 7;
-		maxLvl = -2;
+		EXP= 7;
+		maxLvl= -2;
 
-		loot = Spear.class;
+		loot = 长矛.class;
 		lootChance = 0.1f;
 
 		WANDERING = new Wandering();
+		properties.add(Property.动物);
 	}
 
 	private int sapperID = -1;
@@ -74,66 +76,65 @@ public class GnollGuard extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		if (hasSapper()) dmg /= 4;
-		super.damage(dmg, src);
+	public void damage(float dmg, Object 来源) {
+		if (hasSapper()) dmg /= 2;
+		super.damage(dmg,来源);
 	}
 
 	@Override
-	public int incomingDOT() {
-		if (!needsIncomingDOTUpdate){
-			return cachedIncomingDOT;
+	public float min() {
+		if (enemy != null && !Dungeon.level.adjacent(pos,enemy.pos)){
+			return 16;
 		} else {
-			int DOT = super.incomingDOT();
-			if (hasSapper()) DOT /= 4;
-			cachedIncomingDOT = DOT;
-			return cachedIncomingDOT;
+			return 6;
+		}
+	}
+	@Override
+	public float max() {
+		if (enemy != null && !Dungeon.level.adjacent(pos,enemy.pos)){
+			return 22;
+		} else {
+			return 12;
 		}
 	}
 
 	@Override
-	public int damageRoll() {
-		if (enemy != null && !Dungeon.level.adjacent(pos, enemy.pos)){
-			return Random.NormalIntRange( 16, 22 );
-		} else {
-			return Random.NormalIntRange( 6, 12 );
-		}
-	}
+	public float attackProc(final Char enemy, float damage) {
 
-	@Override
-	public int attackProc(Char enemy, int damage) {
-		int dmg = super.attackProc(enemy, damage);
-		if (enemy == Dungeon.hero && !Dungeon.level.adjacent(pos, enemy.pos) && dmg > 12){
-			GLog.n(Messages.get(this, "spear_warn"));
+		float dmg = super.attackProc(enemy, damage);
+		if (enemy == Dungeon.hero&&!Dungeon.level.adjacent(pos,enemy.pos)&&dmg>12){
+			GLog.n(Messages.get(this,"spear_warn"));
 		}
 		return dmg;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
-		return 20;
+	public int attackSkill(Char target) {
+		return 18;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 6);
+	public float drRoll() {
+		return super.drRoll()+6;
 	}
 
 	@Override
 	protected boolean canAttack( Char enemy ) {
 		//cannot 'curve' spear hits like the hero, requires fairly open space to hit at a distance
-		return Dungeon.level.distance(enemy.pos, pos) <= 2
+		return Dungeon.level.distance(enemy.pos,pos)<=2
 				&& new Ballistica( pos, enemy.pos, Ballistica.PROJECTILE).collisionPos == enemy.pos
 				&& new Ballistica( enemy.pos, pos, Ballistica.PROJECTILE).collisionPos == pos;
 	}
 
 	@Override
 	public String description() {
+		String desc = Messages.get(this, "desc",
+				kw2(Dungeon.难度攻击(this, 16)), kw2(Dungeon.难度攻击(this, 22)),
+				kw2(Dungeon.难度攻击(this, 6)), kw2(Dungeon.难度攻击(this, 12)));
 		if (hasSapper()){
-			return super.description() + "\n\n" + Messages.get(this, "desc_armor");
-		} else {
-			return super.description();
+			desc += "\n\n" + Messages.get(this, "desc_armor");
 		}
+		return desc;
 	}
 
 	private static final String SAPPER_ID = "sapper_id";

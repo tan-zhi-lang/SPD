@@ -21,14 +21,15 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ChallengeParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.WraithSprite;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.AlphaTweener;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -45,18 +46,18 @@ public class Wraith extends Mob {
 	
 	{
 		spriteClass = WraithSprite.class;
-		
-		HP = HT = 1;
-		EXP = 0;
 
-		maxLvl = -2;
+		HP=HT= Dungeon.区域(0.5f);
+
+		maxLvl= -2;
 		
 		flying = true;
 
+		properties.add(Property.灵魂);
 		properties.add(Property.UNDEAD);
 		properties.add(Property.INORGANIC);
 	}
-	
+
 	private static final String LEVEL = "level";
 	
 	@Override
@@ -73,18 +74,33 @@ public class Wraith extends Mob {
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1 + level/2, 2 + level );
+	public void die(Object 来源){
+		Sample.INSTANCE.play(Assets.Sounds.鬼叫);
+		super.die(来源);
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
-		return 10 + level;
+	public float min() {
+		return 1 + level/2;
+	}
+	@Override
+	public float max() {
+		return  2 + level ;
 	}
 	
-	public void adjustStats( int level ) {
+	@Override
+	public int attackSkill(Char target) {
+		return 10 + level;
+	}
+
+	@Override
+	public int defenseSkill(Char enemy){
+		return super.defenseSkill(enemy);
+	}
+
+	public void adjustStats(int level) {
 		this.level = level;
-		defenseSkill = attackSkill( null ) * 5;
+		defenseSkill =attackSkill(null)*5;
 		enemySeen = true;
 	}
 
@@ -142,7 +158,7 @@ public class Wraith extends Mob {
 			Wraith w;
 			//if no wraith type is specified, 1/100 chance for exotic, otherwise normal
 			if (wraithClass == null){
-				float altChance = 1/100f * RatSkull.exoticChanceMultiplier();
+				float altChance = MobSpawner.变异概率();
 				if (Random.Float() < altChance){
 					w = new TormentedSpirit();
 				} else {
@@ -151,7 +167,7 @@ public class Wraith extends Mob {
 			} else {
 				w = Reflection.newInstance(wraithClass);
 			}
-			w.adjustStats( Dungeon.scalingDepth() );
+			w.adjustStats( Dungeon.真层数());
 			w.pos = pos;
 			w.state = w.HUNTING;
 			GameScene.add( w, SPAWN_DELAY );

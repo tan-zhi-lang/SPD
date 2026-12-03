@@ -37,20 +37,21 @@ public class Acidic extends Scorpio {
 		properties.add(Property.ACIDIC);
 
 		loot = PotionOfExperience.class;
-		lootChance = 1f;
+		
+		properties.add(Property.昆虫);
 	}
 	@Override
-	public int attackProc(Char enemy, int damage) {
+	public float attackProc(final Char enemy, float damage) {
 		Buff.affect(enemy, Ooze.class).set( Ooze.DURATION );
 		return super.attackProc(enemy, damage);
 	}
 
 	@Override
-	public int defenseProc( Char enemy, int damage ) {
-		if (Dungeon.level.adjacent(pos, enemy.pos)){
+	public float 防御时(Char enemy, float damage ) {
+		if (Dungeon.level.adjacent(pos,enemy.pos)){
 			Buff.affect(enemy, Ooze.class).set( Ooze.DURATION );
 		}
-		return super.defenseProc( enemy, damage );
+		return super.防御时( enemy, damage );
 	}
 
 	@Override

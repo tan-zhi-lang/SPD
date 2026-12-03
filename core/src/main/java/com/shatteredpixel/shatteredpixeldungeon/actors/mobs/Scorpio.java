@@ -21,11 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Light;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ScorpioSprite;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
@@ -40,13 +41,13 @@ public class Scorpio extends Mob {
 	
 	{
 		spriteClass = ScorpioSprite.class;
-		
-		HP = HT = 110;
-		defenseSkill = 24;
-		viewDistance = Light.DISTANCE;
-		
-		EXP = 14;
-		maxLvl = 27;
+
+		HP=HT= 110;
+		defenseSkill = 22;
+		viewDistance = 6;
+
+		EXP= 14;
+		maxLvl= 27;
 		
 		loot = Generator.Category.POTION;
 		lootChance = 0.5f;
@@ -55,31 +56,43 @@ public class Scorpio extends Mob {
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 30, 40 );
+	public float speed() {
+		if(enemy!=null&&Dungeon.level.distance(enemy.pos,pos)<=2)
+			return super.speed()*5/6f;
+		else
+			return super.speed()*9/6f;
+	}
+	@Override
+	public float min() {
+		return 30;
+	}
+	@Override
+	public float max() {
+		return 40;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 36;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 16);
+	public float drRoll() {
+		return super.drRoll()+16;
 	}
 	
 	@Override
 	protected boolean canAttack( Char enemy ) {
-		return !Dungeon.level.adjacent( pos, enemy.pos )
+		return !Dungeon.level.adjacent(pos,enemy.pos)
 				&& (super.canAttack(enemy) || new Ballistica( pos, enemy.pos, Ballistica.PROJECTILE).collisionPos == enemy.pos);
 	}
 	
 	@Override
-	public int attackProc( Char enemy, int damage ) {
+	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );
 		if (Random.Int( 2 ) == 0) {
-			Buff.prolong( enemy, Cripple.class, Cripple.DURATION );
+			Sample.INSTANCE.play(Assets.Sounds.蟑螂);
+			Buff.prolong( enemy, Cripple.class, Cripple.DURATION/2 );
 		}
 		
 		return damage;

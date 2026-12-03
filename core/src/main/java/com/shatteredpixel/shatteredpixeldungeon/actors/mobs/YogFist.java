@@ -30,25 +30,22 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StormCloud;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Light;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Sleep;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Viscosity;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Sickle;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GeyserTrap;
@@ -58,6 +55,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FistSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -65,18 +63,19 @@ import com.watabou.utils.Random;
 public abstract class YogFist extends Mob {
 
 	{
-		HP = HT = 300;
+		HP=HT= 300;
 		defenseSkill = 20;
-
-		viewDistance = Light.DISTANCE;
+		
+		viewDistance = 6;
 
 		//for doomed resistance
-		EXP = 25;
-		maxLvl = -2;
+		EXP= 25;
+		maxLvl= -2;
 
 		state = HUNTING;
 
-		properties.add(Property.BOSS);
+		properties.add(Property.老鬼傀儡);
+//		属性表.add(Property.BOSS);
 		properties.add(Property.DEMONIC);
 	}
 
@@ -113,14 +112,14 @@ public abstract class YogFist extends Mob {
 
 	protected boolean isNearYog(){
 		int yogPos = Dungeon.level.exit() + 3*Dungeon.level.width();
-		return Dungeon.level.distance(pos, yogPos) <= 4;
+		return Dungeon.level.distance(pos,yogPos)<=4;
 	}
 
 	@Override
 	public boolean isInvulnerable(Class effect) {
 		if (isNearYog() && !invulnWarned){
 			invulnWarned = true;
-			GLog.w(Messages.get(this, "invuln_warn"));
+			GLog.w(Messages.get(this,"invuln_warn"));
 		}
 		return isNearYog() || super.isInvulnerable(effect);
 	}
@@ -128,7 +127,7 @@ public abstract class YogFist extends Mob {
 	@Override
 	protected boolean doAttack( Char enemy ) {
 
-		if (Dungeon.level.adjacent( pos, enemy.pos ) && (!canRangedInMelee || rangedCooldown > 0)) {
+		if (Dungeon.level.adjacent(pos,enemy.pos)&&(!canRangedInMelee||rangedCooldown>0)) {
 
 			return super.doAttack( enemy );
 
@@ -146,21 +145,21 @@ public abstract class YogFist extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		int preHP = HP;
-		super.damage(dmg, src);
-		int dmgTaken = preHP - HP;
+	public void damage(float dmg, Object 来源) {
+		float preHP =HP;
+		super.damage(dmg,来源);
+		float dmgTaken =preHP-HP;
 
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-		if (dmgTaken > 0 && lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
+		if (dmgTaken > 0&& lock != null&&!isImmune(来源.getClass())&&!isInvulnerable(来源.getClass())){
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmgTaken/4f);
 			else                                                    lock.addTime(dmgTaken/2f);
 		}
 	}
 
 	@Override
-	public void die(Object cause) {
-		super.die(cause);
+	public void die(Object 来源) {
+		super.die(来源);
 		for ( Char c : Actor.chars() ){
 			if (c instanceof YogDzewa){
 				((YogDzewa) c).processFistDeath();
@@ -176,22 +175,26 @@ public abstract class YogFist extends Mob {
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 36;
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 18, 36 );
+	public float min() {
+		return 18;
+	}
+	@Override
+	public float max() {
+		return 36;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 15);
+	public float drRoll() {
+		return super.drRoll()+15;
 	}
 
 	{
-		immunities.add( Sleep.class );
+		immunities.add(Sleep.class);
 	}
 
 	@Override
@@ -280,8 +283,8 @@ public abstract class YogFist extends Mob {
 		{
 			immunities.add(Frost.class);
 
-			resistances.add(StormCloud.class);
-			resistances.add(GeyserTrap.class);
+			抗性表.add(StormCloud.class);
+			抗性表.add(GeyserTrap.class);
 		}
 
 	}
@@ -323,7 +326,7 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
+		public void damage(float dmg, Object 来源) {
 			int grassCells = 0;
 			for (int i : PathFinder.NEIGHBOURS9) {
 				if (Dungeon.level.map[pos+i] == Terrain.FURROWED_GRASS
@@ -334,11 +337,11 @@ public abstract class YogFist extends Mob {
 			if (grassCells > 0) dmg = Math.round(dmg * (6-grassCells)/6f);
 
 			//can be ignited, but takes no damage from burning
-			if (src.getClass() == Burning.class){
+			if (来源.getClass()==Burning.class){
 				return;
 			}
 
-			super.damage(dmg, src);
+			super.damage(dmg,来源);
 		}
 
 		@Override
@@ -368,7 +371,7 @@ public abstract class YogFist extends Mob {
 
 			} else {
 
-				enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );
+				enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());
 			}
 
 			for (int i : PathFinder.NEIGHBOURS9){
@@ -390,8 +393,8 @@ public abstract class YogFist extends Mob {
 
 		private boolean canSpreadGrass(int cell){
 			int yogPos = Dungeon.level.exit() + Dungeon.level.width()*3;
-			return Dungeon.level.distance(cell, yogPos) > 4 && !Dungeon.level.solid[cell]
-					&& !(Dungeon.level.map[cell] == Terrain.FURROWED_GRASS || Dungeon.level.map[cell] == Terrain.HIGH_GRASS);
+			return Dungeon.level.distance(cell,yogPos)>4&&!Dungeon.level.solid[cell]
+				   &&!(Dungeon.level.map[cell] == Terrain.FURROWED_GRASS || Dungeon.level.map[cell] == Terrain.HIGH_GRASS);
 		}
 
 	}
@@ -409,20 +412,19 @@ public abstract class YogFist extends Mob {
 			//ensures toxic gas acts at the appropriate time when added
 			GameScene.add(Blob.seed(pos, 0, ToxicGas.class));
 
-			if (Dungeon.level.water[pos] && HP < HT) {
-				sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(HT/50), FloatingText.HEALING);
-				HP = Math.min(HT, HP + HT/50);
+			if (Dungeon.level.water[pos]&&HP<HT) {
+				回血(0.02f);
 			}
 
 			return super.act();
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
-			if (!isInvulnerable(src.getClass())
-					&& !(src instanceof Bleeding)
-					&& buff(Sickle.HarvestBleedTracker.class) == null){
-				dmg = Math.round( dmg * resist( src.getClass() ));
+		public void damage(float dmg, Object 来源) {
+			if (!isInvulnerable(来源.getClass())
+					&& !(来源 instanceof Bleeding)
+			){
+				dmg = Math.round(dmg*抗性计算(来源.getClass()));
 				if (dmg < 0){
 					return;
 				}
@@ -433,9 +435,9 @@ public abstract class YogFist extends Mob {
 				b.announced = false;
 				b.attachTo(this);
 				b.set(dmg*.6f);
-				sprite.showStatus(CharSprite.WARNING, Messages.titleCase(b.name()) + " " + (int)b.level());
+				sprite.showStatus(CharSprite.警告橙,Messages.titleCase(b.name())+" "+(int)b.level());
 			} else{
-				super.damage(dmg, src);
+				super.damage(dmg,来源);
 			}
 		}
 
@@ -446,7 +448,7 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
-		public int attackProc( Char enemy, int damage ) {
+		public float attackProc(final Char enemy, float damage ) {
 			damage = super.attackProc( enemy, damage );
 
 			if (Random.Int( 2 ) == 0) {
@@ -473,20 +475,22 @@ public abstract class YogFist extends Mob {
 		}
 
 		@Override
-		public int damageRoll() {
+		public float max() {
 			return Random.NormalIntRange( 22, 44 );
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
-			if (!isInvulnerable(src.getClass()) && !(src instanceof Viscosity.DeferedDamage)){
-				dmg = Math.round( dmg * resist( src.getClass() ));
-				if (dmg >= 0) {
-					Buff.affect(this, Viscosity.DeferedDamage.class).extend(dmg);
-					sprite.showStatus(CharSprite.WARNING, Messages.get(Viscosity.class, "deferred", dmg));
-				}
+		public void damage(float dmg, Object 来源) {
+			if (!isInvulnerable(来源.getClass())){//&&!(来源 instanceof 粘稠.DeferedDamage)){
+				dmg = Math.round(dmg*抗性计算(来源.getClass()));
+				dmg=算法.固衰(dmg,15);
+				super.damage(dmg,来源);
+//				if (dmg >= 0) {
+//					Buff.施加(this, 粘稠.DeferedDamage.class).extend(dmg);
+//					sprite.showStatus(CharSprite.警告橙,Messages.get(粘稠.class,"deferred",dmg));
+//				}
 			} else{
-				super.damage(dmg, src);
+				super.damage(dmg,来源);
 			}
 		}
 
@@ -503,7 +507,7 @@ public abstract class YogFist extends Mob {
 		{
 			spriteClass = FistSprite.Bright.class;
 
-			properties.add(Property.ELECTRIC);
+			properties.add(Property.电);
 
 			canRangedInMelee = false;
 		}
@@ -524,28 +528,31 @@ public abstract class YogFist extends Mob {
 			Char enemy = this.enemy;
 			if (hit( this, enemy, true )) {
 
-				enemy.damage( Random.NormalIntRange(10, 20), new LightBeam() );
+				float dmg=Random.NormalIntRange(10, 20);
+				
+				dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
+				enemy.damage( dmg, new LightBeam() );
 				Buff.prolong( enemy, Blindness.class, Blindness.DURATION/2f );
 
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail( this );
-					GLog.n( Messages.get(Char.class, "kill", name()) );
+					GLog.n(Messages.get(Char.class,"kill",name()));
 				}
 
 			} else {
 
-				enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );
+				enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());
 			}
 
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
-			int beforeHP = HP;
-			super.damage(dmg, src);
-			if (isAlive() && beforeHP > HT/2 && HP <= HT/2){
-				HP = HT/2;
+		public void damage(float dmg, Object 来源) {
+			float beforeHP =HP;
+			super.damage(dmg,来源);
+			if (isAlive()&&beforeHP>HT/2&&HP<=HT/2){
+				HP=HT/2;
 				Buff.prolong( Dungeon.hero, Blindness.class, Blindness.DURATION*1.5f );
 				int i;
 				do {
@@ -554,10 +561,10 @@ public abstract class YogFist extends Mob {
 						|| Dungeon.level.solid[i]
 						|| Actor.findChar(i) != null
 						|| PathFinder.getStep(i, Dungeon.level.exit(), Dungeon.level.passable) == -1);
-				ScrollOfTeleportation.appear(this, i);
+				ScrollOfTeleportation.appear(this,i);
 				state = WANDERING;
 				GameScene.flash(0x80FFFFFF);
-				GLog.w( Messages.get( this, "teleport" ));
+				GLog.w(Messages.get(this,"teleport"));
 			} else if (!isAlive()){
 				Buff.prolong( Dungeon.hero, Blindness.class, Blindness.DURATION*3f );
 				GameScene.flash(0x80FFFFFF);
@@ -590,7 +597,10 @@ public abstract class YogFist extends Mob {
 			Char enemy = this.enemy;
 			if (hit( this, enemy, true )) {
 
-				enemy.damage( Random.NormalIntRange(10, 20), new DarkBolt() );
+				float dmg=Random.NormalIntRange(10, 20);
+				
+				dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
+				enemy.damage( dmg, new DarkBolt() );
 
 				Light l = enemy.buff(Light.class);
 				if (l != null){
@@ -600,22 +610,22 @@ public abstract class YogFist extends Mob {
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail( this );
-					GLog.n( Messages.get(Char.class, "kill", name()) );
+					GLog.n(Messages.get(Char.class,"kill",name()));
 				}
 
 			} else {
 
-				enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );
+				enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());
 			}
 
 		}
 
 		@Override
-		public void damage(int dmg, Object src) {
-			int beforeHP = HP;
-			super.damage(dmg, src);
-			if (isAlive() && beforeHP > HT/2 && HP <= HT/2){
-				HP = HT/2;
+		public void damage(float dmg, Object 来源) {
+			float beforeHP =HP;
+			super.damage(dmg,来源);
+			if (isAlive()&&beforeHP>HT/2&&HP<=HT/2){
+				HP=HT/2;
 				Light l = Dungeon.hero.buff(Light.class);
 				if (l != null){
 					l.detach();
@@ -627,10 +637,10 @@ public abstract class YogFist extends Mob {
 						|| Dungeon.level.solid[i]
 						|| Actor.findChar(i) != null
 						|| PathFinder.getStep(i, Dungeon.level.exit(), Dungeon.level.passable) == -1);
-				ScrollOfTeleportation.appear(this, i);
+				ScrollOfTeleportation.appear(this,i);
 				state = WANDERING;
 				GameScene.flash(0, false);
-				GLog.w( Messages.get( this, "teleport" ));
+				GLog.w(Messages.get(this,"teleport"));
 			} else if (!isAlive()){
 				Light l = Dungeon.hero.buff(Light.class);
 				if (l != null){

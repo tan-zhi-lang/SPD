@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Pasty;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SeniorSprite;
-import com.watabou.utils.Random;
 
 public class Senior extends Monk {
 
@@ -31,7 +30,7 @@ public class Senior extends Monk {
 		spriteClass = SeniorSprite.class;
 
 		loot = Pasty.class;
-		lootChance = 1f;
+		
 	}
 	
 	@Override
@@ -43,8 +42,12 @@ public class Senior extends Monk {
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 16, 25 );
+	public float min() {
+		return 16;
+	}
+	@Override
+	public float max() {
+		return 26;
 	}
 	
 }

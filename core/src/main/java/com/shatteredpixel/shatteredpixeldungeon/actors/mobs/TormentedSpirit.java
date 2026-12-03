@@ -43,13 +43,17 @@ public class TormentedSpirit extends Wraith {
 
 	//50% more damage scaling than regular wraiths
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1 + Math.round(1.5f*level)/2, 2 + Math.round(1.5f*level) );
+	public float min() {
+		return  1 + Math.round(1.5f*level)/2;
+	}
+	@Override
+	public float max() {
+		return  2 + Math.round(1.5f*level) ;
 	}
 
 	//50% more accuracy (and by extension evasion) scaling than regular wraiths
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 10 + Math.round(1.5f*level);
 	}
 
@@ -69,11 +73,11 @@ public class TormentedSpirit extends Wraith {
 		prize.cursed = false;
 		prize.cursedKnown = true;
 
-		if (prize.level() == 0 && Random.Int(2) == 0){
-			prize.upgrade();
+		if (prize.level()==0&&Random.Int(2)==0){
+			prize.升级();
 		}
 
-		Dungeon.level.drop(prize, pos).sprite.drop();
+		Dungeon.level.drop(prize, pos).sprite().drop();
 
 		destroy();
 		sprite.die();

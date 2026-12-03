@@ -22,9 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
@@ -41,27 +39,32 @@ public class ArmoredBrute extends Brute {
 		
 		//see rollToDropLoot
 		loot = Generator.Category.ARMOR;
-		lootChance = 1f;
+		
+	}
+	@Override
+	public float min() {
+		return buff(ArmoredRage.class) != null ?
+				15 :
+				5;
+	}
+	@Override
+	public float max() {
+		return buff(ArmoredRage.class) != null ?
+				40 :
+				25;
 	}
 
 	@Override
-	public int damageRoll() {
-		return buff(ArmoredRage.class) != null ?
-				Random.NormalIntRange( 15, 40 ) :
-				Random.NormalIntRange( 5, 25 );
-	}
-	
-	@Override
-	public int drRoll() {
-		return super.drRoll() + 4; //4-12 DR total
+	public float drRoll() {
+		return super.drRoll()+4; //4-12 DR total
 	}
 	
 	@Override
 	protected void triggerEnrage () {
-		Buff.affect(this, ArmoredRage.class).setShield(HT/2 + 1);
-		sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(HT/2), FloatingText.SHIELDING );
+		Buff.affect(this, ArmoredRage.class).设置(HT/2);
+		
 		if (Dungeon.level.heroFOV[pos]) {
-			sprite.showStatus( CharSprite.WARNING, Messages.get(this, "enraged") );
+			sprite.showStatus(CharSprite.警告橙,Messages.get(this,"enraged"));
 		}
 		spend( TICK );
 		hasRaged = true;
@@ -81,14 +84,14 @@ public class ArmoredBrute extends Brute {
 		@Override
 		public boolean act() {
 			
-			if (target.HP > 0){
+			if (target.HP>0){
 				detach();
 				return true;
 			}
 			
-			absorbDamage( Math.round(AscensionChallenge.statModifier(target)) );
+			absorbDamage( Math.round(Dungeon.难度生命(target)) );
 			
-			if (shielding() <= 0){
+			if (护盾量() <= 0){
 				target.die(null);
 			}
 			

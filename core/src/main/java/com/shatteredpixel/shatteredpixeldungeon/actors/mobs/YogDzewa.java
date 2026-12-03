@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
@@ -35,10 +37,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Sheep;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
-import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PurpleParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.真正护符;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -50,6 +52,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.YogSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -69,13 +72,14 @@ public class YogDzewa extends Mob {
 	{
 		spriteClass = YogSprite.class;
 
-		HP = HT = 1000;
+		HP=HT= 1000;
 
-		EXP = 50;
+		EXP= 50;
 
 		//so that allies can attack it. States are never actually used.
 		state = HUNTING;
-
+		
+		loot = Dungeon.更改玩法(更改玩法.循环周目)?new 真正护符():null;
 		viewDistance = 12;
 
 		properties.add(Property.BOSS);
@@ -154,7 +158,7 @@ public class YogDzewa extends Mob {
 
 	@Override
 	public int attackSkill(Char target) {
-		return INFINITE_ACCURACY;
+		return INFINITE;
 	}
 
 	@Override
@@ -167,8 +171,6 @@ public class YogDzewa extends Mob {
 
 		throwItems();
 
-		sprite.hideAlert();
-		sprite.hideLost();
 
 		//mob logic
 		enemy = chooseEnemy();
@@ -177,7 +179,7 @@ public class YogDzewa extends Mob {
 		//end of char/mob logic
 
 		if (phase == 0){
-			if (Dungeon.hero.viewDistance >= Dungeon.level.distance(pos, Dungeon.hero.pos)) {
+			if (Dungeon.hero.viewDistance >= Dungeon.level.distance(pos,Dungeon.hero.pos)) {
 				Dungeon.observe();
 			}
 			if (Dungeon.level.heroFOV[pos]) {
@@ -190,7 +192,6 @@ public class YogDzewa extends Mob {
 			return true;
 		} else {
 
-			//delay fire on a rooted hero
 			if (!targetedCells.isEmpty() && !Dungeon.hero.rooted) {
 				boolean terrainAffected = false;
 				HashSet<Char> affected = new HashSet<>();
@@ -223,9 +224,13 @@ public class YogDzewa extends Mob {
 
 					if (hit( this, ch, true )) {
 						if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)) {
-							ch.damage(Random.NormalIntRange(30, 50), new Eye.DeathGaze());
+							float dmg=Random.NormalIntRange(30, 50);
+							dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
+							ch.damage(dmg, new Eye.DeathGaze());
 						} else {
-							ch.damage(Random.NormalIntRange(20, 30), new Eye.DeathGaze());
+							float dmg=Random.NormalIntRange(20, 30);
+							dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
+							ch.damage(dmg, new Eye.DeathGaze());
 						}
 						if (Dungeon.level.heroFOV[pos]) {
 							ch.sprite.flash();
@@ -234,10 +239,10 @@ public class YogDzewa extends Mob {
 						if (!ch.isAlive() && ch == Dungeon.hero) {
 							Badges.validateDeathFromEnemyMagic();
 							Dungeon.fail(this);
-							GLog.n(Messages.get(Char.class, "kill", name()));
+							GLog.n(Messages.get(Char.class,"kill",name()));
 						}
 					} else {
-						ch.sprite.showStatus( CharSprite.NEUTRAL,  ch.defenseVerb() );
+						ch.sprite.showStatus(CharSprite.中性黄,ch.defenseVerb());
 					}
 				}
 				targetedCells.clear();
@@ -245,7 +250,7 @@ public class YogDzewa extends Mob {
 
 			if (abilityCooldown <= 0){
 
-				int beams = 1 + (HT - HP)/400;
+				float beams = 1 +(HT-HP)/400;
 				HashSet<Integer> affectedCells = new HashSet<>();
 				for (int i = 0; i < beams; i++){
 
@@ -279,12 +284,13 @@ public class YogDzewa extends Mob {
 				for (int i : targetedCells){
 					Ballistica b = new Ballistica(pos, i, Ballistica.WONT_STOP);
 					for (int p : b.path){
-						GameScene.targetedCell(p, delay);
+						GameScene.targetedCell(p);
 						affectedCells.add(p);
 					}
 				}
 
-				spend( delay );
+				//don't want to overly punish players with slow move or attack speed
+				spend(GameMath.gate(TICK,(int)Math.ceil(Dungeon.hero.cooldown()),3*TICK));
 				Dungeon.hero.interrupt();
 
 				abilityCooldown += Random.NormalFloat(MIN_ABILITY_CD, MAX_ABILITY_CD);
@@ -361,6 +367,7 @@ public class YogDzewa extends Mob {
 		//but the very last fist to die does trigger the final phase
 		if (phase == 4 && findFist() == null){
 			yell(Messages.get(this, "hope"));
+			Sample.INSTANCE.play(Assets.Sounds.汝之希望皆为虚妄);
 			summonCooldown = -15; //summon a burst of minions!
 			phase = 5;
 			BossHealthBar.bleed(true);
@@ -389,32 +396,33 @@ public class YogDzewa extends Mob {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	public void damage(float dmg, Object 来源) {
 
-		int preHP = HP;
-		super.damage( dmg, src );
+		float preHP =HP;
+		super.damage(dmg,来源);
 
 		if (phase == 0 || findFist() != null) return;
 
 		if (phase < 4) {
-			HP = Math.max(HP, HT - 300 * phase);
+			HP= Math.max(HP,HT-300*phase);
 		} else if (phase == 4) {
-			HP = Math.max(HP, 100);
+			HP= Math.max(HP,100);
 		}
-		int dmgTaken = preHP - HP;
+		float dmgTaken =preHP-HP;
 
 		if (dmgTaken > 0) {
 			abilityCooldown -= dmgTaken / 10f;
 			summonCooldown -= dmgTaken / 10f;
 		}
 
-		if (phase < 4 && HP <= HT - 300*phase){
-
+		if (phase < 4&&HP<=HT-300*phase){
+			
+			Sample.INSTANCE.play(Assets.Sounds.古神);
 			phase++;
 
 			updateVisibility(Dungeon.level);
-			GLog.n(Messages.get(this, "darkness"));
-			sprite.showStatus(CharSprite.POSITIVE, Messages.get(this, "invulnerable"));
+			GLog.n(Messages.get(this,"darkness"));
+			sprite.showStatus(CharSprite.增强绿,Messages.get(this,"invulnerable"));
 
 			addFist((YogFist)Reflection.newInstance(fistSummons.remove(0)));
 
@@ -432,7 +440,7 @@ public class YogDzewa extends Mob {
 		}
 
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-		if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
+		if (lock != null&&!isImmune(来源.getClass())&&!isInvulnerable(来源.getClass())){
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmgTaken/3f);
 			else                                                    lock.addTime(dmgTaken/2f);
 		}
@@ -476,13 +484,13 @@ public class YogDzewa extends Mob {
 		if (phase > 1 && isAlive()){
 			viewDistance = Math.max(4 - (phase-1), 1);
 		}
-		if (Dungeon.isChallenged(Challenges.DARKNESS)) {
-			viewDistance = Math.min(viewDistance, 2);
-		}
-		level.viewDistance = viewDistance;
-		if (Dungeon.hero != null) {
+//		if (Dungeon.isChallenged(Challenges.DARKNESS)) {
+//			viewDistance = Math.min(viewDistance, 2);
+//		}
+		level.视野范围= viewDistance;
+		if (Dungeon.hero()) {
 			if (Dungeon.hero.buff(Light.class) == null) {
-				Dungeon.hero.viewDistance = level.viewDistance;
+				Dungeon.hero.viewDistance = level.视野范围;
 			}
 			Dungeon.observe();
 		}
@@ -509,23 +517,23 @@ public class YogDzewa extends Mob {
 	@Override
 	public void aggro(Char ch) {
 		if (ch != null && ch.alignment != alignment || !(ch instanceof Larva || ch instanceof YogRipper || ch instanceof YogEye || ch instanceof YogScorpio)) {
-			for (Mob mob : (Iterable<Mob>) Dungeon.level.mobs.clone()) {
-				if (mob != ch && Dungeon.level.distance(pos, mob.pos) <= 4 && mob.alignment == alignment &&
-						(mob instanceof Larva || mob instanceof YogRipper || mob instanceof YogEye || mob instanceof YogScorpio)) {
+			for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
+				if (mob != ch&&Dungeon.level.distance(pos,mob.pos)<=4&&mob.alignment==alignment&&
+					(mob instanceof Larva || mob instanceof YogRipper || mob instanceof YogEye || mob instanceof YogScorpio)) {
 					mob.aggro(ch);
 				}
 			}
 		}
 	}
-
+	
 	@SuppressWarnings("unchecked")
 	@Override
-	public void die( Object cause ) {
+	public void die(Object 来源) {
 
 		Bestiary.skipCountingEncounters = true;
-		for (Mob mob : (Iterable<Mob>)Dungeon.level.mobs.clone()) {
+		for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
 			if (mob instanceof Larva || mob instanceof YogRipper || mob instanceof YogEye || mob instanceof YogScorpio) {
-				mob.die( cause );
+				mob.die(来源);
 			}
 		}
 		Bestiary.skipCountingEncounters = false;
@@ -541,10 +549,10 @@ public class YogDzewa extends Mob {
 		}
 		Statistics.bossScores[4] += 5000 + 1250*Statistics.spawnersAlive;
 
-		Badges.validateTakingTheMick(cause);
+		Badges.validateTakingTheMick(来源);
 
 		Dungeon.level.unseal();
-		super.die( cause );
+		super.die(来源);
 
 		yell( Messages.get(this, "defeated") );
 	}
@@ -554,6 +562,7 @@ public class YogDzewa extends Mob {
 		if (!BossHealthBar.isAssigned()) {
 			BossHealthBar.assignBoss(this);
 			yell(Messages.get(this, "notice"));
+			Sample.INSTANCE.play(Assets.Sounds.我看见你了);
 			for (Char ch : Actor.chars()){
 				if (ch instanceof DriedRose.GhostHero){
 					((DriedRose.GhostHero) ch).sayBoss();
@@ -575,7 +584,8 @@ public class YogDzewa extends Mob {
 
 	@Override
 	public String description() {
-		String desc = super.description();
+		String desc = Messages.get(this, "desc",
+				kw2(Dungeon.难度攻击魔法(this, 20)), kw2(Dungeon.难度攻击魔法(this, 50)));
 
 		if (Statistics.spawnersAlive > 0){
 			desc += "\n\n" + Messages.get(this, "desc_spawners");
@@ -643,30 +653,41 @@ public class YogDzewa extends Mob {
 		{
 			spriteClass = LarvaSprite.class;
 
-			HP = HT = 20;
+			HP=HT= 20;
 			defenseSkill = 12;
-			viewDistance = Light.DISTANCE;
+			viewDistance = 6;
 
-			EXP = 5;
-			maxLvl = -2;
+			EXP= 5;
+			maxLvl= -2;
 
 			properties.add(Property.DEMONIC);
-			properties.add(Property.BOSS_MINION);
+			properties.add(Property.老鬼傀儡);
 		}
 
 		@Override
-		public int attackSkill( Char target ) {
+		public int attackSkill(Char target) {
 			return 30;
 		}
 
 		@Override
-		public int damageRoll() {
-			return Random.NormalIntRange( 15, 25 );
+		public float min() {
+			return 15;
 		}
 
 		@Override
-		public int drRoll() {
-			return super.drRoll() + Random.NormalIntRange(0, 4);
+		public float attackProc(Char enemy,float damage){
+			Sample.INSTANCE.play(Assets.Sounds.蠕虫);
+			return super.attackProc(enemy,damage);
+		}
+
+		@Override
+		public float max() {
+			return 25;
+		}
+
+		@Override
+		public float drRoll() {
+			return super.drRoll()+4;
 		}
 
 	}
@@ -674,20 +695,20 @@ public class YogDzewa extends Mob {
 	//used so death to yog's ripper demons have their own rankings description
 	public static class YogRipper extends RipperDemon {
 		{
-			maxLvl = -2;
-			properties.add(Property.BOSS_MINION);
+			maxLvl= -2;
+			properties.add(Property.老鬼傀儡);
 		}
 	}
 	public static class YogEye extends Eye {
 		{
-			maxLvl = -2;
-			properties.add(Property.BOSS_MINION);
+			maxLvl= -2;
+			properties.add(Property.老鬼傀儡);
 		}
 	}
 	public static class YogScorpio extends Scorpio {
 		{
-			maxLvl = -2;
-			properties.add(Property.BOSS_MINION);
+			maxLvl= -2;
+			properties.add(Property.老鬼傀儡);
 		}
 	}
 }

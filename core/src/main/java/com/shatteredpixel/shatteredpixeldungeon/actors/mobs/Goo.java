@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -28,10 +29,15 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.SkeletonKey;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LockedFloor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.元素.火毒;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.GooBlob;
@@ -43,21 +49,25 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GooSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
+import java.util.ArrayList;
+
 public class Goo extends Mob {
 
 	{
-		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 120 : 100;
-		EXP = 10;
+		HP=HT= Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 120 : 100;
+		EXP= 10;
 		defenseSkill = 8;
 		spriteClass = GooSprite.class;
+		史莱姆=true;
 
 		properties.add(Property.BOSS);
-		properties.add(Property.DEMONIC);
+		properties.add(Property.INORGANIC);
 		properties.add(Property.ACIDIC);
 	}
 
@@ -65,37 +75,50 @@ public class Goo extends Mob {
 	private int healInc = 1;
 
 	@Override
-	public int damageRoll() {
-		int min = 1;
-		int max = (HP*2 <= HT) ? 12 : 8;
+	public float min() {
+		int min = 3;
 		if (pumpedUp > 0) {
 			pumpedUp = 0;
 			if (enemy == Dungeon.hero) {
 				Statistics.qualifiedForBossChallengeBadge = false;
 				Statistics.bossScores[0] -= 100;
 			}
-			return Random.NormalIntRange( min*3, max*3 );
+			return min*3;
 		} else {
-			return Random.NormalIntRange( min, max );
+			return min;
+		}
+	}
+	@Override
+	public float max() {
+		int max = (HP*2<=HT) ? 15 : 10;
+		if (pumpedUp > 0) {
+			pumpedUp = 0;
+			if (enemy == Dungeon.hero) {
+				Statistics.qualifiedForBossChallengeBadge = false;
+				Statistics.bossScores[0] -= 100;
+			}
+			return max*3;
+		} else {
+			return max;
 		}
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		int attack = 10;
-		if (HP*2 <= HT) attack = 15;
+		if (HP*2<=HT) attack = 15;
 		if (pumpedUp > 0) attack *= 2;
 		return attack;
 	}
 
 	@Override
 	public int defenseSkill(Char enemy) {
-		return (int)(super.defenseSkill(enemy) * ((HP*2 <= HT)? 1.5 : 1));
+		return (int)(super.defenseSkill(enemy)*((HP*2<=HT)? 1.5 : 1));
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 2);
+	public float drRoll() {
+		return super.drRoll()+2;
 	}
 
 	@Override
@@ -106,32 +129,29 @@ public class Goo extends Mob {
 			sprite.idle();
 		}
 
-		if (!flying && Dungeon.level.water[pos] && HP < HT) {
-			HP += healInc;
+		if (!flying&&Dungeon.level.water[pos]&&HP<HT) {
+			回百分比血(healInc*0.03f);
 			Statistics.qualifiedForBossChallengeBadge = false;
 
-			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-			if (lock != null){
-				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.removeTime(healInc);
-				else                                                    lock.removeTime(healInc*1.5f);
-			}
-
-			if (Dungeon.level.heroFOV[pos] ){
-				sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(healInc), FloatingText.HEALING );
-			}
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) && healInc < 3) {
 				healInc++;
 			}
-			if (HP*2 > HT) {
+			if (HP*2>HT) {
 				BossHealthBar.bleed(false);
 				((GooSprite)sprite).spray(false);
-				HP = Math.min(HP, HT);
+				HP= Math.min(HP,HT);
 			}
 		} else {
 			healInc = 1;
 		}
 		
 		if (state != SLEEPING){
+			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
+			if (lock != null){
+				if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.removeTime(healInc);
+				else                                                    lock.removeTime(healInc*1.5f);
+			}
+
 			Dungeon.level.seal();
 		}
 
@@ -143,7 +163,7 @@ public class Goo extends Mob {
 		if (pumpedUp > 0){
 			//we check both from and to in this case as projectile logic isn't always symmetrical.
 			//this helps trim out BS edge-cases
-			return Dungeon.level.distance(enemy.pos, pos) <= 2
+			return Dungeon.level.distance(enemy.pos,pos)<=2
 						&& new Ballistica( pos, enemy.pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == enemy.pos
 						&& new Ballistica( enemy.pos, pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == pos;
 		} else {
@@ -152,9 +172,10 @@ public class Goo extends Mob {
 	}
 
 	@Override
-	public int attackProc( Char enemy, int damage ) {
+	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );
-		if (Random.Int( 3 ) == 0) {
+		if (Random.Int( 2 ) == 0) {
+			Buff.prolong(enemy,Cripple.class,2);
 			Buff.affect( enemy, Ooze.class ).set( Ooze.DURATION );
 			enemy.sprite.burst( 0x000000, 5 );
 		}
@@ -164,6 +185,104 @@ public class Goo extends Mob {
 		}
 
 		return damage;
+	}
+
+
+	private static final float SPLIT_DELAY	= 1f;
+
+
+	@Override
+	public float 防御时(Char enemy, float damage ) {
+
+		if (Random.Int(2)==0) {
+			ArrayList<Integer> candidates = new ArrayList<>();
+
+
+			int[] neighbours = {pos + 1,
+					pos - 1,
+					pos + Dungeon.level.width(),
+					pos - Dungeon.level.width(),
+					pos + Dungeon.level.width()+1,
+					pos + Dungeon.level.width()-1,
+					pos - Dungeon.level.width()+1,
+					pos - Dungeon.level.width()-1,
+			};
+			for (int n : neighbours) {
+				if (validSplitCell( n )) {
+					candidates.add( n );
+				}
+			}
+
+			if (candidates.size() > 0) {
+
+				粘咕分裂 clone = split();
+				clone.pos = Random.element( candidates );
+				if (!validSplitCell( clone.pos )) {
+					int safeCell = findSafeCell();
+					if (safeCell == -1) {
+						return super.防御时(enemy, damage);
+					}
+					clone.pos = safeCell;
+				}
+				GameScene.add( clone, SPLIT_DELAY ); //we add before assigning HP due to ascension
+				clone.HP=clone.HT=clone.HT*Dungeon.难度生命(this);
+
+				Actor.add( new Pushing(clone,pos,clone.pos ));
+
+				Dungeon.level.occupyCell(clone);
+
+			}
+		}
+
+		return super.防御时(enemy, damage);
+	}
+
+	private boolean validSplitCell( int cell ){
+		return cell >= 0
+			   && cell < Dungeon.level.length()
+			   && !Dungeon.level.solid[cell]
+			   && Actor.findChar( cell ) == null
+			   && (Dungeon.level.passable[cell] || Dungeon.level.avoid[cell])
+			   && (!properties().contains(Property.LARGE) || Dungeon.level.openSpace[cell]);
+	}
+	private int findSafeCell(){
+		for (int c : PathFinder.NEIGHBOURS4){
+			int cell = pos + c;
+			if (cell >= 0 && cell < Dungeon.level.length()
+				&& !Dungeon.level.solid[cell]
+				&& Actor.findChar( cell ) == null){
+				return cell;
+			}
+		}
+		return -1;
+	}
+
+	private 粘咕分裂 split() {
+		粘咕分裂 clone =new 粘咕分裂();
+		clone.EXP= 0;
+		if (buff( Burning.class)!=null) {
+			Buff.affect( clone, Burning.class ).reignite( clone );
+		}
+		if (buff( 火毒.class)!=null) {
+			Buff.affect( clone, 火毒.class ).reignite( clone );
+		}
+		if (buff( Poison.class)!=null) {
+			Buff.affect( clone, Poison.class ).set(2);
+		}
+		for (Buff b : buffs()){
+			if (b.revivePersists) {
+				Buff.affect(clone, b.getClass());
+			}
+		}
+		return clone;
+	}
+
+	public static class 粘咕分裂 extends CausticSlime{
+		{
+			properties.add(Property.老鬼傀儡);
+			state = HUNTING;
+			EXP=0;
+		}
 	}
 
 	@Override
@@ -178,13 +297,14 @@ public class Goo extends Mob {
 	@Override
 	protected boolean doAttack( Char enemy ) {
 		if (pumpedUp == 1) {
+			Sample.INSTANCE.play(Assets.Sounds.怪物叫);
 			pumpedUp++;
 			((GooSprite)sprite).pumpUp( pumpedUp );
 
-			spend( attackDelay() );
+			spend(attackDelay());
 
 			return true;
-		} else if (pumpedUp >= 2 || Random.Int( (HP*2 <= HT) ? 2 : 5 ) > 0) {
+		} else if (pumpedUp >= 2 ||Random.Int( (HP*2<=HT) ? 2 : 5)>0) {
 
 			boolean visible = Dungeon.level.heroFOV[pos];
 
@@ -200,7 +320,7 @@ public class Goo extends Mob {
 				}
 				attack( enemy );
 				Invisibility.dispel(this);
-				spend( attackDelay() );
+				spend(attackDelay());
 			}
 
 			return !visible;
@@ -210,17 +330,17 @@ public class Goo extends Mob {
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
 				pumpedUp += 2;
 				//don't want to overly punish players with slow move or attack speed
-				spend(GameMath.gate(attackDelay(), (int)Math.ceil(enemy.cooldown()), 3*attackDelay()));
+				spend(GameMath.gate(attackDelay(),(int)Math.ceil(enemy.cooldown()),3*attackDelay()));
 			} else {
 				pumpedUp++;
-				spend( attackDelay() );
+				spend(attackDelay());
 			}
 
 			((GooSprite)sprite).pumpUp( pumpedUp );
 
 			if (Dungeon.level.heroFOV[pos]) {
-				sprite.showStatus( CharSprite.WARNING, Messages.get(this, "!!!") );
-				GLog.n( Messages.get(this, "pumpup") );
+				sprite.showStatus(CharSprite.警告橙,Messages.get(this,"!!!"));
+				GLog.n(Messages.get(this,"pumpup"));
 			}
 
 			return true;
@@ -259,45 +379,45 @@ public class Goo extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		if (!BossHealthBar.isAssigned()){
+	public void damage(float dmg, Object 来源) {
+		if (isAlive()&&!BossHealthBar.isAssigned()){
 			BossHealthBar.assignBoss( this );
 			Dungeon.level.seal();
 		}
-		boolean bleeding = (HP*2 <= HT);
-		super.damage(dmg, src);
-		if ((HP*2 <= HT) && !bleeding){
+
+		boolean bleeding = (HP*2<=HT);
+		if ((HP*2<=HT)&&!bleeding){
 			BossHealthBar.bleed(true);
-			sprite.showStatus(CharSprite.WARNING, Messages.get(this, "enraged"));
+			sprite.showStatus(CharSprite.警告橙,Messages.get(this,"enraged"));
 			((GooSprite)sprite).spray(true);
 			yell(Messages.get(this, "gluuurp"));
 		}
 		LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);
-		if (lock != null && !isImmune(src.getClass()) && !isInvulnerable(src.getClass())){
+		if (isAlive()&&lock != null&&!isImmune(来源.getClass())&&!isInvulnerable(来源.getClass())){
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES))   lock.addTime(dmg);
 			else                                                    lock.addTime(dmg*1.5f);
 		}
+
+		super.damage(dmg,来源);
 	}
 
 	@Override
-	public void die( Object cause ) {
-		
-		super.die( cause );
-		
+	public void die(Object 来源) {
+
+		//无论死亡来源与流程，无条件解锁楼层并detach英雄的LockedFloor
 		Dungeon.level.unseal();
-		
+
+
+		super.die(来源);
+
 		GameScene.bossSlain();
-		Dungeon.level.drop( new WornKey( Dungeon.depth ), pos ).sprite.drop();
+		new SkeletonKey(Dungeon.depth ).doPickUp();
 		
 		//60% chance of 2 blobs, 30% chance of 3, 10% chance for 4. Average of 2.5
-		int blobs = Random.chances(new float[]{0, 0, 6, 3, 1});
-		for (int i = 0; i < blobs; i++){
-			int ofs;
-			do {
-				ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];
-			} while (!Dungeon.level.passable[pos + ofs]);
-			Dungeon.level.drop( new GooBlob(), pos + ofs ).sprite.drop( pos );
-		}
+//		int blobs = Random.chances(new float[]{0, 0, 6, 3, 1});
+//		for (int i = 0; i < blobs; i++){
+			Dungeon.level.dropRandomCell( new GooBlob(), pos);
+//		}
 		
 		Badges.validateBossSlain();
 		if (Statistics.qualifiedForBossChallengeBadge){
@@ -342,7 +462,7 @@ public class Goo extends Mob {
 
 		pumpedUp = bundle.getInt( PUMPEDUP );
 		if (state != SLEEPING) BossHealthBar.assignBoss(this);
-		if ((HP*2 <= HT)) BossHealthBar.bleed(true);
+		if ((HP*2<=HT)) BossHealthBar.bleed(true);
 
 		healInc = bundle.getInt(HEALINC);
 	}

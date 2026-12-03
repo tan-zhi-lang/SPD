@@ -57,8 +57,6 @@ public class Mimic extends Mob {
 
 		properties.add(Property.DEMONIC);
 
-		EXP = 0;
-		
 		//mimics are neutral when hidden
 		alignment = Alignment.NEUTRAL;
 		state = PASSIVE;
@@ -136,7 +134,7 @@ public class Mimic extends Mob {
 			alignment = Alignment.ENEMY;
 			if (sprite != null) sprite.idle();
 			if (Dungeon.level.heroFOV[pos]) {
-				GLog.w(Messages.get(this, "reveal") );
+				GLog.w(Messages.get(this,"reveal"));
 				CellEmitter.get(pos).burst(Speck.factory(Speck.STAR), 10);
 				Sample.INSTANCE.play(Assets.Sounds.MIMIC);
 			}
@@ -183,30 +181,30 @@ public class Mimic extends Mob {
 	}
 
 	@Override
-	public int defenseProc(Char enemy, int damage) {
+	public float 防御时(Char enemy, float damage) {
 		if (state == PASSIVE){
 			alignment = Alignment.ENEMY;
 			stopHiding();
 		}
-		return super.defenseProc(enemy, damage);
+		return super.防御时(enemy, damage);
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	public void damage(float dmg, Object 来源) {
 		if (state == PASSIVE){
 			alignment = Alignment.ENEMY;
 			stopHiding();
 		}
-		super.damage(dmg, src);
+		super.damage(dmg,来源);
 	}
 
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 		if (state == PASSIVE){
 			alignment = Alignment.ENEMY;
 			stopHiding();
 		}
-		super.die(cause);
+		super.die(来源);
 	}
 
 	public void stopHiding(){
@@ -215,7 +213,7 @@ public class Mimic extends Mob {
 		if (Actor.chars().contains(this) && Dungeon.level.heroFOV[pos]) {
 			enemy = Dungeon.hero;
 			target = Dungeon.hero.pos;
-			GLog.w(Messages.get(this, "reveal") );
+			GLog.w(Messages.get(this,"reveal"));
 			CellEmitter.get(pos).burst(Speck.factory(Speck.STAR), 10);
 			Sample.INSTANCE.play(Assets.Sounds.MIMIC);
 		}
@@ -227,17 +225,26 @@ public class Mimic extends Mob {
 	}
 
 	@Override
-	public int damageRoll() {
+	public float min() {
 		if (alignment == Alignment.NEUTRAL){
-			return Random.NormalIntRange( 2 + 2*level, 2 + 2*level);
+			return 2 + 2*level;
 		} else {
-			return Random.NormalIntRange( 1 + level, 2 + 2*level);
+			return 1 + level;
 		}
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 1 + level/2);
+	public float max() {
+		if (alignment == Alignment.NEUTRAL){
+			return 2 + 2*level;
+		} else {
+			return 2 + 2*level;
+		}
+	}
+
+	@Override
+	public float drRoll() {
+		return super.drRoll()+1+level/2;
 	}
 
 	@Override
@@ -248,9 +255,9 @@ public class Mimic extends Mob {
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		if (target != null && alignment == Alignment.NEUTRAL && target.invisible <= 0){
-			return INFINITE_ACCURACY;
+			return INFINITE;
 		} else {
 			return 6 + level;
 		}
@@ -262,7 +269,7 @@ public class Mimic extends Mob {
 	}
 	
 	public void adjustStats( int level ) {
-		HP = HT = (1 + level) * 6;
+		HP=HT=(1+level)*6;
 		defenseSkill = 2 + level/2;
 		
 		enemySeen = true;
@@ -273,7 +280,7 @@ public class Mimic extends Mob {
 		
 		if (items != null) {
 			for (Item item : items) {
-				Dungeon.level.drop( item, pos ).sprite.drop();
+				Dungeon.level.drop( item, pos ).sprite().drop();
 			}
 			items = null;
 		}
@@ -316,7 +323,7 @@ public class Mimic extends Mob {
 		}
 
 		m.items = new ArrayList<>( Arrays.asList(items) );
-		m.setLevel( Dungeon.scalingDepth() );
+		m.setLevel( Dungeon.真层数());
 		m.pos = pos;
 
 		//generate an extra reward for killing the mimic
@@ -334,18 +341,17 @@ public class Mimic extends Mob {
 		do {
 			switch (Random.Int(5)) {
 				case 0:
-					reward = new Gold().random();
+				case 4:
+					reward = new Gold().random(2);
 					break;
 				case 1:
-					reward = Generator.randomMissile(!useDecks);
-					break;
-				case 2:
 					reward = Generator.randomArmor();
 					break;
-				case 3:
+				case 2:
 					reward = Generator.randomWeapon(!useDecks);
 					break;
-				case 4:
+				case 3:
+				case 5:
 					reward = useDecks ? Generator.random(Generator.Category.RING) : Generator.randomUsingDefaults(Generator.Category.RING);
 					break;
 			}

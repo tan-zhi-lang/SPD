@@ -58,19 +58,14 @@ public class SpectralNecromancer extends Necromancer {
 
 	@Override
 	public void rollToDropLoot() {
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (Dungeon.hero.lvl>maxLvl+2) return;
 
 		super.rollToDropLoot();
-
-		int ofs;
-		do {
-			ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];
-		} while (Dungeon.level.solid[pos + ofs] && !Dungeon.level.passable[pos + ofs]);
-		Dungeon.level.drop( new ScrollOfRemoveCurse(), pos + ofs ).sprite.drop( pos );
+		Dungeon.level.dropRandomCell( new ScrollOfRemoveCurse(), pos );
 	}
 
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 		for (int ID : wraithIDs){
 			Actor a = Actor.findById(ID);
 			if (a instanceof Wraith && ((Wraith) a).alignment == alignment){
@@ -78,7 +73,7 @@ public class SpectralNecromancer extends Necromancer {
 			}
 		}
 
-		super.die(cause);
+		super.die(来源);
 	}
 
 	private static final String WRAITH_IDS = "wraith_ids";
@@ -131,11 +126,14 @@ public class SpectralNecromancer extends Necromancer {
 
 				Char blocker = Actor.findChar(summoningPos);
 				if (blocker.alignment != alignment){
-					blocker.damage( Random.NormalIntRange(2, 10), new SummoningBlockDamage() );
+					float dmg=Random.NormalIntRange(2, 10);
+					
+					dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
+					blocker.damage(dmg, new SummoningBlockDamage() );
 					if (blocker == Dungeon.hero && !blocker.isAlive()){
 						Badges.validateDeathFromEnemyMagic();
 						Dungeon.fail(this);
-						GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+						GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
 					}
 				}
 
@@ -147,6 +145,7 @@ public class SpectralNecromancer extends Necromancer {
 		summoning = firstSummon = false;
 
 		Wraith wraith = Wraith.spawnAt(summoningPos, Wraith.class);
+		wraith.properties.add(Property.傀儡);
 		if (wraith == null){
 			spend(TICK);
 			return;

@@ -21,49 +21,115 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.RatKing;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.RatSprite;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 public class Rat extends Mob {
 
 	{
 		spriteClass = RatSprite.class;
-		
-		HP = HT = 8;
-		defenseSkill = 2;
 
-		maxLvl = 5;
+		HP=HT= Dungeon.老鼠蝙蝠?50:8;
+		defenseSkill = Dungeon.老鼠蝙蝠?16:2;
+		EXP=Dungeon.老鼠蝙蝠?8:1;
+		speed= Dungeon.老鼠蝙蝠?1.5f:1;
+		maxLvl= Dungeon.老鼠蝙蝠?16:5;
+		properties.add(Property.动物);
 	}
 
+	@Override
+	public String description() {
+		return Messages.get(this,"desc",
+							kw2(2.5f));
+	}
+	@Override
+	public float attackDelay(){
+		if(Dungeon.老鼠蝙蝠)
+			return super.attackDelay()*0.5f;
+		return super.attackDelay();
+	}
+
+	public boolean 普通=true;
 	@Override
 	protected boolean act() {
-		if (alignment != Alignment.ALLY
-				&& Dungeon.level.heroFOV[pos]
-				&& Dungeon.hero.armorAbility instanceof Ratmogrify){
-			alignment = Alignment.NEUTRAL;
-			if (enemy == Dungeon.hero) enemy = null;
-			if (state == SLEEPING) state = WANDERING;
+		if(普通){
+		
+		if(Dungeon.hero.heroClass(HeroClass.鼠弟)){
+				if(Dungeon.level.heroFOV[pos]){
+					if(alignment != Alignment.ALLY) {
+						alignment=Alignment.NEUTRAL;
+					}
+					if (enemy == Dungeon.hero) enemy = null;
+					if(state==SLEEPING)
+						state=WANDERING;
+				}
+			}
+		}else{
+			alignment=Alignment.ENEMY;
 		}
+		
+		if(!RatKing.库存){
+			if(Dungeon.level.heroFOV[pos]){
+				if(alignment != Alignment.ALLY) {
+					alignment = Alignment.NEUTRAL;
+				}
+				if (enemy == Dungeon.hero) enemy = null;
+				if (state == SLEEPING) state = WANDERING;
+			}
+		}
+
 		return super.act();
+	}
+	
+	@Override
+	public float min() {
+		return Dungeon.老鼠蝙蝠?5:1;
+	}
+	@Override
+	public float max() {
+		return Dungeon.老鼠蝙蝠?21:4;
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1, 4 );
+	public float attackProc(Char enemy,float damage){
+		if(enemy instanceof Hero hero){
+			if(hero.hasbuff(Hunger.class))hero.buff(Hunger.class).吃饭(-2.5f);
+		}
+		return super.attackProc(enemy,damage);
+	}
+
+	@Override
+	public void damage(float dmg,Object 来源){
+		if(alignment != Alignment.ENEMY)
+		alignment = Alignment.ENEMY;
+		super.damage(dmg,来源);
+	}
+
+	@Override
+	public void die(Object 来源){
+		Sample.INSTANCE.play(Assets.Sounds.RAT);
+		super.die(来源);
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
-		return 8;
+	public int attackSkill(Char target) {
+		return Dungeon.老鼠蝙蝠?18:8;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 1);
+	public float drRoll() {
+		return super.drRoll()+(Dungeon.老鼠蝙蝠?4:1);
 	}
 
 	private static final String RAT_ALLY = "rat_ally";

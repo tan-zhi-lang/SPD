@@ -27,10 +27,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon.Enchantment;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Corrupting;
+
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Grim;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.StatueSprite;
@@ -43,9 +41,7 @@ public class Statue extends Mob {
 	{
 		spriteClass = StatueSprite.class;
 
-		EXP = 0;
 		state = PASSIVE;
-		
 		properties.add(Property.INORGANIC);
 	}
 	
@@ -55,20 +51,20 @@ public class Statue extends Mob {
 	
 	public Statue() {
 		super();
-		
-		HP = HT = 15 + Dungeon.depth * 5;
-		defenseSkill = 4 + Dungeon.depth;
+
+		HP=HT=(15+Dungeon.真层数(5));
+		defenseSkill = 4 + Dungeon.真层数();
 	}
 
 	public void createWeapon( boolean useDecks ){
 		if (useDecks) {
-			weapon = (MeleeWeapon) Generator.random(Generator.Category.WEAPON);
+			weapon = (Weapon) Generator.random(Generator.Category.WEAPON);
 		} else {
-			weapon = (MeleeWeapon) Generator.randomUsingDefaults(Generator.Category.WEAPON);
+			weapon = (Weapon) Generator.randomUsingDefaults(Generator.Category.WEAPON);
 		}
 		levelGenStatue = useDecks;
 		weapon.cursed = false;
-		weapon.enchant( Enchantment.random() );
+		weapon.升级(2);
 	}
 
 	public Weapon weapon(){
@@ -90,18 +86,23 @@ public class Statue extends Mob {
 	}
 	
 	@Override
-	public int damageRoll() {
-		return weapon.damageRoll(this);
+	public float min() {
+		return weapon.min();
+	}
+	//变相削弱 因为最小和最大
+	@Override
+	public float max() {
+		return weapon.max();
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
-		return (int)((9 + Dungeon.depth) * weapon.accuracyFactor( this, target ));
+	public int attackSkill(Char target) {
+		return Math.round((9 + Dungeon.真层数()) * weapon.accuracyFactor( this, target ));
 	}
 	
 	@Override
 	public float attackDelay() {
-		return super.attackDelay()*weapon.delayFactor( this );
+		return super.attackDelay()*weapon.delayFactor(this);
 	}
 
 	@Override
@@ -110,8 +111,8 @@ public class Statue extends Mob {
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, Dungeon.depth + weapon.defenseFactor(this));
+	public float drRoll() {
+		return super.drRoll()+Dungeon.真层数()+weapon.最大防御(this);
 	}
 	
 	@Override
@@ -126,22 +127,22 @@ public class Statue extends Mob {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ) {
+	public void damage(float dmg, Object 来源) {
 
 		if (state == PASSIVE) {
 			state = HUNTING;
 		}
 		
-		super.damage( dmg, src );
+		super.damage(dmg,来源);
 	}
 	
 	@Override
-	public int attackProc( Char enemy, int damage ) {
+	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );
-		damage = weapon.proc( this, enemy, damage );
+		damage = weapon.attackProc( this, enemy, damage );
 		if (!enemy.isAlive() && enemy == Dungeon.hero){
 			Dungeon.fail(this);
-			GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+			GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
 		}
 		return damage;
 	}
@@ -154,13 +155,12 @@ public class Statue extends Mob {
 	}
 	
 	@Override
-	public void die( Object cause ) {
-		//silently duplicated in this case, so don't drop original weapon
-		if (buff(Corrupting.CorruptingTracker.class) == null) {
+	public void die(Object 来源) {
+		if(lootChance!=0){
 			weapon.identify(false);
-			Dungeon.level.drop(weapon, pos).sprite.drop();
+			Dungeon.level.drop(weapon,pos).sprite().drop();
 		}
-		super.die( cause );
+		super.die(来源);
 	}
 
 	@Override
@@ -190,13 +190,14 @@ public class Statue extends Mob {
 	public String description() {
 		String desc = Messages.get(this, "desc");
 		if (weapon != null){
-			desc += "\n\n" + Messages.get(this, "desc_weapon", weapon.name());
+			desc += "\n\n" + Messages.get(this, "desc_weapon", weapon.name()
+										  +(weapon.level()>0?"+"+weapon.level():""));
 		}
 		return desc;
 	}
 	
 	{
-		resistances.add(Grim.class);
+		抗性表.add(Grim.class);
 	}
 
 	public static Statue random(){
@@ -205,18 +206,20 @@ public class Statue extends Mob {
 
 	public static Statue random( boolean useDecks ){
 		Statue statue;
-		float altChance = 1/10f * RatSkull.exoticChanceMultiplier();
-		if (altChance > 0.1f) altChance = (altChance+0.1f)/2f; //rat skull is 1/2 as effective here
+		float altChance = 1/10f*RatSkull.弱();
+
 		if (Random.Float() < altChance){
 			statue = new ArmoredStatue();
 		} else {
 			statue = new Statue();
 		}
 
+
 		//calls to RNG vary based on statue type, which is influenced by rat skull
 		Random.pushGenerator(Random.Long());
-			statue.createWeapon(useDecks);
+		statue.createWeapon(useDecks);
 		Random.popGenerator();
+
 
 		return statue;
 	}

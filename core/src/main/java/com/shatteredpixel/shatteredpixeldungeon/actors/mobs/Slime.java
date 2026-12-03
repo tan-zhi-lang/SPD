@@ -23,49 +23,48 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SlimeSprite;
-import com.watabou.utils.Random;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 
 public class Slime extends Mob {
 	
 	{
 		spriteClass = SlimeSprite.class;
-		
-		HP = HT = 20;
+
+		HP=HT= 20;
 		defenseSkill = 5;
-		
-		EXP = 4;
-		maxLvl = 9;
-		
-		lootChance = 0.2f; //by default, see lootChance()
+
+		EXP= 4;
+		maxLvl= 9;
+		史莱姆=true;
+		lootChance = 0.2f/10f; //by default, see lootChance()
+		properties.add(Property.INORGANIC);
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 2, 5 );
+	public float min() {
+		return 2;
+	}
+	@Override
+	public float max() {
+		return 5;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 12;
 	}
 	
 	@Override
-	public void damage(int dmg, Object src) {
-		float scaleFactor = AscensionChallenge.statModifier(this);
-		float scaledDmg = dmg/scaleFactor;
-		if (scaledDmg >= 5){
-			//takes 5/6/7/8/9/10 dmg at 5/7/10/14/19/25 incoming dmg
-			scaledDmg = 4 + (float)(Math.sqrt(8*(scaledDmg - 4) + 1) - 1)/2;
-		}
-		dmg = (int)(scaledDmg*AscensionChallenge.statModifier(this));
-		super.damage(dmg, src);
-	}
+	public void die(Object 来源){
 
+		super.die(来源);
+	}
+	
+	
 	@Override
 	public float lootChance(){
 		//each drop makes future drops 1/4 as likely
@@ -75,10 +74,12 @@ public class Slime extends Mob {
 	
 	@Override
 	public Item createLoot() {
+		if(!Dungeon.更改玩法(更改玩法.循环周目))
 		Dungeon.LimitedDrops.SLIME_WEP.count++;
+		
 		Generator.Category c = Generator.Category.WEP_T2;
-		MeleeWeapon w = (MeleeWeapon)Generator.randomUsingDefaults(Generator.Category.WEP_T2);
-		w.level(0);
+		Weapon w = (Weapon)Generator.randomUsingDefaults(Generator.Category.WEP_T2);
+		
 		return w;
 	}
 }

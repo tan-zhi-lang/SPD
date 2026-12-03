@@ -29,13 +29,14 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -61,10 +62,10 @@ public class CrystalSpire extends Mob {
 
 	{
 		//this translates to roughly 33/27/23/20/18/16 pickaxe hits at +0/1/2/3/4/5
-		HP = HT = 300;
+		HP=HT= 300;
 		spriteClass = CrystalSpireSprite.class;
 
-		EXP = 20;
+		EXP= 20;
 
 		//acts after other mobs, which makes baiting crystal guardians more consistent
 		actPriority = MOB_PRIO-1;
@@ -75,6 +76,7 @@ public class CrystalSpire extends Mob {
 
 		properties.add(Property.IMMOVABLE);
 		properties.add(Property.BOSS);
+		properties.add(Property.穴居);
 		properties.add(Property.INORGANIC);
 		properties.add(Property.STATIC);
 	}
@@ -161,7 +163,7 @@ public class CrystalSpire extends Mob {
 							Dungeon.level.occupyCell(ch);
 						}
 					} else if (ch == Dungeon.hero){
-						GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+						GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
 						Dungeon.fail(this);
 					}
 				}
@@ -172,7 +174,7 @@ public class CrystalSpire extends Mob {
 
 			if (!targetedCells.isEmpty()){
 				for (int i : targetedCells.get(0)){
-					GameScene.targetedCell(i, TICK);
+					GameScene.targetedCell(i);
 				}
 			}
 
@@ -191,10 +193,10 @@ public class CrystalSpire extends Mob {
 					lineAttack();
 				}
 
-				float delay = GameMath.gate(TICK, (int)Math.ceil(Dungeon.hero.cooldown()), 3*TICK);
+				float delay = GameMath.gate(TICK,(int)Math.ceil(Dungeon.hero.cooldown()),3*TICK);
 
 				for (int i : targetedCells.get(0)){
-					GameScene.targetedCell(i, delay);
+					GameScene.targetedCell(i);
 				}
 
 				abilityCooldown += ABILITY_CD;
@@ -221,10 +223,10 @@ public class CrystalSpire extends Mob {
 		aoeCells.addAll(spreadDiamondAOE(aoeCells));
 		targetedCells.add(new ArrayList<>(aoeCells));
 
-		if (HP < 2*HT/3f){
+		if (HP<2*HT/3f){
 			aoeCells.addAll(spreadDiamondAOE(aoeCells));
 			targetedCells.add(new ArrayList<>(aoeCells));
-			if (HP < HT/3f) {
+			if (HP<HT/3f) {
 				aoeCells.addAll(spreadDiamondAOE(aoeCells));
 				targetedCells.add(aoeCells);
 			}
@@ -258,10 +260,10 @@ public class CrystalSpire extends Mob {
 		}
 
 		targetedCells.add(new ArrayList<>(lineCells));
-		if (HP < 2*HT/3f){
+		if (HP<2*HT/3f){
 			lineCells.addAll(spreadDiamondAOE(lineCells));
 			targetedCells.add(new ArrayList<>(lineCells));
-			if (HP < HT/3f) {;
+			if (HP<HT/3f) {;
 				lineCells.addAll(spreadDiamondAOE(lineCells));
 				targetedCells.add(lineCells);
 			}
@@ -292,11 +294,11 @@ public class CrystalSpire extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		if (!(src instanceof Pickaxe) ){
+	public void damage(float dmg, Object 来源) {
+		if (!(来源 instanceof Pickaxe) ){
 			dmg = 0;
 		}
-		super.damage(dmg, src);
+		super.damage(dmg,来源);
 	}
 
 	@Override
@@ -325,14 +327,14 @@ public class CrystalSpire extends Mob {
 				public void call() {
 					//does its own special damage calculation that's only influenced by pickaxe level and augment
 					//we pretend the spire is the owner here so that properties like hero str or or other equipment do not factor in
-					int dmg = p.damageRoll(CrystalSpire.this);
+					float dmg = Hero.英雄伤害(p.min(),p.max());
 
-					damage(dmg, p);
+					CrystalSpire.this.damage(dmg, p);
 					abilityCooldown -= dmg/10f;
 					sprite.bloodBurstA(Dungeon.hero.sprite.center(), dmg);
 					sprite.flash();
 
-					BossHealthBar.bleed(HP <= HT/3);
+					BossHealthBar.bleed(HP<=HT/3);
 
 					if (isAlive()) {
 						Sample.INSTANCE.play(Assets.Sounds.SHATTER, 1f, Random.Float(1.15f, 1.25f));
@@ -347,7 +349,7 @@ public class CrystalSpire extends Mob {
 						Game.runOnRenderThread(new Callback() {
 							@Override
 							public void call() {
-								Music.INSTANCE.fadeOut(5f, new Callback() {
+								Music.INSTANCE.fadeOut(5f,new Callback() {
 									@Override
 									public void call() {
 										Music.INSTANCE.end();
@@ -376,7 +378,7 @@ public class CrystalSpire extends Mob {
 						for (Char ch : Actor.chars()){
 							if (fieldOfView[ch.pos]) {
 								if (ch instanceof CrystalGuardian) {
-									ch.damage(ch.HT, new SpireSpike());
+									ch.damage(ch.HT,new SpireSpike());
 								}
 								if (ch instanceof CrystalWisp) {
 									Buff.affect(ch, Blindness.class, 5f);
@@ -390,7 +392,7 @@ public class CrystalSpire extends Mob {
 					hits++;
 
 					if (hits == 1){
-						GLog.w(Messages.get(CrystalSpire.class, "warning"));
+						GLog.w(Messages.get(CrystalSpire.class,"warning"));
 						PixelScene.shake( 1, 0.7f );
 						Sample.INSTANCE.play( Assets.Sounds.MINE );
 					} else if (hits >= 3) {
@@ -398,7 +400,7 @@ public class CrystalSpire extends Mob {
 						if (hits == 3){
 							Sample.INSTANCE.play( Assets.Sounds.ROCKS );
 							PixelScene.shake( 3, 0.7f );
-							GLog.n(Messages.get(CrystalSpire.class, "alert"));
+							GLog.n(Messages.get(CrystalSpire.class,"alert"));
 							BossHealthBar.assignBoss(CrystalSpire.this);
 
 							abilityCooldown = 1; //delay first attack by 1 turn
@@ -460,7 +462,7 @@ public class CrystalSpire extends Mob {
 						}
 					}
 
-					Invisibility.dispel(Dungeon.hero);
+					Invisibility.dispel();
 					Dungeon.hero.spendAndNext(p.delayFactor(CrystalSpire.this));
 				}
 			});
@@ -536,7 +538,7 @@ public class CrystalSpire extends Mob {
 	}
 
 	{
-		immunities.add( Blindness.class );
+		immunities.add(Blindness.class);
 	}
 
 }

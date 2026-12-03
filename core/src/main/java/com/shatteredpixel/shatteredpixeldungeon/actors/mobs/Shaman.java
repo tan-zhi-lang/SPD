@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
@@ -38,35 +37,41 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ShamanSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
 public abstract class Shaman extends Mob {
 	
 	{
-		HP = HT = 35;
+		HP=HT= 35;
 		defenseSkill = 15;
-		
-		EXP = 8;
-		maxLvl = 16;
+
+		EXP= 8;
+		maxLvl= 16;
 		
 		loot = Generator.Category.WAND;
 		lootChance = 0.03f; //initially, see lootChance()
+		properties.add(Property.动物);
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 5, 10 );
+	public float min() {
+		return 5;
+	}
+	@Override
+	public float max() {
+		return 10;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 18;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 6);
+	public float drRoll() {
+		return super.drRoll()+6;
 	}
 
 	@Override
@@ -84,13 +89,15 @@ public abstract class Shaman extends Mob {
 
 	@Override
 	public Item createLoot() {
+		if(!Dungeon.更改玩法(更改玩法.循环周目))
 		Dungeon.LimitedDrops.SHAMAN_WAND.count++;
 		return super.createLoot();
 	}
 
 	protected boolean doAttack(Char enemy ) {
+		
 
-		if (Dungeon.level.adjacent( pos, enemy.pos )
+		if (Dungeon.level.adjacent(pos,enemy.pos)
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos != enemy.pos) {
 			
 			return super.doAttack( enemy );
@@ -122,17 +129,17 @@ public abstract class Shaman extends Mob {
 				if (enemy == Dungeon.hero) Sample.INSTANCE.play( Assets.Sounds.DEBUFF );
 			}
 			
-			int dmg = Random.NormalIntRange( 6, 15 );
-			dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
+			float dmg = Random.NormalIntRange( 6, 15 );
+			dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
 			enemy.damage( dmg, new EarthenBolt() );
 			
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail( this );
-				GLog.n( Messages.get(this, "bolt_kill") );
+				GLog.n(Messages.get(this,"bolt_kill"));
 			}
 		} else {
-			enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );
+			enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());
 		}
 	}
 	

@@ -27,7 +27,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corruption;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PinCushion;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.巫术;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.忍术;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.法术;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.道术;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.PhantomMeat;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.魔攻之戒;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -44,23 +49,24 @@ public class PhantomPiranha extends Piranha {
 		spriteClass = PhantomPiranhaSprite.class;
 
 		loot = PhantomMeat.class;
-		lootChance = 1f;
+		
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	public void damage(float dmg, Object 来源) {
 		Char dmgSource = null;
-		if (src instanceof Char) dmgSource = (Char)src;
-		if (src instanceof Wand || src instanceof ClericSpell) dmgSource = Dungeon.hero;
+		if (来源 instanceof Char) dmgSource = (Char)来源;
+		if (来源 instanceof 魔攻之戒||来源 instanceof Wand||来源 instanceof 法术||来源 instanceof ClericSpell||来源 instanceof 巫术||来源 instanceof 道术||来源 instanceof 忍术) dmgSource = Dungeon.hero;
 
-		if (dmgSource == null || !Dungeon.level.adjacent(pos, dmgSource.pos)){
+		if (dmgSource == null || !Dungeon.level.adjacent(pos,dmgSource.pos)){
 			dmg = Math.round(dmg/2f); //halve damage taken if we are going to teleport
 		}
-		super.damage(dmg, src);
 
-		if (isAlive() && !(src instanceof Corruption)) {
+		super.damage(dmg,来源);
+
+		if (isAlive() && !(来源 instanceof Corruption)) {
 			if (dmgSource != null) {
-				if (!Dungeon.level.adjacent(pos, dmgSource.pos)) {
+				if (!Dungeon.level.adjacent(pos,dmgSource.pos)) {
 					ArrayList<Integer> candidates = new ArrayList<>();
 					for (int i : PathFinder.NEIGHBOURS8) {
 						if (Dungeon.level.water[dmgSource.pos + i] && Actor.findChar(dmgSource.pos + i) == null) {
@@ -68,11 +74,7 @@ public class PhantomPiranha extends Piranha {
 						}
 					}
 					if (!candidates.isEmpty()) {
-						PinCushion pin = buff(PinCushion.class);
-						if (pin != null){
-							pin.detach();
-						}
-						ScrollOfTeleportation.appear(this, Random.element(candidates));
+						ScrollOfTeleportation.appear(this,Random.element(candidates));
 						aggro(dmgSource);
 					} else {
 						teleportAway();
@@ -84,10 +86,6 @@ public class PhantomPiranha extends Piranha {
 		}
 	}
 
-	@Override
-	public int defenseProc(Char enemy, int damage) {
-		return super.defenseProc(enemy, damage);
-	}
 
 	@Override
 	public void dieOnLand() {
@@ -98,7 +96,7 @@ public class PhantomPiranha extends Piranha {
 
 	private boolean teleportAway(){
 
-		if (flying){
+		if (flying||!isAlive()){
 			return false;
 		}
 
@@ -115,11 +113,11 @@ public class PhantomPiranha extends Piranha {
 		}
 
 		if (!outFOVCandidates.isEmpty()){
-			if (Dungeon.level.heroFOV[pos]) GLog.i(Messages.get(this, "teleport_away"));
-			ScrollOfTeleportation.appear(this, Random.element(outFOVCandidates));
+			if (Dungeon.level.heroFOV[pos]) GLog.i(Messages.get(this,"teleport_away"));
+			ScrollOfTeleportation.appear(this,Random.element(outFOVCandidates));
 			return true;
 		} else if (!inFOVCandidates.isEmpty()){
-			ScrollOfTeleportation.appear(this, Random.element(inFOVCandidates));
+			ScrollOfTeleportation.appear(this,Random.element(inFOVCandidates));
 			return true;
 		}
 

@@ -33,7 +33,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Door;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -76,7 +75,7 @@ public class EbonyMimic extends Mimic {
 		if (Actor.chars().contains(this) && Dungeon.level.heroFOV[pos]) {
 			enemy = Dungeon.hero;
 			target = Dungeon.hero.pos;
-			GLog.w(Messages.get(this, "reveal") );
+			GLog.w(Messages.get(this,"reveal"));
 			CellEmitter.get(pos).burst(Speck.factory(Speck.STAR), 10);
 			Sample.INSTANCE.play(Assets.Sounds.MIMIC, 1, 0.85f);
 		}
@@ -86,11 +85,11 @@ public class EbonyMimic extends Mimic {
 	}
 
 	@Override
-	public int damageRoll() {
+	public float max() {
 		if (alignment == Alignment.NEUTRAL){
-			return Math.round(super.damageRoll()*2f); //BIG damage on surprise
+			return Math.round(super.max()*2f); //BIG damage on surprise
 		} else {
-			return super.damageRoll();
+			return super.max();
 		}
 	}
 
@@ -111,8 +110,8 @@ public class EbonyMimic extends Mimic {
 				if (i instanceof Armor && ((Armor) i).hasCurseGlyph()){
 					((Armor) i).inscribe(null);
 				}
-				if (!(i instanceof Artifact) && i.level() == 0){
-					i.upgrade();
+				if (!(i instanceof Artifact) &&i.level()==0){
+					i.升级();
 				}
 			}
 		}

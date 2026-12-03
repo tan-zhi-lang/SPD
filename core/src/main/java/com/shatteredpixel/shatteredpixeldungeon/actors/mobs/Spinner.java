@@ -21,11 +21,11 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Web;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Dread;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SpinnerSprite;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
@@ -43,22 +44,27 @@ public class Spinner extends Mob {
 	{
 		spriteClass = SpinnerSprite.class;
 
-		HP = HT = 50;
+		HP=HT= 50;
 		defenseSkill = 17;
 
-		EXP = 9;
-		maxLvl = 17;
+		EXP= 9;
+		maxLvl= 17;
 
-		loot = MysteryMeat.class;
+		loot = new MysteryMeat(this);
 		lootChance = 0.125f;
 
 		HUNTING = new Hunting();
 		FLEEING = new Fleeing();
+		properties.add(Property.昆虫);
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange(10, 20);
+	public float min() {
+		return 10;
+	}
+	@Override
+	public float max() {
+		return 20;
 	}
 
 	@Override
@@ -67,8 +73,8 @@ public class Spinner extends Mob {
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 6);
+	public float drRoll() {
+		return super.drRoll()+6;
 	}
 
 	private int webCoolDown = 0;
@@ -117,13 +123,13 @@ public class Spinner extends Mob {
 	}
 
 	@Override
-	public int attackProc(Char enemy, int damage) {
+	public float attackProc(final Char enemy, float damage) {
+		Sample.INSTANCE.play(Assets.Sounds.蜘蛛叫);
 		damage = super.attackProc( enemy, damage );
 		if (Random.Int(2) == 0) {
 			//15 or 18 total dmg
-			int duration = Random.IntRange(8, 9);
-			//we only use half the ascension modifier here as total poison dmg doesn't scale linearly
-			duration = Math.round(duration * (AscensionChallenge.statModifier(this)/2f + 0.5f));
+			float duration = Random.IntRange(8, 9);
+			duration=duration*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
 			Buff.affect(enemy, Poison.class).set(duration);
 			webCoolDown = 0;
 			state = FLEEING;
@@ -218,7 +224,7 @@ public class Spinner extends Mob {
 	}
 
 	{
-		resistances.add(Poison.class);
+		抗性表.add(Poison.class);
 	}
 	
 	{

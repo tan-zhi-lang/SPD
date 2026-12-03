@@ -39,11 +39,11 @@ public class CrystalWisp extends Mob{
 	{
 		spriteClass = CrystalWispSprite.class;
 
-		HP = HT = 30;
-		defenseSkill = 16;
+		HP=HT= 30;
+		defenseSkill = 14;
 
-		EXP = 7;
-		maxLvl = -2;
+		EXP= 7;
+		maxLvl= -2;
 
 		flying = true;
 
@@ -74,18 +74,22 @@ public class CrystalWisp extends Mob{
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 5, 10 );
+	public float min() {
+		return 5;
+	}
+	@Override
+	public float max() {
+		return 10;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
-		return 18;
+	public int attackSkill(Char target) {
+		return 16;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 5);
+	public float drRoll() {
+		return super.drRoll()+5;
 	}
 
 	@Override
@@ -96,7 +100,7 @@ public class CrystalWisp extends Mob{
 
 	protected boolean doAttack(Char enemy ) {
 
-		if (Dungeon.level.adjacent( pos, enemy.pos )
+		if (Dungeon.level.adjacent(pos,enemy.pos)
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos != enemy.pos) {
 
 			return super.doAttack( enemy );
@@ -114,9 +118,9 @@ public class CrystalWisp extends Mob{
 	}
 
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 		flying = false;
-		super.die(cause);
+		super.die(来源);
 	}
 
 	//used so resistances can differentiate between melee and magical attacks
@@ -135,10 +139,10 @@ public class CrystalWisp extends Mob{
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail( this );
-				GLog.n( Messages.get(this, "beam_kill") );
+				GLog.n(Messages.get(this,"beam_kill"));
 			}
 		} else {
-			enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );
+			enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());
 		}
 	}
 

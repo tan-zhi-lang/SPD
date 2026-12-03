@@ -30,7 +30,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ShieldBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
@@ -38,9 +39,9 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.DarkGold;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -48,8 +49,8 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GnollGeomancerSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Game;
@@ -61,15 +62,17 @@ import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import java.util.ArrayList;
 
 public class GnollGeomancer extends Mob {
 
 	{
-		HP = HT = 150;
+		HP=HT= 150;
 		spriteClass = GnollGeomancerSprite.class;
 
-		EXP = 20;
+		EXP= 20;
 
 		//acts after other mobs, just like sappers
 		actPriority = MOB_PRIO-1;
@@ -84,10 +87,12 @@ public class GnollGeomancer extends Mob {
 		viewDistance = 12;
 
 		properties.add(Property.BOSS);
+		properties.add(Property.穴居);
 		properties.add(Property.IMMOVABLE); //moves itself via ability, otherwise is static
+		properties.add(Property.动物);
 	}
 
-	private int abilityCooldown = Random.NormalIntRange(3, 5);
+	private int abilityCooldown = Random.NormalIntRange(5, 7);
 	private boolean lastAbilityWasRockfall;
 
 	private int[] throwingRocksFromPos = null;
@@ -148,18 +153,26 @@ public class GnollGeomancer extends Mob {
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 3, 6 );
+	public float min() {
+		return 3;
 	}
-
 	@Override
-	public int attackSkill( Char target ) {
+	public float max() {
+		return 6;
+	}
+	@Override
+	public float attackProc(Char enemy,float damage){
+
+		return super.attackProc(enemy,damage);
+	}
+	@Override
+	public int attackSkill(Char target) {
 		return 20;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 6);
+	public float drRoll() {
+		return super.drRoll()+6;
 	}
 
 	@Override
@@ -205,14 +218,14 @@ public class GnollGeomancer extends Mob {
 				public void call() {
 					//does its own special damage calculation that's only influenced by pickaxe level and augment
 					//we pretend the geomancer is the owner here so that properties like hero str or or other equipment do not factor in
-					int dmg = p.damageRoll(GnollGeomancer.this);
+					float dmg = Hero.英雄伤害(p.min(),p.max());
 
 					boolean wasSleeping = state == SLEEPING;
 
 					//ensure we don't do enough damage to break the armor at the start
 					if (wasSleeping) dmg = Math.min(dmg, 15);
 
-					dmg = Math.min(dmg, buff(RockArmor.class).shielding());
+					dmg = Math.min(dmg, buff(RockArmor.class).护盾量());
 
 					damage(dmg, p);
 					sprite.bloodBurstA(Dungeon.hero.sprite.center(), dmg);
@@ -220,9 +233,9 @@ public class GnollGeomancer extends Mob {
 
 					hits++;
 					if (hits == 1){
-						GLog.w( Messages.get(GnollGeomancer.this, "warning"));
+						GLog.w(Messages.get(GnollGeomancer.this,"warning"));
 					} if (hits == 3){
-						GLog.n( Messages.get(GnollGeomancer.this, "alert"));
+						GLog.n(Messages.get(GnollGeomancer.this,"alert"));
 						wasSleeping = false;
 						spend(TICK);
 						sprite.idle();
@@ -266,32 +279,38 @@ public class GnollGeomancer extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
-		int hpBracket = HT / 3;
+	public void damage(float dmg, Object 来源) {
+		float hpBracket =HT/3;
 
-		int curbracket = HP / hpBracket;
+		float curbracket =HP/hpBracket;
 		if (curbracket == 3) curbracket--; //full HP isn't its own bracket
 
 		inFinalBracket = curbracket == 0;
 
-		super.damage(dmg, src);
+		super.damage(dmg,来源);
 
 		abilityCooldown -= dmg/10f;
 
-		int newBracket =  HP / hpBracket;
+		float newBracket =HP/hpBracket;
 		if (newBracket == 3) newBracket--; //full HP isn't its own bracket
 
 		if (newBracket != curbracket) {
 			//cannot be hit through multiple brackets at a time
-			if (HP <= (curbracket-1)*hpBracket){
-				HP = (curbracket-1)*hpBracket + 1;
+
+
+			if (HP<=(curbracket-1)*hpBracket){
+				HP=(curbracket-1)*hpBracket+1;
 			}
 
 			BossHealthBar.bleed(newBracket <= 0);
 
 			carveRockAndDash();
-			Buff.affect(this, RockArmor.class).setShield(25);
+
+			Buff.affect(this, RockArmor.class).设置(25);
 		}
+		//新加的代码，不知什么原理导致死亡没有正常触发
+		if(!isAlive())
+			this.die(来源);
 	}
 
 	private boolean inFinalBracket = false;
@@ -353,7 +372,7 @@ public class GnollGeomancer extends Mob {
 				}
 			}
 
-			if ((sapperAlive && !closestisAlive && Dungeon.level.distance(pos, sapperSpawns[i]) <= 16)
+			if ((sapperAlive && !closestisAlive &&Dungeon.level.distance(pos,sapperSpawns[i])<=16)
 					|| Dungeon.level.trueDistance(pos, sapperSpawns[i]) < Dungeon.level.trueDistance(pos, closestSapperPos)) {
 				closestSapperPos = sapperSpawns[i];
 				closestisAlive = sapperAlive;
@@ -403,7 +422,7 @@ public class GnollGeomancer extends Mob {
 
 		for (int i : cells){
 			if (Dungeon.level.map[i] == Terrain.WALL_DECO){
-				Dungeon.level.drop(new DarkGold(), i).sprite.drop();
+				Dungeon.level.drop(new DarkGold(), i).sprite().drop();
 				Dungeon.level.map[i] = Terrain.EMPTY_DECO;
 			} else if (Dungeon.level.solid[i]){
 				if (Random.Int(3) == 0){
@@ -419,7 +438,7 @@ public class GnollGeomancer extends Mob {
 		for (int i : exteriorCells){
 			if (!Dungeon.level.solid[i]
 					&& Dungeon.level.map[i] != Terrain.EMPTY_SP
-					&& !Dungeon.level.adjacent(i, Dungeon.level.entrance())
+					&& !Dungeon.level.adjacent(i,Dungeon.level.entrance())
 					&& Dungeon.level.traps.get(i) == null
 					&& Dungeon.level.plants.get(i) == null
 					&& Actor.findChar(i) == null){
@@ -457,7 +476,7 @@ public class GnollGeomancer extends Mob {
 				Actor guard = closest.getPartner();
 				closest.linkPartner(this);
 				//moves sapper and its guard toward geomancer if it is too far away
-				if (Dungeon.level.distance(closest.pos, dashPos) > 3){
+				if (Dungeon.level.distance(closest.pos,dashPos)>3){
 					ArrayList<Integer> candidates = new ArrayList<>();
 					for (int i : PathFinder.NEIGHBOURS8){
 						if (!Dungeon.level.solid[dashPos+i]
@@ -470,12 +489,12 @@ public class GnollGeomancer extends Mob {
 
 					if (!candidates.isEmpty()){
 						int newSapperPos = Random.element(candidates);
-						ScrollOfTeleportation.appear(closest, newSapperPos);
+						ScrollOfTeleportation.appear(closest,newSapperPos);
 						closest.spawnPos = newSapperPos;
 						candidates.remove((Integer)newSapperPos);
 
 						if (guard instanceof GnollGuard && !candidates.isEmpty()){
-							ScrollOfTeleportation.appear((GnollGuard)guard, Random.element(candidates));
+							ScrollOfTeleportation.appear((GnollGuard)guard,Random.element(candidates));
 						}
 
 					}
@@ -501,7 +520,8 @@ public class GnollGeomancer extends Mob {
 		if (state == SLEEPING){
 			return Messages.get(this, "desc_sleeping");
 		} else {
-			String desc = super.description();
+			String desc = Messages.get(this, "desc",
+					kw2(Dungeon.难度攻击魔法(this, 6)), kw2(Dungeon.难度攻击魔法(this, 12)));
 			if (buff(RockArmor.class) != null){
 				if (hasSapper()){
 					desc += "\n\n" + Messages.get(this, "desc_armor_sapper");
@@ -514,8 +534,9 @@ public class GnollGeomancer extends Mob {
 	}
 
 	@Override
-	public void die(Object cause) {
-		super.die(cause);
+	public void die(Object 来源) {
+		destroy();
+		super.die(来源);
 		Blacksmith.Quest.beatBoss();
 		Sample.INSTANCE.playDelayed(Assets.Sounds.ROCKS, 0.1f);
 		PixelScene.shake( 3, 0.7f );
@@ -524,7 +545,7 @@ public class GnollGeomancer extends Mob {
 		Game.runOnRenderThread(new Callback() {
 			@Override
 			public void call() {
-				Music.INSTANCE.fadeOut(5f, new Callback() {
+				Music.INSTANCE.fadeOut(5f,new Callback() {
 					@Override
 					public void call() {
 						Music.INSTANCE.end();
@@ -571,15 +592,15 @@ public class GnollGeomancer extends Mob {
 					return act(true, justAlerted);
 				} else {
 					//wait if we can't
-					spend(TICK);
-					return true;
+				spend(TICK);
+				return true;
 				}
 			} else {
 				enemySeen = true;
 
 				//use abilities more frequently on the enemy's initial approach or if sapper is alive
 				// but only if enemy isn't stunned, to prevent stunlocking
-				if ((Dungeon.level.distance(pos, enemy.pos) > 2 || hasSapper())
+				if ((Dungeon.level.distance(pos,enemy.pos)>2||hasSapper())
 						&& buff(RockArmor.class) != null
 						&& enemy.buff(Paralysis.class) == null){
 					abilityCooldown -= 1f;
@@ -603,9 +624,9 @@ public class GnollGeomancer extends Mob {
 					// 50/50 to either throw a rock or do rockfall, but never do rockfall twice
 					// unless target is next to a barricade, then always try to throw
 					// unless nothing to throw, then always rockfall
-					int hpBracket = HT / 3;
+					float hpBracket =HT/3;
 
-					int curbracket = HP / hpBracket;
+					float curbracket =HP/hpBracket;
 					if (curbracket == 3) curbracket--; //full HP isn't its own bracket
 
 					Ballistica aim = GnollGeomancer.prepRockThrowAttack(enemy, GnollGeomancer.this);
@@ -625,21 +646,21 @@ public class GnollGeomancer extends Mob {
 
 							Ballistica warnPath = new Ballistica(aim.sourcePos, aim.collisionPos, Ballistica.STOP_SOLID);
 							for (int j : warnPath.subPath(0, warnPath.dist)){
-								GameScene.targetedCell(j, delay);
+								GameScene.targetedCell(j);
 							}
 
 							aim = GnollGeomancer.prepRockThrowAttack(enemy, GnollGeomancer.this);
 						}
 
 						Dungeon.hero.interrupt();
-						abilityCooldown = Random.NormalIntRange(3, 5);
-						spend(delay);
+						abilityCooldown = Random.NormalIntRange(5, 7);
+						spend(GameMath.gate(TICK,(int)Math.ceil(enemy.cooldown()),3*TICK));
 						return true;
-					} else if (GnollGeomancer.prepRockFallAttack(enemy, GnollGeomancer.this, 6-2*curbracket, true)) {
+					} else if (GnollGeomancer.prepRockFallAttack(enemy, GnollGeomancer.this, Math.round(6-2*curbracket), true)) {
 						lastAbilityWasRockfall = true;
 						Dungeon.hero.interrupt();
-						spend(GameMath.gate(TICK, (int)Math.ceil(enemy.cooldown()), 3*TICK));
-						abilityCooldown = Random.NormalIntRange(3, 5);
+						spend(GameMath.gate(TICK,(int)Math.ceil(enemy.cooldown()),3*TICK));
+						abilityCooldown = Random.NormalIntRange(5, 7);
 						return true;
 					}
 				}
@@ -727,7 +748,11 @@ public class GnollGeomancer extends Mob {
 						}
 
 						if (ch != null && !(ch instanceof GnollGeomancer)){
-							ch.damage(Random.NormalIntRange(6, 12), new GnollGeomancer.Boulder());
+
+							float dmg=Random.NormalIntRange(6, 12);
+							
+							dmg=dmg*Dungeon.难度攻击(new GnollGeomancer())*Dungeon.难度魔法(new GnollGeomancer());
+							ch.damage(dmg, new GnollGeomancer.Boulder());
 
 							if (ch == Dungeon.hero){
 								Statistics.questScores[2] -= 100;
@@ -738,7 +763,7 @@ public class GnollGeomancer extends Mob {
 							} else if (!ch.isAlive() && ch == Dungeon.hero) {
 								Badges.validateDeathFromEnemyMagic();
 								Dungeon.fail( source.getClass() );
-								GLog.n( Messages.get( GnollGeomancer.class, "rock_kill") );
+								GLog.n(Messages.get(GnollGeomancer.class,"rock_kill"));
 							}
 
 							if (!knockedChars.contains(ch) && rockPath.path.size() > rockPath.dist+1) {
@@ -807,7 +832,7 @@ public class GnollGeomancer extends Mob {
 						&& pos != safeCell
 						&& !(Actor.findChar(pos) instanceof GnollGeomancer)
 						&& !(source instanceof GnollGeomancer && Actor.findChar(pos) instanceof GnollSapper)
-						&& Random.Int(1+Dungeon.level.distance(rockCenter, pos)/2) == 0) {
+						&&Random.Int(1+Dungeon.level.distance(rockCenter,pos)/2)==0) {
 					rockCells.add(pos);
 				}
 				pos++;
@@ -817,10 +842,10 @@ public class GnollGeomancer extends Mob {
 		//don't want to overly punish players with slow move or attack speed
 		float delay = GameMath.gate(TICK, (int)Math.ceil(target.cooldown()), 3*TICK);
 		for (int i : rockCells){
-			GameScene.targetedCell(i, delay);
+			GameScene.targetedCell(i);
 		}
-
-		Buff.append(source, GnollRockFall.class, delay).setRockPositions(rockCells);
+		//don't want to overly punish players with slow move or attack speed
+		Buff.新增(source, GnollRockFall.class, GameMath.gate(TICK,(int)Math.ceil(target.cooldown()),3*TICK)).setRockPositions(rockCells);
 
 		source.sprite.attack(target.pos, new Callback() {
 			@Override
@@ -845,14 +870,14 @@ public class GnollGeomancer extends Mob {
 				Buff.prolong(ch, Paralysis.class, ch instanceof GnollGuard ? 10 : 3);
 			} else if (ch == Dungeon.hero){
 				Dungeon.fail( target );
-				GLog.n( Messages.get( GnollGeomancer.class, "rockfall_kill") );
+				GLog.n(Messages.get(GnollGeomancer.class,"rockfall_kill"));
 			}
 		}
 
 		@Override
 		public void affectCell(int cell) {
 			if (Dungeon.level.map[cell] != Terrain.EMPTY_SP
-					&& !Dungeon.level.adjacent(cell, Dungeon.level.entrance())
+					&& !Dungeon.level.adjacent(cell,Dungeon.level.entrance())
 					&& Random.Int(3) == 0) {
 				Level.set(cell, Terrain.MINE_BOULDER);
 				GameScene.updateMap(cell);
@@ -861,7 +886,7 @@ public class GnollGeomancer extends Mob {
 
 	}
 
-	public static class RockArmor extends ShieldBuff { }
+	public static class RockArmor extends Barrier{ }
 
 	public static final String HITS = "hits";
 

@@ -28,8 +28,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Light;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -38,7 +36,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SuccubusSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -54,13 +51,13 @@ public class Succubus extends Mob {
 	
 	{
 		spriteClass = SuccubusSprite.class;
-		
-		HP = HT = 80;
-		defenseSkill = 25;
-		viewDistance = Light.DISTANCE;
-		
-		EXP = 12;
-		maxLvl = 25;
+
+		HP=HT= 70;
+		defenseSkill = 20;
+		viewDistance = 6;
+
+		EXP= 12;
+		maxLvl= 25;
 		
 		loot = Generator.Category.SCROLL;
 		lootChance = 0.33f;
@@ -69,27 +66,26 @@ public class Succubus extends Mob {
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 25, 30 );
+	public float min() {
+		return 25;
+	}
+	@Override
+	public float max() {
+		return 30;
 	}
 	
 	@Override
-	public int attackProc( Char enemy, int damage ) {
+	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );
 		
 		if (enemy.buff(Charm.class) != null ){
-			int shield = (HP - HT) + (5 + damage);
+			float shield =(HP-HT)+(5+damage);
 			if (shield > 0){
-				HP = HT;
-				if (shield < 5){
-					sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(5-shield), FloatingText.HEALING);
-				}
+				回满血();
 
-				Buff.affect(this, Barrier.class).setShield(shield);
-				sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shield), FloatingText.SHIELDING);
+				Buff.affect(this, Barrier.class).设置(shield);
 			} else {
-				HP += 5 + damage;
-				sprite.showStatusWithIcon(CharSprite.POSITIVE, "5", FloatingText.HEALING);
+				回血(5);
 			}
 			if (Dungeon.level.heroFOV[pos]) {
 				Sample.INSTANCE.play( Assets.Sounds.CHARMS );
@@ -109,10 +105,10 @@ public class Succubus extends Mob {
 	
 	@Override
 	protected boolean getCloser( int target ) {
-		if (fieldOfView[target] && Dungeon.level.distance( pos, target ) > 2 && blinkCooldown <= 0 && !rooted) {
+		if (fieldOfView[target]&&Dungeon.level.distance(pos,target)>2&&blinkCooldown<=0&&!rooted) {
 			
 			if (blink( target )) {
-				spend(-1 / speed());
+				spend(-1/speed());
 				return true;
 			} else {
 				return false;
@@ -135,13 +131,13 @@ public class Succubus extends Mob {
 		if (Actor.findChar( cell ) != null && cell != this.pos)
 			cell = route.path.get(route.dist-1);
 
-		if (Dungeon.level.avoid[ cell ] || (properties().contains(Property.LARGE) && !Dungeon.level.openSpace[cell])){
+		if (Dungeon.level.avoid[ cell ] || (properties().contains(Property.LARGE)&&!Dungeon.level.openSpace[cell])){
 			ArrayList<Integer> candidates = new ArrayList<>();
 			for (int n : PathFinder.NEIGHBOURS8) {
 				cell = route.collisionPos + n;
 				if (Dungeon.level.passable[cell]
 						&& Actor.findChar( cell ) == null
-						&& (!properties().contains(Property.LARGE) || Dungeon.level.openSpace[cell])) {
+						&& (!properties().contains(Property.LARGE)||Dungeon.level.openSpace[cell])) {
 					candidates.add( cell );
 				}
 			}
@@ -153,20 +149,20 @@ public class Succubus extends Mob {
 			}
 		}
 		
-		ScrollOfTeleportation.appear( this, cell );
+		ScrollOfTeleportation.appear(this,cell);
 
 		blinkCooldown = Random.IntRange(4, 6);
 		return true;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 40;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 10);
+	public float drRoll() {
+		return super.drRoll()+10;
 	}
 
 	@Override
@@ -180,7 +176,7 @@ public class Succubus extends Mob {
 	}
 
 	{
-		immunities.add( Charm.class );
+		immunities.add(Charm.class);
 	}
 
 	private static final String BLINK_CD = "blink_cd";

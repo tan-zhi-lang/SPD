@@ -25,9 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Light;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -47,33 +46,40 @@ public class RipperDemon extends Mob {
 	{
 		spriteClass = RipperSprite.class;
 
-		HP = HT = 60;
+		HP=HT= 60;
 		defenseSkill = 22;
-		viewDistance = Light.DISTANCE;
+		viewDistance = 6;
 
-		EXP = 9; //for corrupting
-		maxLvl = -2;
+		EXP= 9; //for corrupting
+		maxLvl= -2;
 
 		HUNTING = new Hunting();
 
-		baseSpeed = 1f;
+		speed= 1f;
 
 		properties.add(Property.DEMONIC);
-		properties.add(Property.UNDEAD);
 	}
 
+	@Override
+	public float 暴击率(){
+		return super.暴击率()+0.1f;
+	}
 	@Override
 	public float spawningWeight() {
 		return 0;
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 15, 25 );
+	public float min() {
+		return 15;
+	}
+	@Override
+	public float max() {
+		return 25;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 30;
 	}
 
@@ -83,8 +89,14 @@ public class RipperDemon extends Mob {
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 4);
+	public float drRoll() {
+		return super.drRoll()+6;
+	}
+
+	@Override
+	public float 防御时(Char enemy,float damage){
+		Sample.INSTANCE.play(Assets.Sounds.恶魔受伤);
+		return super.防御时(enemy,damage);
 	}
 
 	private static final String LAST_ENEMY_POS = "last_enemy_pos";
@@ -134,7 +146,8 @@ public class RipperDemon extends Mob {
 	private int leapPos = -1;
 	private float leapCooldown = 0;
 
-	//FIXME a LOT of copypasta here =S
+
+
 	public class Hunting extends Mob.Hunting {
 
 		@Override
@@ -144,7 +157,7 @@ public class RipperDemon extends Mob {
 
 				leapCooldown = Random.NormalIntRange(2, 4);
 
-				if (rooted){
+				if (rooted || leapPos < 0 || leapPos >= Dungeon.level.length()){
 					leapPos = -1;
 					return true;
 				}
@@ -157,23 +170,8 @@ public class RipperDemon extends Mob {
 
 				//ensure there is somewhere to land after leaping
 				if (leapVictim != null){
-					int bouncepos = -1;
-					//attempt to bounce in free passable space
-					for (int i : PathFinder.NEIGHBOURS8){
-						if ((bouncepos == -1 || Dungeon.level.trueDistance(pos, leapPos+i) < Dungeon.level.trueDistance(pos, bouncepos))
-								&& Actor.findChar(leapPos+i) == null && Dungeon.level.passable[leapPos+i]){
-							bouncepos = leapPos+i;
-						}
-					}
-					//try again, allowing a bounce into any non-solid terrain
-					if (bouncepos == -1){
-						for (int i : PathFinder.NEIGHBOURS8){
-							if ((bouncepos == -1 || Dungeon.level.trueDistance(pos, leapPos+i) < Dungeon.level.trueDistance(pos, bouncepos))
-									&& Actor.findChar(leapPos+i) == null && !Dungeon.level.solid[leapPos+i]){
-								bouncepos = leapPos+i;
-							}
-						}
-					}
+					int bouncepos = Dungeon.level.最近落点(pos,leapPos);
+
 					//if no valid position, cancel the leap
 					if (bouncepos == -1) {
 						leapPos = -1;
@@ -181,8 +179,16 @@ public class RipperDemon extends Mob {
 					} else {
 						endPos = bouncepos;
 					}
-				} else {
+				} else if (Dungeon.level.可落地(leapPos)) {
 					endPos = leapPos;
+				} else {
+					//landing spot is invalid (pit/solid/occupied), fall back to an adjacent cell
+					int alt =Dungeon.level.最近落点(pos,leapPos);
+					if (alt == -1){
+						leapPos = -1;
+						return true;
+					}
+					endPos = alt;
 				}
 
 				//do leap
@@ -192,12 +198,14 @@ public class RipperDemon extends Mob {
 					public void call() {
 
 						if (leapVictim != null && alignment != leapVictim.alignment){
-							if (hit(RipperDemon.this, leapVictim, Char.INFINITE_ACCURACY, false)) {
-								Buff.affect(leapVictim, Bleeding.class).set(0.75f * damageRoll());
+							if (hit(RipperDemon.this,leapVictim,Char.INFINITE,false)) {
+								float dmg=Math.round(0.75f*max());
+								dmg=dmg*Dungeon.难度攻击(new RipperDemon());
+								Buff.affect(leapVictim, Bleeding.class).set(dmg);
 								leapVictim.sprite.flash();
 								Sample.INSTANCE.play(Assets.Sounds.HIT);
 							} else {
-								leapVictim.sprite.showStatus( CharSprite.NEUTRAL, leapVictim.defenseVerb() );
+								leapVictim.sprite.showStatus(CharSprite.中性黄,leapVictim.defenseVerb());
 								Sample.INSTANCE.play(Assets.Sounds.MISS);
 							}
 						}
@@ -242,7 +250,7 @@ public class RipperDemon extends Mob {
 				}
 
 				if (leapCooldown <= 0 && enemyInFOV && !rooted
-						&& Dungeon.level.distance(pos, enemy.pos) >= 3) {
+						&&Dungeon.level.distance(pos,enemy.pos)>=3) {
 
 					int targetPos = enemy.pos;
 					if (lastEnemyPos != enemy.pos){
@@ -256,21 +264,28 @@ public class RipperDemon extends Mob {
 						targetPos = enemy.pos + PathFinder.CIRCLE8[(closestIdx+4)%8];
 					}
 
+					//don't aim at cells outside the map, or cells we couldn't land on
+					if (!Dungeon.level.insideMap(targetPos)
+							|| Dungeon.level.pit[targetPos]
+							|| Dungeon.level.solid[targetPos]
+							|| !Dungeon.level.passable[targetPos]){
+						targetPos = enemy.pos;
+					}
+
 					Ballistica b = new Ballistica(pos, targetPos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID);
 					//try aiming directly at hero if aiming near them doesn't work
 					if (b.collisionPos != targetPos && targetPos != enemy.pos){
 						targetPos = enemy.pos;
 						b = new Ballistica(pos, targetPos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID);
 					}
-					if (b.collisionPos == targetPos){
+					if (b.collisionPos == targetPos && !Dungeon.level.pit[targetPos]){
 						//get ready to leap
 						leapPos = targetPos;
 						//don't want to overly punish players with slow move or attack speed
-						float delay = GameMath.gate(attackDelay(), (int)Math.ceil(enemy.cooldown()), 3*attackDelay());
-						spend(delay);
+						spend(GameMath.gate(RipperDemon.this.attackDelay(),(int)Math.ceil(enemy.cooldown()),3*RipperDemon.this.attackDelay()));
 						if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[leapPos]){
-							GLog.w(Messages.get(RipperDemon.this, "leap"));
-							GameScene.targetedCell(leapPos, delay);
+							GLog.w(Messages.get(RipperDemon.this,"leap"));
+							GameScene.targetedCell(leapPos);
 							((RipperSprite)sprite).leapPrep( leapPos );
 							Dungeon.hero.interrupt();
 						}
@@ -281,12 +296,13 @@ public class RipperDemon extends Mob {
 				int oldPos = pos;
 				if (target != -1 && getCloser( target )) {
 
-					spend( 1 / speed() );
+					spend(1/speed());
 					return moveSprite( oldPos,  pos );
 
 				} else {
 					spend( TICK );
 					if (!enemyInFOV) {
+						
 						sprite.showLost();
 						state = WANDERING;
 						target = Dungeon.level.randomDestination( RipperDemon.this );

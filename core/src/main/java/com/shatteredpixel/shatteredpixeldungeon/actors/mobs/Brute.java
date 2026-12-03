@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ShieldBuff;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
@@ -35,47 +34,58 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.BruteSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 public class Brute extends Mob {
 	
 	{
 		spriteClass = BruteSprite.class;
-		
-		HP = HT = 40;
+
+		HP=HT= 40;
 		defenseSkill = 15;
+
+		EXP= 8;
+		maxLvl= 16;
 		
-		EXP = 8;
-		maxLvl = 16;
-		
-		loot = Gold.class;
+		loot = new Gold().random();
 		lootChance = 0.5f;
+		properties.add(Property.动物);
 	}
 	
 	protected boolean hasRaged = false;
 	
 	@Override
-	public int damageRoll() {
+	public float min() {
 		return buff(BruteRage.class) != null ?
-				Random.NormalIntRange( 15, 40 ) :
-				Random.NormalIntRange( 5, 25 );
+				15 :
+				5;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public float max() {
+		return buff(BruteRage.class) != null ?
+				40 :
+				25;
+	}
+	@Override
+	public float attackProc(Char enemy,float damage){
+
+		return super.attackProc(enemy,damage);
+	}
+	@Override
+	public int attackSkill(Char target) {
 		return 20;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 8);
+	public float drRoll() {
+		return super.drRoll()+8;
 	}
 
 	@Override
-	public void die(Object cause) {
-		super.die(cause);
+	public void die(Object 来源) {
+		super.die(来源);
 
-		if (cause == Chasm.class){
+		if (来源==Chasm.class){
 			hasRaged = true; //don't let enrage trigger for chasm deaths
 		}
 	}
@@ -96,19 +106,21 @@ public class Brute extends Mob {
 					rage = b;
 				}
 			}
-			return rage != null && rage.shielding() > 0;
+			return rage != null && rage.护盾量() > 0;
 		}
 	}
 	
 	protected void triggerEnrage(){
+		//必须最先置位：Buff.施加内部会调isAlive()，若此处hasRaged仍为false，
+		//濒死时 isAlive→triggerEnrage→施加→isAlive 无限递归（StackOverflowError）
+		hasRaged = true;
 		rage = Buff.affect(this, BruteRage.class);
-		rage.setShield(HT/2 + 4);
-		sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(HT/2), FloatingText.SHIELDING );
+		rage.设置(HT/2+4);
+		sprite.showStatusWithIcon(CharSprite.增强绿,HT/2+4,FloatingText.护盾护甲数值);
 		if (Dungeon.level.heroFOV[pos]) {
 			SpellSprite.show( this, SpellSprite.BERSERK);
 		}
 		spend( TICK );
-		hasRaged = true;
 	}
 	
 	private static final String HAS_RAGED = "has_raged";
@@ -134,14 +146,14 @@ public class Brute extends Mob {
 		@Override
 		public boolean act() {
 			
-			if (target.HP > 0){
+			if (target.HP>0){
 				detach();
 				return true;
 			}
 			
-			absorbDamage( Math.round(4*AscensionChallenge.statModifier(target)));
+			absorbDamage( Math.round(4*Dungeon.难度生命(target)));
 			
-			if (shielding() <= 0){
+			if (护盾量() <= 0){
 				target.die(null);
 			}
 			
@@ -153,9 +165,8 @@ public class Brute extends Mob {
 		@Override
 		public void detach() {
 			super.detach();
-			decShield(shielding()); //clear shielding to track that this was detached
+			减少(护盾量()); //clear shielding to track that this was detached
 		}
-
 		@Override
 		public int icon () {
 			return BuffIndicator.FURY;
@@ -163,7 +174,7 @@ public class Brute extends Mob {
 		
 		@Override
 		public String desc () {
-			return Messages.get(this, "desc", shielding());
+			return Messages.get(this, "desc", 护盾量());
 		}
 
 	}

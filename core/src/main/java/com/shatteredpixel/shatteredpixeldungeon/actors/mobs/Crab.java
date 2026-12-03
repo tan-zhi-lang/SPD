@@ -21,39 +21,58 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CrabSprite;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
 public class Crab extends Mob {
 
 	{
 		spriteClass = CrabSprite.class;
-		
-		HP = HT = 15;
+		HP=HT= 15;
 		defenseSkill = 5;
-		baseSpeed = 2f;
-		
-		EXP = 4;
-		maxLvl = 9;
-		
-		loot = MysteryMeat.class;
+
+		EXP= 4;
+		maxLvl= 9;
+
+		loot = new MysteryMeat(this);
 		lootChance = 0.167f;
+		properties.add(Property.海妖);
+	}
+
+	@Override
+	public float speed() {
+		if (水平移动) return super.speed()*2;
+		else return super.speed();
+	}
+	@Override
+	public float min() {
+		return 1;
+	}
+	@Override
+	public float max() {
+		return 10;
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1, 7 );
+	public float attackProc(Char enemy,float damage){
+		if(Random.Int(2)==0)
+			Buff.prolong(enemy,Cripple.class,2);
+		Sample.INSTANCE.play(Assets.Sounds.螃蟹);
+		return super.attackProc(enemy,damage);
+	}
+	@Override
+	public int attackSkill(Char target) {
+		return 14;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
-		return 12;
-	}
-	
-	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 4);
+	public float drRoll() {
+		return super.drRoll()+6;
 	}
 }

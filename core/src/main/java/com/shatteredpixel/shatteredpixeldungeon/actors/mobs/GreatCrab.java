@@ -25,12 +25,9 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
-import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.巨大蟹钳;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GreatCrabSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
@@ -42,20 +39,35 @@ public class GreatCrab extends Crab {
 	{
 		spriteClass = GreatCrabSprite.class;
 
-		HP = HT = 25;
+		HP=HT= 20;
 		defenseSkill = 0; //see damage()
-		baseSpeed = 1f;
 
-		EXP = 6;
+		EXP= 6;
 
 		WANDERING = new Wandering();
 		state = WANDERING;
 
-		loot = new MysteryMeat().quantity(2);
-		lootChance = 1f;
+		loot = 巨大蟹钳.class;
+		
 
 		properties.add(Property.MINIBOSS);
+		properties.add(Property.海妖);
 	}
+
+	@Override
+	public float speed() {
+		if (水平移动) return super.speed()*2*0.75f;
+		else return super.speed()*0.75f;
+	}
+	@Override
+	public float max(){
+		return 12;
+	}
+	@Override
+	public int attackSkill(Char target) {
+		return 16;
+	}
+
 
 	private int moving = 0;
 
@@ -73,47 +85,33 @@ public class GreatCrab extends Crab {
 	}
 
 	@Override
-	public void damage( int dmg, Object src ){
-		//crab blocks all wand damage from the hero if it sees them.
-		//Direct damage is negated, but add-on effects and environmental effects go through as normal.
-		if (enemySeen
-				&& state != SLEEPING
-				&& paralysed == 0
-				&& (src instanceof Wand || src instanceof ClericSpell)
-				&& enemy == Dungeon.hero
-				&& enemy.invisible == 0){
-			GLog.n( Messages.get(this, "noticed") );
-			sprite.showStatus( CharSprite.NEUTRAL, Messages.get(this, "def_verb") );
-			Sample.INSTANCE.play( Assets.Sounds.HIT_PARRY, 1, Random.Float(0.96f, 1.05f));
-			Statistics.questScores[0] -= 50;
-		} else {
-			super.damage( dmg, src );
-		}
+	public void damage(float dmg, Object 来源){
+		super.damage(dmg, 来源);
 	}
 
 	@Override
-	public int defenseSkill( Char enemy ) {
-		//crab blocks all melee attacks from its current target
-		if (enemySeen
+	public int defenseSkill(Char enemy) {
+		if (enemy != null
+				&& enemySeen
 				&& state != SLEEPING
 				&& paralysed == 0
 				&& enemy == this.enemy
-				&& enemy.invisible == 0){
+				&& enemy.invisible == 0) {
 			if (sprite != null && sprite.visible) {
-				Sample.INSTANCE.play(Assets.Sounds.HIT_PARRY, 1, Random.Float(0.96f, 1.05f));
-				GLog.n( Messages.get(this, "noticed") );
+				Sample.INSTANCE.play(Assets.Sounds.攻击格挡, 1, Random.Float(0.96f, 1.05f));
+				GLog.n(Messages.get(this, "noticed"));
 			}
-			if (enemy == Dungeon.hero){
+			if (enemy == Dungeon.hero) {
 				Statistics.questScores[0] -= 50;
 			}
-			return INFINITE_EVASION;
+			return Char.INFINITE;
 		}
-		return super.defenseSkill( enemy );
+		return super.defenseSkill(enemy);
 	}
 
 	@Override
-	public void die( Object cause ) {
-		super.die( cause );
+	public void die(Object 来源) {
+		super.die(来源);
 
 		Ghost.Quest.process();
 	}

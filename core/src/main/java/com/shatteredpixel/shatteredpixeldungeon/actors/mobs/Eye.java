@@ -27,13 +27,13 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Light;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.PurpleParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfDisintegration;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.影织法杖;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.DisintegrationTrap;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -42,44 +42,50 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.EyeSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
+
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
 
 public class Eye extends Mob {
 	
 	{
 		spriteClass = EyeSprite.class;
-		
-		HP = HT = 100;
+
+		HP=HT= 90;
 		defenseSkill = 20;
-		viewDistance = Light.DISTANCE;
-		
-		EXP = 13;
-		maxLvl = 26;
+		viewDistance = 6;
+
+		EXP= 13;
+		maxLvl= 26;
 		
 		flying = true;
 
 		HUNTING = new Hunting();
 		
 		loot = new Dewdrop();
-		lootChance = 1f;
+		
 
 		properties.add(Property.DEMONIC);
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange(20, 30);
+	public float min() {
+		return 20;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public float max() {
+		return 30;
+	}
+
+	@Override
+	public int attackSkill(Char target) {
 		return 30;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 10);
+	public float drRoll() {
+		return super.drRoll()+8;
 	}
 	
 	private Ballistica beam;
@@ -90,7 +96,7 @@ public class Eye extends Mob {
 	@Override
 	protected boolean canAttack( Char enemy ) {
 
-		if (beamCooldown == 0) {
+		if (beamCooldown == 0&&!NEIGHBOURS8(enemy)) {
 			Ballistica aim = new Ballistica(pos, enemy.pos, Ballistica.STOP_SOLID);
 
 			if (enemy.invisible == 0 && !isCharmedBy(enemy) && fieldOfView[enemy.pos]
@@ -113,7 +119,7 @@ public class Eye extends Mob {
 			beamCharged = false;
 			sprite.idle();
 		}
-		if (beam == null && beamTarget != -1) {
+		if (beam == null && beamTarget != -1&&!NEIGHBOURS8(beamTarget)) {
 			beam = new Ballistica(pos, beamTarget, Ballistica.STOP_SOLID);
 			sprite.turnTo(pos, beamTarget);
 		}
@@ -126,18 +132,24 @@ public class Eye extends Mob {
 	protected boolean doAttack( Char enemy ) {
 
 		beam = new Ballistica(pos, beamTarget, Ballistica.STOP_SOLID);
-		if (beamCooldown > 0 || (!beamCharged && !beam.subPath(1, beam.dist).contains(enemy.pos))) {
+		if (NEIGHBOURS8(enemy)||beamCooldown > 0 || (!beamCharged && !beam.subPath(1, beam.dist).contains(enemy.pos))) {
 			return super.doAttack(enemy);
 		} else if (!beamCharged){
+			for (int pos : beam.subPath(1, beam.dist)){
+				GameScene.targetedCell(pos);//危险点
+			}
 			((EyeSprite)sprite).charge( enemy.pos );
-			spend( attackDelay()*2f );
+			spend(attackDelay()*2f);
 			beamCharged = true;
 			return true;
 		} else {
 
-			spend( attackDelay() );
+			spend(attackDelay());
 			
-			if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[beam.collisionPos] ) {
+			if(Dungeon.level.heroFOV[pos] ||Dungeon.level.heroFOV[beam.collisionPos] ) {
+				for (int pos : beam.subPath(1, beam.dist)){
+					GameScene.targetedCell(pos);//危险点
+				}
 				sprite.zap( beam.collisionPos );
 				return false;
 			} else {
@@ -150,15 +162,15 @@ public class Eye extends Mob {
 	}
 
 	@Override
-	public void damage(int dmg, Object src) {
+	public void damage(float dmg, Object 来源) {
 		if (beamCharged) dmg /= 4;
-		super.damage(dmg, src);
+		super.damage(dmg,来源);
 	}
 
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 		flying = false;
-		super.die(cause);
+		super.die(来源);
 	}
 	
 	//used so resistances can differentiate between melee and magical attacks
@@ -175,7 +187,6 @@ public class Eye extends Mob {
 
 		Invisibility.dispel(this);
 		for (int pos : beam.subPath(1, beam.dist)) {
-
 			if (Dungeon.level.flamable[pos]) {
 
 				Dungeon.level.destroy( pos );
@@ -190,8 +201,8 @@ public class Eye extends Mob {
 			}
 
 			if (hit( this, ch, true )) {
-				int dmg = Random.NormalIntRange( 30, 50 );
-				dmg = Math.round(dmg * AscensionChallenge.statModifier(this));
+				float dmg = Random.NormalIntRange( 30, 50 );
+				dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
 
 				ch.damage( dmg, new DeathGaze() );
 
@@ -203,10 +214,10 @@ public class Eye extends Mob {
 				if (!ch.isAlive() && ch == Dungeon.hero) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail( this );
-					GLog.n( Messages.get(this, "deathgaze_kill") );
+					GLog.n(Messages.get(this,"deathgaze_kill"));
 				}
 			} else {
-				ch.sprite.showStatus( CharSprite.NEUTRAL,  ch.defenseVerb() );
+				ch.sprite.showStatus(CharSprite.中性黄,ch.defenseVerb());
 			}
 		}
 
@@ -225,15 +236,7 @@ public class Eye extends Mob {
 		switch(Random.Int(4)){
 			case 0: case 1: default:
 				loot = new Dewdrop();
-				int ofs;
-				do {
-					ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];
-				} while (Dungeon.level.solid[pos + ofs] && !Dungeon.level.passable[pos + ofs]);
-				if (Dungeon.level.heaps.get(pos+ofs) == null) {
-					Dungeon.level.drop(new Dewdrop(), pos + ofs).sprite.drop(pos);
-				} else {
-					Dungeon.level.drop(new Dewdrop(), pos + ofs).sprite.drop(pos + ofs);
-				}
+					Dungeon.level.dropRandomCell(new Dewdrop(), pos);
 				break;
 			case 2:
 				loot = Generator.randomUsingDefaults(Generator.Category.SEED);
@@ -267,9 +270,10 @@ public class Eye extends Mob {
 	}
 
 	{
-		resistances.add( WandOfDisintegration.class );
-		resistances.add( DeathGaze.class );
-		resistances.add( DisintegrationTrap.class );
+		抗性表.add(WandOfDisintegration.class);
+		抗性表.add(影织法杖.class);
+		抗性表.add(DeathGaze.class);
+		抗性表.add(DisintegrationTrap.class);
 	}
 
 	private class Hunting extends Mob.Hunting{
@@ -282,5 +286,11 @@ public class Eye extends Mob {
 			}
 			return super.act(enemyInFOV, justAlerted);
 		}
+	}
+
+	@Override
+	public String description() {
+		return Messages.get(this, "desc",
+				kw2(Dungeon.难度攻击魔法(this, 30)), kw2(Dungeon.难度攻击魔法(this, 50)));
 	}
 }

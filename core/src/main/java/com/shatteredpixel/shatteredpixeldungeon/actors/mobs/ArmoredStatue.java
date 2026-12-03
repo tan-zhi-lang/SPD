@@ -30,7 +30,6 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.StatueSprite;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 public class ArmoredStatue extends Statue {
 
@@ -44,7 +43,7 @@ public class ArmoredStatue extends Statue {
 		super();
 
 		//double HP
-		HP = HT = 30 + Dungeon.depth * 10;
+		HP=HT=30+Dungeon.depth*10;
 	}
 
 	@Override
@@ -53,7 +52,7 @@ public class ArmoredStatue extends Statue {
 
 		armor = Generator.randomArmor();
 		armor.cursed = false;
-		armor.inscribe(Armor.Glyph.random());
+		armor.升级(2);
 	}
 
 	private static final String ARMOR	= "armor";
@@ -71,8 +70,12 @@ public class ArmoredStatue extends Statue {
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange( armor.DRMin(), armor.DRMax());
+	public float 最小防御() {
+		return super.最小防御()+armor.最小防御();
+	}
+	@Override
+	public float drRoll() {
+		return super.drRoll()+armor.最大防御();
 	}
 
 	//used in some glyph calculations
@@ -81,25 +84,16 @@ public class ArmoredStatue extends Statue {
 	}
 
 	@Override
-	public int defenseProc(Char enemy, int damage) {
-		damage = armor.proc(enemy, this, damage);
-		return super.defenseProc(enemy, damage);
-	}
-
-	@Override
-	public int glyphLevel(Class<? extends Armor.Glyph> cls) {
-		if (armor != null && armor.hasGlyph(cls, this)){
-			return Math.max(super.glyphLevel(cls), armor.buffedLvl());
-		} else {
-			return super.glyphLevel(cls);
-		}
+	public float 防御时(Char enemy, float damage) {
+		damage = armor.防御时(enemy, this, damage);
+		return super.防御时(enemy, damage);
 	}
 
 	@Override
 	public CharSprite sprite() {
 		CharSprite sprite = super.sprite();
 		if (armor != null) {
-			((StatueSprite) sprite).setArmor(armor.tier);
+			((StatueSprite) sprite).setArmor(armor.tier());
 		} else {
 			((StatueSprite) sprite).setArmor(3);
 		}
@@ -112,20 +106,24 @@ public class ArmoredStatue extends Statue {
 	}
 
 	@Override
-	public void die( Object cause ) {
-		//silently duplicated in this case, so don't drop original armor
-		if (buff(Corrupting.CorruptingTracker.class) == null) {
+	public void die(Object 来源) {
+		if(lootChance!=0){
 			armor.identify(false);
-			Dungeon.level.drop(armor, pos).sprite.drop();
+			Dungeon.level.drop(armor,pos).sprite().drop();
 		}
-		super.die( cause );
+		super.die(来源);
 	}
 
 	@Override
 	public String description() {
 		String desc = Messages.get(this, "desc");
 		if (weapon != null && armor != null){
-			desc += "\n\n" + Messages.get(this, "desc_arm_wep", weapon.name(), armor.name());
+			desc += "\n\n" + Messages.get(this, "desc_arm_wep",
+										  (weapon.name()
+										   +(weapon.level()>0?"+"+weapon.level():"")),
+										  (armor.name()
+										   +(armor.level()>0?"+"+armor.level():""))
+										 );
 		}
 		return desc;
 	}

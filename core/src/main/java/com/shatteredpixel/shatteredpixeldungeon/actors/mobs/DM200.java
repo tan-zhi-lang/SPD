@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -30,6 +31,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.DM200Sprite;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -40,36 +43,40 @@ public class DM200 extends Mob {
 	{
 		spriteClass = DM200Sprite.class;
 
-		HP = HT = 80;
+		HP=HT= 80;
 		defenseSkill = 12;
 
-		EXP = 9;
-		maxLvl = 17;
+		EXP= 9;
+		maxLvl= 17;
 
 		loot = Random.oneOf(Generator.Category.WEAPON, Generator.Category.ARMOR);
-		lootChance = 0.2f; //initially, see lootChance()
+		lootChance = 0.2f/10f; //initially, see lootChance()
 
 		properties.add(Property.INORGANIC);
 		properties.add(Property.LARGE);
+		properties.add(Property.机械);
 
 		HUNTING = new Hunting();
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 10, 25 );
+	public float min() {
+		return 10;
+	}
+	@Override
+	public float max() {
+		return 25;
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 20;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 8);
+	public float drRoll() {
+		return super.drRoll()+8;
 	}
-
 	@Override
 	public float lootChance(){
 		//each drop makes future drops 1/3 as likely
@@ -78,7 +85,9 @@ public class DM200 extends Mob {
 	}
 
 	public Item createLoot() {
+		if(!Dungeon.更改玩法(更改玩法.循环周目))
 		Dungeon.LimitedDrops.DM200_EQUIP.count++;
+		
 		//uses probability tables for dwarf city
 		if (loot == Generator.Category.WEAPON){
 			return Generator.randomWeapon(4, true);
@@ -118,6 +127,7 @@ public class DM200 extends Mob {
 		spend( TICK );
 		ventCooldown = 30;
 
+		Sample.INSTANCE.play( Assets.Sounds.故障警报 );
 		Ballistica trajectory = new Ballistica(pos, enemy.pos, Ballistica.STOP_TARGET);
 
 		for (int i : trajectory.subPath(0, trajectory.dist)){
@@ -129,7 +139,7 @@ public class DM200 extends Mob {
 
 	protected boolean canVent(int target){
 		if (ventCooldown > 0) return false;
-		PathFinder.buildDistanceMap(target, BArray.not(Dungeon.level.solid, null), Dungeon.level.distance(pos, target)+1);
+		PathFinder.buildDistanceMap(target, BArray.not(Dungeon.level.solid, null),Dungeon.level.distance(pos,target)+1);
 		//vent can go around blocking terrain, but not through it
 		if (PathFinder.distance[pos] == Integer.MAX_VALUE){
 			return false;
@@ -154,7 +164,7 @@ public class DM200 extends Mob {
 
 				int oldPos = pos;
 
-				if (distance(enemy) >= 1 && Random.Int(100/distance(enemy)) == 0 && canVent(target)){
+				if (distance(enemy)>=1&&Random.Int(100/distance(enemy))==0&&canVent(target)){
 					if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
 						sprite.zap( enemy.pos );
 						return false;
@@ -164,7 +174,7 @@ public class DM200 extends Mob {
 					}
 
 				} else if (getCloser( target )) {
-					spend( 1 / speed() );
+					spend(1/speed());
 					return moveSprite( oldPos,  pos );
 
 				} else if (canVent(target)) {
@@ -178,6 +188,7 @@ public class DM200 extends Mob {
 
 				} else {
 					//attempt to swap targets if the current one can't be reached or vented at
+					
 					return handleUnreachableTarget(enemyInFOV, justAlerted);
 				}
 

@@ -28,18 +28,18 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Beam;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Pushing;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.NecromancerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SkeletonSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundle;
@@ -51,22 +51,24 @@ public class Necromancer extends Mob {
 	
 	{
 		spriteClass = NecromancerSprite.class;
-		
-		HP = HT = 40;
+
+		HP=HT= 40;
 		defenseSkill = 14;
-		
-		EXP = 7;
-		maxLvl = 14;
+
+		EXP= 7;
+		maxLvl= 14;
 		
 		loot = PotionOfHealing.class;
 		lootChance = 0.2f; //see lootChance()
 		
 		properties.add(Property.UNDEAD);
-		
+		properties.add(Property.活尸);
+
 		HUNTING = new Hunting();
 	}
 	
 	public boolean summoning = false;
+	public int 死亡次数 = 0;
 	public int summoningPos = -1;
 	
 	protected boolean firstSummon = true;
@@ -94,8 +96,8 @@ public class Necromancer extends Mob {
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 5);
+	public float drRoll() {
+		return super.drRoll()+5;
 	}
 	
 	@Override
@@ -105,12 +107,13 @@ public class Necromancer extends Mob {
 	
 	@Override
 	public Item createLoot(){
+		if(!Dungeon.更改玩法(更改玩法.循环周目))
 		Dungeon.LimitedDrops.NECRO_HP.count++;
 		return super.createLoot();
 	}
 	
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 		if (storedSkeletonID != -1){
 			Actor ch = Actor.findById(storedSkeletonID);
 			storedSkeletonID = -1;
@@ -123,7 +126,7 @@ public class Necromancer extends Mob {
 			mySkeleton.die(null);
 		}
 		
-		super.die(cause);
+		super.die(来源);
 	}
 
 	@Override
@@ -133,14 +136,16 @@ public class Necromancer extends Mob {
 
 	private static final String SUMMONING = "summoning";
 	private static final String FIRST_SUMMON = "first_summon";
+	private static final String 死亡次数x = "死亡次数";
 	private static final String SUMMONING_POS = "summoning_pos";
 	private static final String MY_SKELETON = "my_skeleton";
-	
+
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put( SUMMONING, summoning );
 		bundle.put( FIRST_SUMMON, firstSummon );
+		bundle.put( 死亡次数x, 死亡次数 );
 		if (summoning){
 			bundle.put( SUMMONING_POS, summoningPos);
 		}
@@ -155,6 +160,7 @@ public class Necromancer extends Mob {
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		summoning = bundle.getBoolean( SUMMONING );
+		死亡次数 = bundle.getInt( 死亡次数x );
 		if (bundle.contains(FIRST_SUMMON)) firstSummon = bundle.getBoolean(FIRST_SUMMON);
 		if (summoning){
 			summoningPos = bundle.getInt( SUMMONING_POS );
@@ -170,24 +176,21 @@ public class Necromancer extends Mob {
 		}
 		
 		//heal skeleton first
-		if (mySkeleton.HP < mySkeleton.HT){
+		if (mySkeleton.HP<mySkeleton.HT){
 
 			if (sprite.visible || mySkeleton.sprite.visible) {
 				sprite.parent.add(new Beam.HealthRay(sprite.center(), mySkeleton.sprite.center()));
 				Sample.INSTANCE.play( Assets.Sounds.RAY );
 			}
 			
-			mySkeleton.HP = Math.min(mySkeleton.HP + mySkeleton.HT/5, mySkeleton.HT);
-			if (mySkeleton.sprite.visible) {
-				mySkeleton.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( mySkeleton.HT/5 ), FloatingText.HEALING );
-			}
+			mySkeleton.回血(mySkeleton.HT(0.4f));
 			
 		//otherwise give it adrenaline
 		} else if (mySkeleton.buff(Adrenaline.class) == null) {
 
 			if (sprite.visible || mySkeleton.sprite.visible) {
 				sprite.parent.add(new Beam.HealthRay(sprite.center(), mySkeleton.sprite.center()));
-				Sample.INSTANCE.play( Assets.Sounds.RAY );
+				Sample.INSTANCE.play(Assets.Sounds.RAY);
 			}
 			
 			Buff.affect(mySkeleton, Adrenaline.class, 3f);
@@ -210,6 +213,7 @@ public class Necromancer extends Mob {
 				}
 			}
 
+
 			//push enemy, or wait a turn if there is no valid pushing position
 			if (pushPos != pos) {
 
@@ -217,11 +221,12 @@ public class Necromancer extends Mob {
 				//no push if char is immovable, move our skeleton instead
 				if (ch == null || Char.hasProp(ch, Property.IMMOVABLE)){
 					summoningPos = pushPos;
-				} else {
-					Actor.add(new Pushing(ch, ch.pos, pushPos));
 
-					ch.pos = pushPos;
-					Dungeon.level.occupyCell(ch);
+				} else {
+				Actor.add( new Pushing( ch, ch.pos, pushPos ) );
+
+				ch.pos = pushPos;
+				Dungeon.level.occupyCell(ch );
 				}
 
 			} else {
@@ -229,11 +234,14 @@ public class Necromancer extends Mob {
 				//attempt to damage the blocker in addition to waiting
 				Char blocker = Actor.findChar(summoningPos);
 				if (blocker != null && blocker.alignment != alignment){
-					blocker.damage( Random.NormalIntRange(2, 10), new SummoningBlockDamage() );
+					float dmg=Random.NormalIntRange(2, 10);
+					
+					dmg=dmg*Dungeon.难度攻击(this)*Dungeon.难度魔法(this);
+					blocker.damage(dmg, new SummoningBlockDamage() );
 					if (blocker == Dungeon.hero && !blocker.isAlive()){
 						Badges.validateDeathFromEnemyMagic();
 						Dungeon.fail(this);
-						GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+						GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
 					}
 				}
 
@@ -242,13 +250,18 @@ public class Necromancer extends Mob {
 			}
 		}
 
+
 		summoning = firstSummon = false;
 
 		if (mySkeleton == null || !mySkeleton.isActive()) {
-			mySkeleton = new NecroSkeleton();
-			mySkeleton.pos = summoningPos;
-			GameScene.add(mySkeleton);
-			Dungeon.level.occupyCell(mySkeleton);
+		mySkeleton = new NecroSkeleton();
+		mySkeleton.主人(this);
+		mySkeleton.pos = summoningPos;
+		GameScene.add( mySkeleton );
+		Dungeon.level.occupyCell( mySkeleton );
+
+		if(死亡次数>0)
+		Buff.affect(mySkeleton,Paralysis.class,Math.min(10,死亡次数*2));
 
 			for (Buff b : buffs()){
 				if (b.revivePersists) {
@@ -294,14 +307,14 @@ public class Necromancer extends Mob {
 			}
 			
 			//if enemy is seen, and enemy is within range, and we have no skeleton, summon a skeleton!
-			if (enemySeen && Dungeon.level.distance(pos, enemy.pos) <= 4 && mySkeleton == null){
+			if (enemySeen&&Dungeon.level.distance(pos,enemy.pos)<=4&&mySkeleton==null){
 				
 				summoningPos = -1;
 
 				//we can summon around blocking terrain, but not through it, except unlocked doors
 				boolean[] passable = BArray.not(Dungeon.level.solid, null);
 				BArray.or(Dungeon.level.passable, passable, passable);
-				PathFinder.buildDistanceMap(pos, passable, Dungeon.level.distance(pos, enemy.pos)+3);
+				PathFinder.buildDistanceMap(pos, passable,Dungeon.level.distance(pos,enemy.pos)+3);
 
 				for (int c : PathFinder.NEIGHBOURS8){
 					if (Actor.findChar(enemy.pos+c) == null
@@ -346,8 +359,8 @@ public class Necromancer extends Mob {
 					PathFinder.Path skelePath = Dungeon.findPath(mySkeleton, enemy.pos, Dungeon.level.passable, fieldOfView, true);
 
 					if (skelePath == null ||
-							(skelePath.size() > 2*Dungeon.level.distance(pos, enemy.pos)
-							&& skelePath.size() >= 4)){
+						(skelePath.size() > 2*Dungeon.level.distance(pos,enemy.pos)
+						 && skelePath.size() >= 4)){
 						teleporting = true;
 					}
 				}
@@ -355,7 +368,7 @@ public class Necromancer extends Mob {
 				if (teleporting){
 
 					//teleport them to the closest spot next to the enemy that can be seen
-					if (!Dungeon.level.adjacent(mySkeleton.pos, enemy.pos)){
+					if (!Dungeon.level.adjacent(mySkeleton.pos,enemy.pos)){
 						int telePos = -1;
 						for (int c : PathFinder.NEIGHBOURS8){
 							if (Actor.findChar(enemy.pos+c) == null
@@ -369,7 +382,7 @@ public class Necromancer extends Mob {
 						
 						if (telePos != -1){
 
-							if (sprite != null && sprite.visible) {
+							if (sprite != null && sprite.visible){
 								summoning = true;
 								summoningPos = telePos;
 								sprite.zap(telePos);
@@ -386,7 +399,7 @@ public class Necromancer extends Mob {
 				} else {
 					
 					//zap skeleton
-					if (mySkeleton.HP < mySkeleton.HT || mySkeleton.buff(Adrenaline.class) == null) {
+					if (mySkeleton.HP<mySkeleton.HT||mySkeleton.buff(Adrenaline.class)==null) {
 						if (sprite != null && sprite.visible){
 							sprite.zap(mySkeleton.pos);
 							return false;
@@ -414,12 +427,41 @@ public class Necromancer extends Mob {
 			spriteClass = NecroSkeletonSprite.class;
 			
 			//no loot or exp
-			maxLvl = -5;
+			maxLvl= -5;
 			
 			//20/25 health to start
-			HP = 20;
+//			生命 = 20;
+			properties.add(Property.傀儡);
 		}
 
+		private Necromancer 主人;
+		private static final String 主人x = "主人";
+
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+
+			if (主人!=null){
+				bundle.put( 主人x, 主人);
+			}
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			主人 = (Necromancer)bundle.get( 主人x );
+		}
+		@Override
+		public void die(Object 来源){
+			if(主人!=null)
+			主人.死亡次数++;
+			super.die(来源);
+		}
+
+		public Necromancer 主人(Necromancer 主人) {
+			this.主人=主人;
+			return 主人;
+		}
 		@Override
 		public float spawningWeight() {
 			return 0;

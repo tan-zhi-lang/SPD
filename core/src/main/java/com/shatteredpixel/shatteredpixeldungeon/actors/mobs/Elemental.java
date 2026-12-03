@@ -32,20 +32,19 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Freezing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Lightning;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
-import com.shatteredpixel.shatteredpixeldungeon.effects.TargetedCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfFrost;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfLiquidFlame;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Embers;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
-import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.RatSkull;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.CursedWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -68,11 +67,11 @@ import java.util.ArrayList;
 public abstract class Elemental extends Mob {
 
 	{
-		HP = HT = 60;
+		HP=HT= 60;
 		defenseSkill = 20;
-		
-		EXP = 10;
-		maxLvl = 20;
+
+		EXP= 10;
+		maxLvl= 20;
 		
 		flying = true;
 	}
@@ -80,21 +79,30 @@ public abstract class Elemental extends Mob {
 	protected boolean summonedALly;
 	
 	@Override
-	public int damageRoll() {
+	public float min() {
 		if (!summonedALly) {
-			return Random.NormalIntRange(20, 25);
+			return 20;
 		} else {
-			int regionScale = Math.max(2, (1 + Dungeon.scalingDepth()/5));
-			return Random.NormalIntRange(5*regionScale, 5 + 5*regionScale);
+			int regionScale = Math.max(2, (1 +Dungeon.真层数()/5));
+			return 5*regionScale;
+		}
+	}
+	@Override
+	public float max() {
+		if (!summonedALly) {
+			return 25;
+		} else {
+			int regionScale = Math.max(2, (1 +Dungeon.真层数()/5));
+			return 5 + 5*regionScale;
 		}
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		if (!summonedALly) {
 			return 25;
 		} else {
-			int regionScale = Math.max(2, (1 + Dungeon.scalingDepth()/5));
+			int regionScale = Math.max(2, (1 +Dungeon.真层数()/5));
 			return 5 + 5*regionScale;
 		}
 	}
@@ -102,14 +110,14 @@ public abstract class Elemental extends Mob {
 	public void setSummonedALly(){
 		summonedALly = true;
 		//sewers are prison are equivalent, otherwise scales as normal (2/2/3/4/5)
-		int regionScale = Math.max(2, (1 + Dungeon.scalingDepth()/5));
+		int regionScale = Math.max(2, (1 +Dungeon.真层数()/5));
 		defenseSkill = 5*regionScale;
-		HT = 15*regionScale;
+		HT=15*regionScale;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 5);
+	public float drRoll() {
+		return super.drRoll()+5;
 	}
 	
 	protected int rangedCooldown = Random.NormalIntRange( 3, 5 );
@@ -124,9 +132,9 @@ public abstract class Elemental extends Mob {
 	}
 
 	@Override
-	public void die(Object cause) {
+	public void die(Object 来源) {
 		flying = false;
-		super.die(cause);
+		super.die(来源);
 	}
 	
 	@Override
@@ -140,7 +148,7 @@ public abstract class Elemental extends Mob {
 	
 	protected boolean doAttack( Char enemy ) {
 		
-		if (Dungeon.level.adjacent( pos, enemy.pos )
+		if (Dungeon.level.adjacent(pos,enemy.pos)
 				|| rangedCooldown > 0
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT ).collisionPos != enemy.pos) {
 			
@@ -159,7 +167,7 @@ public abstract class Elemental extends Mob {
 	}
 	
 	@Override
-	public int attackProc( Char enemy, int damage ) {
+	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );
 		meleeProc( enemy, damage );
 		
@@ -176,7 +184,7 @@ public abstract class Elemental extends Mob {
 			rangedProc( enemy );
 			
 		} else {
-			enemy.sprite.showStatus( CharSprite.NEUTRAL,  enemy.defenseVerb() );
+			enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());
 		}
 
 		rangedCooldown = Random.NormalIntRange( 3, 5 );
@@ -190,14 +198,14 @@ public abstract class Elemental extends Mob {
 	@Override
 	public boolean add( Buff buff ) {
 		if (harmfulBuffs.contains( buff.getClass() )) {
-			damage( Random.NormalIntRange( HT/2, HT * 3/5 ), buff );
+			damage(Random.NormalFloat(HT/2,HT*3/5),buff);
 			return false;
 		} else {
 			return super.add( buff );
 		}
 	}
 	
-	protected abstract void meleeProc( Char enemy, int damage );
+	protected abstract void meleeProc( Char enemy, float damage );
 	protected abstract void rangedProc( Char enemy );
 	
 	protected ArrayList<Class<? extends Buff>> harmfulBuffs = new ArrayList<>();
@@ -232,14 +240,14 @@ public abstract class Elemental extends Mob {
 			loot = PotionOfLiquidFlame.class;
 			lootChance = 1/8f;
 			
-			properties.add( Property.FIERY );
+			properties.add(Property.FIERY);
 			
-			harmfulBuffs.add( com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost.class );
+			harmfulBuffs.add( Frost.class);
 			harmfulBuffs.add( Chill.class );
 		}
 		
 		@Override
-		protected void meleeProc( Char enemy, int damage ) {
+		protected void meleeProc( Char enemy, float damage ) {
 			if (Random.Int( 2 ) == 0 && !Dungeon.level.water[enemy.pos]) {
 				Buff.affect( enemy, Burning.class ).reignite( enemy );
 				if (enemy.sprite.visible) Splash.at( enemy.sprite.center(), sprite.blood(), 5);
@@ -260,6 +268,7 @@ public abstract class Elemental extends Mob {
 	public static class NewbornFireElemental extends FireElemental {
 		
 		{
+			HP=HT=100;
 			spriteClass = ElementalSprite.NewbornFire.class;
 
 			defenseSkill = 12;
@@ -325,12 +334,12 @@ public abstract class Elemental extends Mob {
 
 					for (int i : PathFinder.NEIGHBOURS9){
 						if (!Dungeon.level.solid[targetingPos + i]) {
-							GameScene.targetedCell(targetingPos + i, delay);
+							GameScene.targetedCell(targetingPos + i);
 						}
 					}
 
-					GLog.n(Messages.get(this, "charging"));
-					spend(delay);
+					GLog.n(Messages.get(this,"charging"));
+					spend(GameMath.gate(attackDelay(),(int)Math.ceil(Dungeon.hero.cooldown()),3*attackDelay()));
 					Dungeon.hero.interrupt();
 					return true;
 				} else {
@@ -394,16 +403,16 @@ public abstract class Elemental extends Mob {
 		}
 
 		@Override
-		public int damageRoll() {
+		public float max() {
 			if (!summonedALly) {
 				return Random.NormalIntRange(10, 12);
 			} else {
-				return super.damageRoll();
+				return super.max();
 			}
 		}
 
 		@Override
-		protected void meleeProc(Char enemy, int damage) {
+		protected void meleeProc(Char enemy, float damage) {
 			//no fiery on-hit unless it is an ally summon
 			if (summonedALly) {
 				super.meleeProc(enemy, damage);
@@ -411,10 +420,10 @@ public abstract class Elemental extends Mob {
 		}
 
 		@Override
-		public void die(Object cause) {
-			super.die(cause);
+		public void die(Object 来源) {
+			super.die(来源);
 			if (alignment == Alignment.ENEMY) {
-				Dungeon.level.drop( new Embers(), pos ).sprite.drop();
+				Dungeon.level.drop( new Embers(), pos ).sprite().drop();
 				//assign score here as player may choose to keep the embers
 				Statistics.questScores[1] += 2000;
 				Game.runOnRenderThread(new Callback() {
@@ -485,13 +494,13 @@ public abstract class Elemental extends Mob {
 			loot = PotionOfFrost.class;
 			lootChance = 1/8f;
 			
-			properties.add( Property.ICY );
+			properties.add(Property.ICY);
 			
 			harmfulBuffs.add( Burning.class );
 		}
 		
 		@Override
-		protected void meleeProc( Char enemy, int damage ) {
+		protected void meleeProc( Char enemy, float damage ) {
 			if (Random.Int( 3 ) == 0 || Dungeon.level.water[enemy.pos]) {
 				Freezing.freeze( enemy.pos );
 				if (enemy.sprite.visible) Splash.at( enemy.sprite.center(), sprite.blood(), 5);
@@ -513,25 +522,25 @@ public abstract class Elemental extends Mob {
 			loot = ScrollOfRecharging.class;
 			lootChance = 1/4f;
 			
-			properties.add( Property.ELECTRIC );
+			properties.add(Property.电);
 		}
 		
 		@Override
-		protected void meleeProc( Char enemy, int damage ) {
+		protected void meleeProc( Char enemy, float damage ) {
 			ArrayList<Char> affected = new ArrayList<>();
 			ArrayList<Lightning.Arc> arcs = new ArrayList<>();
-			Shocking.arc( this, enemy, 2, affected, arcs );
+			Shocking.arc(this,enemy,2,affected,arcs);
 			
 			if (!Dungeon.level.water[enemy.pos]) {
 				affected.remove( enemy );
 			}
 			
 			for (Char ch : affected) {
-				ch.damage( Math.round( damage * 0.4f ), new Shocking() );
+				ch.damage(damage * 0.4f, new Shocking());
 				if (ch == Dungeon.hero && !ch.isAlive()){
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail(this);
-					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
+					GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
 				}
 			}
 
@@ -561,11 +570,11 @@ public abstract class Elemental extends Mob {
 			spriteClass = ElementalSprite.Chaos.class;
 			
 			loot = ScrollOfTransmutation.class;
-			lootChance = 1f;
+			
 		}
 		
 		@Override
-		protected void meleeProc( Char enemy, int damage ) {
+		protected void meleeProc( Char enemy, float damage ) {
 			Ballistica aim = new Ballistica(pos, enemy.pos, Ballistica.STOP_TARGET);
 			//TODO shortcutting the fx seems fine for now but may cause problems with new cursed effects
 			//of course, not shortcutting it means actor ordering issues =S
@@ -602,7 +611,7 @@ public abstract class Elemental extends Mob {
 	}
 	
 	public static Class<? extends Elemental> random(){
-		float altChance = 1/50f * RatSkull.exoticChanceMultiplier();
+		float altChance = MobSpawner.变异概率();
 		if (Random.Float() < altChance){
 			return ChaosElemental.class;
 		}

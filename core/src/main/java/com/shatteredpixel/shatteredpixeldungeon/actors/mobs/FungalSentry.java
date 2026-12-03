@@ -21,24 +21,24 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.ToxicGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FungalSentrySprite;
-import com.watabou.utils.Random;
 
 public class FungalSentry extends Mob {
 
 	{
 		spriteClass = FungalSentrySprite.class;
 
-		HP = HT = 200;
+		HP=HT= 200;
 		defenseSkill = 12;
 
-		EXP = 10;
-		maxLvl = -2;
+		EXP= 10;
+		maxLvl= -2;
 
 		state = WANDERING = new Waiting();
 
@@ -67,8 +67,12 @@ public class FungalSentry extends Mob {
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange(5, 10);
+	public float min() {
+		return 5;
+	}
+	@Override
+	public float max() {
+		return 10;
 	}
 
 	@Override
@@ -81,19 +85,19 @@ public class FungalSentry extends Mob {
 	//TODO if we want to allow them to be literally killed, probably should give them a heal if hero is out of FOV, or similar
 
 	@Override
-	public int attackProc(Char enemy, int damage) {
+	public float attackProc(final Char enemy, float damage) {
 		Buff.affect(enemy, Poison.class).extend(6);
 		return super.attackProc(enemy, damage);
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
+	public int attackSkill(Char target) {
 		return 50;
 	}
 
 	{
-		immunities.add( ToxicGas.class );
-		immunities.add( Poison.class );
+		immunities.add(ToxicGas.class);
+		immunities.add(Poison.class);
 	}
 
 	private class Waiting extends Mob.Wandering{

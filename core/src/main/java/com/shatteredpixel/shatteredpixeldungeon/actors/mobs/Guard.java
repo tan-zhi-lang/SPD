@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Cripple;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Chains;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Effects;
@@ -35,10 +36,10 @@ import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GuardSprite;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
-import com.watabou.utils.Random;
 
 public class Guard extends Mob {
 
@@ -48,23 +49,28 @@ public class Guard extends Mob {
 	{
 		spriteClass = GuardSprite.class;
 
-		HP = HT = 40;
-		defenseSkill = 10;
+		HP=HT= 45;
+		defenseSkill = 11;
 
-		EXP = 7;
-		maxLvl = 14;
+		EXP= 7;
+		maxLvl= 14;
 
 		loot = Generator.Category.ARMOR;
-		lootChance = 0.2f; //by default, see lootChance()
+		lootChance = 0.2f/10f; //by default, see lootChance()
 
 		properties.add(Property.UNDEAD);
-		
+		properties.add(Property.活尸);
+
 		HUNTING = new Hunting();
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange(4, 12);
+	public float min() {
+		return 5;
+	}
+	@Override
+	public float max() {
+		return 15;
 	}
 
 	private boolean chain(int target){
@@ -82,7 +88,7 @@ public class Guard extends Mob {
 			for (int i : chain.subPath(1, chain.dist)){
 				//find the closest position to the guard that's open for the target
 				if (!Dungeon.level.solid[i] && Actor.findChar(i) == null
-						&& (Dungeon.level.openSpace[i] || !Char.hasProp(enemy, Property.LARGE))){
+					&& (Dungeon.level.openSpace[i] || !Char.hasProp(enemy, Property.LARGE))){
 					newPos = i;
 					break;
 				}
@@ -96,7 +102,8 @@ public class Guard extends Mob {
 
 				if (sprite.visible || enemy.sprite.visible) {
 					yell(Messages.get(this, "scorpion"));
-					new Item().throwSound();
+					Sample.INSTANCE.play(Assets.Sounds.MISS, 0.6f, 0.6f, 1.5f);
+
 					Sample.INSTANCE.play(Assets.Sounds.CHAINS);
 					sprite.parent.add(new Chains(sprite.center(),
 							enemy.sprite.destinationCenter(),
@@ -124,7 +131,9 @@ public class Guard extends Mob {
 		enemy.pos = pullPos;
 		enemy.sprite.place(pullPos);
 		Dungeon.level.occupyCell(enemy);
-		Cripple.prolong(enemy, Cripple.class, 4f);
+		if(enemy.sprite!=null)enemy.sprite.哭泣();
+
+		Buff.prolong(enemy,Cripple.class,2);
 		if (enemy == Dungeon.hero) {
 			Dungeon.hero.interrupt();
 			Dungeon.observe();
@@ -135,13 +144,13 @@ public class Guard extends Mob {
 	}
 
 	@Override
-	public int attackSkill( Char target ) {
-		return 12;
+	public int attackSkill(Char target) {
+		return 14;
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 7);
+	public float drRoll() {
+		return super.drRoll()+7;
 	}
 
 	@Override
@@ -153,6 +162,7 @@ public class Guard extends Mob {
 
 	@Override
 	public Item createLoot() {
+		if(!Dungeon.更改玩法(更改玩法.循环周目))
 		Dungeon.LimitedDrops.GUARD_ARM.count++;
 		return super.createLoot();
 	}
@@ -180,7 +190,9 @@ public class Guard extends Mob {
 					&& enemyInFOV
 					&& !isCharmedBy( enemy )
 					&& !canAttack( enemy )
-					&& Dungeon.level.distance( pos, enemy.pos ) < 5
+					&&Dungeon.level.distance(pos,enemy.pos)<5
+
+					
 					&& chain(enemy.pos)){
 				return !(sprite.visible || enemy.sprite.visible);
 			} else {

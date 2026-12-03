@@ -30,14 +30,13 @@ import com.shatteredpixel.shatteredpixeldungeon.items.quest.MetalShard;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.DM201Sprite;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
 public class DM201 extends DM200 {
 
 	{
 		spriteClass = DM201Sprite.class;
 
-		HP = HT = 120;
+		HP=HT= 120;
 
 		properties.add(Property.IMMOVABLE);
 
@@ -45,21 +44,21 @@ public class DM201 extends DM200 {
 	}
 
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 15, 25 );
+	public float min() {
+		return 15;
 	}
 
 	private boolean threatened = false;
 
 	@Override
-	public void damage(int dmg, Object src) {
-		if (!(src instanceof Corruption)) {
-			if ((src instanceof Char && !Dungeon.level.adjacent(pos, ((Char) src).pos))
-					|| enemy == null || !Dungeon.level.adjacent(pos, enemy.pos)) {
+	public void damage(float dmg, Object 来源) {
+		if (!(来源 instanceof Corruption)) {
+			if ((来源 instanceof Char&&!Dungeon.level.adjacent(pos,((Char)来源).pos))
+				|| enemy == null || !Dungeon.level.adjacent(pos,enemy.pos)) {
 				threatened = true;
 			}
 		}
-		super.damage(dmg, src);
+		super.damage(dmg,来源);
 	}
 
 	public void onZapComplete(){
@@ -97,15 +96,11 @@ public class DM201 extends DM200 {
 
 	@Override
 	public void rollToDropLoot() {
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
+		if (Dungeon.hero.lvl>maxLvl+2) return;
 
 		super.rollToDropLoot();
 
-		int ofs;
-		do {
-			ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];
-		} while (Dungeon.level.solid[pos + ofs] && !Dungeon.level.passable[pos + ofs]);
-		Dungeon.level.drop( new MetalShard(), pos + ofs ).sprite.drop( pos );
+		Dungeon.level.dropRandomCell( new MetalShard(), pos );
 	}
 
 	private class Hunting extends Mob.Hunting {

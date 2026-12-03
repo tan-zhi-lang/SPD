@@ -24,35 +24,41 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GnollSprite;
-import com.watabou.utils.Random;
 
 public class Gnoll extends Mob {
 	
 	{
 		spriteClass = GnollSprite.class;
-		
-		HP = HT = 12;
+
+		HP=HT= 15;
 		defenseSkill = 4;
+
+		EXP= 2;
+		maxLvl= 8;
 		
-		EXP = 2;
-		maxLvl = 8;
-		
-		loot = Gold.class;
+		loot = new Gold().random();
 		lootChance = 0.5f;
+		properties.add(Property.动物);
 	}
 	
 	@Override
-	public int damageRoll() {
-		return Random.NormalIntRange( 1, 6 );
+	public float max() {
+		return 6;
 	}
 	
 	@Override
-	public int attackSkill( Char target ) {
+	public float attackProc(Char enemy,float damage){
+
+		return super.attackProc(enemy,damage);
+	}
+	
+	@Override
+	public int attackSkill(Char target) {
 		return 10;
 	}
 	
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 2);
+	public float drRoll() {
+		return super.drRoll()+2;
 	}
 }
