@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="left-up" width="10" height="10" tilewidth="16" tileheight="16" infinite="0" nextlayerid="2" nextobjectid="1">
+ <editorsettings>
+  <export target="xx.csv" format="csv"/>
+ </editorsettings>
+ <tileset firstgid="1" name="下水道" tilewidth="16" tileheight="16" tilecount="40" columns="8">
+  <image source="下水道.png" width="128" height="80"/>
+ </tileset>
+ <tileset firstgid="41" name="下水道" tilewidth="16" tileheight="16" tilecount="40" columns="8">
+  <image source="../下水道.png" width="128" height="80"/>
+ </tileset>
+ <layer id="1" name="图块层 1" width="10" height="10">
+  <data encoding="csv">
+5,5,5,5,5,5,5,5,5,5,
+5,2,2,2,2,2,2,2,2,5,
+5,2,5,5,5,5,5,5,2,5,
+5,2,5,28,28,28,28,5,2,5,
+5,2,5,28,15,15,28,5,2,5,
+5,2,5,28,15,15,28,5,2,5,
+5,14,5,28,15,28,28,5,2,5,
+5,16,5,5,6,5,13,5,2,5,
+5,16,16,16,16,16,16,14,2,5,
+5,5,5,5,5,5,5,5,5,5
+</data>
+ </layer>
+</map>

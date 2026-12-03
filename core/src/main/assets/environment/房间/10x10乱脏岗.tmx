@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="left-up" width="10" height="10" tilewidth="16" tileheight="16" infinite="0" nextlayerid="2" nextobjectid="1">
+ <editorsettings>
+  <export format="csv"/>
+ </editorsettings>
+ <tileset firstgid="1" name="下水道" tilewidth="16" tileheight="16" tilecount="40" columns="8">
+  <image source="../下水道.png" width="128" height="80"/>
+ </tileset>
+ <tileset firstgid="41" name="矮人城" tilewidth="16" tileheight="16" tilecount="40" columns="8">
+  <image source="../矮人城.png" width="128" height="80"/>
+ </tileset>
+ <tileset firstgid="81" name="地狱" tilewidth="16" tileheight="16" tilecount="40" columns="8">
+  <image source="../地狱.png" width="128" height="80"/>
+ </tileset>
+ <tileset firstgid="121" name="洞穴" tilewidth="16" tileheight="16" tilecount="40" columns="8">
+  <image source="../洞穴.png" width="128" height="80"/>
+ </tileset>
+ <tileset firstgid="161" name="监狱" tilewidth="16" tileheight="16" tilecount="40" columns="8">
+  <image source="../监狱.png" width="128" height="80"/>
+ </tileset>
+ <layer id="1" name="图块层 1" width="10" height="10">
+  <data encoding="csv">
+85,93,93,93,93,93,93,93,93,85,
+85,82,83,114,90,82,101,114,90,85,
+85,106,101,83,82,114,83,83,106,85,
+85,82,101,114,90,106,114,82,101,85,
+85,106,90,83,101,82,82,83,101,85,
+85,83,82,114,106,83,114,114,82,85,
+85,82,101,82,106,101,82,83,90,85,
+85,106,114,101,83,90,114,106,101,85,
+85,83,90,101,114,101,82,106,82,85,
+85,85,85,85,85,85,85,85,85,85
+</data>
+ </layer>
+</map>
