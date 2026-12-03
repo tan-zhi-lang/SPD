@@ -31,12 +31,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Electricity;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PinCushion;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
@@ -47,12 +47,9 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SnowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLightning;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Shocking;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
@@ -65,6 +62,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.VaultBossElementalSprite
 import com.shatteredpixel.shatteredpixeldungeon.ui.AttackIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.元素类型;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
@@ -87,6 +85,9 @@ public class VaultBossElemental extends Mob {
 		EXP = 30;
 		defenseSkill = 20;
 
+		properties.add(Property.FIERY);
+		properties.add(Property.ICY);
+		properties.add(Property.电);
 		properties.add(Property.BOSS);
 	}
 
@@ -97,12 +98,22 @@ public class VaultBossElemental extends Mob {
 	}
 
 	@Override
-	public int damageRoll() {
+	public float min() {
 		//frost form does less melee damage, as you're meant to fight it up-close
 		if (form == ElementalForm.FROST){
-			return Random.NormalIntRange( 15, 20 );
+			return 15;
 		} else {
-			return Random.NormalIntRange( 20, 25 );
+			return 20;
+		}
+	}
+
+	@Override
+	public float max() {
+		//frost form does less melee damage, as you're meant to fight it up-close
+		if (form == ElementalForm.FROST){
+			return 20;
+		} else {
+			return 25;
 		}
 	}
 
@@ -112,21 +123,21 @@ public class VaultBossElemental extends Mob {
 	}
 
 	@Override
-	public int drRoll() {
-		return super.drRoll() + Random.NormalIntRange(0, 10);
+	public float drRoll() {
+		return super.drRoll() + 10;
 	}
 
 	@Override
 	public int defenseSkill(Char enemy) {
 		if (form == ElementalForm.FIRE
 				&& enemy instanceof Hero
-				&& ((Hero) enemy).belongings.attackingWeapon() instanceof MissileWeapon
-				&& !Dungeon.level.adjacent(pos, enemy.pos)){
+				&&((Hero) enemy).belongings.投掷物品()!=null
+				&& !Dungeon.level.adjacent(pos,enemy.pos)){
 			//always gets hit by a thrown weapon attack when not adjacent
 			return 0;
 		} else if (form == ElementalForm.FROST
 				&& enemy instanceof Hero
-				&& ((Hero) enemy).belongings.attackingWeapon() instanceof MeleeWeapon) {
+				&&((Hero) enemy).belongings.投掷物品()==null) {
 			//halved evasion in frost form vs. melee attacks
 			return super.defenseSkill(enemy)/2;
 		} else {
@@ -172,18 +183,19 @@ public class VaultBossElemental extends Mob {
 		((VaultBossElementalSprite)sprite).updateForm();
 		AttackIndicator.target(this);
 		Emitter e = sprite.emitter();
+		//centered a bit, but not totally
+		e.fillTarget = false;
+		e.pos(sprite, 4, 4, 24, 24);
 		if (form == ElementalForm.FIRE){
 			e.burst(FlameParticle.FACTORY, 50);
-			Sample.INSTANCE.play(Assets.Sounds.BURNING, 2f);
 
 			for (Buff b : buffs()){
-				if (b instanceof Chill || b instanceof Frost){
+				if (b instanceof Chill||b instanceof Frost){
 					b.detach();
 				}
 			}
 		} else if (form == ElementalForm.FROST){
 			e.burst(MagicMissile.MagicParticle.FACTORY, 50);
-			Sample.INSTANCE.play(Assets.Sounds.GAS, 2f);
 
 			for (Buff b : buffs()){
 				if (b instanceof Burning){
@@ -192,7 +204,6 @@ public class VaultBossElemental extends Mob {
 			}
 		} else if (form == ElementalForm.SHOCK){
 			e.burst(SparkParticle.FACTORY, 50);
-			Sample.INSTANCE.play(Assets.Sounds.LIGHTNING, 2f);
 		}
 
 		//don't want to follow through now that form changed, so force a new sp attack instead
@@ -242,7 +253,7 @@ public class VaultBossElemental extends Mob {
 		envAttackCooldown--;
 		if (state == HUNTING && paralysed == 0  && enemy != null){
 			if (spAttackCooldown <= 0){
-				spend(GameMath.gate(attackDelay(), (int)Math.ceil(Dungeon.hero.cooldown()), 3*attackDelay()));
+				spend(GameMath.gate(attackDelay(),(int)Math.ceil(Dungeon.hero.cooldown()),3*attackDelay()));
 				if (form == ElementalForm.FIRE){
 					setupFireBall(enemy);
 				} else if (form == ElementalForm.FROST){
@@ -319,10 +330,12 @@ public class VaultBossElemental extends Mob {
 	}
 
 	@Override
-	public int defenseProc(Char enemy, int damage) {
-		if (form == ElementalForm.SHOCK && enemy == Dungeon.hero && !(Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+	public float 防御时(Char enemy, float damage) {
+		if (form == ElementalForm.SHOCK && enemy == Dungeon.hero &&Dungeon.hero.belongings.投掷物品()==null){
 			enemy.sprite.parent.addToFront( new Lightning( sprite.center(), enemy.sprite.center(), null ) );
-			enemy.damage( Random.IntRange(5, 10), new Shocking() );
+			enemy.damage( Random.NormalFloat(5, 10)
+						  *Dungeon.难度攻击(this)
+						  *Dungeon.难度魔法(this), new Shocking());
 			Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
 			PixelScene.shake( 2, 0.3f );
 			enemy.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);
@@ -331,19 +344,19 @@ public class VaultBossElemental extends Mob {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail(this);
 			} else {
-				GLog.w(Messages.get(this, "shock_resist"));
+				GLog.n(Messages.get(this, "shock_resist"));
 			}
 		}
-		return super.defenseProc(enemy, damage);
+		return super.防御时(enemy, damage);
 	}
 
 	private boolean weakAnnounced = false;
 
 	@Override
-	public void damage(int dmg, Object src) {
+	public void damage(float dmg, Object src) {
 		//fire form is resistant to magic and weak to thrown weapons
 		if (form == ElementalForm.FIRE){
-			if (AntiMagic.RESISTS.contains(src.getClass())){
+			if (元素类型.RESISTS.contains(src.getClass())){
 				dmg /= 4;
 				//prompts faster attacks, only do this if it's from the hero
 				if (src instanceof Wand || src instanceof ClericSpell){
@@ -351,31 +364,31 @@ public class VaultBossElemental extends Mob {
 					spAttackCooldown -= 3;
 					envAttackCooldown -= 5;
 				}
-			} else if (src == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon){
+			} else if (src == Dungeon.hero &&Dungeon.hero.belongings.投掷物品()!=null){
 				if (!weakAnnounced){
 					GLog.p(Messages.get(this, "fire_weak"));
 					weakAnnounced = true;
 				}
-				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
+				Sample.INSTANCE.play(Assets.Sounds.攻击锤);
 				dmg += 10;
 			}
 		//frost form is resistant to thrown weapons and weak to melee (only from the hero though!)
 		} else if ( form == ElementalForm.FROST ){
-			if (src == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon){
+			if (src == Dungeon.hero &&Dungeon.hero.belongings.投掷物品()!=null){
 				GLog.w(Messages.get(this, "frost_resist"));
 				//penalty is that the weapon sticks
 				dmg /= 4;
-			} else if (src == Dungeon.hero && !(Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+			} else if (src == Dungeon.hero &&Dungeon.hero.belongings.投掷物品()==null){
 				if (!weakAnnounced){
 					GLog.p(Messages.get(this, "frost_weak"));
 					weakAnnounced = true;
 				}
-				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
+				Sample.INSTANCE.play(Assets.Sounds.攻击锤);
 				dmg += 10;
 			}
 		//shock form is resistant to melee and weak to magic
 		} else if ( form == ElementalForm.SHOCK ){
-			if (AntiMagic.RESISTS.contains(src.getClass())){
+			if (元素类型.RESISTS.contains(src.getClass())){
 				if (!weakAnnounced){
 					GLog.p(Messages.get(this, "shock_weak"));
 					weakAnnounced = true;
@@ -384,21 +397,21 @@ public class VaultBossElemental extends Mob {
 				if (src instanceof Wand || src instanceof ClericSpell){
 					Dungeon.hero.belongings.charge(0.2f);
 				}
-				Sample.INSTANCE.play(Assets.Sounds.HIT_STRONG);
+				Sample.INSTANCE.play(Assets.Sounds.攻击锤);
 				dmg += 10;
-			} else if (src instanceof Char && !(src == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof MissileWeapon)){
+			} else if (src instanceof Char && !(src == Dungeon.hero &&Dungeon.hero.belongings.投掷物品()!=null)){
 				//resisted text already in defenseproc, as well as shock penalty (only for the hero)
 				dmg /= 4;
 			}
 		}
 
-		int hpBracket = HT / 5; //120 HP
-		int curbracket = (int) Math.ceil(HP / (float)hpBracket);
+		float hpBracket = HT / 5; //120 HP
+		float curbracket = (int) Math.ceil(HP / (float)hpBracket);
 
-		int preHP = HP;
+		float preHP = HP;
 		super.damage(dmg, src);
 
-		int dmgTaken = preHP - HP;
+		float dmgTaken = preHP - HP;
 		if (dmgTaken > 0) {
 			envAttackCooldown -= dmgTaken/24f;
 			spAttackCooldown -= dmgTaken/12f;
@@ -455,7 +468,9 @@ public class VaultBossElemental extends Mob {
 
 		//damaged by these, but much less so than regular elementals
 		if (harmful){
-			damage( Random.NormalIntRange( 5, 10 ), buff );
+			damage( Random.NormalFloat( 5, 10 )*
+					Dungeon.难度攻击(this)*
+					Dungeon.难度魔法(this), buff );
 			return false;
 		}
 
@@ -470,17 +485,17 @@ public class VaultBossElemental extends Mob {
 		} else if (form == ElementalForm.FROST){
 			props.add(Property.ICY);
 		} else if (form == ElementalForm.SHOCK){
-			props.add(Property.ELECTRIC);
+			props.add(Property.电);
 		}
 		return props;
 	}
 
 	@Override
-	public float resist(Class effect) {
+	public float 抗性计算(Class effect) {
 		if (form == ElementalForm.SHOCK && effect == WandOfLightning.class){
 			return 1; //shock form doesn't resist wand of lightning as it's a wand, and wands are effective vs. shock form
 		}
-		return super.resist(effect);
+		return super.抗性计算(effect);
 	}
 
 	@Override
@@ -538,7 +553,7 @@ public class VaultBossElemental extends Mob {
 		BossHealthBar.assignBoss(this);
 	}
 
-	//used to forcefully remove pincushion after its applied
+	//used to forceably remove pincushion after its applied
 	public static class PinCushionRemover extends Buff{
 
 		{
@@ -672,7 +687,7 @@ public class VaultBossElemental extends Mob {
 	}
 
 	public void setupFireWall(){
-		FireWall wall = Buff.append(this, FireWall.class);
+		FireWall wall = Buff.新增(this, FireWall.class);
 		wall.cells = new int[10];
 		Room r = ((RegularLevel)Dungeon.level).room(pos);
 		Point c = r.center();
@@ -885,7 +900,7 @@ public class VaultBossElemental extends Mob {
 
 	public void doFrostCone( int cell ){
 
-		FrostCone cone = Buff.append(this, FrostCone.class);
+		FrostCone cone = Buff.新增(this, FrostCone.class);
 
 		Ballistica core = new Ballistica(pos, cell, Ballistica.WONT_STOP);
 		cone.cells = new ConeAOE(core, 10, 50, Ballistica.STOP_SOLID).cells;
@@ -928,7 +943,10 @@ public class VaultBossElemental extends Mob {
 					CellEmitter.get(cell).burst(MagicMissile.WhiteParticle.FACTORY, 10);
 					Char ch = Actor.findChar(cell);
 					if (ch != null && !(ch instanceof VaultBossElemental) && ch.buff(FrostResist.class) == null){
-						ch.damage(Random.NormalIntRange(10, 15), new Frost());
+						ch.damage(Random.NormalFloat(10, 15)
+								  *Dungeon.难度攻击(new VaultBossElemental())
+								  *Dungeon.难度魔法(new VaultBossElemental())
+								,new Frost());
 						Buff.affect(ch, Frost.class, 5f);
 						Buff.affect(ch, FrostResist.class);
 						if (ch == Dungeon.hero){
@@ -1023,7 +1041,7 @@ public class VaultBossElemental extends Mob {
 	}
 
 	public void setupFrostVortex(){
-		FrostVortex vortex = Buff.append(this, FrostVortex.class);
+		FrostVortex vortex = Buff.新增(this, FrostVortex.class);
 		vortex.targetCell = Dungeon.hero.pos;
 	}
 
@@ -1181,7 +1199,7 @@ public class VaultBossElemental extends Mob {
 		private static String TARGET_CELL = "target_cell";
 		private static String DISTANCE = "distance";
 
-		private static String FULL_VORTEX = "full_vortex";
+		private static String FULL_VORTEX = "full_fortex";
 		private static String ALT_DIR = "alt_direction";
 
 		@Override
@@ -1244,7 +1262,8 @@ public class VaultBossElemental extends Mob {
 		for (int c : affectedCells){
 			Char ch = Actor.findChar(c);
 			if (ch != null && !(ch instanceof VaultBossElemental) && ch.buff(ShockResist.class) == null){
-				ch.damage(Random.NormalIntRange(20, 30), new Electricity());
+				ch.damage(Random.NormalFloat(20, 30)
+						  *Dungeon.难度攻击(this)*Dungeon.难度魔法(this), new Electricity());
 				Buff.prolong(ch, Paralysis.class, 1f);
 				Buff.affect(ch, ShockResist.class);
 				ch.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);
@@ -1295,19 +1314,19 @@ public class VaultBossElemental extends Mob {
 		boolean alt = Random.Int(2) == 0;
 
 		if (alt || HP <= HT/2) {
-			LightningChase chase = Buff.append(this, LightningChase.class);
+			LightningChase chase = Buff.新增(this, LightningChase.class);
 			chase.curCell = c.x + (c.y - 5) * Dungeon.level.width();
 
-			chase = Buff.append(this, LightningChase.class);
+			chase = Buff.新增(this, LightningChase.class);
 			chase.curCell = c.x + (c.y + 5) * Dungeon.level.width();
 		}
 
 		if (!alt || HP <= HT/2) {
 
-			LightningChase chase = Buff.append(this, LightningChase.class);
+			LightningChase chase = Buff.新增(this, LightningChase.class);
 			chase.curCell = c.x - 5 + (c.y) * Dungeon.level.width();
 
-			chase = Buff.append(this, LightningChase.class);
+			chase = Buff.新增(this, LightningChase.class);
 			chase.curCell = c.x + 5 + (c.y) * Dungeon.level.width();
 
 		}
@@ -1424,7 +1443,9 @@ public class VaultBossElemental extends Mob {
 		}
 
 		private void shockChar(Char ch){
-			ch.damage(Random.NormalIntRange(10, 15), new Electricity());
+			ch.damage(Random.NormalIntRange(10, 15)
+					  *Dungeon.难度攻击(new VaultBossElemental())
+					  *Dungeon.难度魔法(new VaultBossElemental()), new Electricity());
 			Buff.prolong(ch, Paralysis.class, 1f);
 			Buff.affect(ch, ShockResist.class);
 			ch.sprite.centerEmitter().burst(SparkParticle.FACTORY, 3);

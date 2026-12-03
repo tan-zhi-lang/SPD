@@ -46,7 +46,7 @@ public class VaultDM100 extends DM100 {
 	}
 
 	@Override
-	public int drRoll() {
+	public float drRoll() {
 		//buff to DR to help offset high hero HP and bonus dmg from excess str
 		return super.drRoll() + 4;
 	}

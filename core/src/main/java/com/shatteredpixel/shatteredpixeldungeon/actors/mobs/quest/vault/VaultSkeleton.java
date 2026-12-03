@@ -57,8 +57,8 @@ public class VaultSkeleton extends Skeleton {
 	}
 
 	@Override
-	public int drRoll() {
+	public float drRoll() {
 		//buff to DR to help offset high hero HP and bonus dmg from excess str
-		return super.drRoll() + 4;
+		return super.drRoll()+4;
 	}
 }
