@@ -27,10 +27,12 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Fire;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Ooze;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Splash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
@@ -80,28 +82,37 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 
 public class Potion extends Item {
+	{
 
+	}
 	public static final String AC_DRINK = "DRINK";
-	
+
 	//used internally for potions that can be drunk or thrown
 	public static final String AC_CHOOSE = "CHOOSE";
 
 	private static final float TIME_TO_DRINK = 1f;
 
+	public float drinkTime(){
+		if (Dungeon.hero.heroClass(HeroClass.学士)){
+			return TIME_TO_DRINK-1;
+		} else {
+			return TIME_TO_DRINK;
+		}
+	}
 	private static final LinkedHashMap<String, Integer> colors = new LinkedHashMap<String, Integer>() {
 		{
-			put("crimson",ItemSpriteSheet.POTION_CRIMSON);
-			put("amber",ItemSpriteSheet.POTION_AMBER);
-			put("golden",ItemSpriteSheet.POTION_GOLDEN);
-			put("jade",ItemSpriteSheet.POTION_JADE);
-			put("turquoise",ItemSpriteSheet.POTION_TURQUOISE);
-			put("azure",ItemSpriteSheet.POTION_AZURE);
-			put("indigo",ItemSpriteSheet.POTION_INDIGO);
-			put("magenta",ItemSpriteSheet.POTION_MAGENTA);
-			put("bistre",ItemSpriteSheet.POTION_BISTRE);
-			put("charcoal",ItemSpriteSheet.POTION_CHARCOAL);
-			put("silver",ItemSpriteSheet.POTION_SILVER);
-			put("ivory",ItemSpriteSheet.POTION_IVORY);
+			put("crimson", ItemSpriteSheet.POTION_CRIMSON);
+			put("amber", ItemSpriteSheet.POTION_AMBER);
+			put("golden", ItemSpriteSheet.POTION_GOLDEN);
+			put("jade", ItemSpriteSheet.POTION_JADE);
+			put("turquoise", ItemSpriteSheet.POTION_TURQUOISE);
+			put("azure", ItemSpriteSheet.POTION_AZURE);
+			put("indigo", ItemSpriteSheet.POTION_INDIGO);
+			put("magenta", ItemSpriteSheet.POTION_MAGENTA);
+			put("bistre", ItemSpriteSheet.POTION_BISTRE);
+			put("charcoal", ItemSpriteSheet.POTION_CHARCOAL);
+			put("silver", ItemSpriteSheet.POTION_SILVER);
+			put("ivory", ItemSpriteSheet.POTION_IVORY);
 		}
 	};
 
@@ -143,7 +154,7 @@ public class Potion extends Item {
 	protected float talentChance = 1;
 	
 	{
-		stackable = true;
+		stackable= true;
 		defaultAction = AC_DRINK;
 	}
 	
@@ -236,6 +247,9 @@ public class Potion extends Item {
 			
 		} else if (action.equals( AC_DRINK )) {
 			
+			if(this instanceof PotionOfHealing&&isIdentified()&&hero.康血()){
+				GLog.n("生命健康，不推荐治疗，收益不高。");
+			}
 			if (isKnown() && mustThrowPots.contains(getClass())) {
 				
 					GameScene.show(
@@ -286,10 +300,10 @@ public class Potion extends Item {
 	}
 	
 	protected void drink( Hero hero ) {
-		
+
 		detach( hero.belongings.backpack );
-		
-		hero.spend( TIME_TO_DRINK );
+
+		hero.spend( drinkTime() );
 		hero.busy();
 		apply( hero );
 		
@@ -300,11 +314,31 @@ public class Potion extends Item {
 		if (!anonymous) {
 			Catalog.countUse(getClass());
 			if (Random.Float() < talentChance) {
-				Talent.onPotionUsed(curUser, curUser.pos, talentFactor);
+				Talent.饮用药剂(curUser,curUser.pos,talentFactor,this);
 			}
 		}
 	}
-	
+	public void 药剂栏( Hero hero ) {
+		if(!(this instanceof PotionOfHealing)&&hero.符文("三国杀:华佗")){
+			PotionOfHealing.cure( hero );
+			PotionOfHealing.heal( hero );
+		}
+		hero.spend( drinkTime() );
+		hero.busy();
+		apply( hero );
+
+		Sample.INSTANCE.play( Assets.Sounds.DRINK );
+
+		hero.sprite.operate( hero.pos );
+
+		if (!anonymous) {
+			Catalog.countUse(getClass());
+			if (Random.Float() < talentChance) {
+				Talent.饮用药剂(hero,hero.pos,talentFactor,this);
+			}
+		}
+	}
+
 	@Override
 	protected void onThrow( int cell ) {
 		if (Dungeon.level.map[cell] == Terrain.WELL || Dungeon.level.pit[cell]) {
@@ -322,7 +356,7 @@ public class Potion extends Item {
 			if (!anonymous && (mustThrowPots.contains(getClass()) || canThrowPots.contains(getClass()) || this instanceof Brew)) {
 				Catalog.countUse(getClass());
 				if (Random.Float() < talentChance) {
-					Talent.onPotionUsed(curUser, cell, talentFactor);
+					Talent.饮用药剂(curUser,cell,talentFactor,this);
 				}
 			}
 			
@@ -336,7 +370,7 @@ public class Potion extends Item {
 	public void shatter( int cell ) {
 		splash( cell );
 		if (Dungeon.level.heroFOV[cell]) {
-			GLog.i( Messages.get(Potion.class, "shatter") );
+			GLog.i(Messages.get(Potion.class,"shatter"));
 			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
 		}
 	}
@@ -365,12 +399,12 @@ public class Potion extends Item {
 	}
 	
 	@Override
-	public Item identify( boolean byHero ) {
-		super.identify(byHero);
-
+	public Item identify(boolean byHero ) {
+		//先设已知再调super，保证鉴定刷新备注时name()已是真名
 		if (!isKnown()) {
 			setKnown();
 		}
+		super.identify(byHero);
 		return this;
 	}
 	
@@ -420,6 +454,10 @@ public class Potion extends Item {
 		Fire fire = (Fire)Dungeon.level.blobs.get( Fire.class );
 		if (fire != null) {
 			fire.clear(cell);
+		}
+		SacrificialFire sacrificialfire = (SacrificialFire) Dungeon.level.blobs.get(SacrificialFire.class);
+		if (this instanceof PotionOfHealing&&sacrificialfire != null) {
+			sacrificialfire.sacrifice(Dungeon.hero);
 		}
 
 		Char ch = Actor.findChar(cell);
@@ -491,7 +529,7 @@ public class Potion extends Item {
 			
 			for (Item ingredient : ingredients){
 				if (!(ingredient instanceof Plant.Seed
-						&& ingredient.quantity() >= 1
+						&&ingredient.quantity()>=1
 						&& types.containsKey(ingredient.getClass()))){
 					return false;
 				}
@@ -509,7 +547,7 @@ public class Potion extends Item {
 			if (!testIngredients(ingredients)) return null;
 			
 			for (Item ingredient : ingredients){
-				ingredient.quantity(ingredient.quantity() - 1);
+				ingredient.数量减();
 			}
 			
 			ArrayList<Class<?extends Plant.Seed>> seeds = new ArrayList<>();

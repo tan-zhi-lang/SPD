@@ -30,11 +30,12 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.UnstableBrew;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
-import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.BArray;
 import com.watabou.utils.PathFinder;
 
 import java.util.ArrayList;
@@ -84,14 +85,14 @@ public class PotionOfPurity extends Potion {
 			Sample.INSTANCE.play(Assets.Sounds.SHATTER);
 
 			identify();
-			GLog.i(Messages.get(this, "freshness"));
+			GLog.i(Messages.get(this,"freshness"));
 		}
 		
 	}
 	
 	@Override
 	public void apply( Hero hero ) {
-		GLog.w( Messages.get(this, "protected") );
+		GLog.w(Messages.get(this,"protected"));
 		Buff.prolong( hero, BlobImmunity.class, BlobImmunity.DURATION );
 		SpellSprite.show(hero, SpellSprite.PURITY);
 		identify();
@@ -101,4 +102,19 @@ public class PotionOfPurity extends Potion {
 	public int value() {
 		return isKnown() ? 40 * quantity : super.value();
 	}
+
+	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
+
+		{
+			inputs =  new Class[]{UnstableBrew.class,};
+			inQuantity = new int[]{1,};
+
+			cost = 5;
+
+			output = PotionOfPurity.class;
+			outQuantity = 1;
+		}
+
+	}
+
 }

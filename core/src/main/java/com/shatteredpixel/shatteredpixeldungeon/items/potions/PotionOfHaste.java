@@ -27,7 +27,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Image;
+import com.watabou.utils.Bundle;
 
 public class PotionOfHaste extends Potion {
 	
@@ -38,8 +41,11 @@ public class PotionOfHaste extends Potion {
 	@Override
 	public void apply(Hero hero) {
 		identify();
-		
-		GLog.w( Messages.get(this, "energetic") );
+
+		if(hero.符文("速度的承载"))
+			Buff.affect(hero,HTBoost.class).add();
+
+		GLog.w(Messages.get(this,"energetic"));
 		Buff.prolong( hero, Haste.class, Haste.DURATION);
 		SpellSprite.show(hero, SpellSprite.HASTE, 1, 1, 0);
 	}
@@ -47,5 +53,78 @@ public class PotionOfHaste extends Potion {
 	@Override
 	public int value() {
 		return isKnown() ? 40 * quantity : super.value();
+	}
+
+	public static class HTBoost extends Buff{
+
+		{
+			type = buffType.POSITIVE;
+		}
+
+		private int left;
+
+		@Override
+		public boolean act() {
+			if (target.isAlive()) {
+				if (left > 0) {
+					left--;
+					spend( TICK );
+				} else {
+					detach();
+				}
+
+			} else {
+				detach();
+			}
+			return true;
+		}
+
+		@Override
+		public void detach(){
+			if(target instanceof Hero hero)
+				if(hero.符文("速度的承载")){
+					hero.攻速成长+=0.2f;
+					hero.移速成长+=0.1f;
+				}
+			super.detach();
+		}
+
+		public void add(){
+			left += 900;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.HASTE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(1f, 0.5f, 0f);
+		}
+
+		@Override
+		public float iconFadePercent() {
+			return (900f - left) / 900f;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString(left);
+		}
+
+		private static String LEFT = "left";
+
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( LEFT, left );
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			left = bundle.getInt(LEFT);
+		}
 	}
 }

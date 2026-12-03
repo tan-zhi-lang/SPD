@@ -32,16 +32,20 @@ public class PotionOfExperience extends Potion {
 	{
 		icon = ItemSpriteSheet.Icons.POTION_EXP;
 
-		bones = true;
-
 		talentFactor = 2f;
+		
+		黄底色=isIdentified();
 	}
 	
 	@Override
 	public void apply( Hero hero ) {
 		identify();
-		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(hero.maxExp()), FloatingText.EXPERIENCE);
-		hero.earnExp( hero.maxExp(), getClass() );
+		hero.sprite.showStatusWithIcon(CharSprite.增强绿,Integer.toString(hero.升级所需()),FloatingText.经验数值);
+		hero.earnExp( hero.升级所需(), getClass() );
+		if(hero.符文("神圣的宠爱")){
+			hero.命中成长+=40;
+			hero.闪避成长+=40;
+		}
 		new Flare( 6, 32 ).color(0xFFFF00, true).show( curUser.sprite, 2f );
 	}
 	

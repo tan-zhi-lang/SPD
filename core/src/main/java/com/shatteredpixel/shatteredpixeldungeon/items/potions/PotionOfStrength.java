@@ -22,19 +22,28 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.potions;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.Wnd选择主属性;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.Image;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
 
 public class PotionOfStrength extends Potion {
 
 	{
 		icon = ItemSpriteSheet.Icons.POTION_STRENGTH;
-
-		unique = true;
+		
+		
+		橙底色=isIdentified();
 
 		talentFactor = 2f;
 	}
@@ -43,11 +52,22 @@ public class PotionOfStrength extends Potion {
 	public void apply( Hero hero ) {
 		identify();
 
-		hero.STR++;
-		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.STRENGTH);
 
-		GLog.p( Messages.get(this, "msg", hero.STR()) );
-		
+			Game.runOnRenderThread(()->{
+				GameScene.show(new Wnd选择主属性(hero));
+			});
+
+			if(hero.符文("地牢圈传来噩耗"))
+				hero.strength++;
+			if(hero.符文("III型药剂")&&Random.Int(0,1)==0)
+				hero.strength+=10;
+			if(hero.符文("力量的爆发"))
+				Buff.affect(hero,HTBoost.class).add();
+
+			hero.sprite.showStatusWithIcon(CharSprite.增强绿,"1",FloatingText.力量数值);
+
+			GLog.绿(Messages.get(this,"msg",hero.strength()));
+
 		Badges.validateStrengthAttained();
 		Badges.validateDuelistUnlock();
 	}
@@ -60,5 +80,76 @@ public class PotionOfStrength extends Potion {
 	@Override
 	public int energyVal() {
 		return isKnown() ? 10 * quantity : super.energyVal();
+	}
+
+	public static class HTBoost extends Buff{
+
+		{
+			type = buffType.POSITIVE;
+		}
+
+		private int left;
+
+		@Override
+		public boolean act() {
+			if (target.isAlive()) {
+				if (left > 0) {
+					left--;
+					spend( TICK );
+				} else {
+					detach();
+				}
+
+			} else {
+				detach();
+			}
+			return true;
+		}
+
+		@Override
+		public void detach(){
+			if(target instanceof Hero hero)
+				if(hero.符文("力量的爆发"))
+					hero.strength+=hero.strength()/10f;
+			super.detach();
+		}
+
+		public void add(){
+			left += 900;
+		}
+
+		@Override
+		public int icon() {
+			return BuffIndicator.UPGRADE;
+		}
+
+		@Override
+		public void tintIcon(Image icon) {
+			icon.hardlight(1f, 0.5f, 0f);
+		}
+
+		@Override
+		public float iconFadePercent() {
+			return (900f - left) / 900f;
+		}
+
+		@Override
+		public String iconTextDisplay() {
+			return Integer.toString(left);
+		}
+
+		private static String LEFT = "left";
+
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put( LEFT, left );
+		}
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			left = bundle.getInt(LEFT);
+		}
 	}
 }

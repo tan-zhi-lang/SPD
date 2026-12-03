@@ -40,7 +40,7 @@ public class PotionOfInvisibility extends Potion {
 	public void apply( Hero hero ) {
 		identify();
 		Buff.prolong( hero, Invisibility.class, Invisibility.DURATION );
-		GLog.i( Messages.get(this, "invisible") );
+		GLog.i(Messages.get(this,"invisible"));
 		Sample.INSTANCE.play( Assets.Sounds.MELD );
 	}
 	

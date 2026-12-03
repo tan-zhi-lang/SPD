@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.potions;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -43,9 +44,9 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 public class PotionOfHealing extends Potion {
 
 	{
-		icon = ItemSpriteSheet.Icons.POTION_HEALING;
-
-		bones = true;
+		icon = Dungeon.isChallenged(Challenges.NO_HEALING)?ItemSpriteSheet.Icons.毒粹:ItemSpriteSheet.Icons.POTION_HEALING;
+		红底色=isIdentified();
+		
 	}
 	
 	@Override
@@ -53,6 +54,10 @@ public class PotionOfHealing extends Potion {
 		identify();
 		cure( hero );
 		heal( hero );
+		if(hero.符文("生命的祝福")){
+			hero.生命成长+=hero.HT(0.05f);
+		}
+		Badges.解锁血鬼();
 	}
 
 	public static void heal( Char ch ){
@@ -61,16 +66,16 @@ public class PotionOfHealing extends Potion {
 		} else {
 			//starts out healing 30 hp, equalizes with hero health total at level 11
 			Healing healing = Buff.affect(ch, Healing.class);
-			healing.setHeal((int) (0.8f * ch.HT + 14), 0.25f, 0, true);
+			healing.setHeal(ch.HT(0.9f), 0.45f, 0,true);
 			if (ch == Dungeon.hero){
-				GLog.p( Messages.get(PotionOfHealing.class, "heal") );
+				GLog.绿(Messages.get(PotionOfHealing.class,"heal"));
 			}
 		}
 	}
 
 	public static void pharmacophobiaProc( Hero hero ){
 		// harms the hero for ~40% of their max HP in poison
-		Buff.affect( hero, Poison.class).set(4 + hero.lvl/2);
+		Buff.affect( hero, Poison.class).set(4 + hero.lvl/2f);
 	}
 	
 	public static void cure( Char ch ) {
@@ -86,7 +91,13 @@ public class PotionOfHealing extends Potion {
 	}
 
 	@Override
+	public String desc(){
+		if(Dungeon.isChallenged(Challenges.NO_HEALING)&&isIdentified())return "你对此过敏，会中毒。";
+		return super.desc();
+	}
+
+	@Override
 	public int value() {
-		return isKnown() ? 30 * quantity : super.value();
+		return Math.round((isKnown() ? 30 * quantity : super.value())*1.125f);
 	}
 }
