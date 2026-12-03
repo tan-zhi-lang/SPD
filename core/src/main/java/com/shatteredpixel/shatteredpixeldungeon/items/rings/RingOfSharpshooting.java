@@ -66,31 +66,24 @@ public class RingOfSharpshooting extends Ring {
 	public String statsInfo() {
 		if (isIdentified()){
 			String info = Messages.get(this, "stats",
-					levelDamageBonus(soloBonus()),
-					Messages.decimalFormat("#.##", 100f * (durabilityMultiplier(soloBuffedBonus()) - 1f)));
-
+					0.08f*soloBuffedBonus());
 			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
 				info += "\n\n" + Messages.get(this, "combined_stats",
-						levelDamageBonus(getBonus(Dungeon.hero, RingOfMight.Might.class)),
-						Messages.decimalFormat("#.##", 100f * (durabilityMultiplier(combinedBuffedBonus(Dungeon.hero)) - 1f)));
+						0.08f*combinedBuffedBonus(Dungeon.hero));
 			}
 			return info;
 		} else {
-			return Messages.get(this, "typical_stats",
-					levelDamageBonus(1),
-					Messages.decimalFormat("#.##", 100*(durabilityMultiplier(1)-1f)));
+			return Messages.get(this, "stats", 0.08f);
 		}
 	}
 
 	@Override
 	public String upgradeStat1(int level) {
-		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return Integer.toString(levelDamageBonus(level+1));
+		if (cursed && cursedKnown) level = Math.min(-1, level-6);
+		return ""+level*0.08f;
 	}
-
-	@Override
-	public String upgradeStat2(int level) {
-		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return Messages.decimalFormat("#.##", 100f * (durabilityMultiplier(level+1)-1f)) + "%";
+	
+	public static float levelBonus(Char target){
+		return 0.08f*getBuffedBonus(target, RingOfSharpshooting.Aim.class);
 	}
 }

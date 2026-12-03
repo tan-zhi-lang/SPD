@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.rings;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -64,23 +66,27 @@ public class RingOfTenacity extends Ring {
 	public String statsInfo() {
 		if (isIdentified()){
 			String info = Messages.get(this, "stats",
-					Messages.decimalFormat("#.##", 100f * (1f - maxDamageMultiplier(soloBuffedBonus()))));
-
+									   kw2(100f * (float)(1f - Math.pow(0.9f, soloBuffedBonus()))));
 			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
 				info += "\n\n" + Messages.get(this, "combined_stats",
-						Messages.decimalFormat("#.##", 100f * (1f - maxDamageMultiplier(combinedBuffedBonus(Dungeon.hero)))));
+											  kw2(100f * (float)(1f - Math.pow(0.9f, combinedBuffedBonus(Dungeon.hero)))));
 			}
 
 			return info;
 		} else {
-			return Messages.get(this, "typical_stats", Messages.decimalFormat("#.##", 100*(1f - maxDamageMultiplier(1))));
+			return Messages.get(this, "stats",    kw2(10f));
 		}
 	}
 
 	@Override
 	public String upgradeStat1(int level){
-		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return Messages.decimalFormat("#.##", 100f * (1f - maxDamageMultiplier(level+1))) + "%";
+		if (cursed && cursedKnown) level = Math.min(-1, level-6);
+		return  100f * (1f - Math.pow(0.9f, level)) + "%";
+	}
+	
+	public static float damageMultiplier( Char t ){
+		//(HT - HP)/HT = heroes current % missing health.
+		return (float)Math.pow(0.9f, getBuffedBonus( t, Tenacity.class));
 	}
 }
 

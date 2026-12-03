@@ -21,11 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.rings;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CounterBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CountBuff;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
@@ -33,13 +35,13 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
-import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.UnstableBrew;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfDivineInspiration;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
 import com.shatteredpixel.shatteredpixeldungeon.items.spells.UnstableSpell;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ExoticCrystals;
@@ -82,23 +84,22 @@ public class RingOfWealth extends Ring {
 	public String statsInfo() {
 		if (isIdentified()){
 			String info = Messages.get(this, "stats",
-					Messages.decimalFormat("#.##", 100f * (dropChanceMultiplier(soloBuffedBonus()) - 1f)));
-
+						   kw2(0.25f*soloBuffedBonus()));
 			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
 				info += "\n\n" + Messages.get(this, "combined_stats",
-						Messages.decimalFormat("#.##", 100f * (dropChanceMultiplier(combinedBuffedBonus(Dungeon.hero)) - 1f)));
+									  kw2(0.25f*combinedBuffedBonus(Dungeon.hero)));
 			}
 
 			return info;
 		} else {
-			return Messages.get(this, "typical_stats", Messages.decimalFormat("#.##", 100*(dropChanceMultiplier(1)-1f)));
+			return Messages.get(this, "stats", kw2(0.25f));
 		}
 	}
 
 	@Override
 	public String upgradeStat1(int level){
-		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return Messages.decimalFormat("#.##", 100f * (dropChanceMultiplier(level+1)-1f)) + "%";
+		if (cursed && cursedKnown) level = Math.min(-1, level-6);
+		return 0.25f*(level) + "倍";
 	}
 
 	//*** Various logic for custom Ring of Wealth drops ***
@@ -122,32 +123,38 @@ public class RingOfWealth extends Ring {
 		triesToDrop = bundle.getFloat(TRIES_TO_DROP);
 		dropsToRare = bundle.getInt(DROPS_TO_RARE);
 	}
-
-
 	
 	public static ArrayList<Item> tryForBonusDrop(Char target, int tries ){
+		int x=1;
+		int 概率0=0;
+		int 概率1=20*x;
+
+		int 概率00=5*x;
+		int 概率11=10*x;
 		int bonus = getBuffedBonus(target, Wealth.class);
 
 		if (bonus <= 0) return null;
 
-		CounterBuff triesToDrop = target.buff(TriesToDropTracker.class);
+		CountBuff
+				triesToDrop = target.buff(TriesToDropTracker.class);
 		if (triesToDrop == null){
 			triesToDrop = Buff.affect(target, TriesToDropTracker.class);
-			triesToDrop.countUp( Random.NormalIntRange(0, 20) );
+			triesToDrop.set( Random.NormalIntRange(概率0, 概率1) );
 		}
 
-		CounterBuff dropsToEquip = target.buff(DropsToEquipTracker.class);
+		CountBuff
+				dropsToEquip = target.buff(DropsToEquipTracker.class);
 		if (dropsToEquip == null){
 			dropsToEquip = Buff.affect(target, DropsToEquipTracker.class);
-			dropsToEquip.countUp( Random.NormalIntRange(5, 10) );
+			dropsToEquip.set( Random.NormalIntRange(概率00, 概率11) );
 		}
 
 		//now handle reward logic
 		ArrayList<Item> drops = new ArrayList<>();
 
-		triesToDrop.countDown(tries);
-		while ( triesToDrop.count() <= 0 ){
-			if (dropsToEquip.count() <= 0){
+		triesToDrop.set(-tries);
+		while ( triesToDrop.count <= 0 ){
+			if (dropsToEquip.count <= 0){
 				int equipBonus = 0;
 
 				//A second ring of wealth can be at most +1 when calculating wealth bonus for equips
@@ -166,16 +173,16 @@ public class RingOfWealth extends Ring {
 					i = genEquipmentDrop(equipBonus - 1);
 				} while (Challenges.isItemBlocked(i));
 				drops.add(i);
-				dropsToEquip.countUp(Random.NormalIntRange(5, 10));
+				dropsToEquip.set(Random.NormalIntRange(概率00, 概率11));
 			} else {
 				Item i;
 				do {
 					i = genConsumableDrop(bonus - 1);
 				} while (Challenges.isItemBlocked(i));
 				drops.add(i);
-				dropsToEquip.countDown(1);
+				dropsToEquip.set(-1);
 			}
-			triesToDrop.countUp( Random.NormalIntRange(0, 20) );
+			triesToDrop.set( Random.NormalIntRange(概率0, 概率1) );
 		}
 		
 		return drops;
@@ -311,13 +318,13 @@ public class RingOfWealth extends Ring {
 		//minimum level is 1/2/3/4/5/6 when ring level is 1/3/5/7/9/11
 		if (result.isUpgradable()){
 			int minLevel = (level+1)/2;
-			if (result.level() < minLevel){
+			if (result.level()<minLevel){
 				result.level(minLevel);
 			}
 		}
 		result.cursed = false;
 		result.cursedKnown = true;
-		if (result.level() >= 2) {
+		if (result.level()>=2) {
 			latestDropTier = 4;
 		} else {
 			latestDropTier = 3;
@@ -325,15 +332,17 @@ public class RingOfWealth extends Ring {
 		return result;
 	}
 
-	public static class TriesToDropTracker extends CounterBuff {
+	public static class TriesToDropTracker extends CountBuff{
 		{
 			revivePersists = true;
+			为0移除=false;
 		}
 	}
 
-	public static class DropsToEquipTracker extends CounterBuff {
+	public static class DropsToEquipTracker extends CountBuff{
 		{
 			revivePersists = true;
+			为0移除=false;
 		}
 	}
 }

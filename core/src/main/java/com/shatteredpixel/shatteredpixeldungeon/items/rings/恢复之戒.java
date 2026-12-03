@@ -1,0 +1,49 @@
+
+
+package com.shatteredpixel.shatteredpixeldungeon.items.rings;
+
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+
+public class 恢复之戒 extends Ring {
+
+	{
+		icon = ItemSpriteSheet.Icons.恢复之戒;
+		buffClass = 恢复.class;
+	}
+	
+	
+	public String statsInfo() {
+		if (isIdentified()){
+			String info = Messages.get(this, "stats",
+									   kw2(0.08f*soloBuffedBonus()));
+			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
+				info += "\n\n" + Messages.get(this, "combined_stats",
+							  kw2(0.08f*combinedBuffedBonus(Dungeon.hero)));
+			}
+			return info;
+		} else {
+			return Messages.get(this, "stats",kw2(0.08f));
+		}
+	}
+	
+	
+	public String upgradeStat1(int level){
+		if (cursed && cursedKnown) level = Math.min(-1, level-6);
+		return 0.08f*(level) + "倍";
+	}
+	public static float 恢复( Char target){
+		return 1+0.08f*getBuffedBonus(target, 恢复.class);
+	}
+	@Override
+	protected RingBuff buff( ) {
+		return new 恢复();
+	}
+	
+	public class 恢复 extends RingBuff {
+	}
+}

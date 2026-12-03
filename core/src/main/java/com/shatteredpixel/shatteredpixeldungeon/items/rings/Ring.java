@@ -26,22 +26,24 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.EnhancedRings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.SpiritForm;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.ItemStatusHandler;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindofMisc;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -54,18 +56,40 @@ public class Ring extends KindofMisc {
 
 	private static final LinkedHashMap<String, Integer> gems = new LinkedHashMap<String, Integer>() {
 		{
-			put("garnet",ItemSpriteSheet.RING_GARNET);
-			put("ruby",ItemSpriteSheet.RING_RUBY);
-			put("topaz",ItemSpriteSheet.RING_TOPAZ);
-			put("emerald",ItemSpriteSheet.RING_EMERALD);
-			put("onyx",ItemSpriteSheet.RING_ONYX);
-			put("opal",ItemSpriteSheet.RING_OPAL);
-			put("tourmaline",ItemSpriteSheet.RING_TOURMALINE);
-			put("sapphire",ItemSpriteSheet.RING_SAPPHIRE);
-			put("amethyst",ItemSpriteSheet.RING_AMETHYST);
-			put("quartz",ItemSpriteSheet.RING_QUARTZ);
-			put("agate",ItemSpriteSheet.RING_AGATE);
-			put("diamond",ItemSpriteSheet.RING_DIAMOND);
+			put("garnet", ItemSpriteSheet.RING_GARNET);
+			put("ruby", ItemSpriteSheet.RING_RUBY);
+			put("topaz", ItemSpriteSheet.RING_TOPAZ);
+			put("emerald", ItemSpriteSheet.RING_EMERALD);
+			put("onyx", ItemSpriteSheet.RING_ONYX);
+			put("opal", ItemSpriteSheet.RING_OPAL);
+			put("tourmaline", ItemSpriteSheet.RING_TOURMALINE);
+			put("sapphire", ItemSpriteSheet.RING_SAPPHIRE);
+			put("amethyst", ItemSpriteSheet.RING_AMETHYST);
+			put("quartz", ItemSpriteSheet.RING_QUARTZ);
+			put("agate", ItemSpriteSheet.RING_AGATE);
+			put("diamond", ItemSpriteSheet.RING_DIAMOND);
+			put("黑曜石", ItemSpriteSheet.黑曜石);
+			put("月亮石", ItemSpriteSheet.月亮石);
+			put("黄金", ItemSpriteSheet.黄金);
+			put("暗淡", ItemSpriteSheet.暗淡);
+
+
+			put("garnet2", ItemSpriteSheet.RING_GARNET2);
+			put("ruby2", ItemSpriteSheet.RING_RUBY2);
+			put("topaz2", ItemSpriteSheet.RING_TOPAZ2);
+			put("emerald2", ItemSpriteSheet.RING_EMERALD2);
+			put("onyx2", ItemSpriteSheet.RING_ONYX2);
+			put("opal2", ItemSpriteSheet.RING_OPAL2);
+			put("tourmaline2", ItemSpriteSheet.RING_TOURMALINE2);
+			put("sapphire2", ItemSpriteSheet.RING_SAPPHIRE2);
+			put("amethyst2", ItemSpriteSheet.RING_AMETHYST2);
+			put("quartz2", ItemSpriteSheet.RING_QUARTZ2);
+			put("agate2", ItemSpriteSheet.RING_AGATE2);
+			put("diamond2", ItemSpriteSheet.RING_DIAMOND2);
+			put("黑曜石2", ItemSpriteSheet.黑曜石2);
+			put("月亮石2", ItemSpriteSheet.月亮石2);
+			put("黄金2", ItemSpriteSheet.黄金2);
+			put("暗淡2", ItemSpriteSheet.暗淡2);
 		}
 	};
 	
@@ -74,8 +98,8 @@ public class Ring extends KindofMisc {
 	private String gem;
 	
 	//rings cannot be 'used' like other equipment, so they ID purely based on exp
-	private float levelsToID = 1;
-	
+	private float levelsToID = 10;
+
 	@SuppressWarnings("unchecked")
 	public static void initGems() {
 		handler = new ItemStatusHandler<>( (Class<? extends Ring>[])Generator.Category.RING.classes, gems );
@@ -114,7 +138,7 @@ public class Ring extends KindofMisc {
 	
 	public void reset() {
 		super.reset();
-		levelsToID = 1;
+		levelsToID = 10;
 		if (handler != null && handler.contains(this)){
 			image = handler.image(this);
 			gem = handler.label(this);
@@ -124,19 +148,36 @@ public class Ring extends KindofMisc {
 		}
 	}
 	
-	public void activate( Char ch ) {
+	@Override
+	public boolean collect(Bag container){
+		if(super.collect(container)){
+			if(首次拾取){
+				levelsToID -= Talent.鉴定速度(Dungeon.hero,this)/45f;
+			}
+
+			return true;
+		} else {
+			return false;
+		}
+	}
+	
+	public void activate(Char ch) {
 		if (buff != null){
 			buff.detach();
 			buff = null;
 		}
-		buff = buff();
-		buff.attachTo( ch );
+
+		buff=buff();
+		buff.attachTo(ch);
 	}
 
 	@Override
 	public boolean doUnequip( Hero hero, boolean collect, boolean single ) {
 		if (super.doUnequip( hero, collect, single )) {
-
+			
+			if(首次装备){
+				levelsToID -= Talent.鉴定速度(hero,this)/45f;
+			}
 			if (buff != null) {
 				buff.detach();
 				buff = null;
@@ -157,11 +198,11 @@ public class Ring extends KindofMisc {
 	
 	public void setKnown() {
 		if (!anonymous) {
-			if (!isKnown()) {
+			if (Dungeon.hero()&&!isKnown()) {
 				handler.know(this);
 			}
 
-			if (Dungeon.hero.isAlive()) {
+			if (Dungeon.hero()&&Dungeon.hero.isAlive()) {
 				Catalog.setSeen(getClass());
 				Statistics.itemTypesDiscovered.add(getClass());
 			}
@@ -208,7 +249,7 @@ public class Ring extends KindofMisc {
 		return desc;
 	}
 	
-	protected String statsInfo(){
+	public String statsInfo(){
 		return "";
 	}
 
@@ -225,12 +266,9 @@ public class Ring extends KindofMisc {
 	}
 	
 	@Override
-	public Item upgrade() {
-		super.upgrade();
-		
-		if (Random.Int(3) == 0) {
-			cursed = false;
-		}
+	public Item 升级() {
+		super.升级();
+
 		
 		return this;
 	}
@@ -241,7 +279,7 @@ public class Ring extends KindofMisc {
 	}
 	
 	@Override
-	public Item identify( boolean byHero ) {
+	public Item identify(boolean byHero ) {
 		setKnown();
 		levelsToID = 0;
 		return super.identify(byHero);
@@ -261,16 +299,39 @@ public class Ring extends KindofMisc {
 		//+1: 26.67% (4/15)
 		//+2: 6.67%  (1/15)
 		int n = 0;
-		if (Random.Int(3) == 0) {
-			n++;
-			if (Random.Int(5) == 0){
+		float 概率=1;
+		if(Dungeon.hero()) 概率*=Dungeon.hero.幸运值();
+		if(Dungeon.更改玩法(更改玩法.鬼怨地牢)){
+			if (算法.概率学(概率*1/2)){
 				n++;
+				if (算法.概率学(概率*1/3)){
+					n++;
+					if (算法.概率学(概率*1/4)){
+						n++;
+						if (算法.概率学(概率*1/5)){
+							n++;
+							if (算法.概率学(概率*1/6)){
+								n++;
+							}
+						}
+					}
+				}
+			}
+
+		}else {
+			if (算法.概率学(概率*1/4)){
+				n++;
+				if (算法.概率学(概率*1/6)){
+					n++;
+				}
 			}
 		}
 		level(n);
-		
+
+		float 概率2=1;
+		if(Dungeon.hero()) 概率2/=Dungeon.hero.幸运值();
 		//30% chance to be cursed
-		if (Random.Float() < 0.3f) {
+		if (算法.概率学(概率2*3/10f)) {
 			cursed = true;
 		}
 		
@@ -296,10 +357,10 @@ public class Ring extends KindofMisc {
 			price /= 2;
 		}
 		if (levelKnown) {
-			if (level() > 0) {
-				price *= (level() + 1);
-			} else if (level() < 0) {
-				price /= (1 - level());
+			if (level()>0) {
+				price *= (level()+1);
+			} else if (level()<0) {
+				price /= (1-level());
 			}
 		}
 		if (price < 1) {
@@ -307,7 +368,12 @@ public class Ring extends KindofMisc {
 		}
 		return price;
 	}
-	
+
+
+	@Override
+	public int energyVal() {
+		return Math.round(金币提升()*装备能量);
+	}
 	protected RingBuff buff() {
 		return null;
 	}
@@ -327,106 +393,164 @@ public class Ring extends KindofMisc {
 	}
 	
 	public void onHeroGainExp( float levelPercent, Hero hero ){
-		if (isIdentified() || !isEquipped(hero)) return;
-		levelPercent *= Talent.itemIDSpeedFactor(hero, this);
-		//becomes IDed after 1 level
-		levelsToID -= levelPercent;
-		if (levelsToID <= 0){
-			if (ShardOfOblivion.passiveIDDisabled()){
-				if (levelsToID > -1){
-					GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), name());
+	
+	}
+	public void 鉴定戒指(Hero hero ){
+		if (!isIdentified()&&isEquipped(hero)){
+		levelsToID -= Talent.鉴定速度(hero,this)/45f;
+			if (levelsToID <= 0){
+				if (ShardOfOblivion.passiveIDDisabled()){
+					if (levelsToID > -1){
+						GLog.绿(Messages.get(ShardOfOblivion.class,"identify_ready"),name());
+					}
+					setIDReady();
+				} else {
+					identify();
+					GLog.绿(Messages.get(Ring.class,"identify"));
+					Badges.validateItemLevelAquired(this);
 				}
-				setIDReady();
-			} else {
-				identify();
-				GLog.p(Messages.get(Ring.class, "identify"));
-				Badges.validateItemLevelAquired(this);
 			}
 		}
 	}
 
 	@Override
-	public int buffedLvl() {
-		int lvl = super.buffedLvl();
-		if (Dungeon.hero.buff(EnhancedRings.class) != null){
+	public int 强化等级() {
+		int lvl = super.强化等级();
+		if(Dungeon.hero()&&Dungeon.hero.heroClass(HeroClass.戒老)){
 			lvl++;
+		}
+		if(Dungeon.hero()&&Dungeon.hero.subClass(HeroSubClass.指环王)){
+			lvl+=3;
+		}
+		if(Dungeon.符文("十字连心")&&(
+				Dungeon.hero.belongings.misc instanceof Ring&&
+						Dungeon.hero.belongings.misc2 instanceof Ring&&
+						Dungeon.hero.belongings.misc3 instanceof Ring&&
+						Dungeon.hero.belongings.misc4 instanceof Ring&&
+						Dungeon.hero.belongings.misc5 instanceof Ring&&
+						Dungeon.hero.belongings.misc6 instanceof Ring&&
+						Dungeon.hero.belongings.misc7 instanceof Ring&&
+						Dungeon.hero.belongings.misc8 instanceof Ring&&
+						Dungeon.hero.belongings.misc9 instanceof Ring&&
+						Dungeon.hero.belongings.misc10 instanceof Ring
+		))
+			lvl+=10;
+		if(Dungeon.hero()){
+			lvl+=Dungeon.hero.pointsInTalent(Talent.戒之九型);
+			lvl*=1+Dungeon.hero.pointsInTalent(Talent.以戒之名,0.25f);
 		}
 		return lvl;
 	}
 
-	public static int getBonus(Char target, Class<?extends RingBuff> type){
-		if (target.buff(MagicImmune.class) != null) return 0;
+	@Override
+	public int level(){
+		if(Dungeon.hero())
+		if (Dungeon.hero.buff(MagicImmune.class)==null&&cursed) return 0;
+
+		return super.level();
+	}
+
+	public static int getBonus(Char target,Class<?extends RingBuff> type){
 		int bonus = 0;
 		for (RingBuff buff : target.buffs(type)) {
 			bonus += buff.level();
-		}
-		SpiritForm.SpiritFormBuff spiritForm = target.buff(SpiritForm.SpiritFormBuff.class);
-		if (bonus == 0
-				&& spiritForm != null
-				&& spiritForm.ring() != null
-				&& spiritForm.ring().buffClass == type){
-			bonus += spiritForm.ring().soloBonus();
 		}
 		return bonus;
 	}
 
 	public static int getBuffedBonus(Char target, Class<?extends RingBuff> type){
-		if (target.buff(MagicImmune.class) != null) return 0;
 		int bonus = 0;
 		for (RingBuff buff : target.buffs(type)) {
 			bonus += buff.buffedLvl();
-		}
-		if (bonus == 0
-				&& target.buff(SpiritForm.SpiritFormBuff.class) != null
-				&& target.buff(SpiritForm.SpiritFormBuff.class).ring() != null
-				&& target.buff(SpiritForm.SpiritFormBuff.class).ring().buffClass == type){
-			bonus += target.buff(SpiritForm.SpiritFormBuff.class).ring().soloBuffedBonus();
 		}
 		return bonus;
 	}
 
 	//just used for ring descriptions
 	public int soloBonus(){
-		if (cursed){
-			return Math.min( 0, Ring.this.level()-2 );
-		} else {
-			return Ring.this.level()+1;
-		}
+		return 新等级(Ring.this.level()+1);
 	}
 
 	//just used for ring descriptions
 	public int soloBuffedBonus(){
-		if (cursed){
-			return Math.min( 0, Ring.this.buffedLvl()-2 );
-		} else {
-			return Ring.this.buffedLvl()+1;
-		}
+			return 新等级(Ring.this.强化等级()+1);
+	}
+	public static int 新等级(int x){
+		return x;
+//		return (int)Math.round(x*
+//			   Math.sqrt(
+//				Math.sqrt(
+//				Math.sqrt(x))));
 	}
 
 	//just used for ring descriptions
+	public int combinedBonus(){
+		return combinedBonus(Dungeon.hero);
+	}
 	public int combinedBonus(Hero hero){
 		int bonus = 0;
-		if (hero.belongings.ring() != null && hero.belongings.ring().getClass() == getClass()){
-			bonus += hero.belongings.ring().soloBonus();
-		}
 		if (hero.belongings.misc() != null && hero.belongings.misc().getClass() == getClass()){
 			bonus += ((Ring)hero.belongings.misc()).soloBonus();
 		}
+		if (hero.belongings.misc2() != null && hero.belongings.misc2().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc2()).soloBonus();
+		}
+		if (hero.belongings.misc3() != null && hero.belongings.misc3().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc3()).soloBonus();
+		}
+		if (hero.belongings.Lucky() != null && hero.belongings.Lucky().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.Lucky()).soloBonus();
+		}
+
+		if(hero.subClass(HeroSubClass.指环王)&&hero.职业精通())bonus*=1.2;
+		if(hero.符文("戒指的宠爱"))bonus*=1.5;
 		return bonus;
 	}
 
+	public int combinedBuffedBonus(){
+		return combinedBuffedBonus(Dungeon.hero);
+	}
 	//just used for ring descriptions
 	public int combinedBuffedBonus(Hero hero){
 		int bonus = 0;
-		if (hero.belongings.ring() != null && hero.belongings.ring().getClass() == getClass()){
-			bonus += hero.belongings.ring().soloBuffedBonus();
+		if (hero.belongings.Lucky() != null && hero.belongings.Lucky().getClass() == getClass()){
+			bonus+=((Ring)hero.belongings.Lucky()).soloBuffedBonus();
 		}
 		if (hero.belongings.misc() != null && hero.belongings.misc().getClass() == getClass()){
 			bonus += ((Ring)hero.belongings.misc()).soloBuffedBonus();
 		}
+		if (hero.belongings.misc2() != null && hero.belongings.misc2().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc2()).soloBuffedBonus();
+		}
+		if (hero.belongings.misc3() != null && hero.belongings.misc3().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc3()).soloBuffedBonus();
+		}
+		if (hero.belongings.misc4() != null && hero.belongings.misc4().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc4()).soloBuffedBonus();
+		}
+		if (hero.belongings.misc5() != null && hero.belongings.misc5().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc5()).soloBuffedBonus();
+		}
+
+		if (hero.belongings.misc6() != null && hero.belongings.misc6().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc6()).soloBuffedBonus();
+		}
+		if (hero.belongings.misc7() != null && hero.belongings.misc7().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc7()).soloBuffedBonus();
+		}
+		if (hero.belongings.misc8() != null && hero.belongings.misc8().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc8()).soloBuffedBonus();
+		}
+		if (hero.belongings.misc9() != null && hero.belongings.misc9().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc9()).soloBuffedBonus();
+		}
+		if (hero.belongings.misc10() != null && hero.belongings.misc10().getClass() == getClass()){
+			bonus += ((Ring)hero.belongings.misc10()).soloBuffedBonus();
+		}
+		if(hero.符文("戒指的宠爱"))bonus*=3;
 		return bonus;
 	}
-
+	
 	public class RingBuff extends Buff {
 
 		@Override
@@ -443,6 +567,9 @@ public class Ring extends KindofMisc {
 
 		@Override
 		public boolean act() {
+			if(target instanceof Hero hero){
+				鉴定戒指(hero);
+			}
 			spend( TICK );
 			return true;
 		}

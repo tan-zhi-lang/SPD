@@ -55,22 +55,25 @@ public class RingOfAccuracy extends Ring {
 	public String statsInfo() {
 		if (isIdentified()){
 			String info = Messages.get(this, "stats",
-					Messages.decimalFormat("#.##", 100f * (accuracyMultiplier(soloBuffedBonus()) - 1f)));
-
+									   soloBuffedBonus()*0.236f,soloBuffedBonus());
 			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
 				info += "\n\n" + Messages.get(this, "combined_stats",
-						Messages.decimalFormat("#.##", 100f * (accuracyMultiplier(combinedBuffedBonus(Dungeon.hero)) - 1f)));
+						combinedBuffedBonus(Dungeon.hero)*0.236f,combinedBuffedBonus(Dungeon.hero));
 			}
 
 			return info;
 		} else {
-			return Messages.get(this, "typical_stats", Messages.decimalFormat("#.##", 100*(accuracyMultiplier(1)-1f)));
+			return Messages.get(this, "stats", 0.236f,1);
 		}
 	}
 
 	@Override
 	public String upgradeStat1(int level){
-		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return Messages.decimalFormat("#.##", 100f * (accuracyMultiplier(level+1)-1f)) + "%";
+		if (cursed && cursedKnown) level = Math.min(-1, level-6);
+		return 0.236f*(level) + "倍";
+	}
+
+	public static float 命中(Char target){
+		return 1+0.236f*getBuffedBonus(target, Accuracy.class);
 	}
 }

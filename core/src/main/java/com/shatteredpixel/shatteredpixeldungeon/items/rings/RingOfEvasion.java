@@ -55,22 +55,21 @@ public class RingOfEvasion extends Ring {
 	public String statsInfo() {
 		if (isIdentified()){
 			String info = Messages.get(this, "stats",
-					Messages.decimalFormat("#.##", 100f * (evasionMultiplier(soloBuffedBonus()) - 1f)));
-
+									   soloBuffedBonus()*0.15875f);
 			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
 				info += "\n\n" + Messages.get(this, "combined_stats",
-						Messages.decimalFormat("#.##", 100f * (evasionMultiplier(combinedBuffedBonus(Dungeon.hero)) - 1f)));
+						combinedBuffedBonus(Dungeon.hero)*0.15875f);
 			}
 
 			return info;
 		} else {
-			return Messages.get(this, "typical_stats", Messages.decimalFormat("#.##", 100*(evasionMultiplier(1)-1f)));
+			return Messages.get(this, "stats", 0.15875f);
 		}
 	}
 
 	@Override
 	public String upgradeStat1(int level){
-		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return Messages.decimalFormat("#.##", 100f * (evasionMultiplier(level+1)-1f)) + "%";
+		if (cursed && cursedKnown) level = Math.min(-1, level-6);
+		return 0.15875f*(level) + "倍";
 	}
 }

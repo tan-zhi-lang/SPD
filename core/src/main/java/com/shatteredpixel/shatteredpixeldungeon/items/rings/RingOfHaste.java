@@ -55,22 +55,20 @@ public class RingOfHaste extends Ring {
 	public String statsInfo() {
 		if (isIdentified()){
 			String info = Messages.get(this, "stats",
-					Messages.decimalFormat("#.##", 100f * (speedMultiplier(soloBuffedBonus()) - 1f)));
-
+									   0.125f * soloBuffedBonus());
 			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
 				info += "\n\n" + Messages.get(this, "combined_stats",
-						Messages.decimalFormat("#.##", 100f * (speedMultiplier(combinedBuffedBonus(Dungeon.hero)) - 1f)));
+											  0.125f*combinedBuffedBonus(Dungeon.hero));
 			}
 
 			return info;
 		} else {
-			return Messages.get(this, "typical_stats", Messages.decimalFormat("#.##", 100*(speedMultiplier(1)-1f)));
+			return Messages.get(this, "stats", 0.125f);
 		}
 	}
-
-	@Override
+	
 	public String upgradeStat1(int level){
-		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return Messages.decimalFormat("#.##", 100f * (speedMultiplier(level+1)-1f)) + "%";
+		if (cursed && cursedKnown) level = Math.min(-1, level-6);
+		return 0.125f*(level) + "倍";
 	}
 }

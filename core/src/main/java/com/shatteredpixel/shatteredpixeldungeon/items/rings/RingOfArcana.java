@@ -55,22 +55,20 @@ public class RingOfArcana extends Ring {
 	public String statsInfo() {
 		if (isIdentified()){
 			String info = Messages.get(this, "stats",
-					Messages.decimalFormat("#.##", 100f * (enchantPowerMultiplier(soloBuffedBonus()) - 1f)));
-
+									   0.12f * soloBuffedBonus());
 			if (isEquipped(Dungeon.hero) && soloBuffedBonus() != combinedBuffedBonus(Dungeon.hero)){
 				info += "\n\n" + Messages.get(this, "combined_stats",
-						Messages.decimalFormat("#.##", 100f * (enchantPowerMultiplier(combinedBuffedBonus(Dungeon.hero)) - 1f)));
+											  0.12f*combinedBuffedBonus(Dungeon.hero));
 			}
 
 			return info;
 		} else {
-			return Messages.get(this, "typical_stats", Messages.decimalFormat("#.##", 100*(enchantPowerMultiplier(1)-1f)));
+			return Messages.get(this, "stats", 0.12f);
 		}
 	}
-
 	@Override
-	public String upgradeStat1(int level){
-		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return Messages.decimalFormat("#.##", 100f * (enchantPowerMultiplier(level+1)-1f)) + "%";
+	public String upgradeStat1(int level) {
+		if (cursed && cursedKnown) level = Math.min(-1, level-6);
+		return ""+(1+0.12f*level);
 	}
 }
