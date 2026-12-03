@@ -57,16 +57,28 @@ public abstract class InventoryScroll extends Scroll {
 
 		public WndConfirmCancel(){
 			super(new ItemSprite(InventoryScroll.this),
-					Messages.titleCase(name()),
+				Messages.titleCase(name()),
 					Messages.get(InventoryScroll.this, "warning"),
 					Messages.get(InventoryScroll.this, "yes"),
 					Messages.get(InventoryScroll.this, "no") );
 		}
-		@Override
-		protected void onSelect( int index ) {
-			switch (index) {
+			@Override
+			protected void onSelect( int index ) {
+				switch (index) {
 				case 0:
-					curUser.spendAndNext( TIME_TO_READ );
+//					if(curItem instanceof 升级卷轴){
+//						new 附魔符石().放背包();
+//					}
+//					if(curItem instanceof 鉴定卷轴){
+//						new 感知符石().放背包();
+//					}
+//					if(curItem instanceof 嬗变卷轴){
+//						new 强化符石().放背包();
+//					}
+//					if(curItem instanceof 祛邪卷轴){
+//						new 探魔符石().放背包();
+//					}
+					curUser.spendAndNext( readTime() );
 					identifiedByUse = false;
 					break;
 				case 1:
@@ -74,7 +86,7 @@ public abstract class InventoryScroll extends Scroll {
 					break;
 			}
 		}
-		public void onBackPressed() {}
+			public void onBackPressed() {}
 
 		public WndBag.ItemSelector getItemSelector(){
 			return itemSelector;
@@ -91,10 +103,10 @@ public abstract class InventoryScroll extends Scroll {
 	protected boolean usableOnItem( Item item ){
 		return true;
 	}
-	
+
 	protected abstract void onItemSelected( Item item );
-	
-	protected WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
+
+	public WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
 
 		@Override
 		public String textPrompt() {
@@ -140,7 +152,7 @@ public abstract class InventoryScroll extends Scroll {
 				
 			} else if (((Scroll)curItem).anonymous) {
 
-				curUser.spendAndNext( TIME_TO_READ );
+				curUser.spendAndNext( readTime() );
 
 			}
 		}

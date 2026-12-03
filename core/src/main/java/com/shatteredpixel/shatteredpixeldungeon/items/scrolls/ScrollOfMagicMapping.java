@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.noosa.audio.Sample;
 
 public class ScrollOfMagicMapping extends Scroll {
@@ -42,6 +43,9 @@ public class ScrollOfMagicMapping extends Scroll {
 	@Override
 	public void doRead() {
 
+		if(Dungeon.level!=null){
+			算法.调试(Dungeon.level.width()+"/"+Dungeon.level.height()+"宽度/高度");
+		}
 		detach(curUser.belongings.backpack);
 		int length = Dungeon.level.length();
 		int[] map = Dungeon.level.map;
@@ -72,7 +76,7 @@ public class ScrollOfMagicMapping extends Scroll {
 		}
 		GameScene.updateFog();
 		
-		GLog.i( Messages.get(this, "layout") );
+		GLog.i(Messages.get(this,"layout"));
 		if (noticed) {
 			Sample.INSTANCE.play( Assets.Sounds.SECRET );
 		}

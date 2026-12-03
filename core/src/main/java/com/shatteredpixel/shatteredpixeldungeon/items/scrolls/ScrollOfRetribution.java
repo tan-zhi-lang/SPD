@@ -46,13 +46,11 @@ public class ScrollOfRetribution extends Scroll {
 
 		detach(curUser.belongings.backpack);
 		GameScene.flash( 0x80FFFFFF );
-		
-		//scales from 0x to 1x power, maxing at ~10% HP
-		float hpPercent = (curUser.HT - curUser.HP)/(float)(curUser.HT);
-		float power = Math.min( 4f, 4.45f*hpPercent);
+
+		float power = curUser.根据已损失生命();
 		
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
-		GLog.i(Messages.get(this, "blast"));
+		GLog.i(Messages.get(this,"blast"));
 
 		ArrayList<Mob> targets = new ArrayList<>();
 
@@ -65,7 +63,7 @@ public class ScrollOfRetribution extends Scroll {
 
 		for (Mob mob : targets){
 			//deals 10%HT, plus 0-90%HP based on scaling
-			mob.damage(Math.round(mob.HT/10f + (mob.HP * power * 0.225f)), this);
+			mob.damage(mob.HT(0.1f) + (mob.HP*power),this);
 			if (mob.isAlive()) {
 				Buff.prolong(mob, Blindness.class, Blindness.DURATION);
 			}

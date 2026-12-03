@@ -25,30 +25,28 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.ItemStatusHandler;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.UnstableSpellbook;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfAntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.Runestone;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAggression;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfBlast;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfBlink;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfClairvoyance;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfDeepSleep;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfDetectMagic;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfFear;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfFlock;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfShock;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfIntuition;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfDetectMagic;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfEnchantment;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfBlast;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
@@ -70,20 +68,27 @@ public abstract class Scroll extends Item {
 	
 	protected static final float TIME_TO_READ	= 1f;
 
+	public float readTime(){
+		if (Dungeon.hero.heroClass(HeroClass.学士)){
+			return TIME_TO_READ-1;
+		} else {
+			return TIME_TO_READ;
+		}
+	}
 	private static final LinkedHashMap<String, Integer> runes = new LinkedHashMap<String, Integer>() {
 		{
-			put("KAUNAN",ItemSpriteSheet.SCROLL_KAUNAN);
-			put("SOWILO",ItemSpriteSheet.SCROLL_SOWILO);
-			put("LAGUZ",ItemSpriteSheet.SCROLL_LAGUZ);
-			put("YNGVI",ItemSpriteSheet.SCROLL_YNGVI);
-			put("GYFU",ItemSpriteSheet.SCROLL_GYFU);
-			put("RAIDO",ItemSpriteSheet.SCROLL_RAIDO);
-			put("ISAZ",ItemSpriteSheet.SCROLL_ISAZ);
-			put("MANNAZ",ItemSpriteSheet.SCROLL_MANNAZ);
-			put("NAUDIZ",ItemSpriteSheet.SCROLL_NAUDIZ);
-			put("BERKANAN",ItemSpriteSheet.SCROLL_BERKANAN);
-			put("ODAL",ItemSpriteSheet.SCROLL_ODAL);
-			put("TIWAZ",ItemSpriteSheet.SCROLL_TIWAZ);
+			put("KAUNAN", ItemSpriteSheet.SCROLL_KAUNAN);
+			put("SOWILO", ItemSpriteSheet.SCROLL_SOWILO);
+			put("LAGUZ", ItemSpriteSheet.SCROLL_LAGUZ);
+			put("YNGVI", ItemSpriteSheet.SCROLL_YNGVI);
+			put("GYFU", ItemSpriteSheet.SCROLL_GYFU);
+			put("RAIDO", ItemSpriteSheet.SCROLL_RAIDO);
+			put("ISAZ", ItemSpriteSheet.SCROLL_ISAZ);
+			put("MANNAZ", ItemSpriteSheet.SCROLL_MANNAZ);
+			put("NAUDIZ", ItemSpriteSheet.SCROLL_NAUDIZ);
+			put("BERKANAN", ItemSpriteSheet.SCROLL_BERKANAN);
+			put("ODAL", ItemSpriteSheet.SCROLL_ODAL);
+			put("TIWAZ", ItemSpriteSheet.SCROLL_TIWAZ);
 		}
 	};
 	
@@ -97,7 +102,7 @@ public abstract class Scroll extends Item {
 	public float talentChance = 1;
 	
 	{
-		stackable = true;
+		stackable= true;
 		defaultAction = AC_READ;
 	}
 	
@@ -177,14 +182,10 @@ public abstract class Scroll extends Item {
 		if (action.equals( AC_READ )) {
 			
 			if (hero.buff(MagicImmune.class) != null){
-				GLog.w( Messages.get(this, "no_magic") );
+				GLog.w(Messages.get(this,"no_magic"));
 			} else if (hero.buff( Blindness.class ) != null) {
-				GLog.w( Messages.get(this, "blinded") );
-			} else if (hero.buff(UnstableSpellbook.bookRecharge.class) != null
-					&& hero.buff(UnstableSpellbook.bookRecharge.class).isCursed()
-					&& !(this instanceof ScrollOfRemoveCurse || this instanceof ScrollOfAntiMagic)){
-				GLog.n( Messages.get(this, "cursed") );
-			} else {
+				GLog.w(Messages.get(this,"blinded"));
+			}else {
 				doRead();
 			}
 			
@@ -194,16 +195,16 @@ public abstract class Scroll extends Item {
 	public abstract void doRead();
 
 	public void readAnimation() {
-		Invisibility.dispel();
-		curUser.spend( TIME_TO_READ );
+//		Invisibility.dispel();
+		curUser.spend( readTime() );
 		curUser.busy();
 		((HeroSprite)curUser.sprite).read();
 
-		if (!anonymous) {
+		if (!anonymous){
 			Catalog.countUse(getClass());
 		}
-		if (Random.Float() < talentChance) {
-			Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());
+		if (Random.Float()<talentChance) {
+			Talent.onScrollUsed(curUser,curUser.pos,talentFactor,getClass());
 		}
 
 	}
@@ -227,12 +228,12 @@ public abstract class Scroll extends Item {
 	}
 	
 	@Override
-	public Item identify( boolean byHero ) {
-		super.identify(byHero);
-
+	public Item identify(boolean byHero ) {
+		//先设已知再调super，保证鉴定刷新备注时name()已是真名
 		if (!isKnown()) {
 			setKnown();
 		}
+		super.identify(byHero);
 		return this;
 	}
 	
@@ -310,17 +311,17 @@ public abstract class Scroll extends Item {
 		private static HashMap<Class<?extends Scroll>, Class<?extends Runestone>> stones = new HashMap<>();
 		static {
 			stones.put(ScrollOfIdentify.class,      StoneOfIntuition.class);
-			stones.put(ScrollOfLullaby.class,       StoneOfDeepSleep.class);
+			stones.put(ScrollOfLullaby.class,StoneOfDeepSleep.class);
 			stones.put(ScrollOfMagicMapping.class,  StoneOfClairvoyance.class);
-			stones.put(ScrollOfMirrorImage.class,   StoneOfFlock.class);
-			stones.put(ScrollOfRetribution.class,   StoneOfBlast.class);
-			stones.put(ScrollOfRage.class,          StoneOfAggression.class);
-			stones.put(ScrollOfRecharging.class,    StoneOfShock.class);
+			stones.put(ScrollOfMirrorImage.class,StoneOfFlock.class);
+			stones.put(ScrollOfRetribution.class,StoneOfBlast.class);
+			stones.put(ScrollOfRage.class,StoneOfAggression.class);
+			stones.put(ScrollOfRecharging.class,StoneOfShock.class);
 			stones.put(ScrollOfRemoveCurse.class,   StoneOfDetectMagic.class);
-			stones.put(ScrollOfTeleportation.class, StoneOfBlink.class);
-			stones.put(ScrollOfTerror.class,        StoneOfFear.class);
-			stones.put(ScrollOfTransmutation.class, StoneOfAugmentation.class);
-			stones.put(ScrollOfUpgrade.class,       StoneOfEnchantment.class);
+			stones.put(ScrollOfTeleportation.class,StoneOfBlink.class);
+			stones.put(ScrollOfTerror.class,StoneOfFear.class);
+			stones.put(ScrollOfTransmutation.class, StoneOfEnchantment.class);
+			stones.put(ScrollOfUpgrade.class,       StoneOfAugmentation.class);
 		}
 		
 		@Override
@@ -344,8 +345,8 @@ public abstract class Scroll extends Item {
 			if (!testIngredients(ingredients)) return null;
 			
 			Scroll s = (Scroll) ingredients.get(0);
-			
-			s.quantity(s.quantity() - 1);
+
+			s.数量减();
 			if (ShatteredPixelDungeon.scene() instanceof AlchemyScene){
 				if (!s.isIdentified()){
 					((AlchemyScene) ShatteredPixelDungeon.scene()).showIdentify(s);

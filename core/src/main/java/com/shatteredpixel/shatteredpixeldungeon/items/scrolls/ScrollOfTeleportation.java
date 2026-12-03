@@ -75,7 +75,7 @@ public class ScrollOfTeleportation extends Scroll {
 				|| (!Dungeon.level.passable[pos] && !Dungeon.level.avoid[pos])
 				|| (Actor.findChar(pos) != null && Actor.findChar(pos) != ch)){
 			if (ch == Dungeon.hero){
-				GLog.w( Messages.get(ScrollOfTeleportation.class, "cant_reach") );
+				GLog.w(Messages.get(ScrollOfTeleportation.class,"cant_reach"));
 			}
 			return false;
 		}
@@ -92,7 +92,7 @@ public class ScrollOfTeleportation extends Scroll {
 	}
 
 	public static boolean teleportChar( Char ch ) {
-		return teleportChar( ch, ScrollOfTeleportation.class );
+		return teleportChar( ch, ScrollOfTeleportation.class);
 	}
 
 	public static boolean teleportChar( Char ch, Class source ) {
@@ -103,7 +103,7 @@ public class ScrollOfTeleportation extends Scroll {
 		}
 
 		if (Char.hasProp(ch, Char.Property.IMMOVABLE) || ch.isImmune(source)){
-			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+			GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
 			return false;
 		}
 		
@@ -118,7 +118,7 @@ public class ScrollOfTeleportation extends Scroll {
 		
 		if (pos == -1) {
 			
-			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+			GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
 			return false;
 			
 		} else {
@@ -128,7 +128,7 @@ public class ScrollOfTeleportation extends Scroll {
 			Buff.detach(ch, Roots.class);
 			
 			if (ch == Dungeon.hero) {
-				GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
+				GLog.i(Messages.get(ScrollOfTeleportation.class,"tele"));
 				
 				Dungeon.observe();
 				GameScene.updateFog();
@@ -138,7 +138,7 @@ public class ScrollOfTeleportation extends Scroll {
 			
 		}
 	}
-	
+
 	public static boolean teleportPreferringUnseen( Hero hero ){
 
 		//in locked levels, we must do a pathfind check, so just default to non-regular level logic
@@ -151,21 +151,17 @@ public class ScrollOfTeleportation extends Scroll {
 
 		//iterate though all rooms
 		for (Room r : level.rooms()){
-			//special rooms have extra considerations, as we teleport to their entrance door
 			if (r instanceof SpecialRoom || r instanceof VaultTreasureRoom){
-
-				Room.Door entrance = null;
-				if (r instanceof SpecialRoom)        entrance = ((SpecialRoom) r).entrance();
-				if (r instanceof VaultTreasureRoom)  entrance = ((VaultTreasureRoom) r).entrance();
-				int doorPos = level.pointToCell(entrance);
-				int terr = level.map[doorPos];
-
-				//always skip doors that are locked/blocked
-				if (terr == Terrain.LOCKED_DOOR || terr == Terrain.CRYSTAL_DOOR || terr == Terrain.BARRICADE){
-					continue;
-				//also skip open rooms whose door is in hero FOV
-				//except rooms with a hidden door, they are always considered
-				} else if (terr != Terrain.SECRET_DOOR && hero.fieldOfView[doorPos]){
+				int terr;
+				boolean locked = false;
+				for (Point p : r.getPoints()){
+					terr = level.map[level.pointToCell(p)];
+					if (terr == Terrain.LOCKED_DOOR || terr == Terrain.CRYSTAL_DOOR || terr == Terrain.BARRICADE){
+						locked = true;
+						break;
+					}
+				}
+				if (locked){
 					continue;
 				}
 
@@ -206,7 +202,7 @@ public class ScrollOfTeleportation extends Scroll {
 					}
 				}
 			}
-			GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
+			GLog.i(Messages.get(ScrollOfTeleportation.class,"tele"));
 			appear( hero, pos );
 			Dungeon.level.occupyCell( hero );
 			Buff.detach(hero, Roots.class);
@@ -229,7 +225,7 @@ public class ScrollOfTeleportation extends Scroll {
 	private static boolean teleportInNonRegularLevel(Char ch, boolean preferNotSeen ){
 
 		if (Char.hasProp(ch, Char.Property.IMMOVABLE)){
-			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+			GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
 			return false;
 		}
 
@@ -268,7 +264,7 @@ public class ScrollOfTeleportation extends Scroll {
 		} else if (!visibleValid.isEmpty()){
 			pos = Random.element(visibleValid);
 		} else {
-			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+			GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
 			return false;
 		}
 
@@ -278,7 +274,7 @@ public class ScrollOfTeleportation extends Scroll {
 		Buff.detach(ch, Roots.class);
 
 		if (ch == Dungeon.hero) {
-			GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
+			GLog.i(Messages.get(ScrollOfTeleportation.class,"tele"));
 
 			Dungeon.observe();
 			GameScene.updateFog();
@@ -289,6 +285,84 @@ public class ScrollOfTeleportation extends Scroll {
 
 	}
 
+	public static boolean 周身瞬移(int pos) {
+		for (int ofs : PathFinder.NEIGHBOURS8){
+			if(Actor.findChar(pos + ofs)!=null||
+			   Dungeon.level.solid[pos + ofs] ||
+			   !Dungeon.level.passable[pos + ofs])return false;
+				else return true;
+		}
+		return false;
+	}
+	public static void 周身瞬移(Char ch,int pos) {
+		int ofs=0;
+
+		try{
+			do {
+				ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];
+			} while (Actor.findChar(pos + ofs)!=null||Dungeon.level.solid[pos + ofs] ||!Dungeon.level.passable[pos + ofs]);
+		}catch(Exception e){
+			ofs=0;
+		}
+
+		瞬移(ch,pos + ofs);
+	}
+	public static void 范围瞬移(Char ch, int pos, int x) {
+		int ofs = 0;
+		int attempts = 0;
+		final int MAX_ATTEMPTS = 30;
+		try{
+			do
+			{
+				// 用传统 switch 选择偏移数组
+				int[] arr=PathFinder.x范围(x);
+				ofs=arr[Random.Int(arr.length)];
+				attempts++;
+
+				// 保底：尝试过多则使用原位置
+				if(attempts>=MAX_ATTEMPTS){
+					ofs=0;
+					break;
+				}
+			}while(Actor.findChar(pos+ofs)!=null||Dungeon.level.solid[pos+ofs]||!Dungeon.level.passable[pos+ofs]);
+
+		}catch(Exception e){
+			ofs=0;
+		}
+			int target=pos+ofs;
+		瞬移(ch, target);
+	}
+	public static boolean 瞬移(int pos) {
+			if(Actor.findChar(pos)!=null||
+			   Dungeon.level.solid[pos] ||
+			   !Dungeon.level.passable[pos])return false;
+			else return true;
+	}
+	public static void 瞬移(Char ch,int pos) {
+
+		ch.sprite.interruptMotion();
+
+		ch.move( pos, false );
+		if (ch.pos == pos) {
+			ch.sprite.interruptMotion();
+			ch.sprite.place(pos);
+		}
+
+		if (ch.invisible == 0) {
+			ch.sprite.alpha( 0 );
+			if(ch.sprite.parent!=null)
+			ch.sprite.parent.add( new AlphaTweener( ch.sprite, 1, 0.4f ) );
+		}
+
+		if (Dungeon.level.heroFOV[pos] || ch == Dungeon.hero ) {
+		
+		} else {
+			if (Camera.main.followTarget() == ch.sprite){
+				//clear the follow in this case as the teleport target is going out of vision
+				Camera.main.panFollow(null, 5f);
+			}
+		}
+	}
 	public static void appear( Char ch, int pos ) {
 
 		ch.sprite.interruptMotion();

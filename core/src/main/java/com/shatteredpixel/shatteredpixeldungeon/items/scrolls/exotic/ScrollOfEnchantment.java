@@ -29,8 +29,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.InventoryScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfEnchantment;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.枪械.灵能短弓;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -46,8 +46,8 @@ public class ScrollOfEnchantment extends ExoticScroll {
 	
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_ENCHANT;
-
-		unique = true;
+		
+		
 
 		talentFactor = 2f;
 	}
@@ -68,7 +68,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 
 	public static boolean enchantable( Item item ){
 		return (item instanceof Weapon || item instanceof Armor)
-				&& (item.isUpgradable() || item instanceof SpiritBow);
+				&& (item.isUpgradable() || item instanceof 灵能短弓);
 	}
 
 	private void confirmCancelation() {
@@ -81,7 +81,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 			protected void onSelect( int index ) {
 				switch (index) {
 					case 0:
-						curUser.spendAndNext( TIME_TO_READ );
+						curUser.spendAndNext( readTime() );
 						identifiedByUse = false;
 						break;
 					case 1:
@@ -112,7 +112,10 @@ public class ScrollOfEnchantment extends ExoticScroll {
 
 		@Override
 		public void onSelect(final Item item) {
-			
+
+			if(item!=null)
+			item.升级();
+
 			if (item instanceof Weapon){
 				if (!identifiedByUse) {
 					curItem.detach(curUser.belongings.backpack);
@@ -122,8 +125,8 @@ public class ScrollOfEnchantment extends ExoticScroll {
 				final Weapon.Enchantment enchants[] = new Weapon.Enchantment[3];
 				
 				Class<? extends Weapon.Enchantment> existing = ((Weapon) item).enchantment != null ? ((Weapon) item).enchantment.getClass() : null;
-				enchants[0] = Weapon.Enchantment.randomCommon( existing );
-				enchants[1] = Weapon.Enchantment.randomUncommon( existing );
+				enchants[0] = Weapon.Enchantment.random( existing );
+				enchants[1] = Weapon.Enchantment.random( existing, enchants[0].getClass() );
 				enchants[2] = Weapon.Enchantment.random( existing, enchants[0].getClass(), enchants[1].getClass());
 
 				GameScene.show(new WndEnchantSelect((Weapon) item, enchants[0], enchants[1], enchants[2]));
@@ -137,8 +140,8 @@ public class ScrollOfEnchantment extends ExoticScroll {
 				final Armor.Glyph glyphs[] = new Armor.Glyph[3];
 				
 				Class<? extends Armor.Glyph> existing = ((Armor) item).glyph != null ? ((Armor) item).glyph.getClass() : null;
-				glyphs[0] = Armor.Glyph.randomCommon( existing );
-				glyphs[1] = Armor.Glyph.randomUncommon( existing );
+				glyphs[0] = Armor.Glyph.random( existing );
+				glyphs[1] = Armor.Glyph.random( existing, glyphs[0].getClass() );
 				glyphs[2] = Armor.Glyph.random( existing, glyphs[0].getClass(), glyphs[1].getClass());
 				
 				GameScene.show(new WndGlyphSelect((Armor) item, glyphs[0], glyphs[1], glyphs[2]));
@@ -180,7 +183,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 		protected void onSelect(int index) {
 			if (index < 3) {
 				wep.enchant(enchantments[index]);
-				GLog.p(Messages.get(StoneOfEnchantment.class, "weapon"));
+				GLog.绿(Messages.get(StoneOfEnchantment.class,"weapon"));
 				((ScrollOfEnchantment)curItem).readAnimation();
 
 				Sample.INSTANCE.play( Assets.Sounds.READ );
@@ -242,7 +245,7 @@ public class ScrollOfEnchantment extends ExoticScroll {
 		protected void onSelect(int index) {
 			if (index < 3) {
 				arm.inscribe(glyphs[index]);
-				GLog.p(Messages.get(StoneOfEnchantment.class, "armor"));
+				GLog.绿(Messages.get(StoneOfEnchantment.class,"armor"));
 				((ScrollOfEnchantment) curItem).readAnimation();
 
 				Sample.INSTANCE.play(Assets.Sounds.READ);

@@ -22,18 +22,83 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.noosa.Game;
+
+import java.util.ArrayList;
 
 public class ScrollOfPassage extends ExoticScroll {
 	
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_PASSAGE;
+		defaultAction=算法.isDebug()?AC_下楼:AC_CHOOSE;
+	}
+	
+	protected static final String AC_上楼 = "上楼";
+	protected static final String AC_下楼 = "下楼";
+	@Override
+	public ArrayList<String> actions(Hero hero) {
+		ArrayList<String> actions = super.actions( hero );
+		if(isIdentified()){
+			actions.add(AC_上楼);
+			actions.add(AC_下楼);
+		}
+		return actions;
+	}
+	
+	@Override
+	public void execute(Hero hero,String action){
+		super.execute(hero,action);
+
+		if(isIdentified())
+		if (action.equals( AC_上楼 )) {
+
+			doRead();
+			
+			if ((!Dungeon.interfloorTeleportAllowed()
+				|| Dungeon.depth==1)&&!算法.isDebug()) {
+				GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
+				return;
+			}
+			Level.beforeTransition();
+
+			InterlevelScene.mode = InterlevelScene.Mode.RETURN;
+			InterlevelScene.returnDepth = Dungeon.depth - 1;
+			InterlevelScene.returnBranch = 0;
+			InterlevelScene.returnPos = -2;
+
+			Game.switchScene( InterlevelScene.class );
+		}
+
+		if(isIdentified())
+		if (action.equals( AC_下楼 )) {
+
+			doRead();
+			
+			if ( (!Dungeon.interfloorTeleportAllowed()
+				 || Dungeon.depth==26)&&!算法.isDebug()) {
+				GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
+				return;
+			}
+			
+			Level.beforeTransition();
+
+			InterlevelScene.mode = InterlevelScene.Mode.GOTO;
+			InterlevelScene.returnDepth = Dungeon.depth +1;
+			InterlevelScene.returnBranch = 0;
+			InterlevelScene.returnPos = 2;
+
+			Game.switchScene( InterlevelScene.class );
+		}
 	}
 	
 	@Override
@@ -43,18 +108,7 @@ public class ScrollOfPassage extends ExoticScroll {
 		identify();
 		readAnimation();
 		
-		if (!Dungeon.interfloorTeleportAllowed()) {
-			
-			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
-			return;
-			
-		}
-
-		Level.beforeTransition();
-		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-		InterlevelScene.returnDepth = Math.max(1, (Dungeon.depth - 1 - (Dungeon.depth-2)%5));
-		InterlevelScene.returnBranch = 0;
-		InterlevelScene.returnPos = -1;
-		Game.switchScene( InterlevelScene.class );
+		GameScene.show(new WndUseItem(null,this));
 	}
+	
 }

@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Transmuting;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.InventoryScroll;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
@@ -37,13 +38,17 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TalentsPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Set;
 
 public class ScrollOfMetamorphosis extends ExoticScroll {
@@ -65,7 +70,37 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 		} else {
 			identifiedByUse = false;
 		}
-		GameScene.show(new WndMetamorphChoose());
+		HeroClass randomCls;
+		do {
+			randomCls = Random.oneOf(HeroClass.values());
+//			if(Dungeon.hero.heroClass(HeroClass.来世)){
+//				if(randomCls==HeroClass.WARRIOR)continue;
+//				if(randomCls==HeroClass.MAGE)continue;
+//				if(randomCls==HeroClass.盗贼)continue;
+//				if(randomCls==HeroClass.HUNTRESS)continue;
+//			}
+		} while (!randomCls.isUnlocked()
+				 ||randomCls == HeroClass.鼠弟||randomCls == HeroClass.灵猫
+				 ||randomCls == HeroClass.机器||randomCls == HeroClass.凌云
+				 ||randomCls == HeroClass.戒老||randomCls == HeroClass.来世
+				 ||randomCls == HeroClass.重武
+				 ||randomCls == HeroClass.NONE
+				 ||randomCls == Dungeon.hero.heroClass);
+		if(randomCls!=null){
+			Notes.remove(Notes.findCustomRecord(Dungeon.hero.heroClass蜕变.title()));
+			Dungeon.hero.heroClass蜕变=randomCls;
+
+			Notes.备注(image,Dungeon.hero.heroClass蜕变.title(),Messages.get(HeroClass.class,Dungeon.hero.heroClass蜕变.name()+"_desc"));
+			GLog.w("你已备注了"+Dungeon.hero.heroClass蜕变.title()+"的所有特性。");
+
+			curUser.sprite.礼物();
+			detach(curUser.belongings.backpack);
+		}else{
+			GLog.w("你没有可蜕变的英雄特性！");
+			detach(curUser.belongings.backpack);
+		}
+		//
+//		GameScene.show(new WndMetamorphChoose());
 	}
 
 	public static void onMetamorph( Talent oldTalent, Talent newTalent ){
@@ -91,7 +126,7 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 			protected void onSelect( int index ) {
 				switch (index) {
 					case 0:
-						curUser.spendAndNext( TIME_TO_READ );
+						curUser.spendAndNext( readTime() );
 						identifiedByUse = false;
 						chooseWindow.hide();
 						break;
@@ -209,14 +244,32 @@ public class ScrollOfMetamorphosis extends ExoticScroll {
 
 			LinkedHashMap<Talent, Integer> options = new LinkedHashMap<>();
 			Set<Talent> curTalentsAtTier = Dungeon.hero.talents.get(tier-1).keySet();
-
-			for (HeroClass cls : HeroClass.values()){
-
+			int count=0;
+			List<HeroClass> heroClasses = Arrays.asList(HeroClass.values());
+			// 打乱列表中的元素顺序
+			Collections.shuffle(heroClasses);
+			for (HeroClass cls : heroClasses){
+				if(count>=4)break;
+				count++;
 				ArrayList<LinkedHashMap<Talent, Integer>> clsTalents = new ArrayList<>();
 				Talent.initClassTalents(cls, clsTalents);
 
 				Set<Talent> clsTalentsAtTier = clsTalents.get(tier-1).keySet();
 				boolean replacingIsInSet = false;
+
+				
+				clsTalentsAtTier.remove(Talent.纹章荣耀);
+				clsTalentsAtTier.remove(Talent.高级魔杖);
+				clsTalentsAtTier.remove(Talent.轻便斗篷);
+				clsTalentsAtTier.remove(Talent.自然之护);
+
+				clsTalentsAtTier.remove(Talent.轻量阅读);
+				clsTalentsAtTier.remove(Talent.轻便帝钟);
+				clsTalentsAtTier.remove(Talent.轻便护额);
+				
+				clsTalentsAtTier.remove(Talent.血爆巫术);
+
+				
 				for (Talent talent : clsTalentsAtTier.toArray(new Talent[0])){
 					if (talent == replacing){
 						replacingIsInSet = true;

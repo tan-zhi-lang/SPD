@@ -37,8 +37,8 @@ public class ScrollOfIdentify extends InventoryScroll {
 
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_IDENTIFY;
+		
 
-		bones = true;
 	}
 
 	@Override
@@ -58,25 +58,25 @@ public class ScrollOfIdentify extends InventoryScroll {
 		if (ShardOfOblivion.passiveIDDisabled()) {
 			if (item instanceof Weapon){
 				((Weapon) item).setIDReady();
-				GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), item.name());
+				GLog.绿(Messages.get(ShardOfOblivion.class,"identify_ready"),item.name());
 				return;
 			} else if (item instanceof Armor){
 				((Armor) item).setIDReady();
-				GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), item.name());
+				GLog.绿(Messages.get(ShardOfOblivion.class,"identify_ready"),item.name());
 				return;
 			} else if (item instanceof Ring){
 				((Ring) item).setIDReady();
-				GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), item.name());
+				GLog.绿(Messages.get(ShardOfOblivion.class,"identify_ready"),item.name());
 				return;
 			} else if (item instanceof Wand){
 				((Wand) item).setIDReady();
-				GLog.p(Messages.get(ShardOfOblivion.class, "identify_ready"), item.name());
+				GLog.绿(Messages.get(ShardOfOblivion.class,"identify_ready"),item.name());
 				return;
 			}
 		}
 
 		item.identify();
-		GLog.i(Messages.get(ScrollOfIdentify.class, "it_is", item.title()));
+		GLog.i(Messages.get(ScrollOfIdentify.class,"it_is",item.title()));
 		Badges.validateItemLevelAquired( item );
 	}
 	

@@ -34,6 +34,8 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
+import com.shatteredpixel.shatteredpixeldungeon.items.spells.UnstableSpell;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -47,6 +49,8 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_REMCURSE;
 		preferredBag = Belongings.Backpack.class;
+		
+		白底色=isIdentified();
 	}
 
 	@Override
@@ -70,7 +74,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 			}
 
 			detach(curUser.belongings.backpack);
-			GLog.p(Messages.get(this, "spirit"));
+			GLog.绿(Messages.get(this,"spirit"));
 			spirit.cleanse();
 		} else {
 			super.doRead();
@@ -100,7 +104,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 	protected void onItemSelected(Item item) {
 		new Flare( 6, 32 ).show( curUser.sprite, 2f );
 
-		boolean procced = uncurse( curUser, item );
+		boolean procced = uncurse(curUser,item);
 
 		if (curUser.buff(Degrade.class) != null) {
 			Degrade.detach(curUser, Degrade.class);
@@ -108,13 +112,13 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 		}
 
 		if (procced) {
-			GLog.p( Messages.get(this, "cleansed") );
+			GLog.绿(Messages.get(this,"cleansed"));
 		} else {
-			GLog.i( Messages.get(this, "not_cleansed") );
+			GLog.i(Messages.get(this,"not_cleansed"));
 		}
 	}
 
-	public static boolean uncurse( Hero hero, Item... items ) {
+	public static boolean uncurse(Hero hero,Item... items) {
 		
 		boolean procced = false;
 		for (Item item : items) {
@@ -123,6 +127,10 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 				if (item.cursed) {
 					procced = true;
 					item.cursed = false;
+					if(hero.符文("祛邪的宠爱")){
+						if(item instanceof Ring)
+							item.升级();
+					}
 				}
 			}
 			if (item instanceof Weapon){
@@ -130,6 +138,9 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 				if (w.hasCurseEnchant()){
 					w.enchant(null);
 					procced = true;
+					if(hero.符文("祛邪的宠爱")){
+						item.升级();
+					}
 				}
 			}
 			if (item instanceof Armor){
@@ -137,17 +148,23 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 				if (a.hasCurseGlyph()){
 					a.inscribe(null);
 					procced = true;
+					if(hero.符文("祛邪的宠爱")){
+						item.升级();
+					}
 				}
 			}
 			if (item instanceof Wand){
 				((Wand) item).updateLevel();
+				if(hero.符文("祛邪的宠爱")){
+					item.升级();
+				}
 			}
 		}
 		
 		if (procced) {
 			if (hero != null) {
 				hero.sprite.emitter().start(ShadowParticle.UP, 0.05f, 10);
-				hero.updateHT(false); //for ring of might
+				 //for ring of might
 				updateQuickslot();
 			}
 
@@ -160,5 +177,19 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 	@Override
 	public int value() {
 		return isKnown() ? 30 * quantity : super.value();
+	}
+
+	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
+
+		{
+			inputs =  new Class[]{UnstableSpell.class,};
+			inQuantity = new int[]{1,};
+
+			cost = 5;
+
+			output = ScrollOfRemoveCurse.class;
+			outQuantity = 1;
+		}
+
 	}
 }

@@ -56,28 +56,28 @@ public abstract class ExoticScroll extends Scroll {
 		regToExo.put(ScrollOfRemoveCurse.class, ScrollOfAntiMagic.class);
 		exoToReg.put(ScrollOfAntiMagic.class, ScrollOfRemoveCurse.class);
 
-		regToExo.put(ScrollOfMirrorImage.class, ScrollOfPrismaticImage.class);
+		regToExo.put(ScrollOfMirrorImage.class,ScrollOfPrismaticImage.class);
 		exoToReg.put(ScrollOfPrismaticImage.class, ScrollOfMirrorImage.class);
 
-		regToExo.put(ScrollOfRecharging.class, ScrollOfMysticalEnergy.class);
+		regToExo.put(ScrollOfRecharging.class,ScrollOfMysticalEnergy.class);
 		exoToReg.put(ScrollOfMysticalEnergy.class, ScrollOfRecharging.class);
 
-		regToExo.put(ScrollOfTeleportation.class, ScrollOfPassage.class);
-		exoToReg.put(ScrollOfPassage.class, ScrollOfTeleportation.class);
+		regToExo.put(ScrollOfTeleportation.class,ScrollOfPassage.class);
+		exoToReg.put(ScrollOfPassage.class,ScrollOfTeleportation.class);
 
-		regToExo.put(ScrollOfLullaby.class, ScrollOfSirensSong.class);
+		regToExo.put(ScrollOfLullaby.class,ScrollOfSirensSong.class);
 		exoToReg.put(ScrollOfSirensSong.class, ScrollOfLullaby.class);
 
 		regToExo.put(ScrollOfMagicMapping.class, ScrollOfForesight.class);
 		exoToReg.put(ScrollOfForesight.class, ScrollOfMagicMapping.class);
 
-		regToExo.put(ScrollOfRage.class, ScrollOfChallenge.class);
+		regToExo.put(ScrollOfRage.class,ScrollOfChallenge.class);
 		exoToReg.put(ScrollOfChallenge.class, ScrollOfRage.class);
 
-		regToExo.put(ScrollOfRetribution.class, ScrollOfPsionicBlast.class);
+		regToExo.put(ScrollOfRetribution.class,ScrollOfPsionicBlast.class);
 		exoToReg.put(ScrollOfPsionicBlast.class, ScrollOfRetribution.class);
 		
-		regToExo.put(ScrollOfTerror.class, ScrollOfDread.class);
+		regToExo.put(ScrollOfTerror.class,ScrollOfDread.class);
 		exoToReg.put(ScrollOfDread.class, ScrollOfTerror.class);
 		
 		regToExo.put(ScrollOfTransmutation.class, ScrollOfMetamorphosis.class);
@@ -101,7 +101,7 @@ public abstract class ExoticScroll extends Scroll {
 	public void reset() {
 		super.reset();
 		if (handler != null && handler.contains(exoToReg.get(this.getClass()))) {
-			image = handler.image(exoToReg.get(this.getClass())) + 16;
+			image = handler.image(exoToReg.get(this.getClass())) + 32;
 			rune = handler.label(exoToReg.get(this.getClass()));
 		}
 	}
@@ -137,7 +137,7 @@ public abstract class ExoticScroll extends Scroll {
 		@Override
 		public Item brew(ArrayList<Item> ingredients) {
 			for (Item i : ingredients){
-				i.quantity(i.quantity()-1);
+				i.数量减();
 			}
 
 			return Reflection.newInstance(regToExo.get(ingredients.get(0).getClass()));

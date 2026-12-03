@@ -27,40 +27,67 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Degrade;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
-import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndUpgrade;
+
+import java.util.ArrayList;
 
 public class ScrollOfUpgrade extends InventoryScroll {
 	
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_UPGRADE;
 		preferredBag = Belongings.Backpack.class;
-
-		unique = true;
-
+		
+		
+		绿底色=isIdentified();
 		talentFactor = 2f;
 	}
 
+	protected static final String AC_强化 = "强化";
+	protected static final String AC_自升 = "自升";
+	@Override
+	public ArrayList<String> actions(Hero hero) {
+		ArrayList<String> actions = super.actions( hero );
+		if(isIdentified()&&hero.subClass(HeroSubClass.机械教主))
+		actions.add( AC_强化 );
+		if(hero.符文("升级升级卷轴:自升"))
+		actions.add( AC_自升 );
+		return actions;
+	}
+	@Override
+	public void execute( Hero hero, String action ) {
+
+		super.execute( hero, action );
+
+		if (action.equals(AC_强化)) {
+			detach( curUser.belongings.backpack );
+			hero.属性成长+=0.045f;
+		}
+		if (action.equals(AC_自升)) {
+			detach( curUser.belongings.backpack );
+			hero.自升++;
+		}
+	}
 	@Override
 	protected boolean usableOnItem(Item item) {
+		if(Dungeon.符文("升级升级卷轴:武器专精")&&item instanceof Wand)return false;
+		if(Dungeon.符文("升级升级卷轴:法杖专精")&&item instanceof Weapon)return false;
 		return item.isUpgradable();
 	}
 
 	@Override
 	protected void onItemSelected( Item item ) {
-
+		
 		GameScene.show(new WndUpgrade(this, item, identifiedByUse));
 
 	}
@@ -79,67 +106,35 @@ public class ScrollOfUpgrade extends InventoryScroll {
 
 	public Item upgradeItem( Item item ){
 		upgrade( curUser );
-
+		Badges.解锁学士();
 		Degrade.detach( curUser, Degrade.class );
-
 		//logic for telling the user when item properties change from upgrades
 		//...yes this is rather messy
+		if(Dungeon.符文("自我改造"))Dungeon.hero.属性成长+=0.075f;
 		if (item instanceof Weapon){
 			Weapon w = (Weapon) item;
-			boolean wasCursed = w.cursed;
-			boolean wasHardened = w.enchantHardened;
-			boolean hadCursedEnchant = w.hasCurseEnchant();
-			boolean hadGoodEnchant = w.hasGoodEnchant();
+			item = w.升级();
 
-			item = w.upgrade();
+			if(Dungeon.符文("升级升级卷轴:武器专精"))item.升级();
 
-			if (w.cursedKnown && hadCursedEnchant && !w.hasCurseEnchant()){
-				removeCurse( Dungeon.hero );
-			} else if (w.cursedKnown && wasCursed && !w.cursed){
-				weakenCurse( Dungeon.hero );
-			}
-			if (wasHardened && !w.enchantHardened){
-				GLog.w( Messages.get(Weapon.class, "hardening_gone") );
-			} else if (hadGoodEnchant && !w.hasGoodEnchant()){
-				GLog.w( Messages.get(Weapon.class, "incompatible") );
-			}
 
 		} else if (item instanceof Armor){
 			Armor a = (Armor) item;
-			boolean wasCursed = a.cursed;
-			boolean wasHardened = a.glyphHardened;
-			boolean hadCursedGlyph = a.hasCurseGlyph();
-			boolean hadGoodGlyph = a.hasGoodGlyph();
-
-			item = a.upgrade();
-
-			if (a.cursedKnown && hadCursedGlyph && !a.hasCurseGlyph()){
-				removeCurse( Dungeon.hero );
-			} else if (a.cursedKnown && wasCursed && !a.cursed){
-				weakenCurse( Dungeon.hero );
-			}
-			if (wasHardened && !a.glyphHardened){
-				GLog.w( Messages.get(Armor.class, "hardening_gone") );
-			} else if (hadGoodGlyph && !a.hasGoodGlyph()){
-				GLog.w( Messages.get(Armor.class, "incompatible") );
-			}
+			item = a.升级();
 
 		} else if (item instanceof Wand || item instanceof Ring) {
-			boolean wasCursed = item.cursed;
 
-			item = item.upgrade();
-
-			if (item.cursedKnown && wasCursed && !item.cursed){
-				removeCurse( Dungeon.hero );
+			item = item.升级();
+			if(item instanceof Wand&&Dungeon.符文("升级升级卷轴:武器专精")){
+				item.升级(3);
 			}
 
 		} else {
-			item = item.upgrade();
+			item = item.升级();
 		}
 
 		Badges.validateItemLevelAquired( item );
 		Statistics.upgradesUsed++;
-		Badges.validateMageUnlock();
 
 		Catalog.countUse(item.getClass());
 
@@ -148,17 +143,6 @@ public class ScrollOfUpgrade extends InventoryScroll {
 	
 	public static void upgrade( Hero hero ) {
 		hero.sprite.emitter().start( Speck.factory( Speck.UP ), 0.2f, 3 );
-	}
-
-	public static void weakenCurse( Hero hero ){
-		GLog.p( Messages.get(ScrollOfUpgrade.class, "weaken_curse") );
-		hero.sprite.emitter().start( ShadowParticle.UP, 0.05f, 5 );
-	}
-
-	public static void removeCurse( Hero hero ){
-		GLog.p( Messages.get(ScrollOfUpgrade.class, "remove_curse") );
-		hero.sprite.emitter().start( ShadowParticle.UP, 0.05f, 10 );
-		Badges.validateClericUnlock();
 	}
 	
 	@Override

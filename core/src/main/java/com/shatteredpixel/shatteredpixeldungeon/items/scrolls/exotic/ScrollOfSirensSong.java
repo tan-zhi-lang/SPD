@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -38,6 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Random;
 
 public class ScrollOfSirensSong extends ExoticScroll {
 	
@@ -76,7 +78,7 @@ public class ScrollOfSirensSong extends ExoticScroll {
 			}
 
 			if (target == null && !anonymous && !identifiedByUse){
-				GLog.w(Messages.get(ScrollOfSirensSong.class, "cancel"));
+				GLog.w(Messages.get(ScrollOfSirensSong.class,"cancel"));
 				return;
 
 			} else {
@@ -102,7 +104,7 @@ public class ScrollOfSirensSong extends ExoticScroll {
 					}
 					target.sprite.centerEmitter().burst( Speck.factory( Speck.HEART ), 10 );
 				} else {
-					GLog.w(Messages.get(ScrollOfSirensSong.class, "no_target"));
+					GLog.w(Messages.get(ScrollOfSirensSong.class,"no_target"));
 				}
 
 				if (!identifiedByUse) {
@@ -110,6 +112,11 @@ public class ScrollOfSirensSong extends ExoticScroll {
 				}
 				identifiedByUse = false;
 
+				if(Dungeon.符文("歌尽云梦"))
+					if(Random.Int(3)==0)
+						new ScrollOfSirensSong().quantity(2).collect();
+						else
+						new ScrollOfLullaby().collect();
 				readAnimation();
 
 			}

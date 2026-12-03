@@ -25,74 +25,94 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.幽灵保护;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.替身保护;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Transmuting;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.干枯玫瑰;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.虫箭;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.Brew;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs.Elixir;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.Runestone;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.口径9子弹;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.弹药;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.口径2子弹;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.暗金弹;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.毒素箭矢;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.炮弹;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.燃烧箭矢;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.口径762子弹;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.石子;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.秘银弹;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.箭矢;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.弹药.口径12号子弹;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Pickaxe;
+import com.shatteredpixel.shatteredpixeldungeon.items.涂药.涂药;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 public class ScrollOfTransmutation extends InventoryScroll {
 	
 	{
 		icon = ItemSpriteSheet.Icons.SCROLL_TRANSMUTE;
+		嬗变=false;
+		靛底色=isIdentified();
 		
-		bones = true;
-
 		talentFactor = 2f;
 	}
 
 	@Override
 	protected boolean usableOnItem(Item item) {
-		//all melee weapons, except pickaxe when in a mining level
-		if (item instanceof MeleeWeapon){
-			return !(item instanceof Pickaxe && Dungeon.level instanceof MiningLevel);
+		
+		if(item instanceof Bag){
+			return false;
+		}
+		if(!item.嬗变){
+			return false;
+		}
+		if(item instanceof EquipableItem e&&e.isEquipped(Dungeon.hero)){
+			return false;
+		}
+		if(item instanceof Armor armor&&armor.BrokenSeal!=null)return false;
+
+		 if (item instanceof Weapon){
+			//all melee weapons, except pickaxe when in a mining level
+			return !(item instanceof Pickaxe&&Dungeon.level instanceof MiningLevel);
 
 		//all missile weapons except untipped darts
-		} else if (item instanceof MissileWeapon){
-			return item.getClass() != Dart.class;
-
-		//all regular or exotic potions. No brews or elixirs
 		} else if (item instanceof Potion){
 			return !(item instanceof Elixir || item instanceof Brew);
 
 		//all regular or exotic scrolls, except itself (unless un-ided, in which case it was already consumed)
 		} else if (item instanceof Scroll) {
-			return item != this || item.quantity() > 1 || identifiedByUse;
+			return item != this||item.quantity()>1||identifiedByUse;
 
 		//all non-unique artifacts (no holy tome or cloak of shadows, basically)
-		} else if (item instanceof Artifact) {
-			return !item.unique;
-
-		//all rings, wands, trinkets, seeds, and runestones
-		} else {
-			return item instanceof Ring || item instanceof Wand || item instanceof Trinket
-					|| item instanceof Plant.Seed || item instanceof Runestone;
+		}  else {
+			return item instanceof Ring||item instanceof Armor||item instanceof Wand||item instanceof Trinket
+				   ||item instanceof Plant.Seed||item instanceof Runestone;
 		}
 	}
 	
@@ -103,7 +123,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		
 		if (result == null){
 			//This shouldn't ever trigger
-			GLog.n( Messages.get(this, "nothing") );
+			GLog.n(Messages.get(this,"nothing"));
 			curItem.collect( curUser.belongings.backpack );
 		} else {
 			if (result != item) {
@@ -113,10 +133,8 @@ public class ScrollOfTransmutation extends InventoryScroll {
 					if (item instanceof Artifact && result instanceof Ring){
 						//if we turned an equipped artifact into a ring, ring goes into inventory
 						((EquipableItem) item).doUnequip(Dungeon.hero, false);
-						if (!result.collect()){
-							Dungeon.level.drop(result, curUser.pos).sprite.drop();
-						}
-					} else if (item instanceof KindOfWeapon && Dungeon.hero.belongings.secondWep() == item){
+						result.collect();
+					} else if (item instanceof KindOfWeapon &&Dungeon.hero.belongings.weapon2()==item){
 						((EquipableItem) item).doUnequip(Dungeon.hero, false);
 						((KindOfWeapon) result).equipSecondary(Dungeon.hero);
 					} else {
@@ -125,14 +143,11 @@ public class ScrollOfTransmutation extends InventoryScroll {
 					}
 					Dungeon.hero.spend(-Dungeon.hero.cooldown()); //cancel equip/unequip time
 				} else {
-					if (item instanceof MissileWeapon && !(item instanceof TippedDart)){
-						item.detachAll(Dungeon.hero.belongings.backpack);
-					} else {
+
 						item.detach(Dungeon.hero.belongings.backpack);
-					}
 					if (!result.collect()) {
-						Dungeon.level.drop(result, curUser.pos).sprite.drop();
-					} else if (result.stackable && Dungeon.hero.belongings.getSimilar(result) != null){
+						Dungeon.level.drop(result, curUser.pos).sprite().drop();
+					} else if (result.stackable&&Dungeon.hero.belongings.getSimilar(result)!=null){
 						result = Dungeon.hero.belongings.getSimilar(result);
 					}
 				}
@@ -149,18 +164,23 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			}
 			Transmuting.show(curUser, item, result);
 			curUser.sprite.emitter().start(Speck.factory(Speck.CHANGE), 0.2f, 10);
-			GLog.p( Messages.get(this, "morph") );
+			GLog.绿(Messages.get(this,"morph"));
+			curUser.sprite.礼物();
 		}
 		
 	}
 
 	public static Item changeItem( Item item ){
-		if (item instanceof MagesStaff) {
-			return changeStaff((MagesStaff) item);
-		}else if (item instanceof TippedDart){
-			return changeTippedDart( (TippedDart)item );
-		} else if (item instanceof MeleeWeapon || item instanceof MissileWeapon) {
+//		if (item instanceof 法师魔杖) {
+//			return changeStaff((法师魔杖) item);
+//		}else
+
+		if (item instanceof 弹药) {
+			return change弹药( (弹药)item );
+		}else if (item instanceof Weapon ) {
 			return changeWeapon( (Weapon)item );
+		} else if (item instanceof Armor ) {
+			return changeArmor( (Armor)item );
 		} else if (item instanceof Scroll) {
 			return changeScroll( (Scroll)item );
 		} else if (item instanceof Potion) {
@@ -175,6 +195,12 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			return changeStone((Runestone) item);
 		} else if (item instanceof Artifact) {
 			Artifact a = changeArtifact( (Artifact)item );
+			if(Dungeon.hero()&& item instanceof 虫箭&&Dungeon.hero.hasbuff(替身保护.class)){
+				Buff.detach(Dungeon.hero,替身保护.class );
+			}
+			if(Dungeon.hero()&&item instanceof 干枯玫瑰&&Dungeon.hero.hasbuff(幽灵保护.class)){
+				Buff.detach(Dungeon.hero,幽灵保护.class );
+			}
 			if (a == null){
 				//if no artifacts are left, generate a random ring with shared ID/curse state
 				//artifact and ring levels are not exactly equivalent, give the ring up to +2
@@ -182,6 +208,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 				result.levelKnown = item.levelKnown;
 				result.cursed = item.cursed;
 				result.cursedKnown = item.cursedKnown;
+				GLog.w("你的神器已经无法变出其他神器，只能变出戒指(原版就有)！");
 				if (item.visiblyUpgraded() == 10){
 					result.level(2);
 				} else if (item.visiblyUpgraded() >= 5){
@@ -200,7 +227,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		}
 	}
 	
-	private static MagesStaff changeStaff( MagesStaff staff ){
+	private static MagesStaff changeStaff(MagesStaff staff ){
 		Class<?extends Wand> wandClass = staff.wandClass();
 		
 		if (wandClass == null){
@@ -219,53 +246,72 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		return staff;
 	}
 
-	private static TippedDart changeTippedDart( TippedDart dart ){
-		TippedDart n;
+	private static EquipableItem change涂药(EquipableItem e){
+		涂药 n;
 		do {
-			n = TippedDart.randomTipped(1);
-		} while (n.getClass() == dart.getClass());
-
-		return n;
+			n = e.随机涂药();
+		} while (n == e.涂药种类);
+		return e;
 	}
 	
+	private static 弹药 change弹药(弹药 w) {
+		if(w instanceof 箭矢)
+		return Random.oneOf(new 箭矢(),new 燃烧箭矢(),new 毒素箭矢());
+
+		if(w instanceof 石子)
+		return Random.oneOf(new 石子(),new 秘银弹(),new 暗金弹());
+
+		return Random.oneOf(new 口径2子弹(),new 口径9子弹(),new 口径12号子弹(),new 口径762子弹(),new 炮弹());
+	}
 	private static Weapon changeWeapon( Weapon w ) {
 		Weapon n;
-		Generator.Category c;
-		if (w instanceof MeleeWeapon) {
-			c = Generator.wepTiers[((MeleeWeapon)w).tier - 1];
-		} else {
-			c = Generator.misTiers[((MissileWeapon)w).tier - 1];
-		}
+		Generator.Category c= Generator.wepTiers[w.tier() - 1];
 		
 		do {
 			n = (Weapon)Generator.randomUsingDefaults(c);
 		} while (Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
 
 		n.level(0);
-		n.quantity(w.quantity());
-		int level = w.trueLevel();
+		int level = w.真等级();
 		if (level > 0) {
-			n.upgrade( level );
+			n.level(level);
 		} else if (level < 0) {
-			n.degrade( -level );
+			n.level(-level);
 		}
-		
+		if(n.涂药种类!=null)change涂药(n);
 		n.enchantment = w.enchantment;
 		n.curseInfusionBonus = w.curseInfusionBonus;
-		n.masteryPotionBonus = w.masteryPotionBonus;
+		n.神力 = w.神力;
 		n.levelKnown = w.levelKnown;
 		n.cursedKnown = w.cursedKnown;
 		n.cursed = w.cursed;
 		n.augment = w.augment;
-		n.enchantHardened = w.enchantHardened;
 
-		//technically a new set, ensure old one is destroyed (except for darts)
-		if (w instanceof MissileWeapon && w.isUpgradable()){
-			Buff.affect(Dungeon.hero, MissileWeapon.UpgradedSetTracker.class).levelThresholds.put(((MissileWeapon) w).setID, Integer.MAX_VALUE);
-			//also extra missile weapon properties
-			((MissileWeapon) n).damage(100 - ((MissileWeapon)w).durabilityLeft());
-		}
+		return n;
 		
+	}
+	
+	private static Armor changeArmor( Armor a) {
+		Armor n = Generator.randomArmor();
+
+		n.level(0);
+		int level = a.真等级();
+		if (level > 0) {
+			n.level(level);
+		} else if (level < 0) {
+			n.level(-level);
+		}
+
+		if(n.涂药种类!=null)change涂药(n);
+		n.glyph = a.glyph;
+		n.curseInfusionBonus = a.curseInfusionBonus;
+		n.神力 = a.神力;
+		n.levelKnown = a.levelKnown;
+		n.cursedKnown = a.cursedKnown;
+		n.cursed = a.cursed;
+		n.augment = a.augment;
+		n.BrokenSeal= a.BrokenSeal;
+
 		return n;
 		
 	}
@@ -280,15 +326,15 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		
 		int level = r.level();
 		if (level > 0) {
-			n.upgrade( level );
+			n.level(level);
 		} else if (level < 0) {
-			n.degrade( -level );
+			n.level(-level);
 		}
 		
 		n.levelKnown = r.levelKnown;
 		n.cursedKnown = r.cursedKnown;
 		n.cursed = r.cursed;
-		
+
 		return n;
 	}
 	
@@ -325,7 +371,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			n = (Trinket)Generator.random(Generator.Category.TRINKET);
 		} while ( Challenges.isItemBlocked(n) || n.getClass() == t.getClass());
 
-		n.level(t.trueLevel());
+		n.level(t.真等级());
 		n.levelKnown = t.levelKnown;
 		n.cursedKnown = t.cursedKnown;
 		n.cursed = t.cursed;
@@ -339,9 +385,9 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			n = (Wand)Generator.randomUsingDefaults( Generator.Category.WAND );
 		} while ( Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
 		
-		n.level( 0 );
-		int level = w.trueLevel();
-		n.upgrade( level );
+		n.level(0);
+		int level = w.真等级();
+		n.升级( level );
 
 		n.levelKnown = w.levelKnown;
 		n.curChargeKnown = w.curChargeKnown;

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.scrolls;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
@@ -49,9 +50,11 @@ public class ScrollOfRecharging extends Scroll {
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 		Sample.INSTANCE.play( Assets.Sounds.CHARGEUP );
 
-		GLog.i( Messages.get(this, "surge") );
+		GLog.i(Messages.get(this,"surge"));
 		SpellSprite.show( curUser, SpellSprite.CHARGE );
 		identify();
+
+		Badges.validateMageUnlock();
 
 		readAnimation();
 	}
