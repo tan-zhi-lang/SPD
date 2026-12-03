@@ -257,7 +257,7 @@ public enum Catalog {
 	//should only be used when initializing
 	private void addItems( Class<?>... items){
 		for (Class<?> item : items){
-				seen.put(item, false);
+			seen.put(item, false);
 			useCount.put(item, 0);
 		}
 	}

@@ -113,7 +113,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public boolean act() {
-		comboTime -=TICK*HoldFast.buffDecayFactor(target);
+		comboTime -= TICK * HoldFast.buffDecayFactor(target);
 		spend(TICK);
 		if (comboTime <= 0) {
 			detach();
@@ -295,7 +295,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public void detach() {
-			if (!parried &&target.buff(Combo.class)!=null) target.buff(Combo.class).detach();
+			if (!parried && target.buff(Combo.class) != null) target.buff(Combo.class).detach();
 			super.detach();
 		}
 	}
@@ -435,7 +435,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 				furyHitsLeft--;
 				//fury attacks as many times as you have combo count
 				if (furyHitsLeft > 0 && enemy.isAlive() && hero.canAttack(enemy) &&
-					hero.paralysed == 0 && (wasAlly || enemy.alignment != target.alignment)){
+						hero.paralysed == 0 && (wasAlly || enemy.alignment != target.alignment)){
 					target.sprite.attack(enemy.pos, new Callback() {
 						@Override
 						public void call() {
@@ -473,7 +473,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 					|| enemy == target
 					|| !Dungeon.level.heroFOV[cell]
 					|| target.isCharmedBy( enemy )) {
-				GLog.w(Messages.get(Combo.class,"bad_target"));
+				GLog.w(Messages.get(Combo.class, "bad_target"));
 
 			} else if (!((Hero)target).canAttack(enemy)){
 				if (!((Hero) target).职业精通()
@@ -484,10 +484,10 @@ public class Combo extends Buff implements ActionIndicator.Action {
 					if (c.collisionPos == enemy.pos){
 						final int leapPos = c.path.get(c.dist-1);
 						if (!Dungeon.level.passable[leapPos] && !(target.flying && Dungeon.level.avoid[leapPos])){
-							GLog.w(Messages.get(Combo.class,"bad_target"));
+							GLog.w(Messages.get(Combo.class, "bad_target"));
 						} else if (Dungeon.hero.rooted) {
 							PixelScene.shake( 1, 1f );
-							GLog.w(Messages.get(Combo.class,"bad_target"));
+							GLog.w(Messages.get(Combo.class, "bad_target"));
 						} else {
 							Dungeon.hero.busy();
 							target.sprite.jump(target.pos, leapPos, new Callback() {
@@ -507,7 +507,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 							});
 						}
 					} else {
-						GLog.w(Messages.get(Combo.class,"bad_target"));
+						GLog.w(Messages.get(Combo.class, "bad_target"));
 					}
 				}
 
@@ -524,7 +524,7 @@ public class Combo extends Buff implements ActionIndicator.Action {
 
 		@Override
 		public String prompt() {
-			return Messages.get(Combo.class,"prompt");
+			return Messages.get(Combo.class, "prompt");
 		}
 	};
 }

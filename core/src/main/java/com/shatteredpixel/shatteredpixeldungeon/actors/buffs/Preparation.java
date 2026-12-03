@@ -85,9 +85,9 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 		public boolean canKO(Char defender){
 			if (defender.properties().contains(Char.Property.MINIBOSS)
 					|| defender.properties().contains(Char.Property.BOSS)){
-				return (defender.HP/(float)defender.HT)<(KOThreshold()/5f);
+				return (defender.HP/(float)defender.HT) < (KOThreshold()/5f);
 			} else {
-				return (defender.HP/(float)defender.HT)<KOThreshold();
+				return (defender.HP/(float)defender.HT) < KOThreshold();
 			}
 		}
 		
@@ -259,7 +259,7 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 			if (cell == null) return;
 			final Char enemy = Actor.findChar( cell );
 			if (enemy == null || Dungeon.hero.isCharmedBy(enemy) || enemy instanceof NPC || !Dungeon.level.heroFOV[cell] || enemy == Dungeon.hero){
-				GLog.w(Messages.get(Preparation.class,"no_target"));
+				GLog.w(Messages.get(Preparation.class, "no_target"));
 			} else {
 
 				//just attack them then!
@@ -292,7 +292,7 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 				}
 
 				if (dest == -1 || PathFinder.distance[dest] == Integer.MAX_VALUE || Dungeon.hero.rooted){
-					GLog.w(Messages.get(Preparation.class,"out_of_reach"));
+					GLog.w(Messages.get(Preparation.class, "out_of_reach"));
 					if (Dungeon.hero.rooted) PixelScene.shake( 1, 1f );
 					return;
 				}
@@ -316,7 +316,7 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 		
 		@Override
 		public String prompt() {
-			return Messages.get(Preparation.class,"prompt",AttackLevel.getLvl(turnsInvis).blinkDistance());
+			return Messages.get(Preparation.class, "prompt", AttackLevel.getLvl(turnsInvis).blinkDistance());
 		}
 	};
 }

@@ -56,7 +56,7 @@ public class MagicalHolster extends Bag {
 	}
 	
 	@Override
-	public boolean collect(Bag container ) {
+	public boolean collect( Bag container ) {
 		if (super.collect( container )) {
 			if (owner != null) {
 				for (Item item : items) {

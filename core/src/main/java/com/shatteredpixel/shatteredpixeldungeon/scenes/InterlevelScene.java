@@ -238,7 +238,7 @@ public class InterlevelScene extends PixelScene {
 			background.x = (Camera.main.width - background.width())/2f;
 		} else {
 			background.x = Camera.main.width/2f - loadingCenter*background.scale.x;
-			background.x = GameMath.gate(Camera.main.width-background.width(),background.x,0);
+			background.x = GameMath.gate(Camera.main.width - background.width(), background.x, 0);
 		}
 		background.y = (Camera.main.height - background.height())/2f;
 		PixelScene.align(background);
@@ -559,7 +559,7 @@ public class InterlevelScene extends PixelScene {
 					background.acc.x = background.center().x >= (w+ insets.left) ? -1f : 1f;
 				} else {
 					float margin = 25 - insets.left;
-					background.speed.x = GameMath.gate(-10,background.speed.x,10);
+					background.speed.x = GameMath.gate(-10, background.speed.x, 10);
 					if (background.acc.x > 0 && background.x >= -margin){
 						background.acc.x = -2.5f;
 					} else if (background.acc.x < 0 && background.x + background.width() <= w+margin){

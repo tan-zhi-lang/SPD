@@ -34,11 +34,11 @@ public class FungalSentry extends Mob {
 	{
 		spriteClass = FungalSentrySprite.class;
 
-		HP=HT= 200;
+		HP = HT = 200;
 		defenseSkill = 12;
 
-		EXP= 10;
-		maxLvl= -2;
+		EXP = 10;
+		maxLvl = -2;
 
 		state = WANDERING = new Waiting();
 
@@ -91,13 +91,13 @@ public class FungalSentry extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 50;
 	}
 
 	{
-		immunities.add(ToxicGas.class);
-		immunities.add(Poison.class);
+		immunities.add( ToxicGas.class );
+		immunities.add( Poison.class );
 	}
 
 	private class Waiting extends Mob.Wandering{

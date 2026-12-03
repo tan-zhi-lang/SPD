@@ -84,7 +84,7 @@ public class TelekineticGrab extends TargetedSpell {
 
 				if (item.doPickUp(hero, ch.pos)) {
 					totalpickupTime += item.pickupDelay();
-					GLog.i(Messages.capitalize(Messages.get(hero,"you_now_have",item.name())));
+					GLog.i( Messages.capitalize(Messages.get(hero, "you_now_have", item.name())) );
 
 				} else {
 					GLog.w(Messages.get(this,"cant_grab"));
@@ -108,33 +108,33 @@ public class TelekineticGrab extends TargetedSpell {
 			Heap h = Dungeon.level.heaps.get(bolt.collisionPos);
 
 			if (h.type != Heap.Type.HEAP){
-				GLog.w(Messages.get(this,"cant_grab"));
+				GLog.w(Messages.get(this, "cant_grab"));
 				hero.spend(Actor.TICK);
 				h.sprite.drop();
 			} else {
 
-			while (!h.isEmpty()) {
-				Item item = h.peek();
-				if (item.doPickUp(hero, h.pos)) {
-					h.pickUp();
-					totalpickupTime += item.pickupDelay();
-					GLog.i(Messages.capitalize(Messages.get(hero,"you_now_have",item.name())));
+				while (!h.isEmpty()) {
+					Item item = h.peek();
+					if (item.doPickUp(hero, h.pos)) {
+						h.pickUp();
+						totalpickupTime += item.pickupDelay();
+						GLog.i(Messages.capitalize(Messages.get(hero, "you_now_have", item.name())));
 
-				} else {
-					GLog.w(Messages.get(this,"cant_grab"));
+					} else {
+						GLog.w(Messages.get(this, "cant_grab"));
 						h.sprite.drop();
 					break;
 				}
 			}
 
-			//casting the spell takes at most 1 turn
-			if (totalpickupTime > 1){
-				hero.spend(-(totalpickupTime-1));
-			}
+				//casting the spell takes at most 1 turn
+				if (totalpickupTime > 1) {
+					hero.spend(-(totalpickupTime - 1));
+				}
 			}
 
 		} else {
-			GLog.w(Messages.get(this,"no_target"));
+			GLog.w(Messages.get(this, "no_target"));
 			hero.spend(Actor.TICK);
 		}
 

@@ -71,7 +71,7 @@ public class WndChallenges extends Window {
 		for (int i=0; i < Challenges.NAME_IDS.length; i++) {
 
 			final String challenge = Challenges.NAME_IDS[i];
-
+			
 			CheckBox cb = new CheckBox( Messages.titleCase(Messages.get(Challenges.class, challenge)) );
 			cb.checked( checked[Challenges.MASKS[i]] );
 			cb.active = editable;
@@ -83,7 +83,7 @@ public class WndChallenges extends Window {
 
 			content.add( cb );
 			boxes.add( cb );
-
+			
 			IconButton info = new IconButton(Icons.get(Icons.INFO)){
 				@Override
 				protected void onClick() {
@@ -122,7 +122,7 @@ public class WndChallenges extends Window {
 			    }
 			}
 			SPDSettings.challenges( value );
-			}
+		}
 
 		super.onBackPressed();
 	}

@@ -253,7 +253,7 @@ public class WndGameInProgress extends Window {
 		txt.setPos(0, pos + (6 - txt.height())/2);
 		PixelScene.align(txt);
 		add( txt );
-		
+
 		size = 8;
 		do {
 			txt = PixelScene.renderTextBlock( value, size );

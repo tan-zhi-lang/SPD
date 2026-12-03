@@ -93,13 +93,13 @@ public class RatKingRoom extends SecretRoom {
 				center - 2 + 2*w,
 				center -2,
 		};
-		
+
 		for (int cell : statuePositions){
-			if (level.distance(door,cell)>=2) {
+			if (level.distance(door, cell) >= 2) {
 				Painter.set(level, cell, Terrain.CUSTOM_DECO);
 			}
 		}
-		
+
 		Carpet c = new Carpet();
 		c.setRect(left+2, top+2, width()-4, height()-4);
 		level.customTiles.add(c);
@@ -128,7 +128,7 @@ public class RatKingRoom extends SecretRoom {
 		}
 	}
 
-	public static class RatKingRoomDeco extends CustomTilemap{
+	public static class RatKingRoomDeco extends CustomTilemap {
 
 		{
 			texture = Assets.Environment.RAT_KING_ROOM;
@@ -140,7 +140,7 @@ public class RatKingRoom extends SecretRoom {
 			int[] data = new int[tileW*tileH];
 			int i = 0;
 			for (int y = 0; y < tileH; y++){
-				int cell = tileX +(tileY+y)*Dungeon.level.width();
+				int cell = tileX + (tileY+y)*Dungeon.level.width();
 				for (int x = 0; x < tileW; x++){
 					if (x == 2 && y == 2){
 						//center, pillow
@@ -157,10 +157,10 @@ public class RatKingRoom extends SecretRoom {
 			}
 			v.map( data, tileW );
 			return v;
-	}
-	
+		}
+
 		@Override
-		public Image image(int tileX,int tileY) {
+		public Image image(int tileX, int tileY) {
 			int cell = this.tileX+tileX + (this.tileY + tileY)*Dungeon.level.width();
 			if (Dungeon.level.map[cell] == Terrain.CUSTOM_DECO){
 				//custom visual for rat king statue examine
@@ -177,7 +177,7 @@ public class RatKingRoom extends SecretRoom {
 		public String name(int tileX, int tileY) {
 			int cell = this.tileX+tileX + (this.tileY + tileY)*Dungeon.level.width();
 			if (Dungeon.level.map[cell] == Terrain.CUSTOM_DECO){
-				return Messages.get(this,"statue_name");
+				return Messages.get(this, "statue_name");
 			} else if (tileX == 2 && tileY == 2){
 				return Messages.get(this, "pillow_name");
 			} else {
@@ -227,13 +227,13 @@ public class RatKingRoom extends SecretRoom {
 		}
 
 	}
-		
+
 	public static class StatueOverhang extends CustomTilemap {
 
 		{
 			texture = Assets.Environment.RAT_KING_ROOM;
 		}
-		
+
 		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();

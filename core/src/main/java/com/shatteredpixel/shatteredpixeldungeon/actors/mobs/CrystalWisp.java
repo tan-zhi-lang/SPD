@@ -42,8 +42,8 @@ public class CrystalWisp extends Mob{
 		HP=HT= 30;
 		defenseSkill = 14;
 
-		EXP= 7;
-		maxLvl= -2;
+		EXP = 7;
+		maxLvl = -2;
 
 		flying = true;
 
@@ -100,7 +100,7 @@ public class CrystalWisp extends Mob{
 
 	protected boolean doAttack(Char enemy ) {
 
-		if (Dungeon.level.adjacent(pos,enemy.pos)
+		if (Dungeon.level.adjacent( pos, enemy.pos )
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos != enemy.pos) {
 
 			return super.doAttack( enemy );
@@ -139,7 +139,7 @@ public class CrystalWisp extends Mob{
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail( this );
-				GLog.n(Messages.get(this,"beam_kill"));
+				GLog.n( Messages.get(this, "beam_kill") );
 			}
 		} else {
 			enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());

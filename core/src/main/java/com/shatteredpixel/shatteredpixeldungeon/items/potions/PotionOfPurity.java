@@ -85,7 +85,7 @@ public class PotionOfPurity extends Potion {
 			Sample.INSTANCE.play(Assets.Sounds.SHATTER);
 
 			identify();
-			GLog.i(Messages.get(this,"freshness"));
+			GLog.i(Messages.get(this, "freshness"));
 		}
 		
 	}

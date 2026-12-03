@@ -66,7 +66,7 @@ public class MysteryMeat extends Food {
 	public static void effect(Hero hero){
 		switch (Random.Int( 5 )) {
 			case 0:
-				GLog.w(Messages.get(MysteryMeat.class,"hot"));
+				GLog.w( Messages.get(MysteryMeat.class, "hot") );
 				Buff.affect( hero, Burning.class ).reignite( hero );
 				break;
 			case 1:
@@ -74,7 +74,7 @@ public class MysteryMeat extends Food {
 				Buff.prolong( hero, Roots.class, Roots.DURATION*2f );
 				break;
 			case 2:
-				GLog.w(Messages.get(MysteryMeat.class,"not_well"));
+				GLog.w( Messages.get(MysteryMeat.class, "not_well") );
 				// harms the hero for ~40% of their max HP in poison
 				Buff.affect( hero, Poison.class ).set(4 + hero.lvl/2);
 				break;

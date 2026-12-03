@@ -262,10 +262,10 @@ public class GameLog extends Component implements Signal.Listener<String> {
 									nLines+=((RenderedTextBlock)members.get(i)).nLines;
 								}
 
-								if(nLines>maxLines){
-									RenderedTextBlock r=((RenderedTextBlock)members.get(0));
-									remove(r);
-									r.destroy();
+							if (nLines > maxLines) {
+								RenderedTextBlock r = ((RenderedTextBlock) members.get(0));
+								remove(r);
+								r.destroy();
 
 									entries.remove(0);
 								}

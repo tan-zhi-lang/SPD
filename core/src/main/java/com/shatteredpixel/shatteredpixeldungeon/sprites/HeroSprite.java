@@ -371,7 +371,7 @@ public class HeroSprite extends CharSprite {
 		}
 		super.update();
 	}
-
+	
 	public void sprint( float speed ) {
 		run.delay = 1f / speed / RUN_FRAMERATE;
 	}

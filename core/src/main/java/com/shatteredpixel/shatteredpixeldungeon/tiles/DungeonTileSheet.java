@@ -525,7 +525,7 @@ public class DungeonTileSheet {
 
 	public static void updateAltVariants(){
 		if (Dungeon.level instanceof MiningLevel){
-			if (Blacksmith.Quest.Type()==Blacksmith.Quest.CRYSTAL){
+			if (Blacksmith.Quest.Type() == Blacksmith.Quest.CRYSTAL){
 				tileAltVisuals.put(FLAT_MINE_CRYSTAL,       new tileAlt(new float[]{66.7f, 33.3f}, FLAT_MINE_CRYSTAL_ALT, FLAT_MINE_CRYSTAL_ALT_2));
 				tileAltVisuals.put(RAISED_MINE_CRYSTAL_BLUE_1,     new tileAlt(new float[]{83.3f, 66.7f, 50f, 33.3f, 16.7f},
 						RAISED_MINE_CRYSTAL_BLUE_2, RAISED_MINE_CRYSTAL_GREEN_1, RAISED_MINE_CRYSTAL_GREEN_2, RAISED_MINE_CRYSTAL_RED_1, RAISED_MINE_CRYSTAL_RED_2));
@@ -550,7 +550,7 @@ public class DungeonTileSheet {
 				}
 			}
 		}
-			return visual;
+		return visual;
 	}
 
 }

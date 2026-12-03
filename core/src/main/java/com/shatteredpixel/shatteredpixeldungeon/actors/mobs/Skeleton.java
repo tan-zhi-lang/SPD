@@ -48,9 +48,9 @@ public class Skeleton extends Mob {
 
 		HP=HT= 30;
 		defenseSkill = 9;
-
-		EXP= 5;
-		maxLvl= 10;
+		
+		EXP = 5;
+		maxLvl = 10;
 
 		loot = Generator.Category.WEAPON;
 		lootChance = 1/6f/10f; //by default, see lootChance()
@@ -90,8 +90,8 @@ public class Skeleton extends Mob {
 		if(来源==Chasm.class)return;
 
 		boolean heroKilled = false;
-		for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
-			Char ch = findChar( pos + PathFinder.NEIGHBOURS8[i]);
+		for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
+			Char ch = findChar( pos + PathFinder.NEIGHBOURS8[i] );
 			if (ch != null && ch.isAlive()) {
 				float damage = Random.NormalIntRange(爆炸min, 爆炸max);
 				damage=damage*Dungeon.难度攻击(this);
@@ -105,7 +105,7 @@ public class Skeleton extends Mob {
 					damage *= Math.round(damage/(float)preDmg); //apply the % reduction twice
 				}
 
-				Earthroot.Armor armor = ch.buff(Earthroot.Armor.class);
+				Earthroot.Armor armor = ch.buff( Earthroot.Armor.class );
 				if (damage > 0 && armor != null) {
 					float preDmg = damage;
 					damage = armor.absorb( damage );
@@ -148,7 +148,7 @@ public class Skeleton extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 12;
 	}
 	

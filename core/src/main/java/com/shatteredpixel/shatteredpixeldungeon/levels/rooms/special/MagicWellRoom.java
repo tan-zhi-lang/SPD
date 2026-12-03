@@ -65,6 +65,6 @@ public class MagicWellRoom extends SpecialRoom {
 		WellWater.seed(c.x + level.width() * c.y, 1, waterClass, level);
 		
 		entrance().set( Door.Type.LOCKED );
-		level.addItemToSpawn( new IronKey(Dungeon.depth ));
+		level.addItemToSpawn( new IronKey( Dungeon.depth ) );
 	}
 }

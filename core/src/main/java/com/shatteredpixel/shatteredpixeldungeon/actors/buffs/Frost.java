@@ -42,7 +42,7 @@ public class Frost extends FlavourBuff  implements Hero.Doom{
 	}
 	@Override
 	public boolean attachTo( Char target ) {
-		Buff.detach(target,Burning.class);
+		Buff.detach( target, Burning.class );
 
 		if (super.attachTo( target )) {
 			
@@ -64,7 +64,7 @@ public class Frost extends FlavourBuff  implements Hero.Doom{
 				
 				if (!freezable.isEmpty()){
 					Item toFreeze = Random.element(freezable).detach( hero.belongings.backpack );
-					GLog.w(Messages.capitalize(Messages.get(this,"freezes",toFreeze.title())));
+					GLog.w( Messages.capitalize(Messages.get(this, "freezes", toFreeze.title())) );
 					if (toFreeze instanceof Potion){
 						((Potion) toFreeze).shatter(hero.pos);
 					} else if (toFreeze instanceof MysteryMeat){
@@ -147,7 +147,7 @@ public class Frost extends FlavourBuff  implements Hero.Doom{
 
 	{
 		//can't chill what's frozen!
-		immunities.add(Chill.class);
+		immunities.add( Chill.class );
 	}
 
 }

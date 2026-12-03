@@ -130,13 +130,13 @@ public class ArcaneResin extends Item {
 
 				int resinToUse =Math.round(item.魔力收益/0.1f-9);
 
-				if (quantity()<resinToUse){
-					GLog.w(Messages.get(ArcaneResin.class,"not_enough"));
+				if (quantity() < resinToUse){
+					GLog.w(Messages.get(ArcaneResin.class, "not_enough"));
 
 				} else {
 
 					Catalog.countUses(ArcaneResin.class, resinToUse);
-					if (resinToUse<quantity()){
+					if (resinToUse < quantity()){
 						quantity(quantity()-resinToUse);
 					} else {
 						detachAll(Dungeon.hero.belongings.backpack);

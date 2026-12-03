@@ -50,7 +50,7 @@ public class GuardianTrap extends Trap {
 		}
 
 		if (Dungeon.level.heroFOV[pos]) {
-			GLog.w(Messages.get(this,"alarm"));
+			GLog.w( Messages.get(this, "alarm") );
 			CellEmitter.center(pos).start( Speck.factory(Speck.SCREAM), 0.3f, 3 );
 		}
 
@@ -74,7 +74,7 @@ public class GuardianTrap extends Trap {
 		{
 			spriteClass = GuardianSprite.class;
 
-			EXP= 0;
+			EXP = 0;
 			state = WANDERING;
 
 			levelGenStatue = false;

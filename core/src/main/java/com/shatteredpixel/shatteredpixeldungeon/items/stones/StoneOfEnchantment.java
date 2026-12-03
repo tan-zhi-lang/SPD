@@ -56,7 +56,7 @@ public class StoneOfEnchantment extends InventoryStone {
 			   item instanceof Plant.Seed||
 			   item instanceof Runestone;
 	}
-
+	
 	@Override
 	protected void onItemSelected(Item item) {
 		if (!anonymous) {

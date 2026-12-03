@@ -374,7 +374,7 @@ public class QuickRecipe extends Component {
 		Recipe r;
 		switch (pageIdx){
 			case 0: default:
-				result.add(new QuickRecipe(new Potion.SeedToPotion(),new ArrayList<>(Arrays.asList(new Plant.Seed.PlaceHolder().quantity(3))),new WndBag.Placeholder(ItemSpriteSheet.POTION_HOLDER){
+				result.add(new QuickRecipe( new Potion.SeedToPotion(), new ArrayList<>(Arrays.asList(new Plant.Seed.PlaceHolder().quantity(3))), new WndBag.Placeholder(ItemSpriteSheet.POTION_HOLDER){
 					@Override
 					public String name() {
 						return Messages.get(Potion.SeedToPotion.class, "name");
@@ -640,5 +640,5 @@ public class QuickRecipe extends Component {
 				return result;
 		}
 	}
-
+	
 }

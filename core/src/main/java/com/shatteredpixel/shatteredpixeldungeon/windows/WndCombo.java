@@ -34,7 +34,7 @@ public class WndCombo extends Window {
 
 	private static final int MARGIN  = 2;
 
-	public WndCombo( Combo combo){
+	public WndCombo( Combo combo ){
 		super();
 
 		int width = WIDTH_P;

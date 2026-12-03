@@ -279,7 +279,7 @@ public class Ring extends KindofMisc {
 	}
 	
 	@Override
-	public Item identify(boolean byHero ) {
+	public Item identify( boolean byHero ) {
 		setKnown();
 		levelsToID = 0;
 		return super.identify(byHero);
@@ -357,10 +357,10 @@ public class Ring extends KindofMisc {
 			price /= 2;
 		}
 		if (levelKnown) {
-			if (level()>0) {
-				price *= (level()+1);
-			} else if (level()<0) {
-				price /= (1-level());
+			if (level() > 0) {
+				price *= (level() + 1);
+			} else if (level() < 0) {
+				price /= (1 - level());
 			}
 		}
 		if (price < 1) {
@@ -550,7 +550,7 @@ public class Ring extends KindofMisc {
 		if(hero.符文("戒指的宠爱"))bonus*=3;
 		return bonus;
 	}
-	
+
 	public class RingBuff extends Buff {
 
 		@Override

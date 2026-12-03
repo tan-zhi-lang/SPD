@@ -107,7 +107,7 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 		RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_BLK);
 		int screenW = (int)(Game.width - insets.left - insets.right);
 		int screenH = (int)(Game.height - insets.top - insets.bottom);
-
+		
 		camera = new Camera( 0, 0,
 			(int)chrome.width,
 			(int)chrome.height,

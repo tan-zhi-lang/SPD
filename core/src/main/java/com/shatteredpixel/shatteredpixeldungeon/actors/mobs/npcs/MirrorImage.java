@@ -91,7 +91,7 @@ public class MirrorImage extends NPC {
 		if (buff != null){
 			buff.detach();
 		}
-
+		
 		if (enemy instanceof Mob) {
 			((Mob)enemy).aggro( this );
 		}
@@ -116,10 +116,10 @@ public class MirrorImage extends NPC {
 	}
 	
 	{
-		immunities.add(ToxicGas.class);
-		immunities.add(CorrosiveGas.class);
-		immunities.add(Burning.class);
-		immunities.add(AllyBuff.class);
+		immunities.add( ToxicGas.class );
+		immunities.add( CorrosiveGas.class );
+		immunities.add( Burning.class );
+		immunities.add( AllyBuff.class );
 	}
 	
 	public static class MirrorInvis extends Invisibility {

@@ -52,8 +52,8 @@ public class Guard extends Mob {
 		HP=HT= 45;
 		defenseSkill = 11;
 
-		EXP= 7;
-		maxLvl= 14;
+		EXP = 7;
+		maxLvl = 14;
 
 		loot = Generator.Category.ARMOR;
 		lootChance = 0.2f/10f; //by default, see lootChance()
@@ -88,7 +88,7 @@ public class Guard extends Mob {
 			for (int i : chain.subPath(1, chain.dist)){
 				//find the closest position to the guard that's open for the target
 				if (!Dungeon.level.solid[i] && Actor.findChar(i) == null
-					&& (Dungeon.level.openSpace[i] || !Char.hasProp(enemy, Property.LARGE))){
+						&& (Dungeon.level.openSpace[i] || !Char.hasProp(enemy, Property.LARGE))){
 					newPos = i;
 					break;
 				}

@@ -56,28 +56,28 @@ public abstract class ExoticScroll extends Scroll {
 		regToExo.put(ScrollOfRemoveCurse.class, ScrollOfAntiMagic.class);
 		exoToReg.put(ScrollOfAntiMagic.class, ScrollOfRemoveCurse.class);
 
-		regToExo.put(ScrollOfMirrorImage.class,ScrollOfPrismaticImage.class);
+		regToExo.put(ScrollOfMirrorImage.class, ScrollOfPrismaticImage.class);
 		exoToReg.put(ScrollOfPrismaticImage.class, ScrollOfMirrorImage.class);
 
-		regToExo.put(ScrollOfRecharging.class,ScrollOfMysticalEnergy.class);
+		regToExo.put(ScrollOfRecharging.class, ScrollOfMysticalEnergy.class);
 		exoToReg.put(ScrollOfMysticalEnergy.class, ScrollOfRecharging.class);
 
-		regToExo.put(ScrollOfTeleportation.class,ScrollOfPassage.class);
-		exoToReg.put(ScrollOfPassage.class,ScrollOfTeleportation.class);
+		regToExo.put(ScrollOfTeleportation.class, ScrollOfPassage.class);
+		exoToReg.put(ScrollOfPassage.class, ScrollOfTeleportation.class);
 
-		regToExo.put(ScrollOfLullaby.class,ScrollOfSirensSong.class);
+		regToExo.put(ScrollOfLullaby.class, ScrollOfSirensSong.class);
 		exoToReg.put(ScrollOfSirensSong.class, ScrollOfLullaby.class);
 
 		regToExo.put(ScrollOfMagicMapping.class, ScrollOfForesight.class);
 		exoToReg.put(ScrollOfForesight.class, ScrollOfMagicMapping.class);
 
-		regToExo.put(ScrollOfRage.class,ScrollOfChallenge.class);
+		regToExo.put(ScrollOfRage.class, ScrollOfChallenge.class);
 		exoToReg.put(ScrollOfChallenge.class, ScrollOfRage.class);
 
-		regToExo.put(ScrollOfRetribution.class,ScrollOfPsionicBlast.class);
+		regToExo.put(ScrollOfRetribution.class, ScrollOfPsionicBlast.class);
 		exoToReg.put(ScrollOfPsionicBlast.class, ScrollOfRetribution.class);
 		
-		regToExo.put(ScrollOfTerror.class,ScrollOfDread.class);
+		regToExo.put(ScrollOfTerror.class, ScrollOfDread.class);
 		exoToReg.put(ScrollOfDread.class, ScrollOfTerror.class);
 		
 		regToExo.put(ScrollOfTransmutation.class, ScrollOfMetamorphosis.class);

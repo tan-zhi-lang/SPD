@@ -110,7 +110,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 
 					if (!burnable.isEmpty()){
 						Item toBurn = Random.element(burnable).detach(hero.belongings.backpack);
-						GLog.w(Messages.capitalize(Messages.get(this,"burnsup",toBurn.title())));
+						GLog.w( Messages.capitalize(Messages.get(this, "burnsup", toBurn.title())) );
 						if (toBurn instanceof MysteryMeat || toBurn instanceof FrozenCarpaccio){
 							ChargrilledMeat steak = new ChargrilledMeat();
 							if (!steak.collect( hero.belongings.backpack )) {
@@ -218,7 +218,7 @@ public class Burning extends Buff implements Hero.Doom, Buff.DOTbuff {
 		Badges.validateDeathFromFire();
 		
 		Dungeon.fail( this );
-		GLog.n(Messages.get(this,"ondeath"));
+		GLog.n( Messages.get(this, "ondeath") );
 	}
 
 	@Override

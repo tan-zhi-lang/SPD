@@ -102,7 +102,7 @@ public class Statue extends Mob {
 	
 	@Override
 	public float attackDelay() {
-		return super.attackDelay()*weapon.delayFactor(this);
+		return super.attackDelay()*weapon.delayFactor( this );
 	}
 
 	@Override
@@ -142,7 +142,7 @@ public class Statue extends Mob {
 		damage = weapon.attackProc( this, enemy, damage );
 		if (!enemy.isAlive() && enemy == Dungeon.hero){
 			Dungeon.fail(this);
-			GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
+			GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 		}
 		return damage;
 	}
@@ -217,7 +217,7 @@ public class Statue extends Mob {
 
 		//calls to RNG vary based on statue type, which is influenced by rat skull
 		Random.pushGenerator(Random.Long());
-		statue.createWeapon(useDecks);
+			statue.createWeapon(useDecks);
 		Random.popGenerator();
 
 

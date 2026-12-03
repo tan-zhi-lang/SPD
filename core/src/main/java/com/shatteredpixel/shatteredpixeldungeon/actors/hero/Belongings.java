@@ -263,7 +263,7 @@ public class Belongings implements Iterable<Item> {
 	*/
 	public Belongings( Hero owner ) {
 		this.owner = owner;
-
+		
 		backpack = new Backpack();
 		backpack.owner = owner;
 
@@ -590,7 +590,7 @@ public class Belongings implements Iterable<Item> {
 	}
 
 	// ***
-
+	
 	private static final String WEAPON		= "weapon";
 	private static final String ARMOR		= "armor";
 	private static final String ARMOR2		= "armor2";
@@ -611,9 +611,9 @@ public class Belongings implements Iterable<Item> {
 	private static final String SECOND_WEP = "second_wep";
 
 	public void storeInBundle( Bundle bundle ) {
-
+		
 		backpack.storeInBundle( bundle );
-
+		
 		bundle.put( WEAPON, weapon );
 		bundle.put( ARMOR, armor );
 		bundle.put( ARMOR2, armor2 );
@@ -703,7 +703,7 @@ public class Belongings implements Iterable<Item> {
 		Lucky = null;
 		主手套 = 副手套 = null;
 	}
-
+	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ) {
 		if (bundle.contains( ARMOR )){
 			Armor armor = ((Armor)bundle.get( ARMOR ));
@@ -1163,22 +1163,22 @@ public class Belongings implements Iterable<Item> {
 				,主手套,副手套
 		};
 		private int backpackIndex = equipped.length;
-
+		
 		@Override
 		public boolean hasNext() {
-
+			
 			for (int i=index; i < backpackIndex; i++) {
 				if (equipped[i] != null) {
 					return true;
 				}
 			}
-
+			
 			return backpackIterator.hasNext();
 		}
 
 		@Override
 		public Item next() {
-
+			
 			while (index < backpackIndex) {
 				Item item = equipped[index++];
 				if (item != null) {

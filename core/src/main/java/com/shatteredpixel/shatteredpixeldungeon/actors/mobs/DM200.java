@@ -43,11 +43,11 @@ public class DM200 extends Mob {
 	{
 		spriteClass = DM200Sprite.class;
 
-		HP=HT= 80;
+		HP = HT = 80;
 		defenseSkill = 12;
 
-		EXP= 9;
-		maxLvl= 17;
+		EXP = 9;
+		maxLvl = 17;
 
 		loot = Random.oneOf(Generator.Category.WEAPON, Generator.Category.ARMOR);
 		lootChance = 0.2f/10f; //initially, see lootChance()
@@ -69,7 +69,7 @@ public class DM200 extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 20;
 	}
 
@@ -139,7 +139,7 @@ public class DM200 extends Mob {
 
 	protected boolean canVent(int target){
 		if (ventCooldown > 0) return false;
-		PathFinder.buildDistanceMap(target, BArray.not(Dungeon.level.solid, null),Dungeon.level.distance(pos,target)+1);
+		PathFinder.buildDistanceMap(target, BArray.not(Dungeon.level.solid, null), Dungeon.level.distance(pos, target)+1);
 		//vent can go around blocking terrain, but not through it
 		if (PathFinder.distance[pos] == Integer.MAX_VALUE){
 			return false;
@@ -164,7 +164,7 @@ public class DM200 extends Mob {
 
 				int oldPos = pos;
 
-				if (distance(enemy)>=1&&Random.Int(100/distance(enemy))==0&&canVent(target)){
+				if (distance(enemy) >= 1 && Random.Int(100/distance(enemy)) == 0 && canVent(target)){
 					if (sprite != null && (sprite.visible || enemy.sprite.visible)) {
 						sprite.zap( enemy.pos );
 						return false;
@@ -174,7 +174,7 @@ public class DM200 extends Mob {
 					}
 
 				} else if (getCloser( target )) {
-					spend(1/speed());
+					spend( 1 / speed() );
 					return moveSprite( oldPos,  pos );
 
 				} else if (canVent(target)) {

@@ -41,7 +41,7 @@ public abstract class Spell extends Item {
 	protected float talentChance = 1;
 	
 	{
-		stackable= true;
+		stackable = true;
 		defaultAction = AC_CAST;
 	}
 	
@@ -60,7 +60,7 @@ public abstract class Spell extends Item {
 		if (action.equals( AC_CAST )) {
 			
 			if (curUser.buff(MagicImmune.class) != null){
-				GLog.w(Messages.get(this,"no_magic"));
+				GLog.w( Messages.get(this, "no_magic") );
 				return;
 			}
 			

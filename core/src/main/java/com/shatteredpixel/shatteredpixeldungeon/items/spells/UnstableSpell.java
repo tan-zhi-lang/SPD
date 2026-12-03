@@ -59,13 +59,13 @@ public class UnstableSpell extends Spell {
 		scrollChances.put( ScrollOfIdentify.class,      3f );
 		scrollChances.put( ScrollOfRemoveCurse.class,   2f );
 		scrollChances.put( ScrollOfMagicMapping.class,  2f );
-		scrollChances.put(ScrollOfMirrorImage.class,2f);
-		scrollChances.put(ScrollOfRecharging.class,2f);
-		scrollChances.put(ScrollOfLullaby.class,2f);
-		scrollChances.put(ScrollOfRetribution.class,2f);
-		scrollChances.put(ScrollOfRage.class,2f);
-		scrollChances.put(ScrollOfTeleportation.class,2f);
-		scrollChances.put(ScrollOfTerror.class,2f);
+		scrollChances.put( ScrollOfMirrorImage.class,   2f );
+		scrollChances.put( ScrollOfRecharging.class,    2f );
+		scrollChances.put( ScrollOfLullaby.class,       2f );
+		scrollChances.put( ScrollOfRetribution.class,   2f );
+		scrollChances.put( ScrollOfRage.class,          2f );
+		scrollChances.put( ScrollOfTeleportation.class, 2f );
+		scrollChances.put( ScrollOfTerror.class,        2f );
 		scrollChances.put( ScrollOfTransmutation.class, 1f );
 	}
 
@@ -74,21 +74,21 @@ public class UnstableSpell extends Spell {
 		nonCombatScrolls.add( ScrollOfIdentify.class );
 		nonCombatScrolls.add( ScrollOfRemoveCurse.class );
 		nonCombatScrolls.add( ScrollOfMagicMapping.class );
-		nonCombatScrolls.add( ScrollOfRecharging.class);
-		nonCombatScrolls.add( ScrollOfLullaby.class);
-		nonCombatScrolls.add( ScrollOfTeleportation.class);
+		nonCombatScrolls.add( ScrollOfRecharging.class );
+		nonCombatScrolls.add( ScrollOfLullaby.class );
+		nonCombatScrolls.add( ScrollOfTeleportation.class );
 		nonCombatScrolls.add( ScrollOfTransmutation.class );
 	}
 
 	private static HashSet<Class<? extends Scroll>> combatScrolls = new HashSet<>();
 	static {
-		combatScrolls.add( ScrollOfMirrorImage.class);
-		combatScrolls.add( ScrollOfRecharging.class);
-		combatScrolls.add( ScrollOfLullaby.class);
-		combatScrolls.add( ScrollOfRetribution.class);
-		combatScrolls.add( ScrollOfRage.class);
-		combatScrolls.add( ScrollOfTeleportation.class);
-		combatScrolls.add( ScrollOfTerror.class);
+		combatScrolls.add( ScrollOfMirrorImage.class );
+		combatScrolls.add( ScrollOfRecharging.class );
+		combatScrolls.add( ScrollOfLullaby.class );
+		combatScrolls.add( ScrollOfRetribution.class );
+		combatScrolls.add( ScrollOfRage.class );
+		combatScrolls.add( ScrollOfTeleportation.class );
+		combatScrolls.add( ScrollOfTerror.class );
 	}
 	
 	@Override

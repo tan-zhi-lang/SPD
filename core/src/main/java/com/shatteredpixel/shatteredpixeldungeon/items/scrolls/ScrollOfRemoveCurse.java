@@ -104,7 +104,7 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 	protected void onItemSelected(Item item) {
 		new Flare( 6, 32 ).show( curUser.sprite, 2f );
 
-		boolean procced = uncurse(curUser,item);
+		boolean procced = uncurse( curUser, item );
 
 		if (curUser.buff(Degrade.class) != null) {
 			Degrade.detach(curUser, Degrade.class);
@@ -114,11 +114,11 @@ public class ScrollOfRemoveCurse extends InventoryScroll {
 		if (procced) {
 			GLog.绿(Messages.get(this,"cleansed"));
 		} else {
-			GLog.i(Messages.get(this,"not_cleansed"));
+			GLog.i( Messages.get(this, "not_cleansed") );
 		}
 	}
 
-	public static boolean uncurse(Hero hero,Item... items) {
+	public static boolean uncurse( Hero hero, Item... items ) {
 		
 		boolean procced = false;
 		for (Item item : items) {

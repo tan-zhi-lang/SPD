@@ -58,7 +58,7 @@ public class Blandfruit extends Food {
 	public ItemSprite.Glowing potionGlow = null;
 
 	{
-		stackable= true;
+		stackable = true;
 		image = ItemSpriteSheet.BLANDFRUIT;
 
 		//only applies when blandfruit is cooked
@@ -102,7 +102,7 @@ public class Blandfruit extends Food {
 
 		if (action.equals( AC_EAT ) && potionAttrib == null) {
 
-			GLog.w(Messages.get(this,"raw"));
+			GLog.w( Messages.get(this, "raw"));
 			return;
 
 		}
@@ -119,14 +119,14 @@ public class Blandfruit extends Food {
 	@Override
 	public String name() {
 		if (potionAttrib instanceof PotionOfHealing)        return Messages.get(this, "sunfruit");
-		if (potionAttrib instanceof PotionOfStrength)       return Messages.get(this,"rotfruit");
-		if (potionAttrib instanceof PotionOfParalyticGas)   return Messages.get(this,"earthfruit");
-		if (potionAttrib instanceof PotionOfInvisibility)   return Messages.get(this,"blindfruit");
-		if (potionAttrib instanceof PotionOfLiquidFlame)    return Messages.get(this,"firefruit");
-		if (potionAttrib instanceof PotionOfFrost)          return Messages.get(this,"icefruit");
-		if (potionAttrib instanceof PotionOfMindVision)     return Messages.get(this,"fadefruit");
-		if (potionAttrib instanceof PotionOfToxicGas)       return Messages.get(this,"sorrowfruit");
-		if (potionAttrib instanceof PotionOfLevitation)     return Messages.get(this,"stormfruit");
+		if (potionAttrib instanceof PotionOfStrength)       return Messages.get(this, "rotfruit");
+		if (potionAttrib instanceof PotionOfParalyticGas)   return Messages.get(this, "earthfruit");
+		if (potionAttrib instanceof PotionOfInvisibility)   return Messages.get(this, "blindfruit");
+		if (potionAttrib instanceof PotionOfLiquidFlame)    return Messages.get(this, "firefruit");
+		if (potionAttrib instanceof PotionOfFrost)          return Messages.get(this, "icefruit");
+		if (potionAttrib instanceof PotionOfMindVision)     return Messages.get(this, "fadefruit");
+		if (potionAttrib instanceof PotionOfToxicGas)       return Messages.get(this, "sorrowfruit");
+		if (potionAttrib instanceof PotionOfLevitation)     return Messages.get(this, "stormfruit");
 		if (potionAttrib instanceof PotionOfPurity)         return Messages.get(this, "dreamfruit");
 		if (potionAttrib instanceof PotionOfExperience)     return Messages.get(this, "starfruit");
 		if (potionAttrib instanceof PotionOfHaste)          return Messages.get(this, "swiftfruit");
@@ -168,14 +168,14 @@ public class Blandfruit extends Food {
 		potionAttrib.image = ItemSpriteSheet.BLANDFRUIT;
 
 		if (potionAttrib instanceof PotionOfHealing)        potionGlow = new ItemSprite.Glowing( 0x2EE62E );
-		if (potionAttrib instanceof PotionOfStrength) potionGlow = new ItemSprite.Glowing(0xCC0022 );
-		if (potionAttrib instanceof PotionOfParalyticGas) potionGlow = new ItemSprite.Glowing(0x67583D );
-		if (potionAttrib instanceof PotionOfInvisibility) potionGlow = new ItemSprite.Glowing(0xD9D9D9 );
-		if (potionAttrib instanceof PotionOfLiquidFlame) potionGlow = new ItemSprite.Glowing(0xFF7F00 );
-		if (potionAttrib instanceof PotionOfFrost) potionGlow = new ItemSprite.Glowing(0x66B3FF );
-		if (potionAttrib instanceof PotionOfMindVision) potionGlow = new ItemSprite.Glowing(0x919999 );
-		if (potionAttrib instanceof PotionOfToxicGas) potionGlow = new ItemSprite.Glowing(0xA15CE5 );
-		if (potionAttrib instanceof PotionOfLevitation) potionGlow = new ItemSprite.Glowing(0x1B5F79 );
+		if (potionAttrib instanceof PotionOfStrength)       potionGlow = new ItemSprite.Glowing( 0xCC0022 );
+		if (potionAttrib instanceof PotionOfParalyticGas)   potionGlow = new ItemSprite.Glowing( 0x67583D );
+		if (potionAttrib instanceof PotionOfInvisibility)   potionGlow = new ItemSprite.Glowing( 0xD9D9D9 );
+		if (potionAttrib instanceof PotionOfLiquidFlame)    potionGlow = new ItemSprite.Glowing( 0xFF7F00 );
+		if (potionAttrib instanceof PotionOfFrost)          potionGlow = new ItemSprite.Glowing( 0x66B3FF );
+		if (potionAttrib instanceof PotionOfMindVision)     potionGlow = new ItemSprite.Glowing( 0x919999 );
+		if (potionAttrib instanceof PotionOfToxicGas)       potionGlow = new ItemSprite.Glowing( 0xA15CE5 );
+		if (potionAttrib instanceof PotionOfLevitation)     potionGlow = new ItemSprite.Glowing( 0x1B5F79 );
 		if (potionAttrib instanceof PotionOfPurity)         potionGlow = new ItemSprite.Glowing( 0xC152AA );
 		if (potionAttrib instanceof PotionOfExperience)     potionGlow = new ItemSprite.Glowing( 0x404040 );
 		if (potionAttrib instanceof PotionOfHaste)          potionGlow = new ItemSprite.Glowing( 0xCCBB00 );
@@ -190,12 +190,12 @@ public class Blandfruit extends Food {
 		if (Dungeon.level.map[cell] == Terrain.WELL || Dungeon.level.pit[cell]) {
 			super.onThrow( cell );
 			
-		} else if (potionAttrib instanceof PotionOfLiquidFlame||
-				   potionAttrib instanceof PotionOfToxicGas||
-				   potionAttrib instanceof PotionOfParalyticGas||
-				   potionAttrib instanceof PotionOfFrost||
-				   potionAttrib instanceof PotionOfLevitation||
-				   potionAttrib instanceof PotionOfPurity) {
+		} else if (potionAttrib instanceof PotionOfLiquidFlame ||
+				potionAttrib instanceof PotionOfToxicGas ||
+				potionAttrib instanceof PotionOfParalyticGas ||
+				potionAttrib instanceof PotionOfFrost ||
+				potionAttrib instanceof PotionOfLevitation ||
+				potionAttrib instanceof PotionOfPurity) {
 
 			Catalog.countUse(getClass());
 			potionAttrib.shatter( cell );
@@ -259,8 +259,8 @@ public class Blandfruit extends Food {
 			Blandfruit fruit = (Blandfruit) ingredients.get(0);
 			Seed seed = (Seed) ingredients.get(1);
 			
-			if (fruit.quantity()>=1&&fruit.potionAttrib==null
-				&&seed.quantity()>=1){
+			if (fruit.quantity() >= 1 && fruit.potionAttrib == null
+				&& seed.quantity() >= 1){
 
 				return true;
 			}
@@ -295,7 +295,7 @@ public class Blandfruit extends Food {
 	public static class Chunks extends Food {
 
 		{
-			stackable= true;
+			stackable = true;
 			image = ItemSpriteSheet.BLAND_CHUNKS;
 
 			energy = Hunger.STARVING;

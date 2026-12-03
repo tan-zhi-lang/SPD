@@ -124,7 +124,7 @@ public class EtherealChains extends Artifact {
 				//chains cannot be used to go where it is impossible to walk to
 				PathFinder.buildDistanceMap(target, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));
 				if (!(Dungeon.level instanceof MiningLevel) && PathFinder.distance[curUser.pos] == Integer.MAX_VALUE){
-					GLog.w(Messages.get(EtherealChains.class,"cant_reach"));
+					GLog.w( Messages.get(EtherealChains.class, "cant_reach") );
 					return;
 				}
 				
@@ -142,18 +142,18 @@ public class EtherealChains extends Artifact {
 
 		@Override
 		public String prompt() {
-			return Messages.get(EtherealChains.class,"prompt");
+			return Messages.get(EtherealChains.class, "prompt");
 		}
 	};
 	
 	//pulls an enemy to a position along the chain's path, as close to the hero as possible
 	private void chainEnemy( Ballistica chain, final Hero hero, final Char enemy ){
-
+		
 		if (enemy.properties().contains(Char.Property.IMMOVABLE)) {
-			GLog.w(Messages.get(this,"cant_pull"));
+			GLog.w( Messages.get(this, "cant_pull") );
 			return;
 		}
-
+		
 		int bestPos = -1;
 		for (int i : chain.subPath(1, chain.dist)){
 			//prefer to the earliest point on the path
@@ -164,20 +164,20 @@ public class EtherealChains extends Artifact {
 				break;
 			}
 		}
-
+		
 		if (bestPos == -1) {
-			GLog.i(Messages.get(this,"does_nothing"));
+			GLog.i(Messages.get(this, "does_nothing"));
 			return;
 		}
-
+		
 		final int pulledPos = bestPos;
-
-		int chargeUse = Dungeon.level.distance(enemy.pos,pulledPos);
+		
+		int chargeUse = Dungeon.level.distance(enemy.pos, pulledPos);
 		if (chargeUse > charge) {
-			GLog.w(Messages.get(this,"no_charge"));
+			GLog.w( Messages.get(this, "no_charge") );
 			return;
 		}
-
+		
 		hero.busy();
 		Sample.INSTANCE.play(Assets.Sounds.MISS, 0.6f, 0.6f, 1.5f);
 
@@ -216,14 +216,14 @@ public class EtherealChains extends Artifact {
 		//don't pull if rooted
 		if (hero.rooted){
 			PixelScene.shake( 1, 1f );
-			GLog.w(Messages.get(EtherealChains.class,"rooted"));
+			GLog.w( Messages.get(EtherealChains.class, "rooted") );
 			return;
 		}
 
 		//don't pull if the collision spot is in a wall
 		if (Dungeon.level.solid[chain.collisionPos]
 			|| !(Dungeon.level.passable[chain.collisionPos] || Dungeon.level.avoid[chain.collisionPos])){
-			GLog.i(Messages.get(this,"inside_wall"));
+			GLog.i( Messages.get(this, "inside_wall"));
 			return;
 		}
 		
@@ -236,15 +236,15 @@ public class EtherealChains extends Artifact {
 			}
 		}
 		if (!solidFound){
-			GLog.i(Messages.get(EtherealChains.class,"nothing_to_grab"));
+			GLog.i( Messages.get(EtherealChains.class, "nothing_to_grab") );
 			return;
 		}
 		
 		final int newHeroPos = chain.collisionPos;
 		
-		int chargeUse = Dungeon.level.distance(hero.pos,newHeroPos);
+		int chargeUse = Dungeon.level.distance(hero.pos, newHeroPos);
 		if (chargeUse > charge){
-			GLog.w(Messages.get(EtherealChains.class,"no_charge"));
+			GLog.w( Messages.get(EtherealChains.class, "no_charge") );
 			return;
 		}
 		
@@ -339,7 +339,7 @@ public class EtherealChains extends Artifact {
 
 			//past the soft charge cap, gaining  charge from leveling is slowed.
 			if (charge > 5+(level()*2)){
-				levelPortion *=(5+((float) level()*2))/charge;
+				levelPortion *= (5+((float)level()*2))/charge;
 			}
 			partialCharge += levelPortion*6f;
 

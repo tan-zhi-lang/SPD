@@ -293,8 +293,8 @@ public enum Rankings {
 			}
 
 			if (!(item instanceof Trinket)
-				 && !(item instanceof EscapeCrystal)
-				 && !Dungeon.quickslot.contains(item)) {
+					&& !(item instanceof EscapeCrystal)
+					&& !Dungeon.quickslot.contains(item)) {
 				belongings.backpack.items.remove(item);
 			}
 		}

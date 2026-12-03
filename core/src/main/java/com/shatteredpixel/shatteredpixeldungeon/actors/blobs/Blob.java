@@ -113,7 +113,7 @@ public class Blob extends Actor {
 	}
 
 	protected ArrayList<Integer> cellsToFlagUpdate = new ArrayList<>();
-
+	
 	@Override
 	public boolean act() {
 		
@@ -228,7 +228,7 @@ public class Blob extends Actor {
 		area.union(cell%level.width(), cell/level.width());
 		evolveVersion++;
 	}
-
+	
 	public void clear( int cell ) {
 		if (volume == 0) return;
 		volume -= cur[cell];

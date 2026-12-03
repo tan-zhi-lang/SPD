@@ -33,7 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 public abstract class Runestone extends Item {
 	
 	{
-		stackable= true;
+		stackable = true;
 		defaultAction = AC_THROW;
 		物品 = true;
 	}

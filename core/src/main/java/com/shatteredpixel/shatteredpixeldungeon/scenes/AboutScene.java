@@ -50,8 +50,8 @@ public class AboutScene extends PixelScene {
 		int w = Camera.main.width;
 		int h = Camera.main.height;
 		RectF insets = getCommonInsets();
-		
-		TitleBackground BG = new TitleBackground(w,h );
+
+		TitleBackground BG = new TitleBackground( w, h );
 		add( BG );
 
 		//darkens the arches

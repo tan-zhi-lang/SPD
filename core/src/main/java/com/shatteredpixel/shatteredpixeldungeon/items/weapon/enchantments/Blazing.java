@@ -40,18 +40,18 @@ public class Blazing extends Weapon.Enchantment {
 		if(defender!=null){
 			int level=Math.max(0,weapon.强化等级());
 
-			// lvl 0 - 33%
-			// lvl 1 - 50%
-			// lvl 2 - 60%
-			float procChance=(level+1f)/(level+3f)*procChanceMultiplier(attacker);
-			if(Random.Float()<procChance){
+		// lvl 0 - 33%
+		// lvl 1 - 50%
+		// lvl 2 - 60%
+		float procChance = (level+1f)/(level+3f) * procChanceMultiplier(attacker);
+		if (Random.Float() < procChance) {
 
-				float powerMulti=Math.max(1f,procChance);
+			float powerMulti = Math.max(1f, procChance);
 
-				if(defender.buff(Burning.class)==null){
-					Buff.affect(defender,Burning.class).reignite(defender,8f);
-					powerMulti-=1;
-				}
+			if (defender.buff(Burning.class) == null){
+				Buff.affect(defender, Burning.class).reignite(defender, 8f);
+				powerMulti -= 1;
+			}
 
 				if(powerMulti>0){
 					float burnDamage=Random.NormalFloat(1,3+Dungeon.真层数()/4f);

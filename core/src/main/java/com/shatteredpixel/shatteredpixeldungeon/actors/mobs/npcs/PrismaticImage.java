@@ -45,8 +45,8 @@ public class PrismaticImage extends NPC {
 	
 	{
 		spriteClass = PrismaticSprite.class;
-
-		HP=HT= 10;
+		
+		HP = HT = 10;
 		defenseSkill = 1;
 		
 		alignment = Alignment.ALLY;
@@ -174,10 +174,10 @@ public class PrismaticImage extends NPC {
 	}
 	
 	{
-		immunities.add(ToxicGas.class);
-		immunities.add(CorrosiveGas.class);
-		immunities.add(Burning.class);
-		immunities.add(AllyBuff.class);
+		immunities.add( ToxicGas.class );
+		immunities.add( CorrosiveGas.class );
+		immunities.add( Burning.class );
+		immunities.add( AllyBuff.class );
 	}
 	
 	private class Wandering extends Mob.Wandering{

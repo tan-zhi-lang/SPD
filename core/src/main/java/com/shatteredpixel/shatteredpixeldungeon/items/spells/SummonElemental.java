@@ -93,7 +93,7 @@ public class SummonElemental extends Spell {
 
 		ArrayList<Integer> spawnPoints = new ArrayList<>();
 
-		for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
+		for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
 			int p = hero.pos + PathFinder.NEIGHBOURS8[i];
 			if (Actor.findChar( p ) == null && Dungeon.level.passable[p]) {
 				spawnPoints.add( p );
@@ -104,7 +104,7 @@ public class SummonElemental extends Spell {
 
 			for (Char ch : Actor.chars()){
 				if (ch instanceof Elemental && ch.buff(InvisAlly.class) != null){
-					ScrollOfTeleportation.appear(ch,Random.element(spawnPoints));
+					ScrollOfTeleportation.appear( ch, Random.element(spawnPoints) );
 					((Elemental) ch).state = ((Elemental) ch).HUNTING;
 					curUser.spendAndNext(Actor.TICK);
 					return;
@@ -124,11 +124,11 @@ public class SummonElemental extends Spell {
 			detach(Dungeon.hero.belongings.backpack);
 			Catalog.countUse(getClass());
 			if (Random.Float() < talentChance){
-				Talent.onScrollUsed(curUser,curUser.pos,talentFactor,getClass());
+				Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());
 			}
 
 		} else {
-			GLog.w(Messages.get(SpiritHawk.class,"no_space"));
+			GLog.w(Messages.get(SpiritHawk.class, "no_space"));
 		}
 
 	}

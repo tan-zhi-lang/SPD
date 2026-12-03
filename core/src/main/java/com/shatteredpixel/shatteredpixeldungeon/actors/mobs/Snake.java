@@ -53,7 +53,7 @@ public class Snake extends Mob {
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 10;
 	}
 	@Override

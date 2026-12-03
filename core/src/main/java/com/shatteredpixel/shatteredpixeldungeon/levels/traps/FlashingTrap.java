@@ -40,7 +40,7 @@ public class FlashingTrap extends Trap {
 		shape = STARS;
 
 		disarmedByActivation = false;
-		avoidsClosedSpaces= true;
+		avoidsClosedSpaces = true;
 	}
 
 	@Override

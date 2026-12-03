@@ -260,7 +260,7 @@ public class WndTradeItem extends WndInfoItem {
 
 	public static void sellOne( Item item, Shopkeeper shop ) {
 		
-		if (item.quantity()<=1) {
+		if (item.quantity() <= 1) {
 			sell( item, shop );
 		} else {
 			

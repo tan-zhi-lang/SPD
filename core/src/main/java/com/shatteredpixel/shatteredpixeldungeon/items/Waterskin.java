@@ -134,7 +134,7 @@ public class Waterskin extends Item {
 
 
 			} else {
-				GLog.w(Messages.get(this,"empty"));
+				GLog.w( Messages.get(this, "empty") );
 			}
 
 		}
@@ -191,7 +191,7 @@ public class Waterskin extends Item {
 
 	public void collectDew( Dewdrop dew ) {
 
-		GLog.i(Messages.get(this,"collected"));
+		GLog.i( Messages.get(this, "collected") );
 		volume += dew.quantity;
 		if(Dungeon.hero.符文("升级水袋"))volume+=dew.quantity*2;
 		if (volume >= MAX_VOLUME) {

@@ -151,7 +151,7 @@ public class Bomb extends Item {
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		if (fuse != null) {
-			GLog.w(Messages.get(this,"snuff_fuse"));
+			GLog.w( Messages.get(this, "snuff_fuse") );
 			fuse.snuff();
 			fuse = null;
 		}
@@ -279,7 +279,7 @@ public class Bomb extends Item {
 					if (this instanceof ConjuredBomb){
 						Badges.validateDeathFromFriendlyMagic();
 					}
-					GLog.n(Messages.get(this,"ondeath"));
+					GLog.n(Messages.get(this, "ondeath"));
 					Dungeon.fail(this);
 				}
 			}
@@ -485,7 +485,7 @@ public class Bomb extends Item {
 
 		{
 			image = ItemSpriteSheet.DBL_BOMB;
-			stackable= false;
+			stackable = false;
 		}
 
 		@Override
@@ -506,14 +506,14 @@ public class Bomb extends Item {
 		
 		public static final LinkedHashMap<Class<?extends Item>, Class<?extends Bomb>> validIngredients = new LinkedHashMap<>();
 		static {
-			validIngredients.put(PotionOfFrost.class,FrostBomb.class);
-			validIngredients.put(ScrollOfMirrorImage.class,WoollyBomb.class);
+			validIngredients.put(PotionOfFrost.class,           FrostBomb.class);
+			validIngredients.put(ScrollOfMirrorImage.class,     WoollyBomb.class);
 			
-			validIngredients.put(PotionOfLiquidFlame.class,Firebomb.class);
-			validIngredients.put(ScrollOfRage.class,Noisemaker.class);
+			validIngredients.put(PotionOfLiquidFlame.class,     Firebomb.class);
+			validIngredients.put(ScrollOfRage.class,            Noisemaker.class);
 			
-			validIngredients.put(PotionOfInvisibility.class,SmokeBomb.class);
-			validIngredients.put(ScrollOfRecharging.class,FlashBangBomb.class);
+			validIngredients.put(PotionOfInvisibility.class,    SmokeBomb.class);
+			validIngredients.put(ScrollOfRecharging.class,      FlashBangBomb.class);
 			
 			validIngredients.put(PotionOfHealing.class,         RegrowthBomb.class);
 			validIngredients.put(ScrollOfTransmutation.class,财富炸弹.class);

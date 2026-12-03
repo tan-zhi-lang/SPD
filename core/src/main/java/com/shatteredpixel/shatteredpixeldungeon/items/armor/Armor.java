@@ -404,14 +404,14 @@ public class Armor extends EquipableItem {
 			|| hero.belongings.armor.doUnequip( hero, true )) {
 
 			hero.belongings.armor = this;
-
+			
 			cursedKnown = true;
 			if (cursed) {
 				equipCursed( hero );
 				GLog.n(Messages.get(Armor.class,"equip_cursed"));
 				Dungeon.hero.sprite.哭泣();
 			}
-
+			
 			((HeroSprite)hero.sprite).updateArmor();
 			activate(hero);
 
@@ -450,12 +450,12 @@ public class Armor extends EquipableItem {
 				hero.next();
 			}
 			return true;
-
+			
 		} else {
-
+			
 			collect( hero.belongings.backpack );
 			return false;
-
+			
 		}
 	}
 
@@ -714,7 +714,7 @@ public class Armor extends EquipableItem {
 	@Override
 	public String info() {
 		String info = super.info();
-
+		
 		if (levelKnown) {
 
 			if(Dungeon.更改玩法(更改玩法.简单模式))
@@ -770,7 +770,7 @@ public class Armor extends EquipableItem {
 		if (glyph != null) {
 			info += "\n\n" + glyph.desc();
 		}
-
+		
 		if (cursed && isEquipped( Dungeon.hero )) {
 			info += "\n\n" + Messages.get(Armor.class, "cursed_worn");
 		} else if (cursedKnown && cursed) {
@@ -902,8 +902,8 @@ public class Armor extends EquipableItem {
 		if (cursedKnown && (cursed || hasCurseGlyph())) {
 			price /= 2;
 		}
-		if (levelKnown&&level()>0) {
-			price *= (level()+1);
+		if (levelKnown && level() > 0) {
+			price *= (level() + 1);
 		}
 		if (price < 1) {
 			price = 1;

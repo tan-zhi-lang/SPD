@@ -75,7 +75,7 @@ public class ShatteredPixelDungeon extends Game {
 		//BGM 不预载：Music.INSTANCE 播放时按需流式加载，预载全部曲目会拖慢冷启动
 		//Sample.INSTANCE.load( Assets.Music.allBGM );
 		Sample.INSTANCE.load( Assets.Sounds.all );
-
+		
 	}
 
 	@Override

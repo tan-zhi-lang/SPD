@@ -1152,7 +1152,7 @@ public class HeroSelectScene extends PixelScene {
 						heroWasRandomized = value;
 					}
 				};
-                chkHero.setRect(0, 0, 120, 16);
+				chkHero.setRect(0, 0, 120, 16);
 				chkHero.checked(heroWasRandomized);
                 add(chkHero);
 

@@ -133,7 +133,7 @@ public class ForceCube extends Weapon{
 			if (target == Dungeon.hero && !target.isAlive()){
 				Badges.validateDeathFromFriendlyMagic();
 				Dungeon.fail(this);
-				GLog.n(Messages.get(this,"ondeath"));
+				GLog.n(Messages.get(this, "ondeath"));
 			}
 		}
 

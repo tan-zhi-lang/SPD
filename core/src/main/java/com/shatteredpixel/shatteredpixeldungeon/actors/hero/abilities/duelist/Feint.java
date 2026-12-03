@@ -84,19 +84,19 @@ public class Feint extends ArmorAbility {
 			return;
 		}
 
-		if (!Dungeon.level.adjacent(hero.pos,target)){
-			GLog.w(Messages.get(this,"too_far"));
+		if (!Dungeon.level.adjacent(hero.pos, target)){
+			GLog.w(Messages.get(this, "too_far"));
 			return;
 		}
 
 		if (Dungeon.hero.rooted){
 			PixelScene.shake( 1, 1f );
-			GLog.w(Messages.get(this,"bad_location"));
+			GLog.w(Messages.get(this, "bad_location"));
 			return;
 		}
 
 		if (Dungeon.level.solid[target] || Actor.findChar(target) != null){
-			GLog.w(Messages.get(this,"bad_location"));
+			GLog.w(Messages.get(this, "bad_location"));
 			return;
 		}
 
@@ -143,7 +143,7 @@ public class Feint extends ArmorAbility {
 
 		for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )){
 			if ((m.isTargeting(hero) && m.state == m.HUNTING) ||
-					(m.alignment == Char.Alignment.ENEMY && m.state != m.PASSIVE && m.state != m.SLEEPING && Dungeon.level.distance(m.pos,image.pos)<=2)){
+					(m.alignment == Char.Alignment.ENEMY && m.state != m.PASSIVE && m.state != m.SLEEPING && Dungeon.level.distance(m.pos, image.pos) <= 2)){
 				m.aggro(image);
 			}
 		}
@@ -168,7 +168,7 @@ public class Feint extends ArmorAbility {
 			alignment = Alignment.ALLY;
 			state = PASSIVE;
 
-			HP=HT= 1;
+			HP = HT = 1;
 
 			//fades just before the hero's next action
 			actPriority = Actor.HERO_PRIO+1;
@@ -177,7 +177,7 @@ public class Feint extends ArmorAbility {
 		public String name() {
 			return ""; //shouldn't be examinable
 		}
-		
+
 		@Override
 		public String description() {
 			return ""; //shouldn't be examinable

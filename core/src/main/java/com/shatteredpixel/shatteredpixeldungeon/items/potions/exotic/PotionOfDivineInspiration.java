@@ -79,7 +79,7 @@ public class PotionOfDivineInspiration extends ExoticPotion {
 			}
 
 			if (allBoosted){
-				GLog.w(Messages.get(this,"no_more_points"));
+				GLog.w(Messages.get(this, "no_more_points"));
 				return;
 			}
 		}

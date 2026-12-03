@@ -51,8 +51,8 @@ public class CrystalGuardian extends Mob{
 		HP=HT= 80;
 		defenseSkill = 12;
 
-		EXP= 10;
-		maxLvl= -2;
+		EXP = 10;
+		maxLvl = -2;
 
 		SLEEPING = new Sleeping();
 		state = SLEEPING;
@@ -128,7 +128,7 @@ public class CrystalGuardian extends Mob{
 		if (enemy == Dungeon.hero){
 			boolean spireNear = false;
 			for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])){
-				if (m instanceof CrystalSpire&&m.HP!=m.HT&&Dungeon.level.distance(pos,m.pos)<=8){
+				if (m instanceof CrystalSpire && m.HP != m.HT && Dungeon.level.distance(pos, m.pos) <= 8){
 					spireNear = true;
 				}
 			}
@@ -153,8 +153,8 @@ public class CrystalGuardian extends Mob{
 
 	@Override
 	public boolean isAlive() {
-		if (HP<=0){
-			HP= 1;
+		if (HP <= 0){
+			HP = 1;
 
 			for (Buff b : buffs()){
 				if (!(b instanceof Doom || b instanceof Cripple)) {
@@ -206,7 +206,7 @@ public class CrystalGuardian extends Mob{
 	public float speed() {
 		//crystal guardians take up to 4 turns when moving through an enclosed space
 		if (!Dungeon.level.openSpace[pos]) {
-			return Math.max(0.25f,super.speed()/4f);
+			return Math.max(0.25f, super.speed() / 4f);
 		}
 		return super.speed();
 	}
@@ -232,7 +232,7 @@ public class CrystalGuardian extends Mob{
 		if (state == HUNTING && target != -1){
 			PathFinder.buildDistanceMap(target, passable);
 
-			if (PathFinder.distance[pos] > 2*Dungeon.level.distance(pos,target)) {
+			if (PathFinder.distance[pos] > 2*Dungeon.level.distance(pos, target)) {
 				for (int i = 0; i < Dungeon.level.length(); i++) {
 					passable[i] = passable[i] || Dungeon.level.map[i] == Terrain.MINE_CRYSTAL;
 				}

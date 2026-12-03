@@ -74,13 +74,13 @@ public class StoneOfDetectMagic extends InventoryStone {
 		}
 
 		if (!positiveMagic && !negativeMagic){
-			GLog.i(Messages.get(this,"detected_none"));
+			GLog.i(Messages.get(this, "detected_none"));
 		} else if (positiveMagic && negativeMagic) {
 			GLog.黄(Messages.get(this,"detected_both"));
 		} else if (positiveMagic){
 			GLog.绿(Messages.get(this,"detected_good"));
 		} else if (negativeMagic){
-			GLog.w(Messages.get(this,"detected_bad"));
+			GLog.w(Messages.get(this, "detected_bad"));
 		}
 
 		if (!anonymous) {

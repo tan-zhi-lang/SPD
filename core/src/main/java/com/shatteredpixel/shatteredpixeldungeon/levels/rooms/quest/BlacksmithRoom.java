@@ -80,15 +80,15 @@ public class BlacksmithRoom extends StandardRoom {
 		}
 		for (int i=0; i < 2; i++) {
 			level.drop(
-				Generator.random( Random.oneOf(
-					Generator.Category.ARMOR,
+					Generator.random( Random.oneOf(
+							Generator.Category.ARMOR,
 							Generator.Category.WEAPON,
 							Generator.Category.WEAPON
 					) ), equipPos );
 			Painter.set(level, equipPos, Terrain.PEDESTAL);
 			equipPos--;
 		}
-		
+
 		boolean entranceOnLeft = Random.Int(2) == 0;
 		for (Door d : connected.values()){
 			if (d.y <= top+2){

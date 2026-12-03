@@ -149,27 +149,27 @@ public class Pasty extends Food {
 				break;
 			case 复活节:
 				ArtifactRecharge.chargeArtifacts(hero, 2f);
-				ScrollOfRecharging.charge(hero);
+				ScrollOfRecharging.charge( hero );
 				break;
 			case 愚人节:
 				Sample.INSTANCE.play(Assets.Sounds.MIMIC);
 			case 彩虹节:
 				Char target = null;
-				
+
 				//charms an adjacent non-boss enemy, prioritizing the one the hero is focusing on
 				for (Char ch : Actor.chars()){
 					if (!Char.hasProp(ch, Char.Property.BOSS)
-						&&!Char.hasProp(ch, Char.Property.MINIBOSS)
-						&& ch.alignment == Char.Alignment.ENEMY
-						&&Dungeon.level.adjacent(hero.pos,ch.pos)){
-						if (target == null ||ch==TargetHealthIndicator.instance.target()){
+							&& !Char.hasProp(ch, Char.Property.MINIBOSS)
+							&& ch.alignment == Char.Alignment.ENEMY
+							&& Dungeon.level.adjacent(hero.pos, ch.pos)){
+						if (target == null || ch == TargetHealthIndicator.instance.target()){
 							target = ch;
 						}
 					}
 				}
-				
+
 				if (target != null){
-					Buff.affect(target,Charm.class,5f).object = hero.id();
+					Buff.affect(target, Charm.class, 5f).object = hero.id();
 				}
 				hero.sprite.emitter().burst(RainbowParticle.BURST,15);
 				break;

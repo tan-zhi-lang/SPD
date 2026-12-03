@@ -292,7 +292,7 @@ public class Alchemize extends Spell {
 
 		private void consumeAlchemize(){
 			Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-			if (curItem.quantity()<=1){
+			if (curItem.quantity() <= 1){
 				curItem.detachAll(Dungeon.hero.belongings.backpack);
 				if (owner != null) {
 					owner.hide();
@@ -306,7 +306,7 @@ public class Alchemize extends Spell {
 			}
 			Catalog.countUse(getClass());
 			if (curItem instanceof Alchemize && Random.Float() < ((Alchemize)curItem).talentChance){
-				Talent.onScrollUsed(curUser,curUser.pos,((Alchemize) curItem).talentFactor,curItem.getClass());
+				Talent.onScrollUsed(curUser, curUser.pos, ((Alchemize) curItem).talentFactor, curItem.getClass());
 			}
 		}
 

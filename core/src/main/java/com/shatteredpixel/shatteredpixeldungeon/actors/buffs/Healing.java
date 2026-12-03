@@ -52,7 +52,7 @@ public class Healing extends Buff {
 		if (target.HP<target.HT) {
 			target.回血(healingThisTick());
 
-			if (target.HP==target.HT&&target instanceof Hero) {
+			if (target.HP == target.HT && target instanceof Hero) {
 				((Hero) target).resting = false;
 			}
 		}

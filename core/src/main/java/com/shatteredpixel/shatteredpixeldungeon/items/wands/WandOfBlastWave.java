@@ -175,7 +175,7 @@ public class WandOfBlastWave extends DamageWand {
 						if (cause instanceof WandOfBlastWave|| cause instanceof Weapon.Enchantment){
 							Badges.validateDeathFromFriendlyMagic();
 						}
-						GLog.n(Messages.get(WandOfBlastWave.class,"knockback_ondeath"));
+						GLog.n(Messages.get(WandOfBlastWave.class, "knockback_ondeath"));
 						Dungeon.fail(cause);
 					}
 				}
@@ -269,11 +269,11 @@ public class WandOfBlastWave extends DamageWand {
 		}
 
 		public static void blast(int pos, float radius, int hardLight){
-			Group parent=Dungeon.hero.sprite.parent;
-			BlastWave b=(BlastWave)parent.recycle(BlastWave.class);
+			Group parent = Dungeon.hero.sprite.parent;
+			BlastWave b = (BlastWave) parent.recycle(BlastWave.class);
 			parent.bringToFront(b);
-			b.reset(pos,radius);
-			if(hardLight!=-1){
+			b.reset(pos, radius);
+			if (hardLight != -1){
 				b.hardlight(hardLight);
 			}
 		}

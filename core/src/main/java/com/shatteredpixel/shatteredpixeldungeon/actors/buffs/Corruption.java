@@ -90,7 +90,7 @@ public class Corruption extends AllyBuff implements Buff.DOTbuff {
 
 	@Override
 	public void fx(boolean on) {
-		if (on) target.sprite.add(CharSprite.State.DARKENED);
+		if (on) target.sprite.add( CharSprite.State.DARKENED );
 		else if (target.invisible == 0) target.sprite.remove( CharSprite.State.DARKENED );
 	}
 

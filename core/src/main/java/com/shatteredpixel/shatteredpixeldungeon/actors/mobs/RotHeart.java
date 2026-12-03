@@ -41,7 +41,7 @@ public class RotHeart extends Mob {
 		HP=HT= 80;
 		defenseSkill = 0;
 
-		EXP= 4;
+		EXP = 4;
 
 		state = PASSIVE;
 
@@ -128,7 +128,7 @@ public class RotHeart extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 0;
 	}
 
@@ -138,7 +138,7 @@ public class RotHeart extends Mob {
 	}
 	
 	{
-		immunities.add(ToxicGas.class);
+		immunities.add( ToxicGas.class );
 	}
 
 }

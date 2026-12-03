@@ -132,11 +132,11 @@ public class WndWandmaker extends Window {
 
 		reward.identify(false);
 		if (reward.doPickUp( Dungeon.hero )) {
-			GLog.i(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",reward.name())));
+			GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", reward.name())) );
 		} else {
 			Dungeon.level.drop( reward, wandmaker.pos ).sprite().drop();
 		}
-
+		
 		wandmaker.yell( Messages.get(this, "farewell", Messages.titleCase(Dungeon.hero.name())) );
 		wandmaker.destroy();
 		

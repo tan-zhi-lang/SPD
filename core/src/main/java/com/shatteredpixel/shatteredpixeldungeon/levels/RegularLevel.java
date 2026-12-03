@@ -278,7 +278,7 @@ public abstract class RegularLevel extends Level {
 		mobs=(int)Math.ceil(Level.刷怪数量()*mobs);
 		return mobs;
 	}
-
+	
 	@Override
 	protected void createMobs() {
 		int mobsToSpawn = mobLimit();

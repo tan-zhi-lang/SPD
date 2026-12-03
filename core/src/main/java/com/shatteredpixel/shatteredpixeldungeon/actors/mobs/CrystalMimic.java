@@ -118,7 +118,7 @@ public class CrystalMimic extends Mimic {
 		if (Actor.chars().contains(this) && Dungeon.level.heroFOV[pos]) {
 			enemy = Dungeon.hero;
 			target = Dungeon.hero.pos;
-			GLog.w(Messages.get(this,"reveal"));
+			GLog.w(Messages.get(this, "reveal") );
 			CellEmitter.get(pos).burst(Speck.factory(Speck.STAR), 10);
 			Sample.INSTANCE.play(Assets.Sounds.MIMIC, 1, 1.25f);
 		}
@@ -138,7 +138,7 @@ public class CrystalMimic extends Mimic {
 			}
 
 			if (!candidates.isEmpty()){
-				ScrollOfTeleportation.appear(enemy,Random.element(candidates));
+				ScrollOfTeleportation.appear(enemy, Random.element(candidates));
 			}
 
 			if (alignment == Alignment.ENEMY) state = FLEEING;
@@ -156,7 +156,7 @@ public class CrystalMimic extends Mimic {
 
 		if (item != null&&item.level()<1 ) {
 
-			GLog.w(Messages.get(this,"ate",item.name()));
+			GLog.w( Messages.get(this, "ate", item.name()) );
 			if (!item.stackable) {
 				Dungeon.quickslot.convertToPlaceholder(item);
 			}
@@ -186,8 +186,8 @@ public class CrystalMimic extends Mimic {
 	private class Fleeing extends Mob.Fleeing {
 		@Override
 		protected void escaped() {
-			if (!Dungeon.level.heroFOV[pos] &&Dungeon.level.distance(Dungeon.hero.pos,pos)>=6) {
-				GLog.n(Messages.get(CrystalMimic.class,"escaped"));
+			if (!Dungeon.level.heroFOV[pos] && Dungeon.level.distance(Dungeon.hero.pos, pos) >= 6) {
+				GLog.n(Messages.get(CrystalMimic.class, "escaped"));
 				destroy();
 				sprite.killAndErase();
 			} else {

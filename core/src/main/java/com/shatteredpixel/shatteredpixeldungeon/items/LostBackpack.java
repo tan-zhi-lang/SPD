@@ -82,7 +82,7 @@ public class LostBackpack extends Item {
 					} else {
 						((Wand) i).charge(hero);
 					}
-				}else if (i instanceof MagesStaff){
+				} else if (i instanceof MagesStaff){
 					((MagesStaff) i).applyWandChargeBuff(hero);
 				}
 			}

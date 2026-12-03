@@ -155,7 +155,7 @@ public class DriedRose extends Artifact {
 
 			else {
 				ArrayList<Integer> spawnPoints = new ArrayList<>();
-				for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
+				for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
 					int p = hero.pos + PathFinder.NEIGHBOURS8[i];
 					if (Actor.findChar(p) == null && (Dungeon.level.passable[p] || Dungeon.level.avoid[p])) {
 						spawnPoints.add(p);
@@ -197,7 +197,7 @@ public class DriedRose extends Artifact {
 					updateQuickslot();
 
 				} else
-					GLog.i(Messages.get(this,"no_space"));
+					GLog.i( Messages.get(this, "no_space") );
 			}
 
 		} else if (action.equals(AC_DIRECT)){
@@ -218,7 +218,7 @@ public class DriedRose extends Artifact {
 	}
 	
 	public int ghostStrength(){
-		return 13+level()/2;
+		return 13 + level()/2;
 	}
 
 	@Override
@@ -272,7 +272,7 @@ public class DriedRose extends Artifact {
 		if (ghost == null){
 			return super.status();
 		} else {
-			return ((ghost.HP*100)/ghost.HT)+"%";
+			return ((ghost.HP*100) / ghost.HT) + "%";
 		}
 	}
 	
@@ -310,15 +310,15 @@ public class DriedRose extends Artifact {
 	public Item 升级() {
 		if (level()>=9)
 			image = ItemSpriteSheet.ARTIFACT_ROSE3;
-		else if (level()>=4)
+		else if (level() >= 4)
 			image = ItemSpriteSheet.ARTIFACT_ROSE2;
 
 		//For upgrade transferring via well of transmutation
-		droppedPetals = Math.max(level(),droppedPetals);
+		droppedPetals = Math.max( level(), droppedPetals );
 		
 		if (ghost != null){
 			ghost.updateRose();
-			ghost.HP= Math.min(ghost.HP+8,ghost.HT);
+			ghost.HP = Math.min(ghost.HP+8, ghost.HT);
 		}
 
 		return super.升级();
@@ -392,7 +392,7 @@ public class DriedRose extends Artifact {
 					while (partialCharge > 1) {
 						ghost.HP++;
 						partialCharge--;
-						if (ghost.HP==ghost.HT){
+						if (ghost.HP == ghost.HT){
 							partialCharge = 0;
 						}
 					}
@@ -421,7 +421,7 @@ public class DriedRose extends Artifact {
 
 				ArrayList<Integer> spawnPoints = new ArrayList<>();
 
-				for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
+				for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
 					int p = target.pos + PathFinder.NEIGHBOURS8[i];
 					if (Actor.findChar(p) == null && (Dungeon.level.passable[p] || Dungeon.level.avoid[p])) {
 						spawnPoints.add(p);
@@ -462,7 +462,7 @@ public class DriedRose extends Artifact {
 	public static class Petal extends Item {
 
 		{
-			stackable= true;
+			stackable = true;
 			dropsDownHeap = true;
 			
 			image = ItemSpriteSheet.PETAL;
@@ -475,7 +475,7 @@ public class DriedRose extends Artifact {
 			DriedRose rose = hero.belongings.getItem( DriedRose.class );
 
 			if (rose == null){
-				GLog.w(Messages.get(this,"no_rose"));
+				GLog.w( Messages.get(this, "no_rose") );
 				return false;
 			} if (rose.level()>=rose.levelCap ){
 				GLog.i(Messages.get(this,"no_room"));
@@ -488,7 +488,7 @@ public class DriedRose extends Artifact {
 				if (rose.level()==rose.levelCap) {
 					GLog.绿(Messages.get(this,"maxlevel"));
 				} else
-					GLog.i(Messages.get(this,"levelup"));
+					GLog.i( Messages.get(this, "levelup") );
 
 				Sample.INSTANCE.play( Assets.Sounds.DEWDROP );
 				GameScene.pickUp(this, pos);
@@ -532,7 +532,7 @@ public class DriedRose extends Artifact {
 			super();
 			this.rose = rose;
 			updateRose();
-			HP=HT;
+			HP = HT;
 		}
 
 		@Override
@@ -565,7 +565,7 @@ public class DriedRose extends Artifact {
 			//same dodge as the hero
 			defenseSkill = (Dungeon.hero.lvl +4);
 			if (rose == null) return;
-			HT=40+10*rose.level();
+			HT = 40 + 10*rose.level();
 		}
 
 		public Weapon weapon(){
@@ -651,7 +651,7 @@ public class DriedRose extends Artifact {
 				damage = weapon().attackProc(this, enemy, damage);
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Dungeon.fail(this);
-					GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
+					GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
 				}
 			}
 
@@ -681,7 +681,7 @@ public class DriedRose extends Artifact {
 			//moves 2 tiles at a time when returning to the hero
 			if (state == WANDERING
 					&& defendingPos == -1
-					&&Dungeon.level.distance(pos,Dungeon.hero.pos)>1){
+					&& Dungeon.level.distance(pos, Dungeon.hero.pos) > 1){
 				speed *= 2;
 			}
 			
@@ -852,11 +852,11 @@ public class DriedRose extends Artifact {
 		}
 		
 		{
-			immunities.add(CorrosiveGas.class);
-			immunities.add(Burning.class);
-			immunities.add(ScrollOfRetribution.class);
-			immunities.add(ScrollOfPsionicBlast.class);
-			immunities.add(AllyBuff.class);
+			immunities.add( CorrosiveGas.class );
+			immunities.add( Burning.class );
+			immunities.add( ScrollOfRetribution.class );
+			immunities.add( ScrollOfPsionicBlast.class );
+			immunities.add( AllyBuff.class );
 		}
 
 	}
@@ -920,7 +920,7 @@ public class DriedRose extends Artifact {
 									GLog.w(Messages.get(WndGhostHero.class,"cant_unique"));
 									hide();
 								} else if (item.cursed || !item.cursedKnown) {
-									GLog.w(Messages.get(WndGhostHero.class,"cant_cursed"));
+									GLog.w(Messages.get(WndGhostHero.class, "cant_cursed"));
 									hide();
 								}  else if (!item.levelKnown && ((Weapon)item).strength(0) > rose.ghostStrength()){
 									GLog.w(Messages.get(WndGhostHero.class,"cant_strength_unknown"));
@@ -995,7 +995,7 @@ public class DriedRose extends Artifact {
 									GLog.w(Messages.get(WndGhostHero.class,"cant_unique"));
 									hide();
 								} else if (item.cursed || !item.cursedKnown) {
-									GLog.w(Messages.get(WndGhostHero.class,"cant_cursed"));
+									GLog.w(Messages.get(WndGhostHero.class, "cant_cursed"));
 									hide();
 								}  else if (!item.levelKnown && ((Armor)item).strength(0) > rose.ghostStrength()){
 									GLog.w(Messages.get(WndGhostHero.class,"cant_strength_unknown"));

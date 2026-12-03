@@ -41,7 +41,7 @@ public class WornKey extends Key {
 		this( 0 );
 	}
 	
-	public WornKey(int depth) {
+	public WornKey( int depth ) {
 		super();
 		this.depth = depth;
 	}

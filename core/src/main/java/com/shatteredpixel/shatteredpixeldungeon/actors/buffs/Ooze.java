@@ -105,7 +105,7 @@ public class Ooze extends Buff implements Buff.DOTbuff {
 
 			if (!target.isAlive() && target == Dungeon.hero) {
 				Dungeon.fail( this );
-				GLog.n(Messages.get(this,"ondeath"));
+				GLog.n( Messages.get(this, "ondeath") );
 			}
 			spend( TICK );
 			left -= TICK;

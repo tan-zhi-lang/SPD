@@ -46,12 +46,12 @@ public class RipperDemon extends Mob {
 	{
 		spriteClass = RipperSprite.class;
 
-		HP=HT= 60;
+		HP = HT = 60;
 		defenseSkill = 22;
 		viewDistance = 6;
 
-		EXP= 9; //for corrupting
-		maxLvl= -2;
+		EXP = 9; //for corrupting
+		maxLvl = -2;
 
 		HUNTING = new Hunting();
 
@@ -79,7 +79,7 @@ public class RipperDemon extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 30;
 	}
 
@@ -250,7 +250,7 @@ public class RipperDemon extends Mob {
 				}
 
 				if (leapCooldown <= 0 && enemyInFOV && !rooted
-						&&Dungeon.level.distance(pos,enemy.pos)>=3) {
+						&& Dungeon.level.distance(pos, enemy.pos) >= 3) {
 
 					int targetPos = enemy.pos;
 					if (lastEnemyPos != enemy.pos){
@@ -296,7 +296,7 @@ public class RipperDemon extends Mob {
 				int oldPos = pos;
 				if (target != -1 && getCloser( target )) {
 
-					spend(1/speed());
+					spend( 1 / speed() );
 					return moveSprite( oldPos,  pos );
 
 				} else {

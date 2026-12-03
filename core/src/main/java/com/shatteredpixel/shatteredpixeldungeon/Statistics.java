@@ -275,8 +275,8 @@ public class Statistics {
 		treasureScore   = bundle.getInt( TRES_SCORE );
 		floorsExplored.clear();
 		for (int i = 1; i < 26; i++){
-			if (bundle.contains( FLR_EXPL+i )){
-				floorsExplored.put(i, bundle.getFloat( FLR_EXPL+i ));
+			if (bundle.contains( FLR_EXPL+i )) {
+				floorsExplored.put(i, bundle.getFloat(FLR_EXPL + i));
 			}
 
 		}

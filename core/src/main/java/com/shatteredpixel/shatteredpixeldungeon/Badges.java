@@ -567,26 +567,26 @@ public class Badges {
 		}
 		
 		Badge badge = null;
-		if (!local.contains( Badge.ITEM_LEVEL_1 ) &&item.level()>=3) {
+		if (!local.contains( Badge.ITEM_LEVEL_1 ) && item.level() >= 3) {
 			badge = Badge.ITEM_LEVEL_1;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.ITEM_LEVEL_2 ) &&item.level()>=6) {
+		if (!local.contains( Badge.ITEM_LEVEL_2 ) && item.level() >= 6) {
 			if (badge != null) unlock(badge);
 			badge = Badge.ITEM_LEVEL_2;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.ITEM_LEVEL_3 ) &&item.level()>=9) {
+		if (!local.contains( Badge.ITEM_LEVEL_3 ) && item.level() >= 9) {
 			if (badge != null) unlock(badge);
 			badge = Badge.ITEM_LEVEL_3;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.ITEM_LEVEL_4 ) &&item.level()>=12) {
+		if (!local.contains( Badge.ITEM_LEVEL_4 ) && item.level() >= 12) {
 			if (badge != null) unlock(badge);
 			badge = Badge.ITEM_LEVEL_4;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.ITEM_LEVEL_5 ) &&item.level()>=15) {
+		if (!local.contains( Badge.ITEM_LEVEL_5 ) && item.level() >= 15) {
 			if (badge != null) unlock(badge);
 			badge = Badge.ITEM_LEVEL_5;
 			local.add( badge );
@@ -870,7 +870,7 @@ public class Badges {
 			displayBadge( Badge.UNLOCK_MAGE );
 		}
 	}
-
+	
 	public static void validateRogueUnlock(){
 		if (Statistics.sneakAttacks >= 5 && !isUnlocked(Badge.解锁盗贼)){
 			displayBadge( Badge.解锁盗贼);
@@ -1009,7 +1009,7 @@ public class Badges {
 		Badge badge = Badge.VICTORY;
 		local.add( badge );
 		displayBadge( badge );
-		
+
 		//technically player can also not spend talent points if they want for some reason
 		if (Statistics.qualifiedForRandomVictoryBadge
 			&& Dungeon.hero.subClass != null){

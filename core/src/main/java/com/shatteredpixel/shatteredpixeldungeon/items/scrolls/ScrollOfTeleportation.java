@@ -75,7 +75,7 @@ public class ScrollOfTeleportation extends Scroll {
 				|| (!Dungeon.level.passable[pos] && !Dungeon.level.avoid[pos])
 				|| (Actor.findChar(pos) != null && Actor.findChar(pos) != ch)){
 			if (ch == Dungeon.hero){
-				GLog.w(Messages.get(ScrollOfTeleportation.class,"cant_reach"));
+				GLog.w( Messages.get(ScrollOfTeleportation.class, "cant_reach") );
 			}
 			return false;
 		}
@@ -92,7 +92,7 @@ public class ScrollOfTeleportation extends Scroll {
 	}
 
 	public static boolean teleportChar( Char ch ) {
-		return teleportChar( ch, ScrollOfTeleportation.class);
+		return teleportChar( ch, ScrollOfTeleportation.class );
 	}
 
 	public static boolean teleportChar( Char ch, Class source ) {
@@ -118,7 +118,7 @@ public class ScrollOfTeleportation extends Scroll {
 		
 		if (pos == -1) {
 			
-			GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
+			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 			return false;
 			
 		} else {
@@ -128,7 +128,7 @@ public class ScrollOfTeleportation extends Scroll {
 			Buff.detach(ch, Roots.class);
 			
 			if (ch == Dungeon.hero) {
-				GLog.i(Messages.get(ScrollOfTeleportation.class,"tele"));
+				GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
 				
 				Dungeon.observe();
 				GameScene.updateFog();
@@ -138,7 +138,7 @@ public class ScrollOfTeleportation extends Scroll {
 			
 		}
 	}
-
+	
 	public static boolean teleportPreferringUnseen( Hero hero ){
 
 		//in locked levels, we must do a pathfind check, so just default to non-regular level logic
@@ -202,7 +202,7 @@ public class ScrollOfTeleportation extends Scroll {
 					}
 				}
 			}
-			GLog.i(Messages.get(ScrollOfTeleportation.class,"tele"));
+			GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
 			appear( hero, pos );
 			Dungeon.level.occupyCell( hero );
 			Buff.detach(hero, Roots.class);
@@ -225,7 +225,7 @@ public class ScrollOfTeleportation extends Scroll {
 	private static boolean teleportInNonRegularLevel(Char ch, boolean preferNotSeen ){
 
 		if (Char.hasProp(ch, Char.Property.IMMOVABLE)){
-			GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
+			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 			return false;
 		}
 
@@ -264,7 +264,7 @@ public class ScrollOfTeleportation extends Scroll {
 		} else if (!visibleValid.isEmpty()){
 			pos = Random.element(visibleValid);
 		} else {
-			GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
+			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 			return false;
 		}
 
@@ -274,7 +274,7 @@ public class ScrollOfTeleportation extends Scroll {
 		Buff.detach(ch, Roots.class);
 
 		if (ch == Dungeon.hero) {
-			GLog.i(Messages.get(ScrollOfTeleportation.class,"tele"));
+			GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
 
 			Dungeon.observe();
 			GameScene.updateFog();

@@ -52,7 +52,7 @@ public class WndEnergizeItem extends WndInfoItem {
 
 		float pos = height;
 
-		if (item.quantity()==1) {
+		if (item.quantity() == 1) {
 
 			RedButton btnEnergize = new RedButton( Messages.get(this, "energize", item.能量提升()) ) {
 				@Override
@@ -165,7 +165,7 @@ public class WndEnergizeItem extends WndInfoItem {
 
 	public static void energizeOne( Item item ) {
 
-		if (item.quantity()<=1) {
+		if (item.quantity() <= 1) {
 			energizeAll( item );
 		} else {
 			energize(item.detach( Dungeon.hero.belongings.backpack ));

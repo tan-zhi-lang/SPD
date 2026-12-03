@@ -80,17 +80,17 @@ public class Stylus extends Item {
 	private void inscribe( Armor armor ) {
 
 		if (!armor.cursedKnown){
-			GLog.w(Messages.get(this,"identify"));
+			GLog.w( Messages.get(this, "identify"));
 			return;
 		} else if (armor.cursed || armor.hasCurseGlyph()){
-			GLog.w(Messages.get(this,"cursed"));
+			GLog.w( Messages.get(this, "cursed"));
 			return;
 		}
 		
 		detach(curUser.belongings.backpack);
 		Catalog.countUse(getClass());
 
-		GLog.w(Messages.get(this,"inscribed"));
+		GLog.w( Messages.get(this, "inscribed"));
 
 		armor.inscribe();
 		

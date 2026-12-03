@@ -37,13 +37,13 @@ public class Elastic extends Weapon.Enchantment {
 		if(defender!=null){
 			int level=Math.max(0,weapon.强化等级());
 
-			// lvl 0 - 20%
-			// lvl 1 - 33%
-			// lvl 2 - 43%
-			float procChance=(level+1f)/(level+5f)*procChanceMultiplier(attacker);
-			if(Random.Float()<procChance){
+		// lvl 0 - 20%
+		// lvl 1 - 33%
+		// lvl 2 - 43%
+		float procChance = (level+1f)/(level+5f) * procChanceMultiplier(attacker);
+		if (Random.Float() < procChance) {
 
-				float powerMulti=Math.max(1f,procChance);
+			float powerMulti = Math.max(1f, procChance);
 
 				//trace a ballistica to our target (which will also extend past them
 				Ballistica trajectory=new Ballistica(attacker.pos,defender.pos,Ballistica.STOP_TARGET);

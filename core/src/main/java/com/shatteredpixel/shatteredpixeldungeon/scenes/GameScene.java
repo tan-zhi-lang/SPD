@@ -255,7 +255,7 @@ public class GameScene extends PixelScene {
 		SPDSettings.lastClass(Dungeon.hero.heroClass.ordinal());
 		
 		super.create();
-		Camera.main.zoom( GameMath.gate(minZoom,defaultZoom+SPDSettings.zoom(),maxZoom));
+		Camera.main.zoom( GameMath.gate(minZoom, defaultZoom + SPDSettings.zoom(), maxZoom));
 		Camera.main.edgeScroll.set(1);
 
 		switch (SPDSettings.镜头追踪强度()) {
@@ -384,7 +384,7 @@ public class GameScene extends PixelScene {
 
 		checkedCells = new Group();
 		add(checkedCells);
-		
+
 		targetedCells = new Group();
 		add(targetedCells);
 		for (TargetedCell cell : TargetedCell.cells.valueList()){
@@ -404,7 +404,7 @@ public class GameScene extends PixelScene {
 		for( CustomTilemap visual : Dungeon.level.customWalls){
 			addCustomWall(visual);
 		}
-
+		
 		statuses = new Group();
 		add( statuses );
 		
@@ -584,7 +584,7 @@ public class GameScene extends PixelScene {
 		switch (InterlevelScene.mode) {
 			case RESURRECT:
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-				ScrollOfTeleportation.appearVFX(Dungeon.hero);
+				ScrollOfTeleportation.appearVFX( Dungeon.hero );
 				SpellSprite.show(Dungeon.hero, SpellSprite.ANKH);
 				new Flare( 5, 16 ).color( 0xFFFF00, true ).show( hero, 4f ) ;
 				break;
@@ -683,9 +683,9 @@ public class GameScene extends PixelScene {
 					if (spawnersAbove > 0) {
 						GLog.newLine();
 						if (Dungeon.bossLevel()) {
-							GLog.n(Messages.get(this,"spawner_warn_final"));
+							GLog.n(Messages.get(this, "spawner_warn_final"));
 						} else {
-							GLog.n(Messages.get(this,"spawner_warn"));
+							GLog.n(Messages.get(this, "spawner_warn"));
 						}
 					}
 				}
@@ -723,7 +723,7 @@ public class GameScene extends PixelScene {
 			}
 			if (unspentTalents&&!Dungeon.更改玩法(更改玩法.简单模式)){
 				GLog.newLine();
-				GLog.w(Messages.get(Dungeon.hero,"unspent"));
+				GLog.w( Messages.get(Dungeon.hero, "unspent") );
 				StatusPane.talentBlink = 10f;
 				WndHero.lastIdx = 1;
 			}
@@ -761,7 +761,7 @@ public class GameScene extends PixelScene {
 
 			for (Mob mob : Dungeon.level.mobs) {
 				if (!mob.buffs(ChampionEnemy.class).isEmpty()) {
-					GLog.w(Messages.get(ChampionEnemy.class,"warn"));
+					GLog.w(Messages.get(ChampionEnemy.class, "warn"));
 				}
 			}
 
@@ -771,7 +771,7 @@ public class GameScene extends PixelScene {
 
 			DimensionalSundial.sundialWarned = true;
 			if (DimensionalSundial.spawnMultiplierAtCurrentTime() > 1){
-				GLog.w(Messages.get(DimensionalSundial.class,"warning"));
+				GLog.w(Messages.get(DimensionalSundial.class, "warning"));
 			} else {
 				DimensionalSundial.sundialWarned = false;
 			}
@@ -1393,8 +1393,8 @@ public class GameScene extends PixelScene {
 	public static void effectOverFog( Visual effect ) {
 		if (scene != null) scene.overFogEffects.add( effect );
 	}
-
-	public static CheckedCell checkedCell(int pos,int source){
+	
+	public static CheckedCell checkedCell( int pos, int source ){
 		if (scene != null) {
 			CheckedCell check = (CheckedCell) scene.checkedCells.recycle(CheckedCell.class);
 			check.reset(pos, source);
@@ -1897,7 +1897,7 @@ public class GameScene extends PixelScene {
 			for (Gizmo g : members.toArray(new Gizmo[0])){
 				if (g instanceof WndBag){
 					savedSelector = ((WndBag) g).getSelector();
-					//also keeps selector active over inventory scroll cancel and upgrade window
+				//also keeps selector active over inventory scroll cancel and upgrade window
 				} else if (g instanceof InventoryScroll.WndConfirmCancel){
 					savedSelector = ((InventoryScroll.WndConfirmCancel) g).getItemSelector();
 				} else if (g instanceof WndUpgrade){

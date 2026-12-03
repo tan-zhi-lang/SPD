@@ -245,7 +245,7 @@ public class ElementalStrike extends ArmorAbility {
 
 		//*** Kinetic ***
 		if (ench instanceof Kinetic){
-			if (hero.buff(Kinetic.ConservedDamage.class)!=null) {
+			if (hero.buff(Kinetic.ConservedDamage.class) != null) {
 				storedKineticDamage = hero.buff(Kinetic.ConservedDamage.class).damageBonus();
 			}
 
@@ -385,7 +385,7 @@ public class ElementalStrike extends ArmorAbility {
 				storedKineticDamage = 0;
 			}
 			//clear stored damage if there was no primary target
-			if (primaryTarget == null &&hero.buff(Kinetic.ConservedDamage.class)!=null){
+			if (primaryTarget == null && hero.buff(Kinetic.ConservedDamage.class) != null){
 				hero.buff(Kinetic.ConservedDamage.class).detach();
 			}
 
@@ -402,7 +402,7 @@ public class ElementalStrike extends ArmorAbility {
 			Collections.sort(affected, new Comparator<Char>() {
 				@Override
 				public int compare(Char a, Char b) {
-					return Dungeon.level.distance(hero.pos,a.pos)-Dungeon.level.distance(hero.pos,b.pos);
+					return Dungeon.level.distance(hero.pos, a.pos) - Dungeon.level.distance(hero.pos, b.pos);
 				}
 			});
 
@@ -447,7 +447,7 @@ public class ElementalStrike extends ArmorAbility {
 						&& ch.buff(Corruption.class) == null
 						&& ch instanceof Mob
 						&& ch.isAlive()) {
-					float hpMissing = 1f - (ch.HP/(float)ch.HT);
+					float hpMissing = 1f - (ch.HP / (float)ch.HT);
 					float chance = 0.05f + 0.2f*hpMissing; //5-25%
 					if (Random.Float() < chance*powerMulti){
 						Corruption.corruptionHeal(ch);
@@ -460,10 +460,10 @@ public class ElementalStrike extends ArmorAbility {
 		} else if (ench instanceof Grim){
 			for (Char ch : affected){
 				if (ch != primaryTarget) {
-					float hpMissing = 1f - (ch.HP/(float)ch.HT);
+					float hpMissing = 1f - (ch.HP / (float)ch.HT);
 					float chance = 0.06f + 0.24f*hpMissing; //6-30%
 					if (Random.Float() < chance*powerMulti){
-						ch.damage(ch.HP,Grim.class);
+						ch.damage( ch.HP, Grim.class );
 						ch.sprite.emitter().burst( ShadowParticle.UP, 5 );
 					}
 				}

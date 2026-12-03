@@ -35,11 +35,11 @@ public class FungalSpinner extends Spinner {
 	{
 		spriteClass = FungalSpinnerSprite.class;
 
-		HP=HT= 40;
+		HP = HT = 40;
 		defenseSkill = 16;
 
-		EXP= 7;
-		maxLvl= -2;
+		EXP = 7;
+		maxLvl = -2;
 	}
 
 	@Override

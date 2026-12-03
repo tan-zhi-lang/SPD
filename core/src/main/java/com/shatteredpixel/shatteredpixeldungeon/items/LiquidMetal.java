@@ -164,7 +164,7 @@ public class LiquidMetal extends Item {
 
 			Dungeon.level.pressCell( cell );
 			if (Dungeon.level.heroFOV[cell]) {
-				GLog.i(Messages.get(Potion.class,"shatter"));
+				GLog.i( Messages.get(Potion.class, "shatter") );
 				Sample.INSTANCE.play( Assets.Sounds.SHATTER );
 				Splash.at( cell, 0xBFBFBF, 5 );
 			}
@@ -177,23 +177,23 @@ public class LiquidMetal extends Item {
 		return 10*quantity();
 	}
 
-	private final WndBag.ItemSelector itemSelector = new WndBag.ItemSelector(){
-		
+	private final WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {
+
 		@Override
-		public String textPrompt(){
-			return Messages.get(LiquidMetal.class,"prompt");
+		public String textPrompt() {
+			return Messages.get(LiquidMetal.class, "prompt");
 		}
-		
+
 		@Override
-		public Class<? extends Bag> preferredBag(){
+		public Class<?extends Bag> preferredBag(){
 			return MagicalHolster.class;
 		}
-		
+
 		@Override
 		public boolean itemSelectable(Item item){
 			return item instanceof Weapon;
 		}
-		
+
 		@Override
 		public void onSelect(Item item){
 			if(item!=null&&item instanceof Weapon){
@@ -221,7 +221,7 @@ public class LiquidMetal extends Item {
 				curUser.sprite.operate();
 				Sample.INSTANCE.play(Assets.Sounds.DRINK);
 				updateQuickslot();
-				curUser.sprite.emitter().start(Speck.factory(Speck.LIGHT),0.1f,10);
+				curUser.sprite.emitter().start(Speck.factory(Speck.LIGHT), 0.1f, 10);
 			}
 		}
 	};

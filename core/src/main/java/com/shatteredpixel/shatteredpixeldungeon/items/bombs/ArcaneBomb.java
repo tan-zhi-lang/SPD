@@ -118,7 +118,7 @@ public class ArcaneBomb extends Bomb {
 								Emitter
 										e = CellEmitter.get(i);
 								if (e != null) {
-									e.pour(GooSprite.GooParticle.FACTORY,0.03f);
+									e.pour(GooSprite.GooParticle.FACTORY, 0.03f);
 									gooWarnEmitters.add(e);
 								}
 							}

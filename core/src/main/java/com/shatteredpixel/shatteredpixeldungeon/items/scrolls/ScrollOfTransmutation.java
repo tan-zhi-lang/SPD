@@ -107,7 +107,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 
 		//all regular or exotic scrolls, except itself (unless un-ided, in which case it was already consumed)
 		} else if (item instanceof Scroll) {
-			return item != this||item.quantity()>1||identifiedByUse;
+			return item != this || item.quantity() > 1 || identifiedByUse;
 
 		//all non-unique artifacts (no holy tome or cloak of shadows, basically)
 		}  else {
@@ -123,7 +123,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		
 		if (result == null){
 			//This shouldn't ever trigger
-			GLog.n(Messages.get(this,"nothing"));
+			GLog.n( Messages.get(this, "nothing") );
 			curItem.collect( curUser.belongings.backpack );
 		} else {
 			if (result != item) {
@@ -227,7 +227,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		}
 	}
 	
-	private static MagesStaff changeStaff(MagesStaff staff ){
+	private static MagesStaff changeStaff( MagesStaff staff ){
 		Class<?extends Wand> wandClass = staff.wandClass();
 		
 		if (wandClass == null){
@@ -334,7 +334,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		n.levelKnown = r.levelKnown;
 		n.cursedKnown = r.cursedKnown;
 		n.cursed = r.cursed;
-
+		
 		return n;
 	}
 	

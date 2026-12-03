@@ -95,7 +95,7 @@ public class GnollRockfallTrap extends RockfallTrap {
 
 				if (!ch.isAlive() && ch == Dungeon.hero){
 					Dungeon.fail( this );
-					GLog.n(Messages.get(this,"ondeath"));
+					GLog.n( Messages.get(this, "ondeath") );
 					if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 				}
 			} else if (ch == null

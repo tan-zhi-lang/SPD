@@ -63,7 +63,7 @@ public class GnollExile extends Gnoll {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 15;
 	}
 
@@ -78,11 +78,11 @@ public class GnollExile extends Gnoll {
 	}
 	@Override
 	protected boolean canAttack( Char enemy ) {
-		if (Dungeon.level.adjacent(pos,enemy.pos)){
+		if (Dungeon.level.adjacent( pos, enemy.pos )){
 			return true;
 		}
 
-		if (Dungeon.level.distance(pos,enemy.pos)<=2){
+		if (Dungeon.level.distance( pos, enemy.pos ) <= 2){
 			boolean[] passable = BArray.not(Dungeon.level.solid, null);
 
 			for (Char ch : Actor.chars()) {
@@ -173,7 +173,7 @@ public class GnollExile extends Gnoll {
 			if (enemyInFOV && justAlerted) {
 
 				if (Dungeon.level.heroFOV[pos]) {
-					GLog.w(Messages.get(GnollExile.class,"seen_aggro"));
+					GLog.w(Messages.get(GnollExile.class, "seen_aggro"));
 				}
 				return noticeEnemy();
 
@@ -203,7 +203,7 @@ public class GnollExile extends Gnoll {
 	private class Wandering extends Mob.Wandering {
 		@Override
 		protected boolean noticeEnemy() {
-			GLog.w(Messages.get(GnollExile.class,"seen_aggro"));
+			GLog.w(Messages.get(GnollExile.class, "seen_aggro"));
 			return super.noticeEnemy();
 		}
 	}

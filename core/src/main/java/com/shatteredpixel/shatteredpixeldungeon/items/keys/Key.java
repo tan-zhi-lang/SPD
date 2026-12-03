@@ -67,7 +67,7 @@ public abstract class Key extends Item {
 		if (hero.buff(骷髅钥匙.KeyReplacementTracker.class)!=null){
 			hero.buff(骷髅钥匙.KeyReplacementTracker.class).processExcessKeys();
 		}
-		
+
 		return true;
 	}
 

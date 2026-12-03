@@ -37,7 +37,7 @@ public class Affection extends Glyph {
 			float procChance=0.15f*procChanceMultiplier(defender)*defender.glyphLevel(Affection.class);
 			if(Random.Float()<procChance){
 
-				float powerMulti=Math.max(1f,procChance);
+			float powerMulti = Math.max(1f, procChance);
 
 				Buff.affect(attacker,Charm.class,Charm.DURATION*powerMulti).object=defender.id();
 				attacker.sprite.centerEmitter().start(Speck.factory(Speck.HEART),0.2f,5);

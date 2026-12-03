@@ -48,7 +48,7 @@ public class Swiftness extends Armor.Glyph {
 		PathFinder.buildDistanceMap(owner.pos, Dungeon.level.passable, 3);
 		for (Char ch : Actor.chars()){
 			if (ch.alignment == Char.Alignment.ENEMY && PathFinder.distance[ch.pos] != Integer.MAX_VALUE){
-				enemyNear=true;
+				enemyNear = true;
 			}
 		}
 		if (enemyNear){

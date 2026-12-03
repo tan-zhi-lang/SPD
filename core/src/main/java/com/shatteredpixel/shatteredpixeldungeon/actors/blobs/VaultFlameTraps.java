@@ -34,7 +34,7 @@ public class VaultFlameTraps extends Blob {
 				if (afterTriggerCooldowns[i] > -1) {
 					if (curCooldowns[i] <= 0) {
 						curCooldowns[i] = afterTriggerCooldowns[i];
-				}
+					}
 					curCooldowns[i]--;
 					if (curCooldowns[i] <= 0) {
 						seed(Dungeon.level, i, triggersAfterCooldown[i]);

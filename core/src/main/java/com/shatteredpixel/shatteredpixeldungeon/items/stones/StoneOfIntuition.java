@@ -125,7 +125,7 @@ public class StoneOfIntuition extends InventoryStone {
 						GLog.绿(Messages.get(WndGuess.class,"correct"));
 						curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
 					} else {
-						GLog.w(Messages.get(WndGuess.class,"incorrect"));
+						GLog.w( Messages.get(WndGuess.class, "incorrect") );
 					}
 					if (!anonymous) {
 						Catalog.countUse(StoneOfIntuition.class);

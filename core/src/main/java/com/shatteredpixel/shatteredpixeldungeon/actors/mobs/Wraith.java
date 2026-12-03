@@ -57,7 +57,7 @@ public class Wraith extends Mob {
 		properties.add(Property.UNDEAD);
 		properties.add(Property.INORGANIC);
 	}
-
+	
 	private static final String LEVEL = "level";
 	
 	@Override
@@ -100,7 +100,7 @@ public class Wraith extends Mob {
 
 	public void adjustStats(int level) {
 		this.level = level;
-		defenseSkill =attackSkill(null)*5;
+		defenseSkill = attackSkill( null ) * 5;
 		enemySeen = true;
 	}
 

@@ -675,7 +675,7 @@ abstract public class KindOfWeapon extends EquipableItem {
 
 			hero.spendAndNext( timeToEquip(hero) );
 			return true;
-
+			
 		} else {
 			collect( hero.belongings.backpack );
 			return false;

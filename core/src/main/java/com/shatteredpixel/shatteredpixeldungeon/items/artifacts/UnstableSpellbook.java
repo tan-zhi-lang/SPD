@@ -73,7 +73,7 @@ public class UnstableSpellbook extends Artifact {
 		增强方式="用此收集卷轴";
 		charge =(int)(level()*0.6f)+2;
 		partialCharge = 0;
-		chargeCap =(int)(level()*0.6f)+2;
+		chargeCap = (int)(level()*0.6f)+2;
 
 		defaultAction = AC_READ;
 	}
@@ -303,7 +303,7 @@ public class UnstableSpellbook extends Artifact {
 
 		if (isEquipped(Dungeon.hero)) {
 			
-			if (level()<levelCap&&scrolls.size()>0) {
+			if (level() < levelCap && scrolls.size() > 0) {
 				desc += "\n\n" + Messages.get(this, "desc_index");
 				desc += "\n" + "_" + Messages.get(scrolls.get(0), "name") + "_";
 				if (scrolls.size() > 1)
@@ -311,7 +311,7 @@ public class UnstableSpellbook extends Artifact {
 			}
 		}
 		
-		if (level()>0) {
+		if (level() > 0) {
 			desc += "\n\n" + Messages.get(this, "desc_empowered");
 		}
 
@@ -400,13 +400,13 @@ public class UnstableSpellbook extends Artifact {
 
 						升级();
 						Catalog.countUse(UnstableSpellbook.class);
-						GLog.i(Messages.get(UnstableSpellbook.class,"infuse_scroll"));
+						GLog.i( Messages.get(UnstableSpellbook.class, "infuse_scroll") );
 						return;
 					}
 				}
-				GLog.w(Messages.get(UnstableSpellbook.class,"unable_scroll"));
+				GLog.w( Messages.get(UnstableSpellbook.class, "unable_scroll") );
 			} else if (item instanceof Scroll && !item.isIdentified()) {
-				GLog.w(Messages.get(UnstableSpellbook.class,"unknown_scroll"));
+				GLog.w( Messages.get(UnstableSpellbook.class, "unknown_scroll") );
 			}
 		}
 	};

@@ -58,7 +58,7 @@ public class PhantomPiranha extends Piranha {
 		if (来源 instanceof Char) dmgSource = (Char)来源;
 		if (来源 instanceof 魔攻之戒||来源 instanceof Wand||来源 instanceof 法术||来源 instanceof ClericSpell||来源 instanceof 巫术||来源 instanceof 道术||来源 instanceof 忍术) dmgSource = Dungeon.hero;
 
-		if (dmgSource == null || !Dungeon.level.adjacent(pos,dmgSource.pos)){
+		if (dmgSource == null || !Dungeon.level.adjacent(pos, dmgSource.pos)){
 			dmg = Math.round(dmg/2f); //halve damage taken if we are going to teleport
 		}
 
@@ -66,7 +66,7 @@ public class PhantomPiranha extends Piranha {
 
 		if (isAlive() && !(来源 instanceof Corruption)) {
 			if (dmgSource != null) {
-				if (!Dungeon.level.adjacent(pos,dmgSource.pos)) {
+				if (!Dungeon.level.adjacent(pos, dmgSource.pos)) {
 					ArrayList<Integer> candidates = new ArrayList<>();
 					for (int i : PathFinder.NEIGHBOURS8) {
 						if (Dungeon.level.water[dmgSource.pos + i] && Actor.findChar(dmgSource.pos + i) == null) {
@@ -113,11 +113,11 @@ public class PhantomPiranha extends Piranha {
 		}
 
 		if (!outFOVCandidates.isEmpty()){
-			if (Dungeon.level.heroFOV[pos]) GLog.i(Messages.get(this,"teleport_away"));
-			ScrollOfTeleportation.appear(this,Random.element(outFOVCandidates));
+			if (Dungeon.level.heroFOV[pos]) GLog.i(Messages.get(this, "teleport_away"));
+			ScrollOfTeleportation.appear(this, Random.element(outFOVCandidates));
 			return true;
 		} else if (!inFOVCandidates.isEmpty()){
-			ScrollOfTeleportation.appear(this,Random.element(inFOVCandidates));
+			ScrollOfTeleportation.appear(this, Random.element(inFOVCandidates));
 			return true;
 		}
 

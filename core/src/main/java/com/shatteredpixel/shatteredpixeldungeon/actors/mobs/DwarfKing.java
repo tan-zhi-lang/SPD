@@ -87,8 +87,8 @@ public class DwarfKing extends Mob {
 	{
 		spriteClass = KingSprite.class;
 
-		HP=HT= Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 450 : 300;
-		EXP= 40;
+		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 450 : 300;
+		EXP = 40;
 		defenseSkill = 22;
 
 		properties.add(Property.BOSS);
@@ -367,7 +367,7 @@ public class DwarfKing extends Mob {
 				if (l.object == id()) alreadyLinked = true;
 			}
 			if (!alreadyLinked) {
-				if (furthest == null ||Dungeon.level.distance(pos,furthest.pos)<Dungeon.level.distance(pos,m.pos)){
+				if (furthest == null || Dungeon.level.distance(pos, furthest.pos) < Dungeon.level.distance(pos, m.pos)){
 					furthest = m;
 				}
 			}
@@ -391,7 +391,7 @@ public class DwarfKing extends Mob {
 		Mob furthest = null;
 
 		for (Mob m : getSubjects()){
-			if (furthest == null ||Dungeon.level.distance(pos,furthest.pos)<Dungeon.level.distance(pos,m.pos)){
+			if (furthest == null || Dungeon.level.distance(pos, furthest.pos) < Dungeon.level.distance(pos, m.pos)){
 				furthest = m;
 			}
 		}
@@ -436,7 +436,7 @@ public class DwarfKing extends Mob {
 				}
 			}
 
-			if (bestPos != enemy.pos) ScrollOfTeleportation.appear(furthest,bestPos);
+			if (bestPos != enemy.pos) ScrollOfTeleportation.appear(furthest, bestPos);
 			yell(Messages.get(this, "teleport_" + Random.IntRange(1, 2)));
 			return true;
 		}
@@ -549,7 +549,7 @@ public class DwarfKing extends Mob {
 					});
 				}
 			});
-		} else if (phase == 3&& preHP > 20&&HP<20&&isAlive()){
+		} else if (phase == 3 && preHP > 20 && HP < 20 && isAlive()){
 			yell( Messages.get(this, "losing") );
 		}
 	}
@@ -718,7 +718,7 @@ public class DwarfKing extends Mob {
 				if (Actor.findChar(pos) == null) {
 					Mob m = Reflection.newInstance(summon);
 					m.pos = pos;
-					m.maxLvl= -2;
+					m.maxLvl = -2;
 					GameScene.add(m);
 					Dungeon.level.occupyCell(m);
 					m.state = m.HUNTING;
@@ -733,14 +733,14 @@ public class DwarfKing extends Mob {
 					ch.damage(dmg, this);
 					if (((DwarfKing)target).phase == 2){
 						if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
-							target.damage(target.HT/18,new KingDamager());
+							target.damage(target.HT/18, new KingDamager());
 						} else {
-							target.damage(target.HT/12,new KingDamager());
+							target.damage(target.HT/12, new KingDamager());
 						}
 					}
 					if (!ch.isAlive() && ch == Dungeon.hero) {
 						Dungeon.fail(DwarfKing.class);
-						GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",Messages.get(DwarfKing.class,"name"))));
+						GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(DwarfKing.class, "name"))));
 					}
 				}
 

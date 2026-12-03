@@ -46,7 +46,7 @@ public class WornDartTrap extends Trap {
 		shape = CROSSHAIR;
 		
 		canBeHidden = false;
-		avoidsClosedSpaces= true;
+		avoidsClosedSpaces = true;
 	}
 
 	@Override
@@ -94,14 +94,14 @@ public class WornDartTrap extends Trap {
 					final Char finalTarget = target;
 					if (Dungeon.level.heroFOV[pos] || Dungeon.level.heroFOV[target.pos]) {
 						((MissileSprite) ShatteredPixelDungeon.scene().recycle(MissileSprite.class)).
-								reset(pos,finalTarget.sprite,new Dart(),new Callback() {
+								reset(pos, finalTarget.sprite, new Dart(), new Callback() {
 									@Override
 									public void call() {
 										float dmg = Random.NormalIntRange(4, 8) - finalTarget.drRoll();
 										finalTarget.damage(dmg, WornDartTrap.this);
 										if (finalTarget == Dungeon.hero && !finalTarget.isAlive()){
 											Dungeon.fail( WornDartTrap.this  );
-											GLog.n(Messages.get(WornDartTrap.class,"ondeath"));
+											GLog.n(Messages.get(WornDartTrap.class, "ondeath"));
 											if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 										}
 										Sample.INSTANCE.play(Assets.Sounds.HIT, 1, 1, Random.Float(0.8f, 1.25f));
@@ -112,7 +112,7 @@ public class WornDartTrap extends Trap {
 								});
 						return false;
 					} else {
-						finalTarget.damage(Random.NormalIntRange(4, 8) - finalTarget.drRoll(),WornDartTrap.this);
+						finalTarget.damage(Random.NormalIntRange(4, 8) - finalTarget.drRoll(), WornDartTrap.this);
 						return true;
 					}
 				} else {

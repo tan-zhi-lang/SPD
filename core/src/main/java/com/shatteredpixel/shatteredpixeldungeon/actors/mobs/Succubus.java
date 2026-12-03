@@ -105,10 +105,10 @@ public class Succubus extends Mob {
 	
 	@Override
 	protected boolean getCloser( int target ) {
-		if (fieldOfView[target]&&Dungeon.level.distance(pos,target)>2&&blinkCooldown<=0&&!rooted) {
+		if (fieldOfView[target] && Dungeon.level.distance( pos, target ) > 2 && blinkCooldown <= 0 && !rooted) {
 			
 			if (blink( target )) {
-				spend(-1/speed());
+				spend(-1 / speed());
 				return true;
 			} else {
 				return false;
@@ -131,13 +131,13 @@ public class Succubus extends Mob {
 		if (Actor.findChar( cell ) != null && cell != this.pos)
 			cell = route.path.get(route.dist-1);
 
-		if (Dungeon.level.avoid[ cell ] || (properties().contains(Property.LARGE)&&!Dungeon.level.openSpace[cell])){
+		if (Dungeon.level.avoid[ cell ] || (properties().contains(Property.LARGE) && !Dungeon.level.openSpace[cell])){
 			ArrayList<Integer> candidates = new ArrayList<>();
 			for (int n : PathFinder.NEIGHBOURS8) {
 				cell = route.collisionPos + n;
 				if (Dungeon.level.passable[cell]
 						&& Actor.findChar( cell ) == null
-						&& (!properties().contains(Property.LARGE)||Dungeon.level.openSpace[cell])) {
+						&& (!properties().contains(Property.LARGE) || Dungeon.level.openSpace[cell])) {
 					candidates.add( cell );
 				}
 			}
@@ -149,14 +149,14 @@ public class Succubus extends Mob {
 			}
 		}
 		
-		ScrollOfTeleportation.appear(this,cell);
+		ScrollOfTeleportation.appear( this, cell );
 
 		blinkCooldown = Random.IntRange(4, 6);
 		return true;
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 40;
 	}
 	
@@ -176,7 +176,7 @@ public class Succubus extends Mob {
 	}
 
 	{
-		immunities.add(Charm.class);
+		immunities.add( Charm.class );
 	}
 
 	private static final String BLINK_CD = "blink_cd";

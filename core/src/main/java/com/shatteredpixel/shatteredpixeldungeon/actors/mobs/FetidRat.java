@@ -40,7 +40,7 @@ public class FetidRat extends Rat {
 	{
 		spriteClass = FetidRatSprite.class;
 
-		HP=HT= 20;
+		HP = HT = 20;
 		defenseSkill = 5;
 		普通=false;
 
@@ -54,7 +54,7 @@ public class FetidRat extends Rat {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 12;
 	}
 
@@ -108,6 +108,6 @@ public class FetidRat extends Rat {
 	}
 	
 	{
-		immunities.add(StenchGas.class);
+		immunities.add( StenchGas.class );
 	}
 }

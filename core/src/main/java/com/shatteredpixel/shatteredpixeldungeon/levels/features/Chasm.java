@@ -149,7 +149,7 @@ public class Chasm implements Hero.Doom {
 		Badges.validateDeathFromFalling();
 
 		Dungeon.fail( Chasm.class );
-		GLog.n(Messages.get(Chasm.class,"ondeath"));
+		GLog.n( Messages.get(Chasm.class, "ondeath") );
 	}
 
 	public static void heroLand() {

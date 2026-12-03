@@ -143,7 +143,7 @@ public class Blacksmith extends NPC {
 							Quest.completed = false;
 							Item pick = Quest.pickaxe != null ? Quest.pickaxe : new Pickaxe();
 							if (pick.doPickUp( Dungeon.hero )) {
-								GLog.i(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",pick.name())));
+								GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", pick.name()) ));
 							} else {
 								Dungeon.level.drop( pick, Dungeon.hero.pos ).sprite().drop();
 							}

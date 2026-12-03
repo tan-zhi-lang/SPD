@@ -64,7 +64,7 @@ public class TimekeepersHourglass extends Artifact {
 		增强方式="收集魔力流沙";
 		charge =5+level();
 		partialCharge = 0;
-		chargeCap =5+level();
+		chargeCap = 5+level();
 
 		defaultAction = AC_ACTIVATE;
 	}
@@ -101,12 +101,12 @@ public class TimekeepersHourglass extends Artifact {
 
 		if (action.equals(AC_ACTIVATE)){
 
-			if (!isEquipped( hero ))        GLog.i(Messages.get(Artifact.class,"need_to_equip"));
+			if (!isEquipped( hero ))        GLog.i( Messages.get(Artifact.class, "need_to_equip") );
 			else if (activeBuff != null) {
 				if (activeBuff instanceof timeStasis) { //do nothing
 				} else {
 					activeBuff.detach();
-					GLog.i(Messages.get(this,"deactivate"));
+					GLog.i( Messages.get(this, "deactivate") );
 				}
 			} else if (charge <= 0)         GLog.i(Messages.get(this,"no_charge"));
 
@@ -119,7 +119,7 @@ public class TimekeepersHourglass extends Artifact {
 							@Override
 							protected void onSelect(int index) {
 								if (index == 0) {
-									GLog.i(Messages.get(TimekeepersHourglass.class,"onstasis"));
+									GLog.i( Messages.get(TimekeepersHourglass.class, "onstasis") );
 									GameScene.flash(0x80FFFFFF);
 									Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
@@ -135,7 +135,7 @@ public class TimekeepersHourglass extends Artifact {
 										}
 									}
 
-									GLog.i(Messages.get(TimekeepersHourglass.class,"onfreeze"));
+									GLog.i( Messages.get(TimekeepersHourglass.class, "onfreeze") );
 									GameScene.flash(0x80FFFFFF);
 									Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
@@ -196,7 +196,7 @@ public class TimekeepersHourglass extends Artifact {
 		chargeCap+= 1;
 
 		//for artifact transmutation.
-		while (level()+1>sandBags)
+		while (level()+1 > sandBags)
 			sandBags ++;
 
 		return super.升级();
@@ -504,12 +504,12 @@ public class TimekeepersHourglass extends Artifact {
 				if (hourglass.level()==hourglass.levelCap)
 					GLog.绿(Messages.get(this,"maxlevel"));
 				else
-					GLog.i(Messages.get(this,"levelup"));
+					GLog.i( Messages.get(this, "levelup") );
 				GameScene.pickUp(this, pos);
 				hero.spendAndNext(hero.attackDelay());
 				return true;
 			} else {
-				GLog.w(Messages.get(this,"no_hourglass"));
+				GLog.w( Messages.get(this, "no_hourglass") );
 				return false;
 			}
 		}

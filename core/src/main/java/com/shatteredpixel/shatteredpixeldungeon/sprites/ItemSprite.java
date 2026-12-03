@@ -93,16 +93,16 @@ public class ItemSprite extends MovieClip {
 		super(Assets.Sprites.ITEMS);
 		view( heap );
 	}
-
+	
 	public ItemSprite( Item item ) {
 		super(Assets.Sprites.ITEMS);
 		view( item );
 	}
-
+	
 	public ItemSprite( int image ){
 		this( image, null );
 	}
-
+	
 	public ItemSprite( int image, Glowing glowing ) {
 		super( Assets.Sprites.ITEMS );
 		
@@ -124,11 +124,11 @@ public class ItemSprite extends MovieClip {
 	@Override
 	public void revive() {
 		super.revive();
-
+		
 		speed.set( 0 );
 		acc.set( 0 );
 		dropInterval = 0;
-
+		
 		heap = null;
 		if (emitter != null) {
 			emitter.killAndErase();
@@ -177,7 +177,7 @@ public class ItemSprite extends MovieClip {
 	}
 	
 	public void drop() {
-		
+
 		if (heap.isEmpty()) {
 			return;
 		} else if (heap.size() == 1){
@@ -206,13 +206,13 @@ public class ItemSprite extends MovieClip {
 		if (heap.pos == from) {
 			drop();
 		} else {
-
+			
 			float px = x;
 			float py = y*yx;
 			drop();
-
+			
 			place(from);
-
+	
 			speed.offset((px - x) / DROP_INTERVAL, (py - y) / DROP_INTERVAL);
 		}
 	}
@@ -474,19 +474,19 @@ public class ItemSprite extends MovieClip {
 
 		if (visible && glowing != null) {
 			if (glowUp && (phase += Game.elapsed) > glowing.period) {
-
+				
 				glowUp = false;
 				phase = glowing.period;
-
+				
 			} else if (!glowUp && (phase -= Game.elapsed) < 0) {
-
+				
 				glowUp = true;
 				phase = 0;
-
+				
 			}
-
+			
 			float value = phase / glowing.period * 0.6f;
-
+			
 			rm = gm = bm = 1 - value;
 			ra = glowing.red * value;
 			ga = glowing.green * value;

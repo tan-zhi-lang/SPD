@@ -59,7 +59,7 @@ public abstract class ConnectionRoom extends Room {
 		rooms.add(雕像通道.class);        //7雕像通道——隧道两侧立一排雕像
 		rooms.add(铁轨通道.class);        //8铁轨通道——隧道各门直线连通，路上铺铁轨
 	}
-
+	
 	private static float[][] chances = new float[27][];
 	static {
 		//1
@@ -85,7 +85,7 @@ public abstract class ConnectionRoom extends Room {
 				9, 3,
 				3, 1, 9, 0};
 		chances[20] = chances[19] = chances[18] = chances[17] = chances[16];
-
+		
 		chances[21] = chances[5];
 		//5
 		chances[22] = new float[]{7.5f, 4, 0,

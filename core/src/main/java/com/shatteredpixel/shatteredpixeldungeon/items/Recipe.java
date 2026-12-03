@@ -145,7 +145,7 @@ public abstract class Recipe {
 	
 	//subclass for the common situation of a recipe with static inputs and outputs
 	public static abstract class SimpleRecipe extends Recipe {
-
+		
 		//*** These elements must be filled in by subclasses
 		protected Class<?extends Item>[] inputs; //each class should be unique
 		protected int[] inQuantity;
@@ -155,7 +155,7 @@ public abstract class Recipe {
 		protected Class<?extends Item> output;
 		protected int outQuantity=1;
 		//***
-
+		
 		//gets a simple list of items based on inputs
 		public ArrayList<Item> getIngredients() {
 			ArrayList<Item> result = new ArrayList<>();
@@ -166,12 +166,12 @@ public abstract class Recipe {
 			}
 			return result;
 		}
-
+		
 		@Override
 		public boolean testIngredients(ArrayList<Item> ingredients) {
-
+			
 			int[] needed = inQuantity.clone();
-
+			
 			for (Item ingredient : ingredients){
 				if (!ingredient.isIdentified()) return false;
 				for (int i = 0; i < inputs.length; i++){
@@ -181,24 +181,24 @@ public abstract class Recipe {
 					}
 				}
 			}
-
+			
 			for (int i : needed){
 				if (i > 0){
 					return false;
 				}
 			}
-
+			
 			return true;
 		}
-
+		
 		public int cost(ArrayList<Item> ingredients){
 			return cost;
 		}
-
+		
 		@Override
 		public Item brew(ArrayList<Item> ingredients) {
 			if (!testIngredients(ingredients)) return null;
-
+			
 			int[] needed = inQuantity.clone();
 
 			// ★ 1. 记录输入材料的最高等级
@@ -229,7 +229,7 @@ public abstract class Recipe {
 				for (int i = 0; i < inputs.length; i++) {
 					if (ingredient.getClass() == inputs[i] && needed[i] > 0) {
 						if (needed[i] <= ingredient.quantity()) {
-							ingredient.quantity(ingredient.quantity()-needed[i]);
+							ingredient.quantity(ingredient.quantity() - needed[i]);
 							needed[i] = 0;
 						} else {
 							needed[i] -= ingredient.quantity();

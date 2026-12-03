@@ -249,8 +249,8 @@ public class BossHealthBar extends Component {
 			ShatteredPixelDungeon.runOnRenderThread(new Callback() {
 				@Override
 				public void call() {
-		instance.visible = instance.active = true;
-		if (boss != null){
+					instance.visible = instance.active = true;
+					if (boss != null){
 						if (instance.large){
 							if (instance.skull != null){
 								instance.remove(instance.skull);

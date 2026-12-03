@@ -41,9 +41,9 @@ public class Monk extends Mob {
 
 		HP=HT= 60;
 		defenseSkill = 30;
-
-		EXP= 11;
-		maxLvl= 21;
+		
+		EXP = 11;
+		maxLvl = 21;
 		
 		loot = Food.class;
 		lootChance = 0.083f;
@@ -62,7 +62,7 @@ public class Monk extends Mob {
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 30;
 	}
 	
@@ -78,7 +78,7 @@ public class Monk extends Mob {
 	
 	@Override
 	public void rollToDropLoot() {
-		Imp.Quest.oldProcess(this);
+		Imp.Quest.oldProcess( this );
 		
 		super.rollToDropLoot();
 	}
@@ -109,11 +109,11 @@ public class Monk extends Mob {
 	}
 	
 	@Override
-	public int defenseSkill(Char enemy) {
+	public int defenseSkill( Char enemy ) {
 		if (buff(Focus.class) != null && paralysed == 0 && state != SLEEPING){
 			return Char.INFINITE;
 		}
-		return super.defenseSkill(enemy);
+		return super.defenseSkill( enemy );
 	}
 	
 	@Override

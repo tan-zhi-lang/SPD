@@ -54,11 +54,11 @@ import com.watabou.utils.FileUtils;
 import cat.ereza.customactivityoncrash.config.CaocConfig;
 
 public class AndroidLauncher extends AndroidApplication {
-
+	
 	public static AndroidApplication instance;
-
+	
 	private static AndroidPlatformSupport support;
-
+	
 	@SuppressLint("SetTextI18n")
 	@Override
 	protected void onCreate (Bundle savedInstanceState) {

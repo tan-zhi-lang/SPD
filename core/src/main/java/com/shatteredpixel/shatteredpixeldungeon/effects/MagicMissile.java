@@ -90,7 +90,7 @@ public class MagicMissile extends Emitter {
 	public static final int PURPLE_CONE     = 111;
 	public static final int SPARK_CONE      = 112;
 	public static final int BLOOD_CONE      = 113;
-	public static final int POISON_CONE       = 114;
+	public static final int POISON_CONE     = 114;
 
 	//use SPECK + the constant of the Speck you want. e.g. MagicMissile.SPECK + Speck.TOXIC
 	public static final int SPECK           = 1000;
@@ -404,7 +404,7 @@ public class MagicMissile extends Emitter {
 	}
 	
 	public static class EarthParticle extends PixelParticle.Shrinking {
-
+		
 		public static final Emitter.Factory FACTORY = new Factory() {
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {

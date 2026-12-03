@@ -122,7 +122,7 @@ public class ShardOfOblivion extends Trinket {
 				curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
 				GLog.绿(Messages.get(ShardOfOblivion.class,"identify"));
 			} else {
-				GLog.w(Messages.get(ShardOfOblivion.class,"identify_not_yet"));
+				GLog.w(Messages.get(ShardOfOblivion.class, "identify_not_yet"));
 			}
 		}
 	};

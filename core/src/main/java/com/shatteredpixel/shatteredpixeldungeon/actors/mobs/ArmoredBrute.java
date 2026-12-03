@@ -84,7 +84,7 @@ public class ArmoredBrute extends Brute {
 		@Override
 		public boolean act() {
 			
-			if (target.HP>0){
+			if (target.HP > 0){
 				detach();
 				return true;
 			}

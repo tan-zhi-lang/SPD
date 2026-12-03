@@ -49,7 +49,7 @@ public class PoisonDartTrap extends Trap {
 		shape = CROSSHAIR;
 		
 		canBeHidden = false;
-		avoidsClosedSpaces= true;
+		avoidsClosedSpaces = true;
 	}
 	
 	protected int poisonAmount(){
@@ -124,7 +124,7 @@ public class PoisonDartTrap extends Trap {
 											}
 											if (!finalTarget.isAlive()) {
 												Dungeon.fail(PoisonDartTrap.this);
-												GLog.n(Messages.get(PoisonDartTrap.class,"ondeath"));
+												GLog.n(Messages.get(PoisonDartTrap.class, "ondeath"));
 												if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 											}
 										}
@@ -137,7 +137,7 @@ public class PoisonDartTrap extends Trap {
 								});
 						return false;
 					} else {
-						finalTarget.damage(Random.NormalIntRange(4, 8) - finalTarget.drRoll(),PoisonDartTrap.this);
+						finalTarget.damage(Random.NormalIntRange(4, 8) - finalTarget.drRoll(), PoisonDartTrap.this);
 						Buff.affect( finalTarget, Poison.class ).set( poisonAmount() );
 						return true;
 					}

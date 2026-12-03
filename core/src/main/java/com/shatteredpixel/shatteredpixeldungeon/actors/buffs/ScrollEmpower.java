@@ -33,7 +33,7 @@ public class ScrollEmpower extends Buff {
 		type = buffType.POSITIVE;
 	}
 
-	private int left=0;
+	private int left = 0;
 
 	public void reset(int left){
 		this.left = Math.max(this.left, left);

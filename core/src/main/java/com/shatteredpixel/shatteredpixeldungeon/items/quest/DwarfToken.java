@@ -39,7 +39,7 @@ public class DwarfToken extends Item {
 	}
 
 	@Override
-	public boolean doPickUp(Hero hero,int pos) {
+	public boolean doPickUp(Hero hero, int pos) {
 		if (Imp.Quest.mirrorUsed){
 			GLog.w(Messages.get(this,"discard"));
 			hero.next();

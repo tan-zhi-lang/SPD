@@ -372,8 +372,8 @@ public class VaultLevel extends CityLevel {
 		//ring (some rings are banned)
 		do {
 			loot = Generator.randomUsingDefaults(Generator.Category.RING);
-		} while (generatedClasses.contains(loot.getClass())||loot instanceof RingOfWealth
-				 ||loot instanceof RingOfMight||loot instanceof RingOfForce);
+		} while (generatedClasses.contains(loot.getClass()) || loot instanceof RingOfWealth
+				|| loot instanceof RingOfMight || loot instanceof RingOfForce);
 		generatedClasses.add(loot.getClass());
 		loot.level(lootTier);
 		lootList.add(loot);
@@ -442,9 +442,9 @@ public class VaultLevel extends CityLevel {
 		//T0, floor loot
 		if (consumableLoot.get(0).isEmpty()){
 			consumableLoot.get(0).addAll(Arrays.asList(
-					Reflection.newInstance(Random.oneOf(PotionOfFrost.class,PotionOfLevitation.class)),
+					Reflection.newInstance(Random.oneOf(PotionOfFrost.class, PotionOfLevitation.class)),
 					Reflection.newInstance(Random.oneOf(Mageroyal.Seed.class, Icecap.Seed.class, Stormvine.Seed.class)),
-					Reflection.newInstance(Random.oneOf(ScrollOfMirrorImage.class,ScrollOfTeleportation.class)),
+					Reflection.newInstance(Random.oneOf(ScrollOfMirrorImage.class, ScrollOfTeleportation.class)),
 					Reflection.newInstance(Random.oneOf(StoneOfFlock.class, StoneOfShock.class, StoneOfFear.class))));
 			Collections.shuffle(consumableLoot.get(0));
 			//first item in each tier is always a potion of healing (except T3, which has one randomly)
@@ -454,9 +454,9 @@ public class VaultLevel extends CityLevel {
 		//T1
 		if (consumableLoot.get(1).isEmpty()){
 			consumableLoot.get(1).addAll(Arrays.asList(
-					Reflection.newInstance(Random.oneOf(PotionOfToxicGas.class,PotionOfParalyticGas.class)),
+					Reflection.newInstance(Random.oneOf(PotionOfToxicGas.class, PotionOfParalyticGas.class)),
 					Reflection.newInstance(Random.oneOf(Firebloom.Seed.class, Sorrowmoss.Seed.class, Blindweed.Seed.class)),
-					Reflection.newInstance(Random.oneOf(ScrollOfRecharging.class,ScrollOfTerror.class)),
+					Reflection.newInstance(Random.oneOf(ScrollOfRecharging.class, ScrollOfTerror.class)),
 					Reflection.newInstance(Random.oneOf(StoneOfDeepSleep.class, StoneOfClairvoyance.class, StoneOfAggression.class))));
 			Collections.shuffle(consumableLoot.get(1));
 			consumableLoot.get(1).add(0, new PotionOfHealing().quantity(2));
@@ -465,10 +465,10 @@ public class VaultLevel extends CityLevel {
 		//T2
 		if (consumableLoot.get(2).isEmpty()){
 			consumableLoot.get(2).addAll(Arrays.asList(
-					Reflection.newInstance(Random.oneOf(PotionOfMindVision.class,PotionOfLiquidFlame.class)),
+					Reflection.newInstance(Random.oneOf(PotionOfMindVision.class, PotionOfLiquidFlame.class)),
 					Reflection.newInstance(Random.oneOf(Swiftthistle.Seed.class, Sungrass.Seed.class)),
-					Reflection.newInstance(Random.oneOf(ScrollOfLullaby.class,ScrollOfMagicMapping.class)),
-					Reflection.newInstance(Random.oneOf(StoneOfBlast.class,StoneOfBlink.class))));
+					Reflection.newInstance(Random.oneOf(ScrollOfLullaby.class, ScrollOfMagicMapping.class)),
+					Reflection.newInstance(Random.oneOf(StoneOfBlast.class, StoneOfBlink.class))));
 			Collections.shuffle(consumableLoot.get(2));
 			consumableLoot.get(2).add(0, new PotionOfHealing().quantity(2));
 		}
@@ -476,7 +476,7 @@ public class VaultLevel extends CityLevel {
 		//T3
 		if (consumableLoot.get(3).isEmpty()){
 			consumableLoot.get(3).addAll(Arrays.asList(
-					Reflection.newInstance(Random.oneOf(PotionOfExperience.class,PotionOfInvisibility.class)),
+					Reflection.newInstance(Random.oneOf(PotionOfExperience.class, PotionOfInvisibility.class)),
 					Reflection.newInstance(Random.oneOf(Earthroot.Seed.class, Starflower.Seed.class)),
 					Reflection.newInstance(Random.oneOf(ScrollOfRetribution.class,ScrollOfTransmutation.class)),
 					Reflection.newInstance(Random.oneOf(StoneOfDetectMagic.class,StoneOfAugmentation.class)),

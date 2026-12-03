@@ -69,10 +69,10 @@ import java.util.ArrayList;
 public class GnollGeomancer extends Mob {
 
 	{
-		HP=HT= 150;
+		HP = HT = 150;
 		spriteClass = GnollGeomancerSprite.class;
 
-		EXP= 20;
+		EXP = 20;
 
 		//acts after other mobs, just like sappers
 		actPriority = MOB_PRIO-1;
@@ -166,7 +166,7 @@ public class GnollGeomancer extends Mob {
 		return super.attackProc(enemy,damage);
 	}
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 20;
 	}
 
@@ -233,9 +233,9 @@ public class GnollGeomancer extends Mob {
 
 					hits++;
 					if (hits == 1){
-						GLog.w(Messages.get(GnollGeomancer.this,"warning"));
+						GLog.w( Messages.get(GnollGeomancer.this, "warning"));
 					} if (hits == 3){
-						GLog.n(Messages.get(GnollGeomancer.this,"alert"));
+						GLog.n( Messages.get(GnollGeomancer.this, "alert"));
 						wasSleeping = false;
 						spend(TICK);
 						sprite.idle();
@@ -372,7 +372,7 @@ public class GnollGeomancer extends Mob {
 				}
 			}
 
-			if ((sapperAlive && !closestisAlive &&Dungeon.level.distance(pos,sapperSpawns[i])<=16)
+			if ((sapperAlive && !closestisAlive && Dungeon.level.distance(pos, sapperSpawns[i]) <= 16)
 					|| Dungeon.level.trueDistance(pos, sapperSpawns[i]) < Dungeon.level.trueDistance(pos, closestSapperPos)) {
 				closestSapperPos = sapperSpawns[i];
 				closestisAlive = sapperAlive;
@@ -438,7 +438,7 @@ public class GnollGeomancer extends Mob {
 		for (int i : exteriorCells){
 			if (!Dungeon.level.solid[i]
 					&& Dungeon.level.map[i] != Terrain.EMPTY_SP
-					&& !Dungeon.level.adjacent(i,Dungeon.level.entrance())
+					&& !Dungeon.level.adjacent(i, Dungeon.level.entrance())
 					&& Dungeon.level.traps.get(i) == null
 					&& Dungeon.level.plants.get(i) == null
 					&& Actor.findChar(i) == null){
@@ -476,7 +476,7 @@ public class GnollGeomancer extends Mob {
 				Actor guard = closest.getPartner();
 				closest.linkPartner(this);
 				//moves sapper and its guard toward geomancer if it is too far away
-				if (Dungeon.level.distance(closest.pos,dashPos)>3){
+				if (Dungeon.level.distance(closest.pos, dashPos) > 3){
 					ArrayList<Integer> candidates = new ArrayList<>();
 					for (int i : PathFinder.NEIGHBOURS8){
 						if (!Dungeon.level.solid[dashPos+i]
@@ -489,12 +489,12 @@ public class GnollGeomancer extends Mob {
 
 					if (!candidates.isEmpty()){
 						int newSapperPos = Random.element(candidates);
-						ScrollOfTeleportation.appear(closest,newSapperPos);
+						ScrollOfTeleportation.appear(closest, newSapperPos);
 						closest.spawnPos = newSapperPos;
 						candidates.remove((Integer)newSapperPos);
 
 						if (guard instanceof GnollGuard && !candidates.isEmpty()){
-							ScrollOfTeleportation.appear((GnollGuard)guard,Random.element(candidates));
+							ScrollOfTeleportation.appear((GnollGuard)guard, Random.element(candidates));
 						}
 
 					}
@@ -545,7 +545,7 @@ public class GnollGeomancer extends Mob {
 		Game.runOnRenderThread(new Callback() {
 			@Override
 			public void call() {
-				Music.INSTANCE.fadeOut(5f,new Callback() {
+				Music.INSTANCE.fadeOut(5f, new Callback() {
 					@Override
 					public void call() {
 						Music.INSTANCE.end();
@@ -592,15 +592,15 @@ public class GnollGeomancer extends Mob {
 					return act(true, justAlerted);
 				} else {
 					//wait if we can't
-				spend(TICK);
-				return true;
+					spend(TICK);
+					return true;
 				}
 			} else {
 				enemySeen = true;
 
 				//use abilities more frequently on the enemy's initial approach or if sapper is alive
 				// but only if enemy isn't stunned, to prevent stunlocking
-				if ((Dungeon.level.distance(pos,enemy.pos)>2||hasSapper())
+				if ((Dungeon.level.distance(pos, enemy.pos) > 2 || hasSapper())
 						&& buff(RockArmor.class) != null
 						&& enemy.buff(Paralysis.class) == null){
 					abilityCooldown -= 1f;
@@ -763,7 +763,7 @@ public class GnollGeomancer extends Mob {
 							} else if (!ch.isAlive() && ch == Dungeon.hero) {
 								Badges.validateDeathFromEnemyMagic();
 								Dungeon.fail( source.getClass() );
-								GLog.n(Messages.get(GnollGeomancer.class,"rock_kill"));
+								GLog.n( Messages.get( GnollGeomancer.class, "rock_kill") );
 							}
 
 							if (!knockedChars.contains(ch) && rockPath.path.size() > rockPath.dist+1) {
@@ -832,7 +832,7 @@ public class GnollGeomancer extends Mob {
 						&& pos != safeCell
 						&& !(Actor.findChar(pos) instanceof GnollGeomancer)
 						&& !(source instanceof GnollGeomancer && Actor.findChar(pos) instanceof GnollSapper)
-						&&Random.Int(1+Dungeon.level.distance(rockCenter,pos)/2)==0) {
+						&& Random.Int(1+Dungeon.level.distance(rockCenter, pos)/2) == 0) {
 					rockCells.add(pos);
 				}
 				pos++;
@@ -870,14 +870,14 @@ public class GnollGeomancer extends Mob {
 				Buff.prolong(ch, Paralysis.class, ch instanceof GnollGuard ? 10 : 3);
 			} else if (ch == Dungeon.hero){
 				Dungeon.fail( target );
-				GLog.n(Messages.get(GnollGeomancer.class,"rockfall_kill"));
+				GLog.n( Messages.get( GnollGeomancer.class, "rockfall_kill") );
 			}
 		}
 
 		@Override
 		public void affectCell(int cell) {
 			if (Dungeon.level.map[cell] != Terrain.EMPTY_SP
-					&& !Dungeon.level.adjacent(cell,Dungeon.level.entrance())
+					&& !Dungeon.level.adjacent(cell, Dungeon.level.entrance())
 					&& Random.Int(3) == 0) {
 				Level.set(cell, Terrain.MINE_BOULDER);
 				GameScene.updateMap(cell);

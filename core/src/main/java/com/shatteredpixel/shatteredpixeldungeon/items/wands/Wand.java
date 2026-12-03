@@ -213,7 +213,7 @@ public abstract class Wand extends Item {
 	public boolean tryToZap( Hero owner, int target ){
 
 		if (owner.buff(WildMagic.WildMagicTracker.class) == null && owner.buff(MagicImmune.class) != null){
-			GLog.w(Messages.get(this,"no_magic"));
+			GLog.w( Messages.get(this, "no_magic") );
 			return false;
 		}
 
@@ -221,13 +221,13 @@ public abstract class Wand extends Item {
 		if ( owner.buff(WildMagic.WildMagicTracker.class) != null || curCharges >= chargesPerCast()){
 			return true;
 		} else {
-			GLog.w(Messages.get(this,"fizzles"));
+			GLog.w(Messages.get(this, "fizzles"));
 			return false;
 		}
 	}
 
 	@Override
-	public boolean collect(Bag container ) {
+	public boolean collect( Bag container ) {
 		if (super.collect( container )) {
 			
 			if(首次拾取){
@@ -299,14 +299,14 @@ public abstract class Wand extends Item {
 		}
 	}
 	
-	public Item level(int value) {
-		super.level(value);
+	public Item level( int value) {
+		super.level( value );
 		updateLevel();
 		return this;
 	}
 	
 	@Override
-	public Item identify(boolean byHero ) {
+	public Item identify( boolean byHero ) {
 		
 		curChargeKnown = true;
 		super.identify(byHero);
@@ -460,7 +460,7 @@ public abstract class Wand extends Item {
 	}
 
 	public void updateLevel() {
-		maxCharges = Math.min(initialCharges()+level(),10);
+		maxCharges = Math.min( initialCharges() + level(), 10 );
 		curCharges = Math.min( curCharges, maxCharges );
 	}
 	
@@ -615,10 +615,10 @@ public abstract class Wand extends Item {
 			price /= 2;
 		}
 		if (levelKnown) {
-			if (level()>0) {
-				price *= (level()+1);
-			} else if (level()<0) {
-				price /= (1-level());
+			if (level() > 0) {
+				price *= (level() + 1);
+			} else if (level() < 0) {
+				price /= (1 - level());
 			}
 		}
 		if (price < 1) {
@@ -716,15 +716,15 @@ public abstract class Wand extends Item {
 				int cell = shot.collisionPos;
 				
 				if (target == curUser.pos || cell == curUser.pos) {
-					if (target == curUser.pos&&curUser.hasTalent(Talent.SHIELD_BATTERY)){
+					if (target == curUser.pos && curUser.hasTalent(Talent.SHIELD_BATTERY)){
 
 						if (curUser.buff(MagicImmune.class) != null){
-							GLog.w(Messages.get(Wand.class,"no_magic"));
+							GLog.w( Messages.get(Wand.class, "no_magic") );
 							return;
 						}
 
 						if (curWand.curCharges == 0){
-							GLog.w(Messages.get(Wand.class,"fizzles"));
+							GLog.w( Messages.get(Wand.class, "fizzles") );
 							return;
 						}
 						if(curUser.hasTalent(Talent.SHIELD_BATTERY)) {
@@ -739,7 +739,7 @@ public abstract class Wand extends Item {
 						curUser.spendAndNext(Actor.TICK);
 						return;
 					}
-					GLog.i(Messages.get(Wand.class,"self_target"));
+					GLog.i( Messages.get(Wand.class, "self_target") );
 					return;
 				}
 

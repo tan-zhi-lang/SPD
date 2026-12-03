@@ -57,9 +57,9 @@ public class HolyTome extends Artifact {
 		exp = 0;
 		levelCap = 10;
 
-		charge = Math.min(level()+3,10);
+		charge = Math.min(level()+3, 10);
 		partialCharge = 0;
-		chargeCap = Math.min(level()+3,10);
+		chargeCap = Math.min(level()+3, 10);
 
 		defaultAction = AC_CAST;
 
@@ -126,7 +126,7 @@ public class HolyTome extends Artifact {
 	}
 
 	@Override
-	public boolean collect(Bag container ) {
+	public boolean collect( Bag container ) {
 		if (super.collect(container)){
 			if (container.owner instanceof Hero
 					&& passiveBuff == null
@@ -164,8 +164,8 @@ public class HolyTome extends Artifact {
 		//target hero level is 1 + 2*tome level
 		int lvlDiffFromTarget = Dungeon.hero.lvl - (1+level()*2);
 		//plus an extra one for each level after 6
-		if (level()>=7){
-			lvlDiffFromTarget -=level()-6;
+		if (level() >= 7){
+			lvlDiffFromTarget -= level()-6;
 		}
 
 		if (lvlDiffFromTarget >= 0){
@@ -355,7 +355,7 @@ public class HolyTome extends Artifact {
 		@Override
 		public void doAction() {
 			if (!canCast(Dungeon.hero, quickSpell)){
-				GLog.w(Messages.get(HolyTome.this,"no_spell"));
+				GLog.w(Messages.get(HolyTome.this, "no_spell"));
 				return;
 			}
 

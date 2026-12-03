@@ -138,12 +138,12 @@ public class CityLevel extends RegularLevel {
 	}
 
 	@Override
-	public boolean activateTransition(Hero hero,LevelTransition transition) {
+	public boolean activateTransition(Hero hero, LevelTransition transition) {
 		if (transition.type == LevelTransition.Type.BRANCH_EXIT) {
-			
+
 			if ( Imp.Quest.isOld() || Imp.Quest.isCompleted() || !Imp.Quest.given()
 					|| hero.buff(AscensionChallenge.class) != null
-				||hero.buff(LostInventory.class)!=null){
+					|| hero.buff(LostInventory.class) != null){
 				return false;
 			}
 				Game.runOnRenderThread(new Callback() {
@@ -154,9 +154,9 @@ public class CityLevel extends RegularLevel {
 							Messages.get(Imp.class, "enter_text"),
 							Messages.get(Imp.class, "enter_yes"),
 							Messages.get(Imp.class, "enter_no")){
-							@Override
-							protected void onSelect(int index) {
-								if (index == 0){
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0){
 
 								Dungeon.hero.live(); //clears all non-persist buffs, resets hunger/regen
 								hero.HP = hero.HT; //full heal
@@ -181,12 +181,12 @@ public class CityLevel extends RegularLevel {
 					}
 				});
 			return false;
-			
+
 		} else {
 			return super.activateTransition(hero, transition);
 		}
 	}
-	
+
 	@Override
 	protected ArrayList<Room> initRooms() {
 		return Imp.Quest.spawn(super.initRooms());

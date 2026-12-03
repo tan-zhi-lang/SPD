@@ -52,7 +52,7 @@ public class SnipersMark extends FlavourBuff implements ActionIndicator.Action {
 		this.percentDmgBonus = bonus;
 		ActionIndicator.setAction(this);
 	}
-	
+
 	@Override
 	public void detach() {
 		super.detach();

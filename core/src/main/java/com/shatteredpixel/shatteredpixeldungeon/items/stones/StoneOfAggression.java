@@ -72,8 +72,8 @@ public class StoneOfAggression extends Runestone {
 
 		@Override
 		public float iconFadePercent() {
-				return Math.max(0, (DURATION - visualcooldown()) / DURATION);
-			}
+			return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+		}
 
 		@Override
 		public void detach() {

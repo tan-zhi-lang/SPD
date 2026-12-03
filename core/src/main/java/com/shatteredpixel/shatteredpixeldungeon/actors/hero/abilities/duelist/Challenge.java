@@ -91,18 +91,18 @@ public class Challenge extends ArmorAbility {
 
 		Char targetCh = Actor.findChar(target);
 		if (targetCh == null || !Dungeon.level.heroFOV[target]){
-			GLog.w(Messages.get(this,"no_target"));
+			GLog.w(Messages.get(this, "no_target"));
 			return;
 		}
 
 		if (hero.buff(DuelParticipant.class) != null){
-			GLog.w(Messages.get(this,"already_dueling"));
+			GLog.w(Messages.get(this, "already_dueling"));
 			return;
 		}
 
 		if (targetCh.alignment != Char.Alignment.ENEMY
 				&& !(targetCh instanceof Mimic && targetCh.alignment == Char.Alignment.NEUTRAL)){
-			GLog.w(Messages.get(this,"ally_target"));
+			GLog.w(Messages.get(this, "ally_target"));
 			return;
 		}
 
@@ -114,7 +114,7 @@ public class Challenge extends ArmorAbility {
 		int[] reachable = PathFinder.distance.clone();
 
 		int blinkpos = hero.pos;
-		if (hero.hasTalent(Talent.CLOSE_THE_GAP)&&!hero.rooted){
+		if (hero.hasTalent(Talent.CLOSE_THE_GAP) && !hero.rooted){
 
 			int blinkrange = 1 + hero.pointsInTalent(Talent.CLOSE_THE_GAP);
 			PathFinder.buildDistanceMap(hero.pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null), blinkrange);
@@ -127,9 +127,9 @@ public class Challenge extends ArmorAbility {
 					continue;
 				}
 
-				if (Dungeon.level.distance(i,targetCh.pos)<Dungeon.level.distance(blinkpos,targetCh.pos)){
+				if (Dungeon.level.distance(i, targetCh.pos) < Dungeon.level.distance(blinkpos, targetCh.pos)){
 					blinkpos = i;
-				} else if (Dungeon.level.distance(i,targetCh.pos)==Dungeon.level.distance(blinkpos,targetCh.pos)){
+				} else if (Dungeon.level.distance(i, targetCh.pos) == Dungeon.level.distance(blinkpos, targetCh.pos)){
 					if (Dungeon.level.trueDistance(i, hero.pos) < Dungeon.level.trueDistance(blinkpos, hero.pos)){
 						blinkpos = i;
 					}
@@ -138,13 +138,13 @@ public class Challenge extends ArmorAbility {
 		}
 
 		if (reachable[blinkpos] == Integer.MAX_VALUE){
-			GLog.w(Messages.get(this,"unreachable_target"));
+			GLog.w(Messages.get(this, "unreachable_target"));
 			if (hero.rooted) PixelScene.shake( 1, 1f );
 			return;
 		}
 
-		if (Dungeon.level.distance(blinkpos,targetCh.pos)>5){
-			GLog.w(Messages.get(this,"distant_target"));
+		if (Dungeon.level.distance(blinkpos, targetCh.pos) > 5){
+			GLog.w(Messages.get(this, "distant_target"));
 			if (hero.rooted) PixelScene.shake( 1, 1f );
 			return;
 		}
@@ -241,7 +241,7 @@ public class Challenge extends ArmorAbility {
 
 				if (other == null
 					|| target.alignment == other.alignment
-					||Dungeon.level.distance(target.pos,other.pos)>5) {
+					|| Dungeon.level.distance(target.pos, other.pos) > 5) {
 					detach();
 				}
 			}
@@ -268,7 +268,7 @@ public class Challenge extends ArmorAbility {
 						//heals for 30%/50%/65%/75% of taken damage plus 5/10/15/20 bonus, based on talent points
 						hpToHeal = (int)Math.round(hpToHeal * (1f - Math.pow(0.707f, Dungeon.hero.pointsInTalent(Talent.INVIGORATING_VICTORY))));
 						hpToHeal += 5*Dungeon.hero.pointsInTalent(Talent.INVIGORATING_VICTORY);
-						hpToHeal = Math.min(hpToHeal,Dungeon.hero.HT-Dungeon.hero.HP);
+						hpToHeal = Math.min(hpToHeal, Dungeon.hero.HT - Dungeon.hero.HP);
 						if (hpToHeal > 0){
 							Dungeon.hero.回血(hpToHeal);
 							Dungeon.hero.sprite.emitter().start( Speck.factory( Speck.HEALING ), 0.33f, 6 );

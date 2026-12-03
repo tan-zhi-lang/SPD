@@ -85,8 +85,8 @@ public class TalismanOfForesight extends Artifact {
 		if (hero.buff(MagicImmune.class) != null) return;
 
 		if (action.equals(AC_SCRY)){
-			if (!isEquipped(hero))  GLog.i(Messages.get(Artifact.class,"need_to_equip"));
-			else if (charge < 5)    GLog.i(Messages.get(this,"low_charge"));
+			if (!isEquipped(hero))  GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+			else if (charge < 5)    GLog.i( Messages.get(this, "low_charge") );
 			else                    GameScene.selectCell(scry);
 		}
 	}
@@ -134,7 +134,7 @@ public class TalismanOfForesight extends Artifact {
 			if (target != null && target != curUser.pos){
 
 				//enforces at least 2 tiles of distance
-				if (Dungeon.level.adjacent(target,curUser.pos)){
+				if (Dungeon.level.adjacent(target, curUser.pos)){
 					target += (target - curUser.pos);
 				}
 
@@ -345,7 +345,7 @@ public class TalismanOfForesight extends Artifact {
 			if (smthFound
 					&& target.buff(MagicImmune.class) == null){
 				if (!warn){
-					GLog.w(Messages.get(this,"uneasy"));
+					GLog.w( Messages.get(this, "uneasy") );
 					if (target instanceof Hero){
 						((Hero)target).interrupt();
 					}

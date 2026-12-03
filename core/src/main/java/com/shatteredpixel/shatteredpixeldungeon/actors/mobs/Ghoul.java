@@ -44,12 +44,12 @@ public class Ghoul extends Mob {
 	
 	{
 		spriteClass = GhoulSprite.class;
-
-		HP=HT= 45;
+		
+		HP = HT = 45;
 		defenseSkill = 20;
-
-		EXP= 5;
-		maxLvl= 20;
+		
+		EXP = 5;
+		maxLvl = 20;
 		
 		SLEEPING = new Sleeping();
 		WANDERING = new Wandering();
@@ -78,7 +78,7 @@ public class Ghoul extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 24;
 	}
 
@@ -249,11 +249,11 @@ public class Ghoul extends Mob {
 			enemySeen = false;
 			
 			Ghoul partner = (Ghoul) Actor.findById( partnerID );
-			if (partner != null && (partner.state != partner.WANDERING ||Dungeon.level.distance(pos,partner.target)>1)){
+			if (partner != null && (partner.state != partner.WANDERING || Dungeon.level.distance( pos,  partner.target) > 1)){
 				target = partner.pos;
 				int oldPos = pos;
 				if (getCloser( target )){
-					spend(1/speed());
+					spend( 1 / speed() );
 					return moveSprite( oldPos, pos );
 				} else {
 					spend( TICK );
@@ -282,7 +282,7 @@ public class Ghoul extends Mob {
 				Dungeon.level.updateFieldOfView( target, target.fieldOfView );
 			}
 
-			if (!target.fieldOfView[ghoul.pos] &&Dungeon.level.distance(ghoul.pos,target.pos)>=4){
+			if (!target.fieldOfView[ghoul.pos] && Dungeon.level.distance(ghoul.pos, target.pos) >= 4){
 				detach();
 				return true;
 			}
@@ -400,7 +400,7 @@ public class Ghoul extends Mob {
 						ch.fieldOfView = new boolean[Dungeon.level.length()];
 						Dungeon.level.updateFieldOfView( ch, ch.fieldOfView );
 					}
-					if (ch.fieldOfView[dieing.pos] ||Dungeon.level.distance(ch.pos,dieing.pos)<4){
+					if (ch.fieldOfView[dieing.pos] || Dungeon.level.distance(ch.pos, dieing.pos) < 4){
 						return (Ghoul) ch;
 					}
 				}

@@ -36,7 +36,7 @@ public class GrippingTrap extends Trap {
 		shape = DOTS;
 
 		disarmedByActivation = false;
-		avoidsClosedSpaces= true;
+		avoidsClosedSpaces = true;
 	}
 
 	@Override

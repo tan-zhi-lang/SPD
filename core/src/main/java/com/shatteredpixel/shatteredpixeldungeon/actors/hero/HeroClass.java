@@ -245,9 +245,9 @@ public enum HeroClass{
 	public static final HeroClass ROGUE = 盗贼;
 	
 	private HeroSubClass[] subClasses;
-	
-	HeroClass(HeroSubClass... subClasses){
-		this.subClasses=subClasses;
+
+	HeroClass( HeroSubClass...subClasses ) {
+		this.subClasses = subClasses;
 	}
 	
 	public void initHero(Hero hero){
@@ -442,22 +442,22 @@ public enum HeroClass{
 		}else
 		switch(this){
 			case WARRIOR:
-				initWarrior(hero);
+				initWarrior( hero );
 				break;
 			case MAGE:
-				initMage(hero);
+				initMage( hero );
 				break;
 			case 盗贼:
 				initRogue(hero);
 				break;
 			case HUNTRESS:
-				initHuntress(hero);
+				initHuntress( hero );
 				break;
-			
+
 			case DUELIST:
-				initDuelist(hero);
+				initDuelist( hero );
 				break;
-			
+
 			case CLERIC:
 				initCleric(hero);
 				break;
@@ -1023,10 +1023,10 @@ public enum HeroClass{
 	}
 	
 	public String shortDesc(){
-		return Messages.get(HeroClass.class,name()+"_desc_short");
+		return Messages.get(HeroClass.class, name()+"_desc_short");
 	}
-	
-	public HeroSubClass[] subClasses(){
+
+	public HeroSubClass[] subClasses() {
 		return subClasses;
 	}
 	
@@ -1223,8 +1223,8 @@ public enum HeroClass{
 		}
 	}
 	
-	public String unlockMsg(){
-		return shortDesc()+"\n\n"+Messages.get(HeroClass.class,name()+"_unlock");
+	public String unlockMsg() {
+		return shortDesc() + "\n\n" + Messages.get(HeroClass.class, name()+"_unlock");
 	}
-	
+
 }

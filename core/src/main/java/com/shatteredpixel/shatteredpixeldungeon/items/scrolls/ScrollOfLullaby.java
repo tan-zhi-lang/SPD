@@ -54,7 +54,7 @@ public class ScrollOfLullaby extends Scroll {
 
 		Buff.affect( curUser, Drowsy.class, Drowsy.DURATION );
 
-		GLog.i(Messages.get(this,"sooth"));
+		GLog.i( Messages.get(this, "sooth") );
 
 		identify();
 		readAnimation();

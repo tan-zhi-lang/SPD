@@ -148,9 +148,9 @@ public class SandalsOfNature extends Artifact {
 
 		} else if (action.equals(AC_ROOT)){
 
-			if (!isEquipped( hero ))                                GLog.i(Messages.get(Artifact.class,"need_to_equip"));
-			else if (curSeedEffect == null)                         GLog.i(Messages.get(this,"no_effect"));
-			else if (charge < seedChargeReqs.get(curSeedEffect))    GLog.i(Messages.get(this,"low_charge"));
+			if (!isEquipped( hero ))                                GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+			else if (curSeedEffect == null)                         GLog.i( Messages.get(this, "no_effect") );
+			else if (charge < seedChargeReqs.get(curSeedEffect))    GLog.i( Messages.get(this, "low_charge") );
 			else {
 				GameScene.selectCell(cellSelector);
 			}
@@ -189,8 +189,8 @@ public class SandalsOfNature extends Artifact {
 
 	@Override
 	public String name() {
-		if (level()==0)   return super.name();
-		else                return Messages.get(this,"name_"+level());
+		if (level() == 0)   return super.name();
+		else                return Messages.get(this, "name_" + level());
 	}
 
 	@Override
@@ -223,7 +223,7 @@ public class SandalsOfNature extends Artifact {
 	public boolean canUseSeed(Item item){
 		return item instanceof Plant.Seed
 				&& !seeds.contains(item.getClass())
-				&& (level()<3||curSeedEffect!=item.getClass());
+				&& (level() < 3 || curSeedEffect != item.getClass());
 	}
 
 	@Override
@@ -253,9 +253,9 @@ public class SandalsOfNature extends Artifact {
 		}
 		curSeedEffect = bundle.getClass(CUR_SEED_EFFECT);
 
-		if (level()==1) image = ItemSpriteSheet.ARTIFACT_SHOES;
-		else if (level()==2) image = ItemSpriteSheet.ARTIFACT_BOOTS;
-		else if (level()>=3) image = ItemSpriteSheet.ARTIFACT_GREAVES;
+		if (level() == 1)  image = ItemSpriteSheet.ARTIFACT_SHOES;
+		else if (level() == 2)  image = ItemSpriteSheet.ARTIFACT_BOOTS;
+		else if (level() >= 3)  image = ItemSpriteSheet.ARTIFACT_GREAVES;
 	}
 
 	public class Naturalism extends ArtifactBuff{
@@ -296,7 +296,7 @@ public class SandalsOfNature extends Artifact {
 		@Override
 		public void onSelect( Item item ) {
 			if (item != null && item instanceof Plant.Seed) {
-				if (level()<3) seeds.add(0,item.getClass());
+				if (level() < 3) seeds.add(0, item.getClass());
 				curSeedEffect = item.getClass();
 
 				Hero hero = Dungeon.hero;
@@ -314,7 +314,7 @@ public class SandalsOfNature extends Artifact {
 					}
 
 				} else {
-					GLog.i(Messages.get(SandalsOfNature.class,"absorb_seed"));
+					GLog.i( Messages.get(SandalsOfNature.class, "absorb_seed") );
 				}
 				item.detach(hero.belongings.backpack);
 			}
@@ -327,8 +327,8 @@ public class SandalsOfNature extends Artifact {
 		public void onSelect(Integer cell) {
 			if (cell != null){
 
-				if (!Dungeon.level.heroFOV[cell] ||Dungeon.level.distance(curUser.pos,cell)>3){
-					GLog.w(Messages.get(SandalsOfNature.class,"out_of_range"));
+				if (!Dungeon.level.heroFOV[cell] || Dungeon.level.distance(curUser.pos, cell) > 3){
+					GLog.w(Messages.get(SandalsOfNature.class, "out_of_range"));
 				} else {
 
 					Ballistica aim = new Ballistica(curUser.pos, cell, Ballistica.STOP_TARGET);

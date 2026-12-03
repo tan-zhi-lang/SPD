@@ -339,11 +339,11 @@ public abstract class Level implements Bundlable {
 			}
 			if ( Dungeon.附魔符石掉落() ){
 				Dungeon.LimitedDrops.ENCH_STONE.drop();
-				addItemToSpawn( new StoneOfEnchantment());
+				addItemToSpawn( new StoneOfEnchantment() );
 			}
 			if ( Dungeon.intStoneNeeded() ){
 				Dungeon.LimitedDrops.INT_STONE.drop();
-				addItemToSpawn( new StoneOfIntuition());
+				addItemToSpawn( new StoneOfIntuition() );
 			}
 //			if ( Dungeon.trinketCataNeeded() ){
 //				Dungeon.LimitedDrops.TRINKET_CATA.drop();
@@ -1045,7 +1045,7 @@ public abstract class Level implements Bundlable {
 		if (Dungeon.hero.isAlive() && mob.pos != -1 && PathFinder.distance[mob.pos] >= disLimit) {
 			GameScene.add( mob );
 			if (!mob.buffs(ChampionEnemy.class).isEmpty()){
-				GLog.w(Messages.get(ChampionEnemy.class,"warn"));
+				GLog.w(Messages.get(ChampionEnemy.class, "warn"));
 			}
 			return true;
 		} else {
@@ -1216,15 +1216,15 @@ public abstract class Level implements Bundlable {
 	public void updateOpenSpace(int cell){
 		for (int i : PathFinder.NEIGHBOURS9) {
 			if (insideMap(cell + i)) {
-				if (solid[cell+i]){
-					openSpace[cell+i] = false;
+				if (solid[cell + i]) {
+					openSpace[cell + i] = false;
 				} else {
-					for (int j = 1; j < PathFinder.CIRCLE8.length; j += 2){
-						if (solid[cell+i+PathFinder.CIRCLE8[j]]) {
-							openSpace[cell+i] = false;
-						} else if (!solid[cell+i+PathFinder.CIRCLE8[(j+1)%8]]
-								   && !solid[cell+i+PathFinder.CIRCLE8[(j+2)%8]]){
-							openSpace[cell+i] = true;
+					for (int j = 1; j < PathFinder.CIRCLE8.length; j += 2) {
+						if (solid[cell + i + PathFinder.CIRCLE8[j]]) {
+							openSpace[cell + i] = false;
+						} else if (!solid[cell + i + PathFinder.CIRCLE8[(j + 1) % 8]]
+								&& !solid[cell + i + PathFinder.CIRCLE8[(j + 2) % 8]]) {
+							openSpace[cell + i] = true;
 							break;
 						}
 					}
@@ -1260,7 +1260,7 @@ public abstract class Level implements Bundlable {
 			
 			boolean d = false;
 			
-			for (int j=0; j < PathFinder.NEIGHBOURS9.length;j++) {
+			for (int j=0; j < PathFinder.NEIGHBOURS9.length; j++) {
 				int n = i + PathFinder.NEIGHBOURS9[j];
 				if (n >= 0 && n < length() && map[n] != Terrain.WALL && map[n] != Terrain.WALL_DECO) {
 					d = true;
@@ -1371,14 +1371,14 @@ public abstract class Level implements Bundlable {
 
 		for (Blob b : blobs.values()){
 			b.onUpdateCellFlags(this, cell);
-					}
+		}
 
 		updateOpenSpace(cell);
 	}
-
+	
 	public Heap drop( Item item, int cell ) {
 
-			if (item == null || Challenges.isItemBlocked(item)){
+		if (item == null || Challenges.isItemBlocked(item)){
 
 			//create a dummy heap, give it a dummy sprite, don't add it to the game, and return it.
 			//effectively nullifies whatever the logic calling this wants to do, including dropping items.
@@ -1411,7 +1411,7 @@ public abstract class Level implements Bundlable {
 		}
 
 		if (heap == null) {
-
+			
 			heap = new Heap();
 			heap.seen = Dungeon.level == this && heroFOV[cell];
 			heap.pos = cell;
@@ -1423,23 +1423,23 @@ public abstract class Level implements Bundlable {
 				heaps.put( cell, heap );
 				GameScene.add( heap );
 			}
-
+			
 		} else if (heap.type == Heap.Type.LOCKED_CHEST || heap.type == Heap.Type.CRYSTAL_CHEST) {
-
+			
 			int n;
 			do {
-				n = cell + PathFinder.NEIGHBOURS8[Random.Int(8)];
+				n = cell + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
 			} while (!passable[n] && !avoid[n]);
 			return drop( item, n );
-
+			
 		} else {
 			heap.drop(item);
 		}
-
+		
 		if (Dungeon.level != null && ShatteredPixelDungeon.scene() instanceof GameScene) {
 			pressCell( cell );
 		}
-
+		
 		return heap;
 	}
 
@@ -1683,7 +1683,7 @@ public abstract class Level implements Bundlable {
 		case Terrain.SECRET_TRAP:
 			if (hard) {
 				trap = traps.get( cell );
-				GLog.i(Messages.get(Level.class,"hidden_trap",trap.name()));
+				GLog.i(Messages.get(Level.class, "hidden_trap", trap.name()));
 			}
 			break;
 			
@@ -2047,7 +2047,7 @@ public abstract class Level implements Bundlable {
 			int range = 1+(Dungeon.hero.pointsInTalent(Talent.EAGLE_EYE)-2);
 			for (Mob mob : mobs) {
 				int p = mob.pos;
-				if (!fieldOfView[p]&&distance(c.pos,p)<=range) {
+				if (!fieldOfView[p] && distance(c.pos, p) <= range) {
 					for (int i : PathFinder.NEIGHBOURS9) {
 						fieldOfView[mob.pos + i] = true;
 					}
@@ -2116,7 +2116,7 @@ public abstract class Level implements Bundlable {
 			if (c.buff( Awareness.class ) != null) {
 				for (Heap heap : heaps.valueList()) {
 					int p = heap.pos;
-					for (int i : PathFinder.NEIGHBOURS9)heroMindFov[p+i] = true;
+					for (int i : PathFinder.NEIGHBOURS9) heroMindFov[p+i] = true;
 				}
 			}
 
@@ -2126,16 +2126,16 @@ public abstract class Level implements Bundlable {
 					continue;
 				}
 				int p = ch.pos;
-				for (int i : PathFinder.NEIGHBOURS9)heroMindFov[p+i] = true;
+				for (int i : PathFinder.NEIGHBOURS9) heroMindFov[p+i] = true;
 			}
 
 			for (TalismanOfForesight.HeapAwareness h : c.buffs(TalismanOfForesight.HeapAwareness.class)){
 				if (Dungeon.depth != h.depth || Dungeon.branch != h.branch) continue;
-				for (int i : PathFinder.NEIGHBOURS9)heroMindFov[h.pos+i] = true;
+				for (int i : PathFinder.NEIGHBOURS9) heroMindFov[h.pos+i] = true;
 			}
 
-		for (Mob m : mobs){
-			if (m instanceof WandOfWarding.Ward
+			for (Mob m : mobs){
+				if (m instanceof WandOfWarding.Ward
 						|| m instanceof WandOfRegrowth.Lotus
 						|| m instanceof SpiritHawk.HawkAlly){
 					if (m.fieldOfView == null || m.fieldOfView.length != length()){
@@ -2182,7 +2182,7 @@ public abstract class Level implements Bundlable {
 		return 0;
 	}
 	
-	public int distance(int a,int b) {
+	public int distance( int a, int b ) {
 		int ax = a % width();
 		int ay = a / width();
 		int bx = b % width();

@@ -99,7 +99,7 @@ public class Invisibility extends FlavourBuff {
 		for ( Buff invis : ch.buffs( Invisibility.class )){
 			invis.detach();
 		}
-		CloakOfShadows.cloakStealth cloakBuff = ch.buff(CloakOfShadows.cloakStealth.class);
+		CloakOfShadows.cloakStealth cloakBuff = ch.buff( CloakOfShadows.cloakStealth.class );
 		if (cloakBuff != null) {
 			cloakBuff.dispel();
 		}
@@ -110,7 +110,7 @@ public class Invisibility extends FlavourBuff {
 			timeFreeze.detach();
 		}
 
-		Preparation prep = ch.buff(Preparation.class);
+		Preparation prep = ch.buff( Preparation.class );
 		if (prep != null){
 			prep.detach();
 		}

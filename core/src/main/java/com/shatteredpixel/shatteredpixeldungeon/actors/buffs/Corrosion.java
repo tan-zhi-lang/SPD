@@ -135,7 +135,7 @@ public class Corrosion extends Buff implements Hero.Doom, Buff.DOTbuff {
 		}
 
 		Dungeon.fail( this );
-		GLog.n(Messages.get(this,"ondeath"));
+		GLog.n(Messages.get(this, "ondeath"));
 	}
 
 	@Override

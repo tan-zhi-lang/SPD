@@ -1218,7 +1218,7 @@ public class AlchemyScene extends PixelScene {
 
 	private static AlchemistsToolkit toolkit;
 
-	public static void assignToolkit( AlchemistsToolkit toolkit){
+	public static void assignToolkit( AlchemistsToolkit toolkit ){
 		AlchemyScene.toolkit = toolkit;
 	}
 

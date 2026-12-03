@@ -226,7 +226,7 @@ public class Speck extends Image {
 			angularSpeed = 90;
 			lifespan = 1f;
 			break;
-		
+
 		case BLUE_LIGHT:
 			tint(0xFF00CCFF);
 			angle = Random.Float( 360 );

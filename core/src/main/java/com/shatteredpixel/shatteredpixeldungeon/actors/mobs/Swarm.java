@@ -46,12 +46,12 @@ public class Swarm extends Mob {
 
 	{
 		spriteClass = SwarmSprite.class;
-
-		HP=HT= 50;
+		
+		HP = HT = 50;
 		defenseSkill = 5;
 
-		EXP= 3;
-		maxLvl= 9;
+		EXP = 3;
+		maxLvl = 9;
 		
 		flying = true;
 
@@ -76,7 +76,7 @@ public class Swarm extends Mob {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		generation = bundle.getInt( GENERATION );
-		if (generation > 0) EXP= 0;
+		if (generation > 0) EXP = 0;
 	}
 
 	@Override
@@ -113,9 +113,9 @@ public class Swarm extends Mob {
 					candidates.add( n );
 				}
 			}
-
+	
 			if (candidates.size() > 0) {
-
+				
 				Swarm clone = split();
 				clone.pos = Random.element( candidates );
 				if (!validSplitCell( clone.pos )) {
@@ -163,14 +163,14 @@ public class Swarm extends Mob {
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 10;
 	}
 	
 	private Swarm split() {
 		Swarm clone = new Swarm();
 		clone.generation = generation + 1;
-		clone.EXP= 0;
+		clone.EXP = 0;
 		if (buff( Burning.class ) != null) {
 			Buff.affect( clone, Burning.class ).reignite( clone );
 		}

@@ -191,7 +191,7 @@ public class Artifact extends KindofMisc {
 
 	@Override
 	public String info() {
-		if ( cursed&&cursedKnown && !isEquipped( Dungeon.hero )) {
+		if (cursed && cursedKnown && !isEquipped( Dungeon.hero )) {
 			return super.info() + "\n\n" + Messages.get(Artifact.class, "curse_known");
 			
 		} else if (!isIdentified() && cursedKnown && !isEquipped( Dungeon.hero)) {
@@ -248,7 +248,7 @@ public class Artifact extends KindofMisc {
 	@Override
 	public int value() {
 		int price = 100;
-		if (level()>0)
+		if (level() > 0)
 			price += 20*visiblyUpgraded();
 		if (cursed && cursedKnown) {
 			price /= 2;

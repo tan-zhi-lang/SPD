@@ -54,7 +54,7 @@ public class MeatPie extends Food {
 			boolean meat = false;
 			
 			for (Item ingredient : ingredients){
-				if (ingredient.quantity()>0) {
+				if (ingredient.quantity() > 0) {
 					if (ingredient instanceof Pasty || ingredient instanceof PhantomMeat) {
 						pasty = true;
 					} else if (ingredient.getClass() == Food.class) {

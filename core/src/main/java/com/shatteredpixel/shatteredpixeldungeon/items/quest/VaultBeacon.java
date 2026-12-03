@@ -40,7 +40,7 @@ public class VaultBeacon extends Spell {
 
 	@Override
 	protected void onCast(Hero hero) {
-		if (ScrollOfTeleportation.teleportToLocation(hero,Dungeon.level.entrance())){
+		if (ScrollOfTeleportation.teleportToLocation(hero, Dungeon.level.entrance())){
 			hero.spendAndNext( 1f );
 			Catalog.countUse(getClass());
 			detach(hero.belongings.backpack);

@@ -85,7 +85,7 @@ public class Sungrass extends Plant {
 			}
 			
 			//for the hero, full heal takes ~50/93/111/120 turns at levels 1/10/20/30
-			partialHeal +=(40 + target.HT)/150f;
+			partialHeal += (40 + target.HT)/150f;
 			
 			if (partialHeal > 1){
 				float healThisTurn = partialHeal;
@@ -128,7 +128,7 @@ public class Sungrass extends Plant {
 
 		@Override
 		public float iconFadePercent() {
-			return Math.max(0,(target.HT-level)/(float)target.HT);
+			return Math.max(0, (target.HT - level) / (float)target.HT);
 		}
 
 		@Override

@@ -44,7 +44,7 @@ public class Ballistica {
 	public static final int STOP_SOLID = 4;     //ballistica will stop on solid terrain
 	public static final int IGNORE_SOFT_SOLID = 8; //ballistica will ignore soft solid terrain, such as doors and webs
 
-	public static final int PROJECTILE =  	STOP_TARGET | STOP_CHARS | STOP_SOLID;
+	public static final int PROJECTILE =  	STOP_TARGET	| STOP_CHARS	| STOP_SOLID;
 
 	public static final int MAGIC_BOLT =    STOP_CHARS | STOP_SOLID;
 	public static final int 穿透_BOLT =    STOP_TARGET | STOP_SOLID;
@@ -52,14 +52,14 @@ public class Ballistica {
 	public static final int WONT_STOP =     0;
 
 
-	public Ballistica(int from, int to, int params) {
+	public Ballistica( int from, int to, int params ){
 		sourcePos = from;
 		collisionProperties = params;
 		build(from, to,
-			  (params & STOP_TARGET) > 0,
-			  (params & STOP_CHARS) > 0,
-			  (params & STOP_SOLID) > 0,
-			  (params & IGNORE_SOFT_SOLID) > 0);
+				(params & STOP_TARGET) > 0,
+				(params & STOP_CHARS) > 0,
+				(params & STOP_SOLID) > 0,
+				(params & IGNORE_SOFT_SOLID) > 0);
 
 		if (collisionPos != null) {
 			dist = path.indexOf(collisionPos);
@@ -72,7 +72,7 @@ public class Ballistica {
 		}
 	}
 
-	private void build(int from, int to, boolean stopTarget, boolean stopChars, boolean stopTerrain, boolean ignoreSoftSolid) {
+	private void build( int from, int to, boolean stopTarget, boolean stopChars, boolean stopTerrain, boolean ignoreSoftSolid ) {
 		int w = Dungeon.level.width();
 
 		int x0 = from % w;
@@ -132,10 +132,10 @@ public class Ballistica {
 					collide(cell);
 				}
 			}
-			if (collisionPos == null && cell != sourcePos && stopChars && Actor.findChar(cell) != null) {
+			if (collisionPos == null && cell != sourcePos && stopChars && Actor.findChar( cell ) != null) {
 				collide(cell);
 			}
-			if (collisionPos == null && cell == to && stopTarget) {
+			if (collisionPos == null && cell == to && stopTarget){
 				collide(cell);
 			}
 

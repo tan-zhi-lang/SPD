@@ -139,7 +139,7 @@ public class Necromancer extends Mob {
 	private static final String 死亡次数x = "死亡次数";
 	private static final String SUMMONING_POS = "summoning_pos";
 	private static final String MY_SKELETON = "my_skeleton";
-
+	
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
@@ -176,7 +176,7 @@ public class Necromancer extends Mob {
 		}
 		
 		//heal skeleton first
-		if (mySkeleton.HP<mySkeleton.HT){
+		if (mySkeleton.HP < mySkeleton.HT){
 
 			if (sprite.visible || mySkeleton.sprite.visible) {
 				sprite.parent.add(new Beam.HealthRay(sprite.center(), mySkeleton.sprite.center()));
@@ -190,7 +190,7 @@ public class Necromancer extends Mob {
 
 			if (sprite.visible || mySkeleton.sprite.visible) {
 				sprite.parent.add(new Beam.HealthRay(sprite.center(), mySkeleton.sprite.center()));
-				Sample.INSTANCE.play(Assets.Sounds.RAY);
+				Sample.INSTANCE.play( Assets.Sounds.RAY );
 			}
 			
 			Buff.affect(mySkeleton, Adrenaline.class, 3f);
@@ -223,10 +223,10 @@ public class Necromancer extends Mob {
 					summoningPos = pushPos;
 
 				} else {
-				Actor.add( new Pushing( ch, ch.pos, pushPos ) );
+					Actor.add(new Pushing(ch, ch.pos, pushPos));
 
-				ch.pos = pushPos;
-				Dungeon.level.occupyCell(ch );
+					ch.pos = pushPos;
+					Dungeon.level.occupyCell(ch);
 				}
 
 			} else {
@@ -241,7 +241,7 @@ public class Necromancer extends Mob {
 					if (blocker == Dungeon.hero && !blocker.isAlive()){
 						Badges.validateDeathFromEnemyMagic();
 						Dungeon.fail(this);
-						GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
+						GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 					}
 				}
 
@@ -307,14 +307,14 @@ public class Necromancer extends Mob {
 			}
 			
 			//if enemy is seen, and enemy is within range, and we have no skeleton, summon a skeleton!
-			if (enemySeen&&Dungeon.level.distance(pos,enemy.pos)<=4&&mySkeleton==null){
+			if (enemySeen && Dungeon.level.distance(pos, enemy.pos) <= 4 && mySkeleton == null){
 				
 				summoningPos = -1;
 
 				//we can summon around blocking terrain, but not through it, except unlocked doors
 				boolean[] passable = BArray.not(Dungeon.level.solid, null);
 				BArray.or(Dungeon.level.passable, passable, passable);
-				PathFinder.buildDistanceMap(pos, passable,Dungeon.level.distance(pos,enemy.pos)+3);
+				PathFinder.buildDistanceMap(pos, passable, Dungeon.level.distance(pos, enemy.pos)+3);
 
 				for (int c : PathFinder.NEIGHBOURS8){
 					if (Actor.findChar(enemy.pos+c) == null
@@ -359,8 +359,8 @@ public class Necromancer extends Mob {
 					PathFinder.Path skelePath = Dungeon.findPath(mySkeleton, enemy.pos, Dungeon.level.passable, fieldOfView, true);
 
 					if (skelePath == null ||
-						(skelePath.size() > 2*Dungeon.level.distance(pos,enemy.pos)
-						 && skelePath.size() >= 4)){
+							(skelePath.size() > 2*Dungeon.level.distance(pos, enemy.pos)
+							&& skelePath.size() >= 4)){
 						teleporting = true;
 					}
 				}
@@ -368,7 +368,7 @@ public class Necromancer extends Mob {
 				if (teleporting){
 
 					//teleport them to the closest spot next to the enemy that can be seen
-					if (!Dungeon.level.adjacent(mySkeleton.pos,enemy.pos)){
+					if (!Dungeon.level.adjacent(mySkeleton.pos, enemy.pos)){
 						int telePos = -1;
 						for (int c : PathFinder.NEIGHBOURS8){
 							if (Actor.findChar(enemy.pos+c) == null
@@ -382,7 +382,7 @@ public class Necromancer extends Mob {
 						
 						if (telePos != -1){
 
-							if (sprite != null && sprite.visible){
+							if (sprite != null && sprite.visible) {
 								summoning = true;
 								summoningPos = telePos;
 								sprite.zap(telePos);
@@ -399,7 +399,7 @@ public class Necromancer extends Mob {
 				} else {
 					
 					//zap skeleton
-					if (mySkeleton.HP<mySkeleton.HT||mySkeleton.buff(Adrenaline.class)==null) {
+					if (mySkeleton.HP < mySkeleton.HT || mySkeleton.buff(Adrenaline.class) == null) {
 						if (sprite != null && sprite.visible){
 							sprite.zap(mySkeleton.pos);
 							return false;
@@ -427,7 +427,7 @@ public class Necromancer extends Mob {
 			spriteClass = NecroSkeletonSprite.class;
 			
 			//no loot or exp
-			maxLvl= -5;
+			maxLvl = -5;
 			
 			//20/25 health to start
 //			生命 = 20;

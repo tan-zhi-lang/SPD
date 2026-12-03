@@ -77,7 +77,7 @@ public class Electricity extends Blob {
 							ch.damage(Math.round(Random.Float(2 +Dungeon.真层数()/5f)),this);
 							if (!ch.isAlive() && ch == Dungeon.hero){
 								Dungeon.fail( this );
-								GLog.n(Messages.get(this,"ondeath"));
+								GLog.n( Messages.get(this, "ondeath") );
 							}
 						}
 					}

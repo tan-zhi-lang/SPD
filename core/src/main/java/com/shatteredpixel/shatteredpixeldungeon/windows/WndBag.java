@@ -95,16 +95,16 @@ public class WndBag extends WndTabbed {
 	}
 
 	public WndBag( Bag bag, ItemSelector selector ) {
-
+		
 		super();
-
+		
 		if( INSTANCE != null ){
 			INSTANCE.hide();
 		}
 		INSTANCE = this;
-
+		
 		this.selector = selector;
-
+		
 		lastBag = bag;
 
 		//容量变动时把超出 capacity 的物品 drop 到地面（背包/绒布袋等）；
@@ -316,7 +316,7 @@ public class WndBag extends WndTabbed {
 	protected void placeItem( final Item item ) {
 
 		count++;
-
+		
 		int x = col * (slotWidth + SLOT_MARGIN);
 		int y = row * (slotHeight + SLOT_MARGIN);
 
@@ -329,7 +329,7 @@ public class WndBag extends WndTabbed {
 			itemsGrid.add( empty );
 		} else {
 
-			InventorySlot slot = new InventorySlot( item ){
+		InventorySlot slot = new InventorySlot( item ){
 			@Override
 			protected void onClick() {
 				游戏日志.记录点击("物品",item.name());

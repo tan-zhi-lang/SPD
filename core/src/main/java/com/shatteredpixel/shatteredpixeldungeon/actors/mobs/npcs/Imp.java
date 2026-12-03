@@ -145,15 +145,15 @@ public class Imp extends NPC {
 				tell( Quest.alternative ?
 							Messages.get(this, "old_monks_2", Messages.titleCase(Dungeon.hero.name()))
 							: Messages.get(this, "old_golems_2", Messages.titleCase(Dungeon.hero.name())));
-			}
-			
-		} else {
+				}
+
+			} else {
 				tell(Messages.get(this, "old_intro") + "\n\n" + (Quest.alternative ?
 						Messages.get(this, "old_monks_1", Messages.titleCase(Dungeon.hero.name()))
 						: Messages.get(this, "old_golems_1", Messages.titleCase(Dungeon.hero.name()))));
-			Quest.given = true;
-			Quest.completed = false;
-		}
+				Quest.given = true;
+				Quest.completed = false;
+			}
 		} else {
 			if (!Quest.given()){
 				Game.runOnRenderThread(new Callback() {
@@ -199,7 +199,7 @@ public class Imp extends NPC {
 
 	public void flee() {
 		yell( Messages.get(this, "cya", Messages.titleCase(Dungeon.hero.name())) );
-
+		
 		destroy();
 		sprite.die();
 	}
@@ -234,16 +234,16 @@ public class Imp extends NPC {
 			score = 0;
 		}
 		
-		private static final String NODE		= "demon";
-		
+		private static final String NODE        = "demon";
+
 		private static final String SPAWNED     = "spawned";
 
 		private static final String OLD_QUEST   = "old_quest";
-		private static final String ALTERNATIVE	= "alternative";
+		private static final String ALTERNATIVE = "alternative";
 		private static final String REWARD      = "reward";
 
-		private static final String GIVEN		= "given";
-		private static final String COMPLETED	= "completed";
+		private static final String GIVEN       = "given";
+		private static final String COMPLETED   = "completed";
 
 		private static final String HAZRD_FREEBIES = "hazard_freebies";
 		private static final String SCORE       = "score";
@@ -286,7 +286,7 @@ public class Imp extends NPC {
 					oldQuest = true;
 				}
 				if (oldQuest){
-				alternative	= node.getBoolean( ALTERNATIVE );
+					alternative	= node.getBoolean( ALTERNATIVE );
 					score = 0;
 					rewardOptions.clear();
 					mirrorUsed = false;
@@ -295,11 +295,11 @@ public class Imp extends NPC {
 					hazardFreebies = node.getInt( HAZRD_FREEBIES );
 					mirrorUsed = node.getBoolean( MIRROR_USED );
 					score = node.getInt( SCORE );
-					rewardOptions = new ArrayList<>((Collection<Item>) (Collection<?>) node.getCollection(REWARD_OPTIONS));
+					rewardOptions = new ArrayList<>((Collection<Item>) (Collection<?>) node.getCollection( REWARD_OPTIONS ));
 				}
 
 				reward = (Item)node.get( REWARD );
-
+				
 				given = node.getBoolean( GIVEN );
 				completed = node.getBoolean( COMPLETED );
 			}
@@ -326,7 +326,7 @@ public class Imp extends NPC {
 				} else {
 					artif = Generator.random(Generator.Category.RING);
 					//we delay the ID on rings until the boss is defeated
-					artif.level(Random.IntRange(2,4));
+					artif.level(Random.IntRange(2, 4));
 				}
 				rewardOptions.add(artif);
 
@@ -335,7 +335,7 @@ public class Imp extends NPC {
 					ring = Generator.random(Generator.Category.RING);
 				} while (ring.getClass() == artif.getClass()); //rare cases of the same kind of ring twice
 				//we delay the ID on rings until the boss is defeated
-				ring.level(Random.IntRange(2,4));
+				ring.level(Random.IntRange(2, 4));
 				rewardOptions.add(ring);
 
 				if (Random.Int(2) == 0) {
@@ -345,7 +345,7 @@ public class Imp extends NPC {
 					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T5)).enchant().identify(false).level(Random.IntRange(2,4)));
 					rewardOptions.add(((Weapon)Generator.random(Generator.Category.WEP_T4)).enchant().identify(false).level(Random.IntRange(3,5)));
 				}
-				rewardOptions.add(new PlateArmor().inscribe().identify(false).level(Random.IntRange(2,4)));
+				rewardOptions.add(new PlateArmor().inscribe().identify(false).level(Random.IntRange(2, 4)));
 				Wand w = (Wand) Generator.random(Generator.Category.WAND);
 				w.identify(false).level(Random.IntRange(2, 4));
 				w.curCharges = w.maxCharges;
@@ -353,7 +353,7 @@ public class Imp extends NPC {
 
 				for (Item i : rewardOptions){
 					i.cursed = false;
-			}
+				}
 			}
 
 			return rooms;
@@ -362,7 +362,7 @@ public class Imp extends NPC {
 		public static boolean given(){
 			return given;
 		}
-		
+
 		public static boolean isOld(){
 			return oldQuest;
 		}

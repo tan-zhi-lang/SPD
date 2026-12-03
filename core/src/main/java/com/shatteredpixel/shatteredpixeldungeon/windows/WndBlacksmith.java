@@ -88,7 +88,7 @@ public class WndBlacksmith extends Window {
 					protected void onSelect(int index) {
 						if (index == 0){
 							if (Blacksmith.Quest.pickaxe.doPickUp( Dungeon.hero )) {
-								GLog.i(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",Blacksmith.Quest.pickaxe.name())));
+								GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", Blacksmith.Quest.pickaxe.name()) ));
 							} else {
 								Dungeon.level.drop( Blacksmith.Quest.pickaxe, Dungeon.hero.pos ).sprite().drop();
 							}
@@ -577,7 +577,7 @@ public class WndBlacksmith extends Window {
 						Sample.INSTANCE.play(Assets.Sounds.EVOKE);
 						Item.evoke( Dungeon.hero );
 						if (item.doPickUp( Dungeon.hero )) {
-							GLog.i(Messages.capitalize(Messages.get(Dungeon.hero,"you_now_have",item.name())));
+							GLog.i( Messages.capitalize(Messages.get(Dungeon.hero, "you_now_have", item.name())) );
 						} else {
 							Dungeon.level.drop( item, Dungeon.hero.pos ).sprite().drop();
 						}

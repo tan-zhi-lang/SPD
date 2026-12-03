@@ -139,12 +139,12 @@ public class Eye extends Mob {
 				GameScene.targetedCell(pos);//危险点
 			}
 			((EyeSprite)sprite).charge( enemy.pos );
-			spend(attackDelay()*2f);
+			spend( attackDelay()*2f );
 			beamCharged = true;
 			return true;
 		} else {
 
-			spend(attackDelay());
+			spend( attackDelay() );
 			
 			if(Dungeon.level.heroFOV[pos] ||Dungeon.level.heroFOV[beam.collisionPos] ) {
 				for (int pos : beam.subPath(1, beam.dist)){
@@ -214,7 +214,7 @@ public class Eye extends Mob {
 				if (!ch.isAlive() && ch == Dungeon.hero) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail( this );
-					GLog.n(Messages.get(this,"deathgaze_kill"));
+					GLog.n( Messages.get(this, "deathgaze_kill") );
 				}
 			} else {
 				ch.sprite.showStatus(CharSprite.中性黄,ch.defenseVerb());

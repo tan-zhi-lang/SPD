@@ -88,8 +88,8 @@ public class Bee extends Mob {
 	
 	public void spawn( int level ) {
 		this.level = level;
-
-		HT=(2+level)*4;
+		
+		HT = (2 + level) * 4;
 		defenseSkill = 9 + level;
 	}
 
@@ -110,7 +110,7 @@ public class Bee extends Mob {
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return defenseSkill;
 	}
 	
@@ -194,7 +194,7 @@ public class Bee extends Mob {
 			}
 			//try to find a new enemy in these circumstances
 			if (enemy == null || !enemy.isAlive() || !Actor.chars().contains(enemy) || state == WANDERING
-					||Dungeon.level.distance(enemy.pos,potPos)>3
+					|| Dungeon.level.distance(enemy.pos, potPos) > 3
 					|| (alignment == Alignment.ALLY && enemy.alignment == Alignment.ALLY)
 					|| (buff( Amok.class ) == null && enemy.isInvulnerable(getClass()))){
 				
@@ -202,11 +202,11 @@ public class Bee extends Mob {
 				Char closest = null;
 				for (Mob mob : Dungeon.level.mobs) {
 					if (!(mob == this)
-							&&Dungeon.level.distance(mob.pos,potPos)<=3
+							&& Dungeon.level.distance(mob.pos, potPos) <= 3
 							&& mob.alignment != Alignment.NEUTRAL
 							&& !mob.isInvulnerable(getClass())
 							&& !(alignment == Alignment.ALLY && mob.alignment == Alignment.ALLY)) {
-						if (closest == null ||Dungeon.level.distance(closest.pos,pos)>Dungeon.level.distance(mob.pos,pos)){
+						if (closest == null || Dungeon.level.distance(closest.pos, pos) > Dungeon.level.distance(mob.pos, pos)){
 							closest = mob;
 						}
 					}
@@ -215,7 +215,7 @@ public class Bee extends Mob {
 				if (closest != null){
 					return closest;
 				} else {
-					if (alignment != Alignment.ALLY &&Dungeon.level.distance(Dungeon.hero.pos,potPos)<=3){
+					if (alignment != Alignment.ALLY && Dungeon.level.distance(Dungeon.hero.pos, potPos) <= 3){
 						return Dungeon.hero;
 					} else {
 						return null;
@@ -236,7 +236,7 @@ public class Bee extends Mob {
 			target = Dungeon.hero.pos;
 		} else if (enemy != null && Actor.findById(potHolder) == enemy) {
 			target = enemy.pos;
-		} else if (potPos != -1 && (state == WANDERING ||Dungeon.level.distance(target,potPos)>3)) {
+		} else if (potPos != -1 && (state == WANDERING || Dungeon.level.distance(target, potPos) > 3)) {
 			if (!Dungeon.level.insideMap(potPos)){
 				potPos = -1;
 			} else {

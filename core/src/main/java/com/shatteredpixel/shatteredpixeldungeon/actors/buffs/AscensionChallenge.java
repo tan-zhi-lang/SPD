@@ -65,7 +65,7 @@ public class AscensionChallenge extends Buff {
 		if (Dungeon.hero.buff(AscensionChallenge.class) != null
 				&& Dungeon.hero.buff(AscensionChallenge.class).stacks >= 2f){
 			for (Mob m : Dungeon.level.mobs){
-				if (m.alignment == Char.Alignment.ENEMY &&m.distance(Dungeon.hero)>8) {
+				if (m.alignment == Char.Alignment.ENEMY && m.distance(Dungeon.hero) > 8) {
 					m.beckon(Dungeon.hero.pos);
 				}
 			}
@@ -186,7 +186,7 @@ public class AscensionChallenge extends Buff {
 				//doors locked by the hero are reset, to prevent blocking out enemies
 				for (int i = 0; i < Dungeon.level.length(); i++){
 					if (Dungeon.level.map[i] == Terrain.HERO_LKD_DR){
-						Level.set(i,Terrain.DOOR,Dungeon.level);
+						Level.set(i, Terrain.DOOR, Dungeon.level);
 					}
 				}
 				
@@ -235,7 +235,7 @@ public class AscensionChallenge extends Buff {
 			} else if (stacks >= 4f){
 				GLog.n(Messages.get(this,"haste",kw2(modifyHeroSpeed(1))));
 			} else if (stacks >= 2f){
-				GLog.n(Messages.get(this,"beckon"));
+				GLog.n(Messages.get(this, "beckon"));
 			}
 			if (stacks > 4 && !stacksLowered){
 				GLog.黄(Messages.get(this,"weaken_info_no_kills"));

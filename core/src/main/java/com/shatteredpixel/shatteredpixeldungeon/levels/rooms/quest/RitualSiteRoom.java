@@ -59,7 +59,7 @@ public class RitualSiteRoom extends StandardRoom {
 		Painter.fill(level, this, 1, Terrain.EMPTY);
 
 		boolean[] validTopRowCells = new boolean[10];
-		Arrays.fill(validTopRowCells,true);
+		Arrays.fill(validTopRowCells, true);
 		//set wall tiles to false
 		validTopRowCells[0] = validTopRowCells[3] = validTopRowCells[6] = validTopRowCells[9] = false;
 		for (Door d : connected.values()){
@@ -133,12 +133,12 @@ public class RitualSiteRoom extends StandardRoom {
 
 	@Override
 	public boolean canPlaceItem(Point p, Level l) {
-		return super.canPlaceItem(p, l) &&l.distance(CeremonialCandle.ritualPos,l.pointToCell(p))>=2;
+		return super.canPlaceItem(p, l) && l.distance(CeremonialCandle.ritualPos, l.pointToCell(p)) >= 2;
 	}
 
 	@Override
 	public boolean canPlaceCharacter(Point p, Level l) {
-		return super.canPlaceCharacter(p, l) &&l.distance(CeremonialCandle.ritualPos,l.pointToCell(p))>=2;
+		return super.canPlaceCharacter(p, l) && l.distance(CeremonialCandle.ritualPos, l.pointToCell(p)) >= 2;
 	}
 
 	@Override
@@ -157,7 +157,7 @@ public class RitualSiteRoom extends StandardRoom {
 			
 			tileW = tileH = 5;
 		}
-
+		
 		final int TEX_WIDTH = 256;
 
 		@Override
@@ -205,7 +205,7 @@ public class RitualSiteRoom extends StandardRoom {
 			tileW = 1;
 			tileH = 2;
 		}
-		
+
 		final int TEX_WIDTH = 256;
 
 		@Override

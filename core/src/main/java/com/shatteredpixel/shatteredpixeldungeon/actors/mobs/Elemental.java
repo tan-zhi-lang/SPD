@@ -67,11 +67,11 @@ import java.util.ArrayList;
 public abstract class Elemental extends Mob {
 
 	{
-		HP=HT= 60;
+		HP = HT = 60;
 		defenseSkill = 20;
-
-		EXP= 10;
-		maxLvl= 20;
+		
+		EXP = 10;
+		maxLvl = 20;
 		
 		flying = true;
 	}
@@ -98,7 +98,7 @@ public abstract class Elemental extends Mob {
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		if (!summonedALly) {
 			return 25;
 		} else {
@@ -112,7 +112,7 @@ public abstract class Elemental extends Mob {
 		//sewers are prison are equivalent, otherwise scales as normal (2/2/3/4/5)
 		int regionScale = Math.max(2, (1 +Dungeon.真层数()/5));
 		defenseSkill = 5*regionScale;
-		HT=15*regionScale;
+		HT = 15*regionScale;
 	}
 	
 	@Override
@@ -148,7 +148,7 @@ public abstract class Elemental extends Mob {
 	
 	protected boolean doAttack( Char enemy ) {
 		
-		if (Dungeon.level.adjacent(pos,enemy.pos)
+		if (Dungeon.level.adjacent( pos, enemy.pos )
 				|| rangedCooldown > 0
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT ).collisionPos != enemy.pos) {
 			
@@ -240,7 +240,7 @@ public abstract class Elemental extends Mob {
 			loot = PotionOfLiquidFlame.class;
 			lootChance = 1/8f;
 			
-			properties.add(Property.FIERY);
+			properties.add( Property.FIERY );
 			
 			harmfulBuffs.add( Frost.class);
 			harmfulBuffs.add( Chill.class );
@@ -494,7 +494,7 @@ public abstract class Elemental extends Mob {
 			loot = PotionOfFrost.class;
 			lootChance = 1/8f;
 			
-			properties.add(Property.ICY);
+			properties.add( Property.ICY );
 			
 			harmfulBuffs.add( Burning.class );
 		}
@@ -529,7 +529,7 @@ public abstract class Elemental extends Mob {
 		protected void meleeProc( Char enemy, float damage ) {
 			ArrayList<Char> affected = new ArrayList<>();
 			ArrayList<Lightning.Arc> arcs = new ArrayList<>();
-			Shocking.arc(this,enemy,2,affected,arcs);
+			Shocking.arc( this, enemy, 2, affected, arcs );
 			
 			if (!Dungeon.level.water[enemy.pos]) {
 				affected.remove( enemy );
@@ -540,7 +540,7 @@ public abstract class Elemental extends Mob {
 				if (ch == Dungeon.hero && !ch.isAlive()){
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail(this);
-					GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
+					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 				}
 			}
 

@@ -166,7 +166,7 @@ public class ToxicGasRoom extends SpecialRoom {
 
 		@Override
 		public String desc() {
-			return Messages.get(this,"desc");
+			return Messages.get(this, "desc");
 		}
 
 		@Override

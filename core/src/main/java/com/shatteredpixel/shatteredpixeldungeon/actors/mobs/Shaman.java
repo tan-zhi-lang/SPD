@@ -44,11 +44,11 @@ import com.watabou.utils.Random;
 public abstract class Shaman extends Mob {
 	
 	{
-		HP=HT= 35;
+		HP = HT = 35;
 		defenseSkill = 15;
-
-		EXP= 8;
-		maxLvl= 16;
+		
+		EXP = 8;
+		maxLvl = 16;
 		
 		loot = Generator.Category.WAND;
 		lootChance = 0.03f; //initially, see lootChance()
@@ -65,7 +65,7 @@ public abstract class Shaman extends Mob {
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 18;
 	}
 	
@@ -97,7 +97,7 @@ public abstract class Shaman extends Mob {
 	protected boolean doAttack(Char enemy ) {
 		
 
-		if (Dungeon.level.adjacent(pos,enemy.pos)
+		if (Dungeon.level.adjacent( pos, enemy.pos )
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos != enemy.pos) {
 			
 			return super.doAttack( enemy );
@@ -136,7 +136,7 @@ public abstract class Shaman extends Mob {
 			if (!enemy.isAlive() && enemy == Dungeon.hero) {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail( this );
-				GLog.n(Messages.get(this,"bolt_kill"));
+				GLog.n( Messages.get(this, "bolt_kill") );
 			}
 		} else {
 			enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());

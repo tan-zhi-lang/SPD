@@ -46,7 +46,7 @@ public class GrimTrap extends Trap {
 		shape = LARGE_DOT;
 		
 		canBeHidden = false;
-		avoidsClosedSpaces= true;
+		avoidsClosedSpaces = true;
 	}
 
 	@Override
@@ -93,11 +93,11 @@ public class GrimTrap extends Trap {
 					}
 					final Char finalTarget = target;
 					//instant kill, use a mix of current HP and max HP, just like psi blast (for resistances)
-					int damage = Math.round(finalTarget.HT/2f+finalTarget.HP/2f);
+					int damage = Math.round(finalTarget.HT/2f + finalTarget.HP/2f);
 
 					//can't do more than 90% HT for the hero specifically
 					if (finalTarget == Dungeon.hero){
-						damage = (int)Math.min(damage,finalTarget.HT*0.9f);
+						damage = (int)Math.min(damage, finalTarget.HT*0.9f);
 					}
 
 					final int finalDmg = damage;
@@ -115,7 +115,7 @@ public class GrimTrap extends Trap {
 											if (!finalTarget.isAlive()) {
 												Badges.validateDeathFromGrimOrDisintTrap();
 												Dungeon.fail( GrimTrap.this );
-												GLog.n(Messages.get(GrimTrap.class,"ondeath"));
+												GLog.n( Messages.get(GrimTrap.class, "ondeath") );
 												if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 											}
 										} else {

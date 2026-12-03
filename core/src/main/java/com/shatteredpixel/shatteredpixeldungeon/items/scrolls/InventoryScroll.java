@@ -57,14 +57,14 @@ public abstract class InventoryScroll extends Scroll {
 
 		public WndConfirmCancel(){
 			super(new ItemSprite(InventoryScroll.this),
-				Messages.titleCase(name()),
+					Messages.titleCase(name()),
 					Messages.get(InventoryScroll.this, "warning"),
 					Messages.get(InventoryScroll.this, "yes"),
 					Messages.get(InventoryScroll.this, "no") );
 		}
-			@Override
-			protected void onSelect( int index ) {
-				switch (index) {
+		@Override
+		protected void onSelect( int index ) {
+			switch (index) {
 				case 0:
 //					if(curItem instanceof 升级卷轴){
 //						new 附魔符石().放背包();
@@ -86,7 +86,7 @@ public abstract class InventoryScroll extends Scroll {
 					break;
 			}
 		}
-			public void onBackPressed() {}
+		public void onBackPressed() {}
 
 		public WndBag.ItemSelector getItemSelector(){
 			return itemSelector;
@@ -103,7 +103,7 @@ public abstract class InventoryScroll extends Scroll {
 	protected boolean usableOnItem( Item item ){
 		return true;
 	}
-
+	
 	protected abstract void onItemSelected( Item item );
 
 	public WndBag.ItemSelector itemSelector = new WndBag.ItemSelector() {

@@ -107,7 +107,7 @@ public class Pushing extends Actor {
 		private static final float DELAY = 0.45f;
 		
 		private PointF end;
-
+		
 		private float delay;
 
 		//实际持续时间，速度分时缩短，否则动画会飞过头再折返
@@ -115,7 +115,7 @@ public class Pushing extends Actor {
 
 		public Effect() {
 			super( 0, 0, 0, 0 );
-
+			
 			point( sprite.worldToCamera( from ) );
 			end = sprite.worldToCamera( to );
 			duration = DELAY;
@@ -129,7 +129,7 @@ public class Pushing extends Actor {
 			if (sprite.parent != null)
 				sprite.parent.add( this );
 		}
-
+		
 		@Override
 		public void update() {
 			super.update();

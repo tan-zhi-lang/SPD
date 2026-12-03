@@ -318,7 +318,7 @@ public class CityBossLevel extends Level {
 	public void occupyCell( Char ch ) {
 		if (map[bottomDoor] != Terrain.LOCKED_DOOR && map[topDoor] == Terrain.LOCKED_DOOR
 				&& ch.pos < bottomDoor && ch == Dungeon.hero) {
-				seal();
+			seal();
 		}
 
 		super.occupyCell( ch );
@@ -575,7 +575,7 @@ public class CityBossLevel extends Level {
 
 						//regular statues facing left
 						if (i % tileW > 7) {
-					data[i] = 15 * 8 + 4;
+							data[i] = 15 * 8 + 4;
 						} else {
 							data[i] = -1;
 						}
@@ -756,7 +756,7 @@ public class CityBossLevel extends Level {
 		}
 
 		@Override
-		public Image image(int tileX,int tileY) {
+		public Image image(int tileX, int tileY) {
 			return null;
 		}
 	}

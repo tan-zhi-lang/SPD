@@ -366,7 +366,7 @@ public class Generator {
 			GOLD.probs = new float[]{ 1 };
 			
 			POTION.classes = new Class<?>[]{
-					PotionOfStrength.class,//2 drop every chapter, see Dungeon.posNeeded()
+					PotionOfStrength.class, //2 drop every chapter, see Dungeon.posNeeded()
 					PotionOfHealing.class,
 					PotionOfMindVision.class,
 					PotionOfFrost.class,
@@ -555,7 +555,7 @@ public class Generator {
 											   2, 2,2,2,
 											   2,2,2,2};
 			WEP_T4.probs = WEP_T4.defaultProbs.clone();
-
+			
 			WEP_T5.classes = new Class<?>[]{
 					//1
 					英雄断剑.class,//0.8
@@ -1032,7 +1032,7 @@ public class Generator {
 			}
 		}
 	}
-
+	
 	public static Item random() {
 		Category cat = Random.chances( categoryProbs );
 		if (cat == null){
@@ -1127,7 +1127,7 @@ public class Generator {
 	public static Item randomUsingDefaults(){
 		return randomUsingDefaults(Random.chances( defaultCatProbs ));
 	}
-
+	
 	public static Item random( Category cat ) {
 		switch (cat) {
 			case ARMOR:
@@ -1219,7 +1219,7 @@ public class Generator {
 	public static Armor randomArmor(){
 		return randomArmor(Dungeon.相对层数() / 5,false);
 	}
-
+	
 	public static Armor randomArmor(int floorSet) {
 		return randomArmor(floorSet, false);
 	}

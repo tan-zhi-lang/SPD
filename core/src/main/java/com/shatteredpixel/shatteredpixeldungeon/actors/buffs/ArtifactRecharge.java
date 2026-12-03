@@ -48,7 +48,7 @@ public class ArtifactRecharge extends Buff {
 			if (chargeAmount > 0){
 				for (Buff b : target.buffs()) {
 					if (b instanceof Artifact.ArtifactBuff) {
-						if (b instanceof HornOfPlenty.hornRecharge&&ignoreHornOfPlenty){
+						if (b instanceof HornOfPlenty.hornRecharge && ignoreHornOfPlenty){
 							continue;
 						}
 

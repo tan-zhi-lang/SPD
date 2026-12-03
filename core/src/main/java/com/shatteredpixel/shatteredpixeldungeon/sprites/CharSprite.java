@@ -70,7 +70,7 @@ import java.nio.Buffer;
 import java.util.HashSet;
 
 public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip.Listener {
-
+	
 	// Color constants for floating text
 	public static final int 默认白= 0xFFFFFF;
 	public static final int POSITIVE = 0x00FF00;
@@ -159,11 +159,11 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected Animation operate;
 	protected Animation zap;
 	protected Animation die;
-
+	
 	protected Callback animCallback;
-
+	
 	protected PosTweener motion;
-
+	
 	protected Emitter burning;
 	protected Emitter 火毒;
 	protected Emitter 灵焰;
@@ -172,7 +172,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected Emitter levitation;
 	protected Emitter healing;
 	protected Emitter hearts;
-
+	
 	protected IceBlock iceBlock;
 	protected 红温 红温;
 	protected DarkBlock darkBlock;
@@ -183,7 +183,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected 范围圈 范围边界;
 	public AlphaTweener invisible;
 	protected Flare aura;
-
+	
 	protected EmoIcon emo;
 	protected CharHealthIndicator health;
 
@@ -191,19 +191,19 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	private Callback jumpCallback;
 
 	protected float flashTime = 0;
-
+	
 	protected boolean sleeping = false;
 
 	public Char ch;
 
 	//used to prevent the actor associated with this sprite from acting until movement completes
 	public volatile boolean isMoving = false;
-
+	
 	public CharSprite() {
 		super();
 		listener = this;
 	}
-
+	
 	@Override
 	public void play(Animation anim) {
 		//某些NPC sprite未定义attack动画，anim为null时直接跳过，防止NPE
@@ -237,11 +237,11 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
             super.play(anim);
 		}
 	}
-
+	
 	//intended to be used for placing a character in the game world
 	public void link( Char ch ) {
 		linkVisuals( ch );
-
+		
 		this.ch = ch;
 		ch.sprite = this;
 		描边颜色 = ch.描边颜色;
@@ -249,7 +249,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		place( ch.pos );
 		turnTo( ch.pos, Random.Int( Dungeon.level.length() ) );
 		renderShadow = true;
-
+		
 		if (ch != Dungeon.hero) {
 			if (health == null) {
 				health = new CharHealthIndicator(ch);
@@ -274,17 +274,17 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public void linkVisuals( Char ch ){
 		//do nothing by default
 	}
-
+	
 	public PointF worldToCamera( int cell ) {
-
+		
 		final int csize = DungeonTilemap.SIZE;
-
+		
 		return new PointF(
 			PixelScene.align(Camera.main, ((cell % Dungeon.level.width()) + 0.5f) * csize - width() * 0.5f),
 			PixelScene.align(Camera.main, ((cell / Dungeon.level.width()) + 1.0f) * csize - height() - csize * perspectiveRaise)
 		);
 	}
-
+	
 	public void place( int cell ) {
 		point( worldToCamera( cell ) );
 	}
@@ -353,16 +353,16 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 		}
 	}
-
+	
 	public void idle() {
 		play(idle);
 	}
-
+	
 	public void move( int from, int to ) {
 		turnTo( from , to );
 
 		play( run );
-
+		
 		motion = new PosTweener( this, worldToCamera( to ), moveInterval );
 		motion.listener = this;
 		parent.add( motion );
@@ -374,11 +374,11 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 
 	}
-
+	
 	public static void setMoveInterval( float interval){
 		moveInterval = interval;
 	}
-
+	
 	//returns where the center of this sprite will be after it completes any motion in progress
 	public PointF destinationCenter(){
 		PosTweener motion = this.motion;
@@ -388,17 +388,17 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			return center();
 		}
 	}
-
+	
 	public void interruptMotion() {
 		if (motion != null) {
 			motion.stop(false);
 		}
 	}
-
+	
 	public void attack( int cell ) {
 		attack( cell, null );
 	}
-
+	
 	public synchronized void attack( int cell, Callback callback ) {
 		animCallback = callback;
 		turnTo( ch.pos, cell );
@@ -420,18 +420,18 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		turnTo( ch.pos, cell );
 		play( operate );
 	}
-
+	
 	public void zap( int cell ) {
 		zap( cell, null );
 	}
-
+	
 	public synchronized void zap( int cell, Callback callback ) {
 		animCallback = callback;
 		turnTo( ch.pos, cell );
 		play( zap );
 		ch.sprite.滑稽();
 	}
-
+	
 	public void turnTo( int from, int to ) {
 		int fx = from % Dungeon.level.width();
 		int tx = to % Dungeon.level.width();
@@ -463,7 +463,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		play( die );
 
 		hideEmo();
-
+		
 		if (health != null){
 			health.killAndErase();
 		}
@@ -495,13 +495,13 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		if (emitter != null) emitter.pos( this );
 		return emitter;
 	}
-
+	
 	public Emitter centerEmitter() {
 		Emitter emitter = GameScene.emitter();
 		if (emitter != null) emitter.pos( center() );
 		return emitter;
 	}
-
+	
 	public Emitter bottomEmitter() {
 		Emitter emitter = GameScene.emitter();
 		if (emitter != null) emitter.pos( x, y + height, width, 0 );
@@ -522,7 +522,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public void bloodBurstA( PointF from, float damage ) {
 		if (visible) {
 			PointF c = center();
-			int n = (int)Math.min( 9 * Math.sqrt( (double)damage / ch.HT),9);
+			int n = (int)Math.min( 9 * Math.sqrt( (double)damage / ch.HT ), 9 );
 			Splash.at( c, PointF.angle( from, c ), 3.1415926f / 2, blood(), n );
 		}
 	}
@@ -530,7 +530,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public int blood() {
 		return 0xFFBB0000;
 	}
-
+	
 	public void flash() {
 		ra = ba = ga = 1f;
 		flashTime = FLASH_INTERVAL;
@@ -817,7 +817,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				break;
 		}
 	}
-
+	
 	@Override
 	public void update() {
 		if (paused && ch != null && curAnim != null && !curAnim.looped && !finished){
@@ -831,7 +831,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			if(ch.折叠屏)scale.y=0.1f;
 		}
 		super.update();
-
+		
 		if (flashTime > 0 && (flashTime -= Game.elapsed) <= 0) {
 			resetColor();
 		}
@@ -901,7 +901,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 		}
 	}
-
+	
 	@Override
 	public void resetColor() {
 		super.resetColor();
@@ -909,7 +909,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			alpha(0.4f);
 		}
 	}
-
+	
 	public void showSleep() {
 		if(Dungeon.更改玩法(更改玩法.塔防地牢))return;
 		synchronized (EmoIcon.class) {
@@ -925,7 +925,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 		}
 		idle();
 	}
-
+	
 	public void hideSleep() {
 		synchronized (EmoIcon.class) {
 			if (emo instanceof EmoIcon.Sleep) {
@@ -934,7 +934,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 		}
 	}
-
+	
 	public void showAlert() {
 		if(Dungeon.更改玩法(更改玩法.塔防地牢))return;
 		synchronized (EmoIcon.class) {
@@ -949,7 +949,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 		}
 	}
-
+	
 	public void hideAlert() {
 		synchronized (EmoIcon.class) {
 			if (emo instanceof EmoIcon.Alert) {
@@ -1252,17 +1252,17 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			}
 		}
 	}
-
+	
 	@Override
 	public void kill() {
 		super.kill();
-
+		
 		hideEmo();
-
+		
 		for( State s : State.values()){
 			processStateRemoval(s);
 		}
-
+		
 		if (health != null){
 			health.killAndErase();
 		}
@@ -1343,7 +1343,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 				motion.killAndErase();
 				motion = null;
-				if (ch != null)ch.onMotionComplete();
+				if (ch != null) ch.onMotionComplete();
 
 				GameScene.sortMobSprites();
 				notifyAll();
@@ -1354,25 +1354,25 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	@Override
 	public synchronized void onComplete( Animation anim ) {
-
+		
 		if (animCallback != null) {
 			Callback executing = animCallback;
 			animCallback = null;
 			executing.call();
 		} else {
-
+			
 			if (anim == attack) {
-
+				
 				idle();
 				ch.onAttackComplete();
-
+				
 			} else if (anim == operate) {
-
+				
 				idle();
 				ch.onOperateComplete();
-
+				
 			}
-
+			
 		}
 	}
 

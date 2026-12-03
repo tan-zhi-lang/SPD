@@ -201,13 +201,13 @@ public class ChaoticCenser extends Trinket {
 		}
 		float closest = 100;
 		for (int cell : candidateCells.keySet()){
-			float dist = Dungeon.level.distance(cell,targetpos);
+			float dist = Dungeon.level.distance(cell, targetpos);
 			if (dist < closest){
 				closest = dist;
 			}
 		}
 		for (int cell : candidateCells.keySet()){
-			float dist = Dungeon.level.distance(cell,targetpos);
+			float dist = Dungeon.level.distance(cell, targetpos);
 			if (dist - closest == 0) {
 				candidateCells.put(cell, 8f);
 			} else if (dist - closest <= 1) {
@@ -221,7 +221,7 @@ public class ChaoticCenser extends Trinket {
 			Integer targetCell = Random.chances(candidateCells);
 			if (targetCell != null) {
 				Buff.affect(Dungeon.hero, GasSpewer.class, Dungeon.hero.cooldown()).set(targetCell, gasToSpawn, (int)gasQuantity);
-				GLog.w(Messages.get(ChaoticCenser.class,"spew",Messages.titleCase(Messages.get(gasToSpawn,"name"))));
+				GLog.w(Messages.get(ChaoticCenser.class, "spew", Messages.titleCase(Messages.get(gasToSpawn, "name")) ));
 				if (target.sprite != null && target.sprite.parent != null) {
 					GameScene.targetedCell(targetCell);
 				}

@@ -186,7 +186,7 @@ public class SurfaceScene extends PixelScene {
 		int roseLevel = 0;
 		DriedRose rose = Dungeon.hero.belongings.getItem(DriedRose.class);
 		if (rose != null){
-			roseLevel =rose.level()/2;
+			roseLevel = rose.level()/2;
 			if (rose.ghostWeapon() != null){
 				roseLevel = Math.max(roseLevel, rose.ghostWeapon().level());
 			}

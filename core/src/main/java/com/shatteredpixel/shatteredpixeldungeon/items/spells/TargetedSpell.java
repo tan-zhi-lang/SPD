@@ -66,7 +66,7 @@ public abstract class TargetedSpell extends Spell {
 		curUser.spendAndNext( timeToCast() );
 		Catalog.countUse(getClass());
 		if (Random.Float() < talentChance){
-			Talent.onScrollUsed(curUser,curUser.pos,talentFactor,getClass());
+			Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());
 		}
 	}
 

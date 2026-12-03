@@ -54,7 +54,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 		type = buffType.POSITIVE;
 	}
 
-	public float energy=0;
+	public float energy = 0;
 	public int cooldown; //currently unused, abilities had cooldowns prior to v2.5
 
 	private static final float MAX_COOLDOWN = 5;
@@ -75,7 +75,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 
 	@Override
 	public float iconFadePercent() {
-		return GameMath.gate(0,cooldown/MAX_COOLDOWN,1);
+		return GameMath.gate(0, cooldown/MAX_COOLDOWN, 1);
 	}
 
 	@Override
@@ -176,7 +176,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 			}
 		}
 		energyGain *= enGainMulti;
-		
+
 		energy += energyGain;
 		//if we kill while using an ability, don't apply the cap yet, will be enforced after spending
 		if (target.buff(MonkAbility.UnarmedAbilityTracker.class) == null){
@@ -568,7 +568,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 							WandOfBlastWave.throwChar(enemy, trajectory, 6, true, false, hero);
 
 							if (trajectory.dist > 0 && enemy.isActive()) {
-								Buff.affect(enemy,Paralysis.class,Math.min(6,trajectory.dist));
+								Buff.affect(enemy, Paralysis.class, Math.min( 6, trajectory.dist));
 							}
 						}
 						Invisibility.notimedispel();
@@ -580,7 +580,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 							for (Char ch : Actor.chars()){
 								if (ch != enemy
 										&& ch.alignment == Char.Alignment.ENEMY
-										&& Dungeon.level.adjacent(ch.pos,hero.pos)){
+										&& Dungeon.level.adjacent(ch.pos, hero.pos)){
 									//trace a ballistica to our target (which will also extend past them
 									Ballistica trajectory = new Ballistica(hero.pos, ch.pos, Ballistica.STOP_TARGET);
 									//trim it to just be the part that goes past them
@@ -626,9 +626,9 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 				for (int i = 0; i < 5; i++) hero.spendConstant(Actor.TICK);
 
 				if (Buff.affect(hero, MonkEnergy.class).abilitiesEmpowered(hero)){
-					int toHeal = Math.round((hero.HT-hero.HP)/5f);
+					int toHeal = Math.round((hero.HT - hero.HP)/5f);
 					if (toHeal > 0) {
-						Buff.affect(hero, Healing.class).setHeal(toHeal,0,1);
+						Buff.affect(hero, Healing.class).setHeal(toHeal, 0, 1);
 					}
 					Buff.affect(hero, MeditateResistance.class, hero.cooldown());
 				}
@@ -641,7 +641,7 @@ public class MonkEnergy extends Buff implements ActionIndicator.Action {
 
 					@Override
 					protected boolean act() {
-						Buff.affect(hero,Recharging.class,8f);
+						Buff.affect(hero, Recharging.class, 8f);
 						Buff.affect(hero, ArtifactRecharge.class).extend(8f).ignoreHornOfPlenty = false;
 						Actor.remove(this);
 						return true;

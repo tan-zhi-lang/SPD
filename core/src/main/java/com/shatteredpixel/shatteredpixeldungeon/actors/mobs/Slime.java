@@ -33,8 +33,8 @@ public class Slime extends Mob {
 	
 	{
 		spriteClass = SlimeSprite.class;
-
-		HP=HT= 20;
+		
+		HP = HT = 20;
 		defenseSkill = 5;
 
 		EXP= 4;
@@ -54,7 +54,7 @@ public class Slime extends Mob {
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 12;
 	}
 	

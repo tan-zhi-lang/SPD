@@ -97,7 +97,7 @@ public class WandOfLightning extends DamageWand {
 				if (!curUser.isAlive()) {
 					Badges.validateDeathFromFriendlyMagic();
 					Dungeon.fail( this );
-					GLog.n(Messages.get(this,"ondeath"));
+					GLog.n(Messages.get(this, "ondeath"));
 				}
 			} else {
 				Buff.affect(ch,Paralysis.class,5);

@@ -72,7 +72,7 @@ public class SpectralWallParticle extends PixelParticle {
 		revive();
 
 		type = 1 + (Dungeon.depth-1)/5;
-		type = (int)GameMath.gate(1,type,5);
+		type = (int)GameMath.gate(1, type, 5);
 
 		this.x = x;
 		this.y = y;
@@ -122,7 +122,7 @@ public class SpectralWallParticle extends PixelParticle {
 		}
 	}
 
-	public void update(){
+	public void update() {
 		super.update();
 		scale.set((left / lifespan) * xScale, (left / lifespan) * yScale);
 	}

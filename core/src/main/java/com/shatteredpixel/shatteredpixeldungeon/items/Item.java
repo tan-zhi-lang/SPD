@@ -439,14 +439,14 @@ public class Item implements Bundlable {
 	public boolean keptThoughLostInvent = false;
 
 	public int customNoteID = -1;
-
+	
 	public static final Comparator<Item> itemComparator = new Comparator<Item>() {
 		@Override
 		public int compare( Item lhs, Item rhs ) {
 			return Generator.Category.order( lhs ) - Generator.Category.order( rhs );
 		}
 	};
-
+	
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = new ArrayList<>();
 		if(无动作){
@@ -504,7 +504,7 @@ public class Item implements Bundlable {
 			Sample.INSTANCE.play( Assets.Sounds.ITEM );
 			hero.spendAndNext( pickupDelay() );
 			return true;
-
+			
 		} else {
 			return false;
 		}
@@ -603,7 +603,7 @@ public class Item implements Bundlable {
 				doDrop(hero);
 				丢过=true;
 			}
-
+			
 		} else if (action.equals( AC_THROW )) {
 			if(usesTargeting)
 				InventoryPane.useTargeting();
@@ -658,14 +658,14 @@ public class Item implements Bundlable {
 	public String defaultAction(){
 		return defaultAction;
 	}
-
+	
 	public void execute( Hero hero ) {
 		String action = defaultAction();
 		if (action != null) {
 			execute(hero, defaultAction());
 		}
 	}
-
+	
 	protected void onThrow( int cell ) {
 		if(一次性)
 			return;
@@ -679,7 +679,7 @@ public class Item implements Bundlable {
 			heap.sprite().drop( cell );
 		}
 	}
-
+	
 	//takes two items and merges them (if possible)
 	public Item merge( Item other ){
 		if (isSimilar( other )){
@@ -718,7 +718,7 @@ public class Item implements Bundlable {
 		if (!container.canHold(this)){
 			return false;
 		}
-
+		
 		if (stackable) {
 			for (Item item:items) {
 				if (isSimilar( item )) {
@@ -775,7 +775,7 @@ public class Item implements Bundlable {
 		return true;
 
 	}
-
+	
 	public final boolean collect() {
 		boolean 放=collect( Dungeon.hero.belongings.backpack );
 		if(!放){
@@ -788,19 +788,19 @@ public class Item implements Bundlable {
 		}
 		return 放;
 	}
-
+	
 	//returns a new item if the split was sucessful and there are now 2 items, otherwise null
 	public Item split( int amount ){
-		if (amount <= 0 ||amount>=quantity()) {
+		if (amount <= 0 || amount >= quantity()) {
 			return null;
 		} else {
 			//pssh, who needs copy constructors?
 			Item split = Reflection.newInstance(getClass());
-
+			
 			if (split == null){
 				return null;
 			}
-
+			
 			Bundle copy = new Bundle();
 			this.storeInBundle(copy);
 			split.restoreFromBundle(copy);
@@ -828,7 +828,7 @@ public class Item implements Bundlable {
 		return detach(Dungeon.hero.belongings.backpack);
 	}
 	public final Item detach( Bag container ) {
-
+		
 		if (quantity <= 0) {
 			return null;
 		} else{
@@ -875,7 +875,7 @@ public class Item implements Bundlable {
 		updateQuickslot();
 		return this;
 	}
-
+	
 	public boolean isSimilar( Item item ) {
 		return getClass() == item.getClass();
 	}
@@ -1084,7 +1084,7 @@ public class Item implements Bundlable {
 		for (int i=0; i < n; i++) {
 			升级();
 		}
-
+		
 		return this;
 	}
 	public Item 降级() {
@@ -1098,10 +1098,10 @@ public class Item implements Bundlable {
 		for (int i=0; i < n; i++) {
 			降级();
 		}
-
+		
 		return this;
 	}
-
+	
 	public int visiblyUpgraded() {
 		return levelKnown ? level() : 0;
 	}
@@ -1109,7 +1109,7 @@ public class Item implements Bundlable {
 	public int buffedVisiblyUpgraded() {
 		return levelKnown ? 强化等级() : 0;
 	}
-
+	
 	public boolean visiblyCursed() {
 		return cursed && cursedKnown;
 	}
@@ -1132,7 +1132,7 @@ public class Item implements Bundlable {
 		}
 		return levelKnown && cursedKnown;
 	}
-
+	
 	public boolean isEquipped( Hero hero ) {
 		return false;
 	}
@@ -1172,11 +1172,11 @@ public class Item implements Bundlable {
 
 		return this;
 	}
-
+	
 	public void onHeroGainExp( float levelPercent, Hero hero ){
 		//do nothing by default
 	}
-
+	
 	public static void evoke( Hero hero ) {
 		hero.sprite.emitter().burst( Speck.factory( Speck.EVOKE ), 5 );
 	}
@@ -1197,11 +1197,11 @@ public class Item implements Bundlable {
 		return name;
 
 	}
-
+	
 	public String name() {
 		return trueName();
 	}
-
+	
 	public final String trueName() {
 		if(!name.equals("")){
 			return name;
@@ -1211,11 +1211,11 @@ public class Item implements Bundlable {
 		}
 		return Messages.get(this, "name");
 	}
-
+	
 	public int image() {
 		return image;
 	}
-
+	
 	public ItemSprite.Glowing glowing() {
 		return null;
 	}
@@ -1495,11 +1495,11 @@ public class Item implements Bundlable {
 
 		return desc();
 	}
-
+	
 	public String desc() {
 		return Messages.get(this, "desc");
 	}
-
+	
 	public int quantity() {
 		return quantity;
 	}
@@ -1574,20 +1574,20 @@ public class Item implements Bundlable {
 	public int energyVal() {
 		return 0;
 	}
-
+	
 	public Item virtual(){
 		Item item = Reflection.newInstance(getClass());
 		if (item == null) return null;
-
+		
 		item.quantity = 0;
 		item.level = level;
 		return item;
 	}
-
+	
 	public Item random() {
 		return this;
 	}
-
+	
 	public String status() {
 		return quantity != 1 ? Integer.toString( quantity ) : null;
 	}
@@ -1595,7 +1595,7 @@ public class Item implements Bundlable {
 	public static void updateQuickslot() {
 		GameScene.updateItemDisplays = true;
 	}
-
+	
 	private static final String QUANTITY		= "quantity";
 	private static final String LEVEL			= "level";
 	private static final String LEVEL_KNOWN		= "levelKnown";
@@ -1654,7 +1654,7 @@ public class Item implements Bundlable {
 		bundle.put( KEPT_LOST, keptThoughLostInvent );
 		if (customNoteID != -1)     bundle.put(CUSTOM_NOTE_ID, customNoteID);
 	}
-
+	
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		quantity	= bundle.getInt( QUANTITY );
@@ -1707,7 +1707,7 @@ public class Item implements Bundlable {
 	}
 
 	public void cast( final Hero user, final int dst ) {
-
+		
 		final int cell = throwPos( user, dst );
 		user.sprite.zap( cell );
 		user.busy();
@@ -1815,7 +1815,7 @@ public class Item implements Bundlable {
 
 		return x;
 	}
-
+	
 	public float castDelay( Char user, int cell ){
 		return Dungeon.hero.attackDelay();
 	}

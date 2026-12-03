@@ -128,10 +128,10 @@ public class BrokenSeal extends Item {
 	public void affixToArmor(Armor armor, Item outgoing){
 		if (armor != null) {
 			if (!armor.cursedKnown){
-				GLog.w(Messages.get(BrokenSeal.class,"unknown_armor"));
+				GLog.w(Messages.get(BrokenSeal.class, "unknown_armor"));
 
 			} else if (armor.cursed && (getGlyph() == null || !getGlyph().curse())){
-				GLog.w(Messages.get(BrokenSeal.class,"cursed_armor"));
+				GLog.w(Messages.get(BrokenSeal.class, "cursed_armor"));
 
 			}else if (armor.glyph != null && getGlyph() != null
 					&& armor.glyph.getClass() != getGlyph().getClass()&&
@@ -211,7 +211,7 @@ public class BrokenSeal extends Item {
 
 		@Override
 		public String textPrompt() {
-			return  Messages.get(BrokenSeal.class,"prompt");
+			return  Messages.get(BrokenSeal.class, "prompt");
 		}
 
 		@Override
@@ -293,7 +293,7 @@ public class BrokenSeal extends Item {
 			} else if (coolingDown()){
 				return GameMath.gate(0,cooldown/(float)cool(),1);
 			} else if (cooldown < 0) {
-				return GameMath.gate(0,(COOLDOWN_START+cooldown)/(float)COOLDOWN_START,1);
+				return GameMath.gate(0, (COOLDOWN_START+cooldown) / (float)COOLDOWN_START, 1);
 			} else {
 				return 0;
 			}

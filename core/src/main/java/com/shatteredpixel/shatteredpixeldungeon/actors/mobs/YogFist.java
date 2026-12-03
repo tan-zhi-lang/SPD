@@ -63,14 +63,14 @@ import com.watabou.utils.Random;
 public abstract class YogFist extends Mob {
 
 	{
-		HP=HT= 300;
+		HP = HT = 300;
 		defenseSkill = 20;
 		
 		viewDistance = 6;
 
 		//for doomed resistance
-		EXP= 25;
-		maxLvl= -2;
+		EXP = 25;
+		maxLvl = -2;
 
 		state = HUNTING;
 
@@ -112,14 +112,14 @@ public abstract class YogFist extends Mob {
 
 	protected boolean isNearYog(){
 		int yogPos = Dungeon.level.exit() + 3*Dungeon.level.width();
-		return Dungeon.level.distance(pos,yogPos)<=4;
+		return Dungeon.level.distance(pos, yogPos) <= 4;
 	}
 
 	@Override
 	public boolean isInvulnerable(Class effect) {
 		if (isNearYog() && !invulnWarned){
 			invulnWarned = true;
-			GLog.w(Messages.get(this,"invuln_warn"));
+			GLog.w(Messages.get(this, "invuln_warn"));
 		}
 		return isNearYog() || super.isInvulnerable(effect);
 	}
@@ -127,7 +127,7 @@ public abstract class YogFist extends Mob {
 	@Override
 	protected boolean doAttack( Char enemy ) {
 
-		if (Dungeon.level.adjacent(pos,enemy.pos)&&(!canRangedInMelee||rangedCooldown>0)) {
+		if (Dungeon.level.adjacent( pos, enemy.pos ) && (!canRangedInMelee || rangedCooldown > 0)) {
 
 			return super.doAttack( enemy );
 
@@ -175,7 +175,7 @@ public abstract class YogFist extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 36;
 	}
 
@@ -194,7 +194,7 @@ public abstract class YogFist extends Mob {
 	}
 
 	{
-		immunities.add(Sleep.class);
+		immunities.add( Sleep.class );
 	}
 
 	@Override
@@ -393,8 +393,8 @@ public abstract class YogFist extends Mob {
 
 		private boolean canSpreadGrass(int cell){
 			int yogPos = Dungeon.level.exit() + Dungeon.level.width()*3;
-			return Dungeon.level.distance(cell,yogPos)>4&&!Dungeon.level.solid[cell]
-				   &&!(Dungeon.level.map[cell] == Terrain.FURROWED_GRASS || Dungeon.level.map[cell] == Terrain.HIGH_GRASS);
+			return Dungeon.level.distance(cell, yogPos) > 4 && !Dungeon.level.solid[cell]
+					&& !(Dungeon.level.map[cell] == Terrain.FURROWED_GRASS || Dungeon.level.map[cell] == Terrain.HIGH_GRASS);
 		}
 
 	}
@@ -537,7 +537,7 @@ public abstract class YogFist extends Mob {
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail( this );
-					GLog.n(Messages.get(Char.class,"kill",name()));
+					GLog.n( Messages.get(Char.class, "kill", name()) );
 				}
 
 			} else {
@@ -561,10 +561,10 @@ public abstract class YogFist extends Mob {
 						|| Dungeon.level.solid[i]
 						|| Actor.findChar(i) != null
 						|| PathFinder.getStep(i, Dungeon.level.exit(), Dungeon.level.passable) == -1);
-				ScrollOfTeleportation.appear(this,i);
+				ScrollOfTeleportation.appear(this, i);
 				state = WANDERING;
 				GameScene.flash(0x80FFFFFF);
-				GLog.w(Messages.get(this,"teleport"));
+				GLog.w( Messages.get( this, "teleport" ));
 			} else if (!isAlive()){
 				Buff.prolong( Dungeon.hero, Blindness.class, Blindness.DURATION*3f );
 				GameScene.flash(0x80FFFFFF);
@@ -610,7 +610,7 @@ public abstract class YogFist extends Mob {
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail( this );
-					GLog.n(Messages.get(Char.class,"kill",name()));
+					GLog.n( Messages.get(Char.class, "kill", name()) );
 				}
 
 			} else {
@@ -637,10 +637,10 @@ public abstract class YogFist extends Mob {
 						|| Dungeon.level.solid[i]
 						|| Actor.findChar(i) != null
 						|| PathFinder.getStep(i, Dungeon.level.exit(), Dungeon.level.passable) == -1);
-				ScrollOfTeleportation.appear(this,i);
+				ScrollOfTeleportation.appear(this, i);
 				state = WANDERING;
 				GameScene.flash(0, false);
-				GLog.w(Messages.get(this,"teleport"));
+				GLog.w( Messages.get( this, "teleport" ));
 			} else if (!isAlive()){
 				Light l = Dungeon.hero.buff(Light.class);
 				if (l != null){

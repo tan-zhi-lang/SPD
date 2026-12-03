@@ -50,7 +50,7 @@ public class ScrollOfPsionicBlast extends ExoticScroll {
 		GameScene.flash( 0x80FFFFFF );
 		
 		Sample.INSTANCE.play( Assets.Sounds.BLAST );
-		GLog.i(Messages.get(ScrollOfRetribution.class,"blast"));
+		GLog.i(Messages.get(ScrollOfRetribution.class, "blast"));
 
 		ArrayList<Mob> targets = new ArrayList<>();
 
@@ -79,7 +79,7 @@ public class ScrollOfPsionicBlast extends ExoticScroll {
 		} else {
 			Badges.validateDeathFromFriendlyMagic();
 			Dungeon.fail( this );
-			GLog.n(Messages.get(this,"ondeath"));
+			GLog.n( Messages.get(this, "ondeath") );
 		}
 
 		identify();

@@ -47,7 +47,7 @@ public class GatewayTrap extends Trap {
 		shape = CROSSHAIR;
 
 		disarmedByActivation = false;
-		avoidsClosedSpaces= true;
+		avoidsClosedSpaces = true;
 	}
 
 	private int telePos = -1;
@@ -125,7 +125,7 @@ public class GatewayTrap extends Trap {
 						telePositions.remove((Integer)newPos);
 						largeCharPositions.remove((Integer)newPos);
 
-						if (ScrollOfTeleportation.teleportToLocation(ch,newPos)){
+						if (ScrollOfTeleportation.teleportToLocation(ch, newPos)){
 							if (ch instanceof Mob && ((Mob) ch).state == ((Mob) ch).HUNTING) {
 								((Mob) ch).state = ((Mob) ch).WANDERING;
 							}

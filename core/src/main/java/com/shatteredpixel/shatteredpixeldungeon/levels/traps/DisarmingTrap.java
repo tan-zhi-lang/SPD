@@ -64,7 +64,7 @@ public class DisarmingTrap extends Trap{
 				if (item instanceof Honeypot.ShatteredPot){
 					((Honeypot.ShatteredPot)item).movePot(pos, cell);
 				}
-				for (int i : PathFinder.NEIGHBOURS9)Dungeon.level.visited[cell+i] = true;
+				for (int i : PathFinder.NEIGHBOURS9) Dungeon.level.visited[cell+i] = true;
 				GameScene.updateFog();
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 				CellEmitter.get(pos).burst(Speck.factory(Speck.LIGHT), 4);
@@ -106,7 +106,7 @@ public class DisarmingTrap extends Trap{
 				}
 				GameScene.updateFog(cell, 1);
 
-				GLog.w(Messages.get(this,"disarm"));
+				GLog.w( Messages.get(this, "disarm") );
 
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 				CellEmitter.get(pos).burst(Speck.factory(Speck.LIGHT), 4);

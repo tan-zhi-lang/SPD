@@ -311,7 +311,7 @@ public class WndRanking extends WndTabbed {
 		}
 		
 		private float statSlot( Group parent, String label, String value, float pos ) {
-			
+
 			int size = 7;
 			
 			RenderedTextBlock txt;
@@ -361,8 +361,8 @@ public class WndRanking extends WndTabbed {
 
 	}
 
-	private class ItemsTab extends Group{
-
+	private class ItemsTab extends Group {
+		
 		private float pos;
 		private float pos2;
 		private float pos3;
@@ -421,9 +421,9 @@ public class WndRanking extends WndTabbed {
 			pos2=0;
 			pos3=0;
 
-			int slotsActive=0;
-			for(int i=0;i<QuickSlot.SIZE;i++){
-				if(Dungeon.quickslot.isNonePlaceholder(i)){
+			int slotsActive = 0;
+			for (int i = 0; i < QuickSlot.SIZE; i++){
+				if (Dungeon.quickslot.isNonePlaceholder(i)){
 					slotsActive++;
 				}
 			}
@@ -433,7 +433,7 @@ public class WndRanking extends WndTabbed {
 			//				slotsActive++;
 			//			}
 
-			float slotWidth=Math.min(28,((WIDTH-slotsActive+1)/(float)slotsActive));
+			float slotWidth = Math.min(28, ((WIDTH - slotsActive + 1) / (float)slotsActive));
 
 			for(int i=-1;i<QuickSlot.SIZE;i++){
 				Item item=null;
@@ -446,28 +446,28 @@ public class WndRanking extends WndTabbed {
 				if(item!=null){
 					QuickSlotButton slot=new QuickSlotButton(item);
 
-					slot.setRect(pos,120,slotWidth,23);
+					slot.setRect( pos, 120, slotWidth, 23 );
 					PixelScene.align(slot);
 
 					add(slot);
 
-					pos+=slotWidth+1;
+					pos += slotWidth + 1;
 
 				}
 			}
 
-			EscapeCrystal crystal=Dungeon.hero.belongings.getItem(EscapeCrystal.class);
-			if(crystal!=null){
-				IconButton vaultInv=new IconButton(new ItemSprite(ItemSpriteSheet.ESCAPE)){
+			EscapeCrystal crystal = Dungeon.hero.belongings.getItem(EscapeCrystal.class);
+			if (crystal != null){
+				IconButton vaultInv = new IconButton(new ItemSprite(ItemSpriteSheet.ESCAPE)){
 					@Override
-					protected void onClick(){
-						Bundle items=crystal.storedItems;
-						crystal.restoreHeroBelongings(Dungeon.hero,null);
-						crystal.storedItems=items; //want to preserve this
+					protected void onClick() {
+						Bundle items = crystal.storedItems;
+						crystal.restoreHeroBelongings(Dungeon.hero, null);
+						crystal.storedItems = items; //want to preserve this
 						ShatteredPixelDungeon.scene().addToFront(new WndVaultItems());
 					}
 				};
-				vaultInv.setRect(width-16,2,16,16);
+				vaultInv.setRect(width-16, 2, 16, 16);
 				add(vaultInv);
 			}
 		}

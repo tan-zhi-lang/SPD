@@ -88,7 +88,7 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 	public String desc() {
 		return Messages.get(this, "desc", dispTurns(left));
 	}
-	
+
 	@Override
 	public boolean attachTo(Char target) {
 		if (super.attachTo(target) && target.sprite != null){
@@ -139,6 +139,6 @@ public class Poison extends Buff implements Hero.Doom, Buff.DOTbuff {
 		Badges.validateDeathFromPoison();
 		
 		Dungeon.fail( this );
-		GLog.n(Messages.get(this,"ondeath"));
+		GLog.n( Messages.get(this, "ondeath") );
 	}
 }

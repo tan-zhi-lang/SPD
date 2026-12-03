@@ -55,7 +55,7 @@ public class ScrollHolder extends Bag {
 			return false;
 		}
 	}
-	
+
 	public int capacity(){
 		return 19+Dungeon.背包格子();
 	}

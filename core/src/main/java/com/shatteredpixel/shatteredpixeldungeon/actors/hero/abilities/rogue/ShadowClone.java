@@ -96,7 +96,7 @@ public class ShadowClone extends ArmorAbility {
 			}
 		} else {
 			ArrayList<Integer> spawnPoints = new ArrayList<>();
-			for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
+			for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
 				int p = hero.pos + PathFinder.NEIGHBOURS8[i];
 				if (Actor.findChar(p) == null && Dungeon.level.passable[p]) {
 					spawnPoints.add(p);
@@ -117,7 +117,7 @@ public class ShadowClone extends ArmorAbility {
 				hero.spendAndNext(Actor.TICK);
 
 			} else {
-				GLog.w(Messages.get(SpiritHawk.class,"no_space"));
+				GLog.w(Messages.get(SpiritHawk.class, "no_space"));
 			}
 		}
 
@@ -147,7 +147,7 @@ public class ShadowClone extends ArmorAbility {
 		{
 			spriteClass = ShadowSprite.class;
 
-			HP=HT= 80;
+			HP = HT = 80;
 
 			immunities.add(AllyBuff.class);
 
@@ -163,8 +163,8 @@ public class ShadowClone extends ArmorAbility {
 			int hpBonus = 15 + 5*heroLevel;
 			hpBonus = Math.round(0.1f * 4 * hpBonus);
 			if (hpBonus > 0){
-				HT+= hpBonus;
-				HP+= hpBonus;
+				HT += hpBonus;
+				HP += hpBonus;
 			}
 			defenseSkill = heroLevel + 4; //equal to base hero defense skill
 		}
@@ -182,19 +182,19 @@ public class ShadowClone extends ArmorAbility {
 
 		@Override
 		public void defendPos(int cell) {
-			GLog.i(Messages.get(this,"direct_defend"));
+			GLog.i(Messages.get(this, "direct_defend"));
 			super.defendPos(cell);
 		}
 
 		@Override
 		public void followHero() {
-			GLog.i(Messages.get(this,"direct_follow"));
+			GLog.i(Messages.get(this, "direct_follow"));
 			super.followHero();
 		}
 
 		@Override
 		public void targetChar(Char ch) {
-			GLog.i(Messages.get(this,"direct_attack"));
+			GLog.i(Messages.get(this, "direct_attack"));
 			super.targetChar(ch);
 		}
 
@@ -272,7 +272,7 @@ public class ShadowClone extends ArmorAbility {
 			//moves 2 tiles at a time when returning to the hero
 			if (state == WANDERING
 					&& defendingPos == -1
-					&&Dungeon.level.distance(pos,Dungeon.hero.pos)>1){
+					&& Dungeon.level.distance(pos, Dungeon.hero.pos) > 1){
 				speed *= 2;
 			}
 
@@ -290,8 +290,8 @@ public class ShadowClone extends ArmorAbility {
 				return true;
 			}
 
-			if (properties().contains(Property.LARGE)&&!Dungeon.level.openSpace[c.pos]
-				||c.properties().contains(Property.LARGE)&&!Dungeon.level.openSpace[pos]){
+			if (properties().contains(Property.LARGE) && !Dungeon.level.openSpace[c.pos]
+					|| c.properties().contains(Property.LARGE) && !Dungeon.level.openSpace[pos]){
 				return true;
 			}
 

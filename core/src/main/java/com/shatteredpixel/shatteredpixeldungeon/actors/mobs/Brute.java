@@ -39,8 +39,8 @@ public class Brute extends Mob {
 	
 	{
 		spriteClass = BruteSprite.class;
-
-		HP=HT= 40;
+		
+		HP = HT = 40;
 		defenseSkill = 15;
 
 		EXP= 8;
@@ -146,7 +146,7 @@ public class Brute extends Mob {
 		@Override
 		public boolean act() {
 			
-			if (target.HP>0){
+			if (target.HP > 0){
 				detach();
 				return true;
 			}

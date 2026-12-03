@@ -318,13 +318,13 @@ public class RingOfWealth extends Ring {
 		//minimum level is 1/2/3/4/5/6 when ring level is 1/3/5/7/9/11
 		if (result.isUpgradable()){
 			int minLevel = (level+1)/2;
-			if (result.level()<minLevel){
+			if (result.level() < minLevel){
 				result.level(minLevel);
 			}
 		}
 		result.cursed = false;
 		result.cursedKnown = true;
-		if (result.level()>=2) {
+		if (result.level() >= 2) {
 			latestDropTier = 4;
 		} else {
 			latestDropTier = 3;

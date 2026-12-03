@@ -190,7 +190,7 @@ public class VaultBossElemental extends Mob {
 			e.burst(FlameParticle.FACTORY, 50);
 
 			for (Buff b : buffs()){
-				if (b instanceof Chill||b instanceof Frost){
+				if (b instanceof Chill || b instanceof Frost){
 					b.detach();
 				}
 			}
@@ -253,7 +253,7 @@ public class VaultBossElemental extends Mob {
 		envAttackCooldown--;
 		if (state == HUNTING && paralysed == 0  && enemy != null){
 			if (spAttackCooldown <= 0){
-				spend(GameMath.gate(attackDelay(),(int)Math.ceil(Dungeon.hero.cooldown()),3*attackDelay()));
+				spend(GameMath.gate(attackDelay(), (int)Math.ceil(Dungeon.hero.cooldown()), 3*attackDelay()));
 				if (form == ElementalForm.FIRE){
 					setupFireBall(enemy);
 				} else if (form == ElementalForm.FROST){

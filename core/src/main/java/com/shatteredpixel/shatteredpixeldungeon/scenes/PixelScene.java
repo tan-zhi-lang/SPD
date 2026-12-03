@@ -132,7 +132,7 @@ public class PixelScene extends Scene {
 		float h = Game.height - insets.top - insets.bottom;
 		maxDefaultZoom = (int)Math.min(w/minWidth, h/minHeight);
 		maxDefaultZoom = Math.max(2, maxDefaultZoom);
-			defaultZoom=SPDSettings.scale();
+		defaultZoom = SPDSettings.scale();
 
 		if (defaultZoom < 2 || defaultZoom > maxDefaultZoom){
 			defaultZoom = (int)GameMath.gate(2,(int)Math.ceil(Game.density*scaleFactor),maxDefaultZoom);
@@ -196,7 +196,7 @@ public class PixelScene extends Scene {
 
 					//we don't use keybindings for these as we want the user to be able to
 					// bind these keys to other actions when pressed individually
-					if (keyEvent.code==Input.Keys.ALT_RIGHT){
+					if (keyEvent.code == Input.Keys.ALT_RIGHT){
 						alt = keyEvent.pressed;
 					} else if (keyEvent.code == Input.Keys.ENTER){
 						enter = keyEvent.pressed;
@@ -253,12 +253,12 @@ public class PixelScene extends Scene {
 					virtualCursorPos.y = Camera.main.screenHeight();
 				}
 
-			cameraShift.invScale(Camera.main.zoom);
-			cameraShift.x *= Camera.main.edgeScroll.x;
-			cameraShift.y *= Camera.main.edgeScroll.y;
-			if (cameraShift.length() > 0){
-				Camera.main.shift(cameraShift);
-			}
+				cameraShift.invScale(Camera.main.zoom);
+				cameraShift.x *= Camera.main.edgeScroll.x;
+				cameraShift.y *= Camera.main.edgeScroll.y;
+				if (cameraShift.length() > 0){
+					Camera.main.shift(cameraShift);
+				}
 				ControllerHandler.updateControllerPointer(virtualCursorPos, true);
 			}
 		}

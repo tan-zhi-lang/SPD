@@ -255,10 +255,10 @@ public enum Bestiary {
 						 Acidic.class,魅魔帝女.class,
 						 TormentedSpirit.class,PhantomPiranha.class,CrystalMimic.class,ArmoredStatue.class);
 
-		QUEST.addEntities(FetidRat.class,GnollTrickster.class,GreatCrab.class,
-						  Elemental.NewbornFireElemental.class,RotLasher.class,RotHeart.class,
-						  CrystalWisp.class,CrystalGuardian.class,CrystalSpire.class,GnollGuard.class,GnollSapper.class,GnollGeomancer.class,
-						  VaultSkeleton.class,VaultDM100.class,VaultShaman.class,VaultDM200.class,VaultSentry.class,VaultLaser.class,VaultBossElemental.class);
+		QUEST.addEntities(FetidRat.class, GnollTrickster.class, GreatCrab.class,
+				Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class,
+				CrystalWisp.class, CrystalGuardian.class, CrystalSpire.class, GnollGuard.class, GnollSapper.class, GnollGeomancer.class,
+				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class);
 
 		NEUTRAL.addEntities(Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class);
 
@@ -295,8 +295,8 @@ public enum Bestiary {
 		classConversions.put(TenguDartTrap.class,               PoisonDartTrap.class);
 		classConversions.put(GnollRockfallTrap.class,           RockfallTrap.class);
 
-		classConversions.put(VaultGhoul.class,Ghoul.class);
-		classConversions.put(VaultElemental.Fire.class,Elemental.FireElemental.class);
+		classConversions.put(VaultGhoul.class,                  Ghoul.class);
+		classConversions.put(VaultElemental.Fire.class,         Elemental.FireElemental.class);
 		classConversions.put(VaultElemental.Frost.class,        Elemental.FrostElemental.class);
 		classConversions.put(VaultElemental.Shock.class,        Elemental.ShockElemental.class);
 		classConversions.put(VaultGolem.class,Golem.class);

@@ -61,7 +61,7 @@ public class DimensionalSundial extends Trinket {
 		if (trinketLevel(DimensionalSundial.class) != -1) {
 			if (Dungeon.地牢时间>时间(20)||Dungeon.地牢时间<=时间(8)) {
 				if (!sundialWarned){
-					GLog.w(Messages.get(DimensionalSundial.class,"warning"));
+					GLog.w(Messages.get(DimensionalSundial.class, "warning"));
 					sundialWarned = true;
 				}
 				return enemySpawnMultiplierNighttime();

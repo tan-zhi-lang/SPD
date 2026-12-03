@@ -101,7 +101,7 @@ public class WndInfoCell extends Window {
 				if ((x >= i.tileX && x < i.tileX+i.tileW) &&
 						(y >= i.tileY && y < i.tileY+i.tileH)){
 					if (i.image(x - i.tileX, y - i.tileY) != null) {
-					customTile = i;
+						customTile = i;
 					}
 			}
 		}

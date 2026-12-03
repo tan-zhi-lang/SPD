@@ -171,7 +171,7 @@ public class Shopkeeper extends NPC {
 
 		Notes.remove( landmark() );
 		GLog.newLine();
-		GLog.n(Messages.get(this,"flee"));
+		GLog.n(Messages.get(this, "flee"));
 
 		if (sprite != null) {
 			sprite.killAndErase();

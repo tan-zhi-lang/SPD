@@ -610,7 +610,7 @@ public class StatusPane extends Component {
 	}
 
 	public void alpha( float value ){
-		value = GameMath.gate(0,value,1f);
+		value = GameMath.gate(0, value, 1f);
 		bg.alpha(value);
 		heroPaneCutout.alpha(value);
 		hpCutout.alpha(value);

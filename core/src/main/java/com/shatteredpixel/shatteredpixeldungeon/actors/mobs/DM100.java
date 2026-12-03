@@ -48,9 +48,9 @@ public class DM100 extends Mob{
 
 		HP=HT= 20;
 		defenseSkill = 8;
-
-		EXP= 6;
-		maxLvl= 13;
+		
+		EXP = 6;
+		maxLvl = 13;
 		
 		loot = Generator.Category.SCROLL;
 		lootChance = 0.25f;
@@ -105,7 +105,7 @@ public class DM100 extends Mob{
 			return super.doAttack( enemy );
 			
 		} else {
-
+			
 			spend( TIME_TO_ZAP );
 			Sample.INSTANCE.play( Assets.Sounds.故障警报 );
 
@@ -127,7 +127,7 @@ public class DM100 extends Mob{
 					if (!enemy.isAlive()) {
 						Badges.validateDeathFromEnemyMagic();
 						Dungeon.fail( this );
-						GLog.n(Messages.get(this,"zap_kill"));
+						GLog.n( Messages.get(this, "zap_kill") );
 					}
 				}
 			} else {

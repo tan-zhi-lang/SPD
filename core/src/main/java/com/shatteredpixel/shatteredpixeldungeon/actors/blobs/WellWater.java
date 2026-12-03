@@ -74,7 +74,7 @@ public abstract class WellWater extends Blob {
 				
 				if (newItem == oldItem) {
 
-				} else if (oldItem.quantity()>1) {
+				} else if (oldItem.quantity() > 1) {
 
 					oldItem.数量减();
 					heap.drop( newItem );
@@ -92,7 +92,7 @@ public abstract class WellWater extends Blob {
 				
 				int newPlace;
 				do {
-					newPlace = pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
+					newPlace = pos + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
 				} while (!Dungeon.level.passable[newPlace] && !Dungeon.level.avoid[newPlace]);
 				Dungeon.level.drop( heap.pickUp(), newPlace ).sprite().drop( pos );
 				

@@ -51,7 +51,7 @@ public class RockfallTrap extends Trap {
 		shape = DIAMOND;
 		
 		canBeHidden = false;
-		avoidsClosedSpaces= true;
+		avoidsClosedSpaces = true;
 	}
 	
 	@Override
@@ -108,7 +108,7 @@ public class RockfallTrap extends Trap {
 					Buff.prolong(ch, Paralysis.class, Paralysis.DURATION);
 				} else if (!ch.isAlive() && ch == Dungeon.hero){
 					Dungeon.fail( this );
-					GLog.n(Messages.get(this,"ondeath"));
+					GLog.n( Messages.get(this, "ondeath") );
 					if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 				}
 			}

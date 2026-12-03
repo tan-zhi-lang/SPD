@@ -50,7 +50,7 @@ public class ScrollOfRecharging extends Scroll {
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 		Sample.INSTANCE.play( Assets.Sounds.CHARGEUP );
 
-		GLog.i(Messages.get(this,"surge"));
+		GLog.i( Messages.get(this, "surge") );
 		SpellSprite.show( curUser, SpellSprite.CHARGE );
 		identify();
 

@@ -58,7 +58,7 @@ public class Pylon extends Mob {
 
 		HP=HT= (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 80 : 50);
 
-		maxLvl= -2;
+		maxLvl = -2;
 
 		properties.add(Property.MINIBOSS);
 		properties.add(Property.老鬼傀儡);
@@ -242,7 +242,7 @@ public class Pylon extends Mob {
 				Statistics.bossScores[2] -= 100;
 				if (!ch.isAlive()) {
 					Dungeon.fail(DM300.class);
-					GLog.n(Messages.get(Electricity.class,"ondeath"));
+					GLog.n(Messages.get(Electricity.class, "ondeath"));
 				}
 			}
 		}

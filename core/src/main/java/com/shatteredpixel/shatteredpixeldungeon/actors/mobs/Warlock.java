@@ -48,12 +48,12 @@ public class Warlock extends Mob {
 	
 	{
 		spriteClass = WarlockSprite.class;
-
-		HP=HT= 70;
+		
+		HP = HT = 70;
 		defenseSkill = 18;
-
-		EXP= 11;
-		maxLvl= 21;
+		
+		EXP = 11;
+		maxLvl = 21;
 		
 		loot = Generator.Category.POTION;
 		lootChance = 0.5f;
@@ -72,7 +72,7 @@ public class Warlock extends Mob {
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 25;
 	}
 	
@@ -89,7 +89,7 @@ public class Warlock extends Mob {
 	
 	protected boolean doAttack( Char enemy ) {
 
-		if (Dungeon.level.adjacent(pos,enemy.pos)
+		if (Dungeon.level.adjacent( pos, enemy.pos )
 				|| new Ballistica( pos, enemy.pos, Ballistica.MAGIC_BOLT).collisionPos != enemy.pos) {
 			
 			return super.doAttack( enemy );
@@ -129,7 +129,7 @@ public class Warlock extends Mob {
 			if (enemy == Dungeon.hero && !enemy.isAlive()) {
 				Badges.validateDeathFromEnemyMagic();
 				Dungeon.fail( this );
-				GLog.n(Messages.get(this,"bolt_kill"));
+				GLog.n( Messages.get(this, "bolt_kill") );
 			}
 		} else {
 			enemy.sprite.showStatus(CharSprite.中性黄,enemy.defenseVerb());

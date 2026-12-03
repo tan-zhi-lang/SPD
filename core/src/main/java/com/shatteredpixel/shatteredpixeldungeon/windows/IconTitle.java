@@ -61,7 +61,7 @@ public class IconTitle extends Component {
 		uiItem = item;
 		layout();
 	}
-
+	
 	public IconTitle( Heap heap ){
 		ItemSprite icon = new ItemSprite();
 		icon( icon );

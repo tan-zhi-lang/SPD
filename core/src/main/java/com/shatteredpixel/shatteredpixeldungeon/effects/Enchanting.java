@@ -48,7 +48,7 @@ public class Enchanting extends ItemSprite {
 
 	public Enchanting( Item item ) {
 		super( item.image(), null );
-//		originToCenter();
+		//originToCenter();
 
 		ItemSprite.Glowing g=item.glowing2();
 		if(g==null)g=item.glowing();

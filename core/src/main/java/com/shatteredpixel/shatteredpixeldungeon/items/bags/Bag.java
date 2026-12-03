@@ -84,7 +84,7 @@ public class Bag extends Item implements Iterable<Item> {
 	}
 	
 	@Override
-	public boolean collect(Bag container ) {
+	public boolean collect( Bag container ) {
 
 		grabItems(container);
 

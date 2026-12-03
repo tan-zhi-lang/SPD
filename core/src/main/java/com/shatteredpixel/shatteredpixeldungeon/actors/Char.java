@@ -309,8 +309,8 @@ public abstract class Char extends Actor {
 		}
 
 		//can't swap into a space without room
-		if (properties().contains(Property.LARGE)&&!Dungeon.level.openSpace[c.pos]
-			||c.properties().contains(Property.LARGE)&&!Dungeon.level.openSpace[pos]){
+		if (properties().contains(Property.LARGE) && !Dungeon.level.openSpace[c.pos]
+			|| c.properties().contains(Property.LARGE) && !Dungeon.level.openSpace[pos]){
 			return true;
 		}
 
@@ -332,8 +332,8 @@ public abstract class Char extends Actor {
 			}
 			pos = newPos;
 			c.pos = oldPos;
-			ScrollOfTeleportation.appear(this,newPos);
-			ScrollOfTeleportation.appear(c,oldPos);
+			ScrollOfTeleportation.appear(this, newPos);
+			ScrollOfTeleportation.appear(c, oldPos);
 			Dungeon.observe();
 			GameScene.updateFog();
 			return true;
@@ -353,7 +353,7 @@ public abstract class Char extends Actor {
 		c.sprite.move( newPos, oldPos );
 		c.move( oldPos );
 		
-		c.spend( 1 / c.speed());
+		c.spend( 1 / c.speed() );
 
 		if (c == Dungeon.hero){
 			Dungeon.hero.busy();
@@ -383,7 +383,7 @@ public abstract class Char extends Actor {
 	}
 	
 	protected static final String POS       = "pos";
-	protected static final String PREV_POS         = "prev_pos";
+	protected static final String PREV_POS  = "prev_pos";
 	protected static final String TAG_HP    = "HP";
 	protected static final String TAG_HT    = "HT";
 	protected static final String 护甲x    = "护甲";
@@ -572,7 +572,7 @@ public abstract class Char extends Actor {
 					effectiveDamage = Math.max(effectiveDamage*(1f-(dr*0.06f)/(dr*0.06f+1)), 0);
 				}else effectiveDamage = Math.max(effectiveDamage - dr, 0);
 
-				if (enemy.buff(Viscosity.ViscosityTracker.class)!=null) {
+				if (enemy.buff(Viscosity.ViscosityTracker.class) != null) {
 					effectiveDamage = enemy.buff(Viscosity.ViscosityTracker.class).deferDamage(effectiveDamage);
 					enemy.buff(Viscosity.ViscosityTracker.class).detach();
 				}
@@ -581,7 +581,7 @@ public abstract class Char extends Actor {
 				if (enemy.buff(Vulnerable.class) != null) {
 					effectiveDamage *= 1.33f;
 				}
-				
+
 				effectiveDamage = attackProc(enemy, effectiveDamage);
 			}
 			if (visibleFight) {
@@ -605,7 +605,7 @@ public abstract class Char extends Actor {
 			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
 
 			if (enemy.isAlive() && enemy.alignment != alignment && prep != null && prep.canKO(enemy)){
-				enemy.HP= 0;
+				enemy.HP = 0;
 				for (Buff b : enemy.buffs(Brute.BruteRage.class)){
 					b.detach();
 				}
@@ -637,10 +637,10 @@ public abstract class Char extends Actor {
 						Badges.validateDeathFromFriendlyMagic();
 					}
 					Dungeon.fail( this );
-					GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
+					GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 					
 				} else if (this == Dungeon.hero) {
-					GLog.i(Messages.capitalize(Messages.get(Char.class,"defeat",enemy.name())));
+					GLog.i( Messages.capitalize(Messages.get(Char.class, "defeat", enemy.name())) );
 				}
 			}
 			
@@ -892,7 +892,7 @@ public abstract class Char extends Actor {
 		return 0;
 	}
 	
-	public int defenseSkill(Char enemy) {
+	public int defenseSkill( Char enemy ) {
 		return 0;
 	}
 	
@@ -1439,7 +1439,7 @@ public abstract class Char extends Actor {
 			if (Random.Float() < finalChance) {
 				float extraDmg =HP*抗性计算(Grim.class);
 				dmg += extraDmg;
-				HP-= extraDmg;
+				HP -= extraDmg;
 
 				sprite.emitter().burst( ShadowParticle.UP, 5 );
 				if (!isAlive() && ((Char) 来源).buff(Grim.GrimTracker.class).qualifiesForBadge){
@@ -1563,7 +1563,7 @@ public abstract class Char extends Actor {
 	}
 	
 	public void destroy() {
-		HP= 0;
+		HP = 0;
 		Actor.remove( this );
 
 		for (Char ch : Actor.chars().toArray(new Char[0])){
@@ -2000,7 +2000,7 @@ public abstract class Char extends Actor {
 
 	//similar to isImmune, but only factors in damage.
 	//Is used in AI decision-making
-	public boolean isInvulnerable(Class effect ){
+	public boolean isInvulnerable( Class effect ){
 		return buff(Challenge.SpectatorFreeze.class) != null || buff(Invulnerability.class) != null;
 	}
 

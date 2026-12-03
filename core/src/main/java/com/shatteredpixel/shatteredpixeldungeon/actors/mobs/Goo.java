@@ -60,8 +60,8 @@ import java.util.ArrayList;
 public class Goo extends Mob {
 
 	{
-		HP=HT= Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 120 : 100;
-		EXP= 10;
+		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 120 : 100;
+		EXP = 10;
 		defenseSkill = 8;
 		spriteClass = GooSprite.class;
 		史莱姆=true;
@@ -104,16 +104,16 @@ public class Goo extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		int attack = 10;
-		if (HP*2<=HT) attack = 15;
+		if (HP*2 <= HT) attack = 15;
 		if (pumpedUp > 0) attack *= 2;
 		return attack;
 	}
 
 	@Override
 	public int defenseSkill(Char enemy) {
-		return (int)(super.defenseSkill(enemy)*((HP*2<=HT)? 1.5 : 1));
+		return (int)(super.defenseSkill(enemy) * ((HP*2 <= HT)? 1.5 : 1));
 	}
 
 	@Override
@@ -136,10 +136,10 @@ public class Goo extends Mob {
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) && healInc < 3) {
 				healInc++;
 			}
-			if (HP*2>HT) {
+			if (HP*2 > HT) {
 				BossHealthBar.bleed(false);
 				((GooSprite)sprite).spray(false);
-				HP= Math.min(HP,HT);
+				HP = Math.min(HP, HT);
 			}
 		} else {
 			healInc = 1;
@@ -163,7 +163,7 @@ public class Goo extends Mob {
 		if (pumpedUp > 0){
 			//we check both from and to in this case as projectile logic isn't always symmetrical.
 			//this helps trim out BS edge-cases
-			return Dungeon.level.distance(enemy.pos,pos)<=2
+			return Dungeon.level.distance(enemy.pos, pos) <= 2
 						&& new Ballistica( pos, enemy.pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == enemy.pos
 						&& new Ballistica( enemy.pos, pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == pos;
 		} else {
@@ -301,10 +301,10 @@ public class Goo extends Mob {
 			pumpedUp++;
 			((GooSprite)sprite).pumpUp( pumpedUp );
 
-			spend(attackDelay());
+			spend( attackDelay() );
 
 			return true;
-		} else if (pumpedUp >= 2 ||Random.Int( (HP*2<=HT) ? 2 : 5)>0) {
+		} else if (pumpedUp >= 2 || Random.Int( (HP*2 <= HT) ? 2 : 5 ) > 0) {
 
 			boolean visible = Dungeon.level.heroFOV[pos];
 
@@ -320,7 +320,7 @@ public class Goo extends Mob {
 				}
 				attack( enemy );
 				Invisibility.dispel(this);
-				spend(attackDelay());
+				spend( attackDelay() );
 			}
 
 			return !visible;
@@ -330,10 +330,10 @@ public class Goo extends Mob {
 			if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
 				pumpedUp += 2;
 				//don't want to overly punish players with slow move or attack speed
-				spend(GameMath.gate(attackDelay(),(int)Math.ceil(enemy.cooldown()),3*attackDelay()));
+				spend(GameMath.gate(attackDelay(), (int)Math.ceil(enemy.cooldown()), 3*attackDelay()));
 			} else {
 				pumpedUp++;
-				spend(attackDelay());
+				spend( attackDelay() );
 			}
 
 			((GooSprite)sprite).pumpUp( pumpedUp );
@@ -462,7 +462,7 @@ public class Goo extends Mob {
 
 		pumpedUp = bundle.getInt( PUMPEDUP );
 		if (state != SLEEPING) BossHealthBar.assignBoss(this);
-		if ((HP*2<=HT)) BossHealthBar.bleed(true);
+		if ((HP*2 <= HT)) BossHealthBar.bleed(true);
 
 		healInc = bundle.getInt(HEALINC);
 	}

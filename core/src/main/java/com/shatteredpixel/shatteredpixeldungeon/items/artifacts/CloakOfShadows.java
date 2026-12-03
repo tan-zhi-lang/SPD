@@ -100,7 +100,7 @@ public class CloakOfShadows extends Artifact {
 			} else {
 				activeBuff.detach();
 				activeBuff = null;
-				if (hero.invisible <= 0 &&hero.buff(Preparation.class)!=null){
+				if (hero.invisible <= 0 && hero.buff(Preparation.class) != null){
 					hero.buff(Preparation.class).detach();
 				}
 				hero.sprite.operate( hero.pos );
@@ -135,7 +135,7 @@ public class CloakOfShadows extends Artifact {
 	}
 
 	@Override
-	public boolean collect(Bag container ) {
+	public boolean collect( Bag container ) {
 		if (super.collect(container)){
 			if (container.owner instanceof Hero
 					&& passiveBuff == null
@@ -320,7 +320,7 @@ public class CloakOfShadows extends Artifact {
 				if (charge < 0) {
 					charge = 0;
 					detach();
-					GLog.w(Messages.get(this,"no_charge"));
+					GLog.w(Messages.get(this, "no_charge"));
 					((Hero) target).interrupt();
 				} else {
 

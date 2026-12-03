@@ -81,7 +81,7 @@ public class FlashBangBomb extends Bomb {
 
 			if (ch == Dungeon.hero && !ch.isAlive()) {
 				Badges.validateDeathFromFriendlyMagic();
-				GLog.n(Messages.get(this,"ondeath"));
+				GLog.n(Messages.get(this, "ondeath"));
 				Dungeon.fail(this);
 			}
 		}

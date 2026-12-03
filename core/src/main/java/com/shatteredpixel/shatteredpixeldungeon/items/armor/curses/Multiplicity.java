@@ -61,15 +61,15 @@ public class Multiplicity extends Armor.Glyph {
 					}
 				}
 
-				if(spawnPoints.size()>0){
+			if (spawnPoints.size() > 0) {
 
-					Mob m=null;
-					if(Random.Int(2)==0&&defender instanceof Hero){
-						m=new MirrorImage();
-						((MirrorImage)m).duplicate((Hero)defender);
+				Mob m = null;
+				if (Random.Int(2) == 0 && defender instanceof Hero){
+					m = new MirrorImage();
+					((MirrorImage)m).duplicate( (Hero)defender );
 
-					}else{
-						Char toDuplicate=attacker;
+				} else {
+					Char toDuplicate = attacker;
 
 						if(toDuplicate instanceof TransmogRat){
 							toDuplicate=((TransmogRat)attacker).getOriginal();
@@ -83,7 +83,7 @@ public class Multiplicity extends Armor.Glyph {
 						}
 					}
 
-					if(m!=null){
+				if (m != null) {
 
 						if(Char.hasProp(m,Char.Property.LARGE)){
 							for(int i: spawnPoints.toArray(new Integer[0])){
@@ -114,30 +114,30 @@ public class Multiplicity extends Armor.Glyph {
 			toDuplicate = ((TransmogRat)toDuplicate).getOriginal();
 		}
 
-							Actor.fixTime();
+		Actor.fixTime();
 
 		Mob m = Reflection.newInstance(toDuplicate.getClass());
 
-							if(m!=null){
+		if (m != null) {
 
-								Bundle store=new Bundle();
+			Bundle store = new Bundle();
 			toDuplicate.storeInBundle(store);
-								m.restoreFromBundle(store);
-								m.pos=0;
+			m.restoreFromBundle(store);
+			m.pos = 0;
 			m.HP = m.HT;
 
-								//don't duplicate stuck projectiles
-								m.remove(PinCushion.class);
-								//don't duplicate pending damage to dwarf king
-								m.remove(DwarfKing.KingDamager.class);
-								//don't duplicate downed ghouls
-								m.remove(Ghoul.GhoulLifeLink.class);
+			//don't duplicate stuck projectiles
+			m.remove(PinCushion.class);
+			//don't duplicate pending damage to dwarf king
+			m.remove(DwarfKing.KingDamager.class);
+			//don't duplicate downed ghouls
+			m.remove(Ghoul.GhoulLifeLink.class);
 
-								//If a thief has stolen an item, that item is not duplicated.
-								if(m instanceof Thief){
-									((Thief)m).item=null;
-								}
-							}
+			//If a thief has stolen an item, that item is not duplicated.
+			if (m instanceof Thief) {
+				((Thief) m).item = null;
+			}
+		}
 
 		return m;
 	}

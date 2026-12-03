@@ -72,9 +72,9 @@ public class YogDzewa extends Mob {
 	{
 		spriteClass = YogSprite.class;
 
-		HP=HT= 1000;
+		HP = HT = 1000;
 
-		EXP= 50;
+		EXP = 50;
 
 		//so that allies can attack it. States are never actually used.
 		state = HUNTING;
@@ -179,7 +179,7 @@ public class YogDzewa extends Mob {
 		//end of char/mob logic
 
 		if (phase == 0){
-			if (Dungeon.hero.viewDistance >= Dungeon.level.distance(pos,Dungeon.hero.pos)) {
+			if (Dungeon.hero.viewDistance >= Dungeon.level.distance(pos, Dungeon.hero.pos)) {
 				Dungeon.observe();
 			}
 			if (Dungeon.level.heroFOV[pos]) {
@@ -239,7 +239,7 @@ public class YogDzewa extends Mob {
 						if (!ch.isAlive() && ch == Dungeon.hero) {
 							Badges.validateDeathFromEnemyMagic();
 							Dungeon.fail(this);
-							GLog.n(Messages.get(Char.class,"kill",name()));
+							GLog.n(Messages.get(Char.class, "kill", name()));
 						}
 					} else {
 						ch.sprite.showStatus(CharSprite.中性黄,ch.defenseVerb());
@@ -404,9 +404,9 @@ public class YogDzewa extends Mob {
 		if (phase == 0 || findFist() != null) return;
 
 		if (phase < 4) {
-			HP= Math.max(HP,HT-300*phase);
+			HP = Math.max(HP, HT - 300 * phase);
 		} else if (phase == 4) {
-			HP= Math.max(HP,100);
+			HP = Math.max(HP, 100);
 		}
 		float dmgTaken =preHP-HP;
 
@@ -525,7 +525,7 @@ public class YogDzewa extends Mob {
 			}
 		}
 	}
-	
+
 	@SuppressWarnings("unchecked")
 	@Override
 	public void die(Object 来源) {
@@ -653,19 +653,19 @@ public class YogDzewa extends Mob {
 		{
 			spriteClass = LarvaSprite.class;
 
-			HP=HT= 20;
+			HP = HT = 20;
 			defenseSkill = 12;
 			viewDistance = 6;
 
-			EXP= 5;
-			maxLvl= -2;
+			EXP = 5;
+			maxLvl = -2;
 
 			properties.add(Property.DEMONIC);
 			properties.add(Property.老鬼傀儡);
 		}
 
 		@Override
-		public int attackSkill(Char target) {
+		public int attackSkill( Char target ) {
 			return 30;
 		}
 

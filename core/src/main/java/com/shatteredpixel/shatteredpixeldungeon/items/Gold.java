@@ -43,7 +43,7 @@ public class Gold extends 用品{
 		黄底色=true;
 		金光=true;
 	}
-
+	
 	public Gold() {
 		//英雄可能尚未初始化（如改动界面实例化怪物掉落物），此时按基础幸运1计算
 		this(Math.round(Random.IntRange(Math.min(80,
@@ -66,7 +66,7 @@ public class Gold extends 用品{
 		hero.spendAndNext( pickupDelay() );
 
 		updateQuickslot();
-
+		
 		return true;
 	}
 
@@ -85,7 +85,7 @@ public class Gold extends 用品{
 
 		super.使用(hero);
 	}
-
+	
 	@Override
 	public Item random() {
 		quantity = Math.round(Random.IntRange(Math.min(80,

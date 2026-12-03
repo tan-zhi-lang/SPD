@@ -69,13 +69,13 @@ public class KingsCrown extends Item {
 	public void execute( Hero hero, String action ) {
 
 		super.execute( hero, action );
-		
+
 		if (action.equals(AC_WEAR)) {
 
 			if (hero.belongings.armorDR()!=null){
 				GameScene.show( new WndChooseAbility(this,hero.belongings.armorDR(),hero));
 			} else {
-				GLog.w(Messages.get(this,"naked"));
+				GLog.w( Messages.get(this, "naked"));
 			}
 			
 		}

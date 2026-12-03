@@ -43,11 +43,11 @@ public class DemonSpawner extends Mob {
 	{
 		spriteClass = SpawnerSprite.class;
 
-		HP=HT= 120;
+		HP = HT = 120;
 		defenseSkill = 0;
 
-		EXP= 15;
-		maxLvl= 29;
+		EXP = 15;
+		maxLvl = 29;
 
 		state = PASSIVE;
 

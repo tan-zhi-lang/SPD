@@ -46,7 +46,7 @@ public class DisintegrationTrap extends Trap {
 		shape = CROSSHAIR;
 		
 		canBeHidden = false;
-		avoidsClosedSpaces= true;
+		avoidsClosedSpaces = true;
 	}
 
 	@Override
@@ -94,7 +94,7 @@ public class DisintegrationTrap extends Trap {
 				if (!hero.isAlive()){
 					Badges.validateDeathFromGrimOrDisintTrap();
 					Dungeon.fail( this );
-					GLog.n(Messages.get(this,"ondeath"));
+					GLog.n( Messages.get(this, "ondeath") );
 					if (reclaimed) Badges.validateDeathFromFriendlyMagic();
 				}
 			}

@@ -53,7 +53,7 @@ public class Gnoll extends Mob {
 	}
 	
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 10;
 	}
 	

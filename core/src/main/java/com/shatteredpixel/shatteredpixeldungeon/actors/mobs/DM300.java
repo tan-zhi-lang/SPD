@@ -80,8 +80,8 @@ public class DM300 extends Mob {
 	{
 		spriteClass = DM300Sprite.class;
 
-		HP=HT= Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 400 : 300;
-		EXP= 30;
+		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 400 : 300;
+		EXP = 30;
 		defenseSkill = 15;
 
 		properties.add(Property.BOSS);
@@ -101,7 +101,7 @@ public class DM300 extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 20;
 	}
 
@@ -185,13 +185,13 @@ public class DM300 extends Mob {
 			//determine if DM can reach its enemy
 			boolean canReach;
 			if (enemy == null || !enemy.isAlive()){
-				if (Dungeon.level.adjacent(pos,Dungeon.hero.pos)){
+				if (Dungeon.level.adjacent(pos, Dungeon.hero.pos)){
 					canReach = true;
 				} else {
 					canReach = (Dungeon.findStep(this, Dungeon.hero.pos, Dungeon.level.openSpace, fieldOfView, true) != -1);
 				}
 			} else {
-				if (Dungeon.level.adjacent(pos,enemy.pos)){
+				if (Dungeon.level.adjacent(pos, enemy.pos)){
 					canReach = true;
 				} else {
 					canReach = (Dungeon.findStep(this, enemy.pos, Dungeon.level.openSpace, fieldOfView, true) != -1);
@@ -263,7 +263,7 @@ public class DM300 extends Mob {
 						}
 
 						//doesn't spend a turn if enemy is at a distance
-						if (Dungeon.level.adjacent(pos,enemy.pos)){
+						if (Dungeon.level.adjacent(pos, enemy.pos)){
 							spend(TICK);
 						}
 
@@ -341,8 +341,8 @@ public class DM300 extends Mob {
 			}
 
 			if (Dungeon.level.heroFOV[pos]) {
-				if (buff(Barrier.class)==null) {
-					GLog.w(Messages.get(this,"shield"));
+				if (buff(Barrier.class) == null) {
+					GLog.w(Messages.get(this, "shield"));
 				}
 				Sample.INSTANCE.play(Assets.Sounds.LIGHTNING);
 				sprite.emitter().start(SparkParticle.STATIC, 0.05f, 20);
@@ -356,7 +356,7 @@ public class DM300 extends Mob {
 
 	@Override
 	public float speed() {
-		return super.speed()*(supercharged ? 2 : 1);
+		return super.speed() * (supercharged ? 2 : 1);
 	}
 
 	@Override
@@ -421,7 +421,7 @@ public class DM300 extends Mob {
 		final int rockCenter;
 
 		//knock back 2 tiles if adjacent
-		if (Dungeon.level.adjacent(pos,target.pos)){
+		if (Dungeon.level.adjacent(pos, target.pos)){
 			int oppositeAdjacent = target.pos + (target.pos - pos);
 			Ballistica trajectory = new Ballistica(target.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(target, trajectory, 2, false, false, this);
@@ -431,7 +431,7 @@ public class DM300 extends Mob {
 			rockCenter = trajectory.path.get(Math.min(trajectory.dist, 2));
 
 		//knock back 1 tile if there's 1 tile of space
-		} else if (fieldOfView[target.pos] &&Dungeon.level.distance(pos,target.pos)==2) {
+		} else if (fieldOfView[target.pos] && Dungeon.level.distance(pos, target.pos) == 2) {
 			int oppositeAdjacent = target.pos + (target.pos - pos);
 			Ballistica trajectory = new Ballistica(target.pos, oppositeAdjacent, Ballistica.MAGIC_BOLT);
 			WandOfBlastWave.throwChar(target, trajectory, 1, false, false, this);
@@ -464,7 +464,7 @@ public class DM300 extends Mob {
 					continue;
 				}
 				//add rock cell to pos, if it is not solid, and isn't the safecell
-				if (!Dungeon.level.solid[pos] && pos != safeCell &&Random.Int(Dungeon.level.distance(rockCenter,pos))==0) {
+				if (!Dungeon.level.solid[pos] && pos != safeCell && Random.Int(Dungeon.level.distance(rockCenter, pos)) == 0) {
 					rockCells.add(pos);
 				}
 				pos++;
@@ -504,13 +504,13 @@ public class DM300 extends Mob {
 
 		float threshold;
 		if (Dungeon.isChallenged(Challenges.STRONGER_BOSSES)){
-			threshold =HT/4*(3-pylonsActivated);
+			threshold = HT / 4 * (3 - pylonsActivated);
 		} else {
-			threshold =HT/3*(2-pylonsActivated);
+			threshold = HT / 3 * (2 - pylonsActivated);
 		}
 
-		if (HP<=threshold&&threshold>0){
-			HP= threshold;
+		if (HP <= threshold && threshold > 0){
+			HP = threshold;
 			supercharge();
 		}
 
@@ -524,7 +524,7 @@ public class DM300 extends Mob {
 	public boolean isInvulnerable(Class effect) {
 		if (supercharged && !invulnWarned){
 			invulnWarned = true;
-			GLog.w(Messages.get(this,"charging_hint"));
+			GLog.w(Messages.get(this, "charging_hint"));
 		}
 		return supercharged || super.isInvulnerable(effect);
 	}
@@ -614,7 +614,7 @@ public class DM300 extends Mob {
 			return true;
 		} else {
 
-			if (!supercharged || state != HUNTING || rooted || target == pos || Dungeon.level.adjacent(pos,target)) {
+			if (!supercharged || state != HUNTING || rooted || target == pos || Dungeon.level.adjacent(pos, target)) {
 				return false;
 			}
 
@@ -691,8 +691,8 @@ public class DM300 extends Mob {
 		抗性表.add(Slow.class);
 	}
 
-	public static class FallingRockBuff extends DelayedRockFall{
-		
+	public static class FallingRockBuff extends DelayedRockFall {
+
 		@Override
 		public void affectChar(Char ch){
 			if(!(ch instanceof DM300||ch instanceof Pylon)){

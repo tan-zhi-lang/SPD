@@ -79,7 +79,7 @@ public class WndInfoItem extends Window {
 	}
 
 	private void fillFields(Heap heap ) {
-
+		
 		IconTitle titlebar = new IconTitle( heap );
 //		titlebar.color( TITLE_COLOR );
 
@@ -87,7 +87,7 @@ public class WndInfoItem extends Window {
 
 		layoutFields(titlebar, null, txtInfo);
 	}
-
+	
 	private void fillFields( Item item ) {
 
 //		int color = TITLE_COLOR;

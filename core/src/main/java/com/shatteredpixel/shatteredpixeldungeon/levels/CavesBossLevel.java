@@ -256,7 +256,7 @@ public class CavesBossLevel extends Level {
 	@Override
 	public boolean setCellToWater(boolean includeTraps, int cell) {
 		for (int i : pylonPositions){
-			if (Dungeon.level.distance(cell,i)<=1){
+			if (Dungeon.level.distance(cell, i) <= 1){
 				return false;
 			}
 		}
@@ -284,7 +284,7 @@ public class CavesBossLevel extends Level {
 		int gatePos = pointToCell(new Point(gate.left, gate.top));
 		if (ch == Dungeon.hero && !locked && solid[gatePos]){
 			for (int pos : pylonPositions){
-				if (Dungeon.level.distance(ch.pos,pos)<=3){
+				if (Dungeon.level.distance(ch.pos, pos) <= 3){
 					seal();
 					break;
 				}
@@ -316,7 +316,7 @@ public class CavesBossLevel extends Level {
 		if (ch != null) {
 			int n;
 			do {
-				n = entrance + PathFinder.NEIGHBOURS8[Random.Int(8)];
+				n = entrance + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
 			} while (!Dungeon.level.passable[n]);
 			ch.pos = n;
 			ch.sprite.place(n);
@@ -820,7 +820,7 @@ public class CavesBossLevel extends Level {
 								} else {
 									data[i] = -1;
 								}
-							} else if (Dungeon.level.adjacent(k,j)) {
+							} else if (Dungeon.level.adjacent(k, j)) {
 								int w = Dungeon.level.width;
 								data[i] = 54 + (j % w + 8 * (j / w)) - (k % w + 8 * (k / w));
 							}
@@ -876,7 +876,7 @@ public class CavesBossLevel extends Level {
 		public Image image(int tileX, int tileY) {
 			int i = tileX + tileW*(tileY + this.tileY);
 			for (int k : pylonPositions){
-				if (Dungeon.level.distance(i,k)<=1){
+				if (Dungeon.level.distance(i, k) <= 1){
 					return null;
 				}
 			}
@@ -923,7 +923,7 @@ public class CavesBossLevel extends Level {
 								Statistics.bossScores[2] -= 200;
 								if ( !ch.isAlive()) {
 									Dungeon.fail(DM300.class);
-									GLog.n(Messages.get(Electricity.class,"ondeath"));
+									GLog.n(Messages.get(Electricity.class, "ondeath"));
 								}
 							}
 						}
@@ -958,7 +958,7 @@ public class CavesBossLevel extends Level {
 				}
 
 				float dist = (float)Math.max( Math.abs(energySourceSprite.x - x), Math.abs(energySourceSprite.y - y) );
-				dist = GameMath.gate(0,dist-40,320);
+				dist = GameMath.gate(0, dist-40, 320);
 				//more sparks closer up
 				if (Random.Float(360) > dist) {
 

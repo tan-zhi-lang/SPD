@@ -65,7 +65,7 @@ public class Bat extends Mob {
 	public float drRoll() {
 		return super.drRoll()+(Dungeon.老鼠蝙蝠?1:4);
 	}
-	
+
 	@Override
 	public float 吸血(){
 		return super.吸血()+0.4f;
@@ -77,7 +77,7 @@ public class Bat extends Mob {
 		flying = false;
 		super.die(来源);
 	}
-	
+
 	@Override
 	public float attackProc(final Char enemy, float damage ) {
 		damage = super.attackProc( enemy, damage );

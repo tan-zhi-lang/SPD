@@ -859,7 +859,7 @@ if(hero.符文("备用治疗药剂")&&item instanceof PotionOfHealing&&Random.In
 				}else if(item instanceof Ring){
 					((Ring)item).setIDReady();
 				}
-			}else{
+			} else {
 				item.identify();
 			}
 		}
@@ -967,7 +967,7 @@ if(hero.符文("备用治疗药剂")&&item instanceof PotionOfHealing&&Random.In
 			talents.get(0).put(talent, 0);
 		}
 		tierTalents.clear();
-		
+
 		//tier 2
 		Collections.addAll(tierTalents,强健体魄,大猛攻,皮糙肉厚,坚韧肌肤,心肌强大);
 		Collections.addAll(tierTalents,机敏之姿,看破敌绽,快步流星,悄然静步,地牢探查);
@@ -982,7 +982,7 @@ if(hero.符文("备用治疗药剂")&&item instanceof PotionOfHealing&&Random.In
 			talents.get(1).put(talent, 0);
 		}
 		tierTalents.clear();
-		
+
 		//tier 3
 		switch(cls){
 			default:
@@ -1068,7 +1068,7 @@ if(hero.符文("备用治疗药剂")&&item instanceof PotionOfHealing&&Random.In
 			talents.get(2).put(talent, 0);
 		}
 		tierTalents.clear();
-		
+
 		//tier4
 //		Collections.addAll(tierTalents,);
 //		for (Talent talent : tierTalents){

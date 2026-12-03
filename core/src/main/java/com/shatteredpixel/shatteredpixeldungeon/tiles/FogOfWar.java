@@ -365,7 +365,7 @@ public class FogOfWar extends Image {
 			updateTexture(Dungeon.level.heroFOV, Dungeon.level.visited, Dungeon.level.mapped);
 		}
 	}
-
+	
 	@Override
 	public void destroy() {
 		super.destroy();

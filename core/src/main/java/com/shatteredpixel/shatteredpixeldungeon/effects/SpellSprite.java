@@ -67,7 +67,7 @@ public class SpellSprite extends Image {
 	
 	public SpellSprite() {
 		super( Assets.Effects.SPELL_ICONS );
-
+		
 		if (film == null) {
 			film = new TextureFilm( Assets.Effects.SPELL_ICONS, SIZE, SIZE );
 		}

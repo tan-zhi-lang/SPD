@@ -191,7 +191,7 @@ public class WndClericSpells extends Window {
 
 
 				if(!tome.canCast(Dungeon.hero, spell)){
-					GLog.w(Messages.get(HolyTome.class,"no_spell"));
+					GLog.w(Messages.get(HolyTome.class, "no_spell"));
 				} else {
 					spell.onCast(tome, Dungeon.hero);
 
@@ -228,7 +228,7 @@ public class WndClericSpells extends Window {
 						case 0:
 							hide();
 							if(!tome.canCast(Dungeon.hero, spell)){
-								GLog.w(Messages.get(HolyTome.class,"no_spell"));
+								GLog.w(Messages.get(HolyTome.class, "no_spell"));
 							} else {
 								spell.onCast(tome, Dungeon.hero);
 

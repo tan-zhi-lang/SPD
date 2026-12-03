@@ -88,10 +88,10 @@ public class SPDSettings extends GameSettings {
 	public static final String 缓冲x = "缓冲";
 	public static void fullscreen( boolean value ) {
 		put( KEY_FULLSCREEN, value );
-
+		
 		ShatteredPixelDungeon.updateSystemUI();
 	}
-
+	
 	public static boolean fullscreen() {
 		return getBoolean( KEY_FULLSCREEN, DeviceCompat.isDesktop());
 	}
@@ -431,7 +431,7 @@ public class SPDSettings extends GameSettings {
 	public static int scale() {
 		return getInt( KEY_SCALE, 0 );
 	}
-
+	
 	public static void quickSwapper(boolean value ){ put( KEY_QUICK_SWAP, value ); }
 	
 

@@ -49,12 +49,12 @@ public class ElixirOfFeatherFall extends Elixir {
 		GLog.绿(Messages.get(this,"light"));
 	}
 
-	public static class FeatherBuff extends FlavourBuff{
+	public static class FeatherBuff extends FlavourBuff {
 		//does nothing, just waits to be triggered by chasm falling
 		{
-			type=buffType.POSITIVE;
+			type = buffType.POSITIVE;
 		}
-		
+
 		public void processFall(){
 			spend(-20f);
 			if(cooldown()<=0){
@@ -71,18 +71,18 @@ public class ElixirOfFeatherFall extends Elixir {
 		public static final float DURATION=100;
 		
 		@Override
-		public int icon(){
+		public int icon() {
 			return BuffIndicator.LEVITATION;
 		}
-		
+
 		@Override
-		public void tintIcon(Image icon){
-			icon.hardlight(1f,2f,1.25f);
+		public void tintIcon(Image icon) {
+			icon.hardlight(1f, 2f, 1.25f);
 		}
-		
+
 		@Override
-		public float iconFadePercent(){
-			return Math.max(0,(DURATION-visualcooldown())/DURATION);
+		public float iconFadePercent() {
+			return Math.max(0, (DURATION - visualcooldown()) / DURATION);
 		}
 	}
 

@@ -31,7 +31,7 @@ import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
-public class TargetedCell extends Image implements Bundlable{
+public class TargetedCell extends Image implements Bundlable {
 
 	public int pos;
 	public float time;
@@ -64,7 +64,7 @@ public class TargetedCell extends Image implements Bundlable{
 	@Override
 	public void update() {
 		alpha -= Game.elapsed;
-		if (time>=Actor.now()){
+		if (time >= Actor.now()){
 			alpha = Math.max(alpha, 0.6f);
 		}
 		visible = SPDSettings.辅助格子();

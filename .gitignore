@@ -18,11 +18,3 @@ local.properties
 #intellij project files
 *.iml
 *.idea
-
-#workbuddy local workspace data
-.workbuddy/
-/.workbuddy
-/.workbuddy/memory
-
-#local docs
-/docs

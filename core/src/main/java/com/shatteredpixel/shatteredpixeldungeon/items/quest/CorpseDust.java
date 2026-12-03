@@ -65,7 +65,7 @@ public class CorpseDust extends Item {
 	@Override
 	public boolean doPickUp(Hero hero, int pos) {
 		if (super.doPickUp(hero, pos)){
-			GLog.n(Messages.get(this,"chill"));
+			GLog.n( Messages.get( this, "chill") );
 			Buff.affect(hero, DustGhostSpawner.class);
 			return true;
 		}
@@ -120,7 +120,7 @@ public class CorpseDust extends Item {
 					if (Dungeon.level.heroFOV[i]
 							&& !Dungeon.level.solid[i]
 							&& Actor.findChar( i ) == null
-							&&Dungeon.level.distance(i,Dungeon.hero.pos)>minDist){
+							&& Dungeon.level.distance(i, Dungeon.hero.pos) > minDist){
 						candidates.add(i);
 					}
 				}

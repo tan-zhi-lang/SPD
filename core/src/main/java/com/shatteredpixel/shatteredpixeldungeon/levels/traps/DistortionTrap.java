@@ -63,7 +63,7 @@ public class DistortionTrap extends Trap{
 
 		ArrayList<Integer> candidates = new ArrayList<>();
 
-		for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
+		for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
 			int p = pos + PathFinder.NEIGHBOURS8[i];
 			if (Actor.findChar( p ) == null && (Dungeon.level.passable[p] || Dungeon.level.avoid[p])) {
 				candidates.add( p );
@@ -146,7 +146,7 @@ public class DistortionTrap extends Trap{
 				Bestiary.countEncounter(t.getClass());
 				t.activate();
 			}
-			ScrollOfTeleportation.appear(mob,mob.pos);
+			ScrollOfTeleportation.appear(mob, mob.pos);
 			Dungeon.level.occupyCell(mob);
 		}
 

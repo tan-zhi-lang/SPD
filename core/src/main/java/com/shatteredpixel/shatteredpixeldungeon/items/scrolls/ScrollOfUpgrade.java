@@ -87,7 +87,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 
 	@Override
 	protected void onItemSelected( Item item ) {
-		
+
 		GameScene.show(new WndUpgrade(this, item, identifiedByUse));
 
 	}

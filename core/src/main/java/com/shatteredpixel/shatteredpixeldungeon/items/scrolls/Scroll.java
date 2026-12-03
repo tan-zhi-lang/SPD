@@ -77,18 +77,18 @@ public abstract class Scroll extends Item {
 	}
 	private static final LinkedHashMap<String, Integer> runes = new LinkedHashMap<String, Integer>() {
 		{
-			put("KAUNAN", ItemSpriteSheet.SCROLL_KAUNAN);
-			put("SOWILO", ItemSpriteSheet.SCROLL_SOWILO);
-			put("LAGUZ", ItemSpriteSheet.SCROLL_LAGUZ);
-			put("YNGVI", ItemSpriteSheet.SCROLL_YNGVI);
-			put("GYFU", ItemSpriteSheet.SCROLL_GYFU);
-			put("RAIDO", ItemSpriteSheet.SCROLL_RAIDO);
-			put("ISAZ", ItemSpriteSheet.SCROLL_ISAZ);
-			put("MANNAZ", ItemSpriteSheet.SCROLL_MANNAZ);
-			put("NAUDIZ", ItemSpriteSheet.SCROLL_NAUDIZ);
-			put("BERKANAN", ItemSpriteSheet.SCROLL_BERKANAN);
-			put("ODAL", ItemSpriteSheet.SCROLL_ODAL);
-			put("TIWAZ", ItemSpriteSheet.SCROLL_TIWAZ);
+			put("KAUNAN",ItemSpriteSheet.SCROLL_KAUNAN);
+			put("SOWILO",ItemSpriteSheet.SCROLL_SOWILO);
+			put("LAGUZ",ItemSpriteSheet.SCROLL_LAGUZ);
+			put("YNGVI",ItemSpriteSheet.SCROLL_YNGVI);
+			put("GYFU",ItemSpriteSheet.SCROLL_GYFU);
+			put("RAIDO",ItemSpriteSheet.SCROLL_RAIDO);
+			put("ISAZ",ItemSpriteSheet.SCROLL_ISAZ);
+			put("MANNAZ",ItemSpriteSheet.SCROLL_MANNAZ);
+			put("NAUDIZ",ItemSpriteSheet.SCROLL_NAUDIZ);
+			put("BERKANAN",ItemSpriteSheet.SCROLL_BERKANAN);
+			put("ODAL",ItemSpriteSheet.SCROLL_ODAL);
+			put("TIWAZ",ItemSpriteSheet.SCROLL_TIWAZ);
 		}
 	};
 	
@@ -102,7 +102,7 @@ public abstract class Scroll extends Item {
 	public float talentChance = 1;
 	
 	{
-		stackable= true;
+		stackable = true;
 		defaultAction = AC_READ;
 	}
 	
@@ -182,7 +182,7 @@ public abstract class Scroll extends Item {
 		if (action.equals( AC_READ )) {
 			
 			if (hero.buff(MagicImmune.class) != null){
-				GLog.w(Messages.get(this,"no_magic"));
+				GLog.w( Messages.get(this, "no_magic") );
 			} else if (hero.buff( Blindness.class ) != null) {
 				GLog.w(Messages.get(this,"blinded"));
 			}else {
@@ -200,11 +200,11 @@ public abstract class Scroll extends Item {
 		curUser.busy();
 		((HeroSprite)curUser.sprite).read();
 
-		if (!anonymous){
+		if (!anonymous) {
 			Catalog.countUse(getClass());
 		}
-		if (Random.Float()<talentChance) {
-			Talent.onScrollUsed(curUser,curUser.pos,talentFactor,getClass());
+		if (Random.Float() < talentChance) {
+			Talent.onScrollUsed(curUser, curUser.pos, talentFactor, getClass());
 		}
 
 	}
@@ -311,12 +311,12 @@ public abstract class Scroll extends Item {
 		private static HashMap<Class<?extends Scroll>, Class<?extends Runestone>> stones = new HashMap<>();
 		static {
 			stones.put(ScrollOfIdentify.class,      StoneOfIntuition.class);
-			stones.put(ScrollOfLullaby.class,StoneOfDeepSleep.class);
+			stones.put(ScrollOfLullaby.class,       StoneOfDeepSleep.class);
 			stones.put(ScrollOfMagicMapping.class,  StoneOfClairvoyance.class);
-			stones.put(ScrollOfMirrorImage.class,StoneOfFlock.class);
-			stones.put(ScrollOfRetribution.class,StoneOfBlast.class);
-			stones.put(ScrollOfRage.class,StoneOfAggression.class);
-			stones.put(ScrollOfRecharging.class,StoneOfShock.class);
+			stones.put(ScrollOfMirrorImage.class,   StoneOfFlock.class);
+			stones.put(ScrollOfRetribution.class,   StoneOfBlast.class);
+			stones.put(ScrollOfRage.class,          StoneOfAggression.class);
+			stones.put(ScrollOfRecharging.class,    StoneOfShock.class);
 			stones.put(ScrollOfRemoveCurse.class,   StoneOfDetectMagic.class);
 			stones.put(ScrollOfTeleportation.class,StoneOfBlink.class);
 			stones.put(ScrollOfTerror.class,StoneOfFear.class);

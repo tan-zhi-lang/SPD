@@ -225,8 +225,8 @@ public class JournalScene extends PixelScene {
 		align(btnAlchemy);
 		if (lastIDX != 3) btnAlchemy.icon().brightness(0.6f);
 		addToBack(btnAlchemy);
-		
-		addToBack( BG );
+
+		addToBack(BG);
 
 		ExitButton btnExit = new ExitButton();
 		btnExit.setPos( insets.left + w - btnExit.width(), insets.top );

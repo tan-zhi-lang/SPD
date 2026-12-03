@@ -87,7 +87,7 @@ public class GooSprite extends MobSprite {
 	@Override
 	public void link(Char ch) {
 		super.link(ch);
-		if (ch.HP*2<=ch.HT)
+		if (ch.HP*2 <= ch.HT)
 			spray(true);
 	}
 
@@ -104,7 +104,7 @@ public class GooSprite extends MobSprite {
 		clearEmitters();
 		if (pumpUpEmitterDist > 0 && ch != null) {
 			lastPumpUpPos = ch.pos;
-			if (ch.fieldOfView == null || ch.fieldOfView.length != Dungeon.level.length()){
+			if (ch.fieldOfView == null || ch.fieldOfView.length != Dungeon.level.length()) {
 				ch.fieldOfView = new boolean[Dungeon.level.length()];
 				Dungeon.level.updateFieldOfView(ch, ch.fieldOfView);
 			}

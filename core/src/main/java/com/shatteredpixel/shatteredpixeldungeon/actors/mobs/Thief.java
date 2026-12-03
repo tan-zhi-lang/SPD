@@ -42,12 +42,12 @@ public class Thief extends Mob {
 	
 	{
 		spriteClass = ThiefSprite.class;
-
-		HP=HT= 20;
+		
+		HP = HT = 20;
 		defenseSkill = 12;
-
-		EXP= 5;
-		maxLvl= 11;
+		
+		EXP = 5;
+		maxLvl = 11;
 
 		loot = Random.oneOf(Generator.Category.RING, Generator.Category.ARTIFACT);
 		lootChance = 0.03f/10f; //initially, see lootChance()
@@ -119,7 +119,7 @@ public class Thief extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 12;
 	}
 
@@ -206,7 +206,7 @@ public class Thief extends Mob {
 		protected void escaped() {
 			if (item != null
 					&& !Dungeon.level.heroFOV[pos]
-					&&Dungeon.level.distance(Dungeon.hero.pos,pos)>=6) {
+					&& Dungeon.level.distance(Dungeon.hero.pos, pos) >= 6) {
 
 				int count = 32;
 				int newPos;
@@ -215,7 +215,7 @@ public class Thief extends Mob {
 					if (count-- <= 0) {
 						break;
 					}
-				} while (newPos == -1 || Dungeon.level.heroFOV[newPos] ||Dungeon.level.distance(newPos,pos)<(count/3));
+				} while (newPos == -1 || Dungeon.level.heroFOV[newPos] || Dungeon.level.distance(newPos, pos) < (count/3));
 
 				if (newPos != -1) {
 

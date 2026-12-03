@@ -357,7 +357,7 @@ public class WandOfLivingEarth extends DamageWand {
 			//before other mobs
 			actPriority = MOB_PRIO + 1;
 
-			HP=HT= 0;
+			HP = HT = 0;
 		}
 
 		private int wandLevel = -1;
@@ -365,7 +365,7 @@ public class WandOfLivingEarth extends DamageWand {
 		public void setInfo(Hero hero, int wandLevel, float healthToAdd){
 			if (wandLevel > this.wandLevel) {
 				this.wandLevel = wandLevel;
-				HT=16+8*wandLevel;
+				HT = 16 + 8 * wandLevel;
 			}
 			回血(healthToAdd);
 			//half of hero's evasion
@@ -408,7 +408,7 @@ public class WandOfLivingEarth extends DamageWand {
 		}
 		
 		{
-			immunities.add(AllyBuff.class);
+			immunities.add( AllyBuff.class );
 		}
 
 		private static final String DEFENSE = "defense";

@@ -60,9 +60,9 @@ public class Dread extends Buff {
 	public boolean act() {
 
 		if (!Dungeon.level.heroFOV[target.pos]
-				&&Dungeon.level.distance(target.pos,Dungeon.hero.pos)>=6) {
+				&& Dungeon.level.distance(target.pos, Dungeon.hero.pos) >= 6) {
 			if (target instanceof Mob){
-				((Mob) target).EXP/= 2;
+				((Mob) target).EXP /= 2;
 			}
 			target.destroy();
 			target.sprite.killAndErase();

@@ -62,7 +62,7 @@ public class Crystal extends Weapon.Enchantment {
 				durability -= Random.Float(2, 4) * weapon.delayFactor(attacker);
 
 				float prevHeuristicDur = visualDurability;
-				visualDurability = GameMath.gate(durability-10,visualDurability,durability);
+				visualDurability = GameMath.gate(durability-10, visualDurability, durability);
 
 				if (prevHeuristicDur > 50 && visualDurability <= 50) {
 					if (attacker instanceof Hero) {

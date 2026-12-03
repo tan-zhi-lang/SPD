@@ -49,9 +49,9 @@ public class ScrollOfMirrorImage extends Scroll {
 	public void doRead() {
 		detach(curUser.belongings.backpack);
 		if ( spawnImages(curUser, NIMAGES) > 0){
-			GLog.i(Messages.get(this,"copies"));
+			GLog.i(Messages.get(this, "copies"));
 		} else {
-			GLog.i(Messages.get(this,"no_copies"));
+			GLog.i(Messages.get(this, "no_copies"));
 		}
 		identify();
 		Badges.解锁镜魔();
@@ -69,7 +69,7 @@ public class ScrollOfMirrorImage extends Scroll {
 		
 		ArrayList<Integer> respawnPoints = new ArrayList<>();
 		
-		for (int i=0; i < PathFinder.NEIGHBOURS9.length;i++) {
+		for (int i = 0; i < PathFinder.NEIGHBOURS9.length; i++) {
 			int p = pos + PathFinder.NEIGHBOURS9[i];
 			if (Actor.findChar( p ) == null && Dungeon.level.passable[p]) {
 				respawnPoints.add( p );
@@ -83,7 +83,7 @@ public class ScrollOfMirrorImage extends Scroll {
 			MirrorImage mob = new MirrorImage();
 			mob.duplicate( hero );
 			GameScene.add( mob );
-			ScrollOfTeleportation.appear(mob,respawnPoints.get(index));
+			ScrollOfTeleportation.appear( mob, respawnPoints.get( index ) );
 			
 			respawnPoints.remove( index );
 			nImages--;

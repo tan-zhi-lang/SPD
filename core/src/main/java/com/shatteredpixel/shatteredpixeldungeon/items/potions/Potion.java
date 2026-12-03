@@ -86,7 +86,7 @@ public class Potion extends Item {
 
 	}
 	public static final String AC_DRINK = "DRINK";
-
+	
 	//used internally for potions that can be drunk or thrown
 	public static final String AC_CHOOSE = "CHOOSE";
 
@@ -101,18 +101,18 @@ public class Potion extends Item {
 	}
 	private static final LinkedHashMap<String, Integer> colors = new LinkedHashMap<String, Integer>() {
 		{
-			put("crimson", ItemSpriteSheet.POTION_CRIMSON);
-			put("amber", ItemSpriteSheet.POTION_AMBER);
-			put("golden", ItemSpriteSheet.POTION_GOLDEN);
-			put("jade", ItemSpriteSheet.POTION_JADE);
-			put("turquoise", ItemSpriteSheet.POTION_TURQUOISE);
-			put("azure", ItemSpriteSheet.POTION_AZURE);
-			put("indigo", ItemSpriteSheet.POTION_INDIGO);
-			put("magenta", ItemSpriteSheet.POTION_MAGENTA);
-			put("bistre", ItemSpriteSheet.POTION_BISTRE);
-			put("charcoal", ItemSpriteSheet.POTION_CHARCOAL);
-			put("silver", ItemSpriteSheet.POTION_SILVER);
-			put("ivory", ItemSpriteSheet.POTION_IVORY);
+			put("crimson",ItemSpriteSheet.POTION_CRIMSON);
+			put("amber",ItemSpriteSheet.POTION_AMBER);
+			put("golden",ItemSpriteSheet.POTION_GOLDEN);
+			put("jade",ItemSpriteSheet.POTION_JADE);
+			put("turquoise",ItemSpriteSheet.POTION_TURQUOISE);
+			put("azure",ItemSpriteSheet.POTION_AZURE);
+			put("indigo",ItemSpriteSheet.POTION_INDIGO);
+			put("magenta",ItemSpriteSheet.POTION_MAGENTA);
+			put("bistre",ItemSpriteSheet.POTION_BISTRE);
+			put("charcoal",ItemSpriteSheet.POTION_CHARCOAL);
+			put("silver",ItemSpriteSheet.POTION_SILVER);
+			put("ivory",ItemSpriteSheet.POTION_IVORY);
 		}
 	};
 
@@ -154,7 +154,7 @@ public class Potion extends Item {
 	protected float talentChance = 1;
 	
 	{
-		stackable= true;
+		stackable = true;
 		defaultAction = AC_DRINK;
 	}
 	
@@ -300,7 +300,7 @@ public class Potion extends Item {
 	}
 	
 	protected void drink( Hero hero ) {
-
+		
 		detach( hero.belongings.backpack );
 
 		hero.spend( drinkTime() );
@@ -370,7 +370,7 @@ public class Potion extends Item {
 	public void shatter( int cell ) {
 		splash( cell );
 		if (Dungeon.level.heroFOV[cell]) {
-			GLog.i(Messages.get(Potion.class,"shatter"));
+			GLog.i( Messages.get(Potion.class, "shatter") );
 			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
 		}
 	}
@@ -529,7 +529,7 @@ public class Potion extends Item {
 			
 			for (Item ingredient : ingredients){
 				if (!(ingredient instanceof Plant.Seed
-						&&ingredient.quantity()>=1
+						&& ingredient.quantity() >= 1
 						&& types.containsKey(ingredient.getClass()))){
 					return false;
 				}

@@ -40,12 +40,12 @@ public class MagicalSleep extends Buff {
 			target.paralysed++;
 			
 			if (target.alignment == Char.Alignment.ALLY) {
-				if (target.HP==target.HT) {
-					if (target instanceof  Hero) GLog.i(Messages.get(this,"toohealthy"));
+				if (target.HP == target.HT) {
+					if (target instanceof  Hero) GLog.i(Messages.get(this, "toohealthy"));
 					detach();
 					return true;
 				} else {
-					if (target instanceof  Hero) GLog.i(Messages.get(this,"fallasleep"));
+					if (target instanceof  Hero) GLog.i(Messages.get(this, "fallasleep"));
 				}
 			}
 
@@ -66,7 +66,7 @@ public class MagicalSleep extends Buff {
 			return true;
 		}
 		if (target.alignment == Char.Alignment.ALLY) {
-			target.HP= Math.min(target.HP+1,target.HT);
+			target.HP = Math.min(target.HP+1, target.HT);
 			if (target instanceof  Hero) ((Hero) target).resting = true;
 			if (target.HP==target.HT) {
 				if (target instanceof  Hero) GLog.绿(Messages.get(this,"wakeup"));

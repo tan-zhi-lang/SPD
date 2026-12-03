@@ -63,7 +63,7 @@ public class Blooming extends Weapon.Enchantment {
 
 				if(plantGrass(defender.pos)){
 					plants--;
-					if(plants<=0){
+					if (plants <= 0) {
 						return damage;
 					}
 				}

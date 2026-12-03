@@ -41,8 +41,8 @@ public class GnollGuard extends Mob {
 		HP=HT= 35;
 		defenseSkill = 13;
 
-		EXP= 7;
-		maxLvl= -2;
+		EXP = 7;
+		maxLvl = -2;
 
 		loot = 长矛.class;
 		lootChance = 0.1f;
@@ -121,7 +121,7 @@ public class GnollGuard extends Mob {
 	@Override
 	protected boolean canAttack( Char enemy ) {
 		//cannot 'curve' spear hits like the hero, requires fairly open space to hit at a distance
-		return Dungeon.level.distance(enemy.pos,pos)<=2
+		return Dungeon.level.distance(enemy.pos, pos) <= 2
 				&& new Ballistica( pos, enemy.pos, Ballistica.PROJECTILE).collisionPos == enemy.pos
 				&& new Ballistica( enemy.pos, pos, Ballistica.PROJECTILE).collisionPos == pos;
 	}

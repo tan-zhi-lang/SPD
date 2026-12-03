@@ -66,7 +66,7 @@ public class AlchemistsToolkit extends Artifact {
 		ArrayList<String> actions = super.actions( hero );
 		if (isEquipped( hero ) &&  hero.buff(MagicImmune.class) == null) {
 			actions.add(AC_BREW);
-			if (level()<levelCap) {
+			if (level() < levelCap) {
 				actions.add(AC_ENERGIZE);
 			}
 		}
@@ -93,7 +93,7 @@ public class AlchemistsToolkit extends Artifact {
 			else if (Dungeon.energy < 6)        GLog.w(Messages.get(this,"need_energy",6));
 			else {
 
-				final int maxLevels = Math.min(levelCap-level(),Dungeon.energy/6);
+				final int maxLevels = Math.min(levelCap - level(), Dungeon.energy/6);
 
 				String[] options;
 				if (maxLevels > 1){
@@ -187,7 +187,7 @@ public class AlchemistsToolkit extends Artifact {
 		if (isEquipped(Dungeon.hero)) {
 			if (warmUpDelay > 0)   result += "\n\n" + Messages.get(this, "desc_warming");
 		}
-
+		
 		return result;
 	}
 	
@@ -200,7 +200,7 @@ public class AlchemistsToolkit extends Artifact {
 			return false;
 		}
 	}
-
+	
 	private static final String WARM_UP = "warm_up";
 	
 	@Override
@@ -221,7 +221,7 @@ public class AlchemistsToolkit extends Artifact {
 		public boolean act() {
 
 			if (warmUpDelay > 0){
-				if (level()==10){
+				if (level() == 10){
 					warmUpDelay = 0;
 				} else if ( target.buff(MagicImmune.class) == null) {
 					float turnsToWarmUp = (int) Math.pow(10-level(),2);

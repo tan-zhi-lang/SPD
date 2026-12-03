@@ -37,10 +37,10 @@ public class RotLasher extends Mob {
 	{
 		spriteClass = RotLasherSprite.class;
 
-		HP=HT= 80;
+		HP = HT = 80;
 		defenseSkill = 0;
 
-		EXP= 1;
+		EXP = 1;
 
 		loot = Generator.Category.SEED;
 		lootChance = 0.75f;
@@ -112,7 +112,7 @@ public class RotLasher extends Mob {
 	}
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 25;
 	}
 
@@ -122,7 +122,7 @@ public class RotLasher extends Mob {
 	}
 	
 	{
-		immunities.add(ToxicGas.class);
+		immunities.add( ToxicGas.class );
 	}
 
 	private class Waiting extends Mob.Wandering{

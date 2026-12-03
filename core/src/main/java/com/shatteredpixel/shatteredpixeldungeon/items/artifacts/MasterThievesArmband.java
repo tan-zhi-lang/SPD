@@ -64,7 +64,7 @@ public class MasterThievesArmband extends Artifact {
 
 		charge = 0;
 		partialCharge = 0;
-		chargeCap =5+level()/2;
+		chargeCap = 5+level()/2;
 
 		defaultAction = AC_STEAL;
 	}
@@ -134,8 +134,8 @@ public class MasterThievesArmband extends Artifact {
 							Sample.INSTANCE.play(Assets.Sounds.HIT);
 
 							boolean surprised = ((Mob) ch).surprisedBy(curUser, false);
-							float lootMultiplier = 1f +0.1f*level();
-							int debuffDuration =3+level()/2;
+							float lootMultiplier = 1f + 0.1f*level();
+							int debuffDuration = 3 + level()/2;
 
 							Invisibility.dispel(curUser);
 
@@ -158,7 +158,7 @@ public class MasterThievesArmband extends Artifact {
 							}
 
 							if (lootChance == 0){
-								GLog.w(Messages.get(MasterThievesArmband.class,"no_steal"));
+								GLog.w(Messages.get(MasterThievesArmband.class, "no_steal"));
 							} else if (Random.Float() <= lootChance){
 								Item loot = ((Mob) ch).createLoot();
 								boolean 有偷的=true;
@@ -188,11 +188,11 @@ public class MasterThievesArmband extends Artifact {
 									} else {
 										Dungeon.level.drop(loot, curUser.pos).sprite().drop();
 									}
-									GLog.i(Messages.get(MasterThievesArmband.class,"stole_item",loot.name()));
+									GLog.i(Messages.get(MasterThievesArmband.class, "stole_item", loot.name()));
 									Buff.affect(ch, StolenTracker.class).setItemStolen(true);
 								}
 							} else {
-								GLog.i(Messages.get(MasterThievesArmband.class,"failed_steal"));
+								GLog.i(Messages.get(MasterThievesArmband.class, "failed_steal"));
 								Buff.affect(ch, StolenTracker.class).setItemStolen(false);
 							}
 
@@ -204,8 +204,8 @@ public class MasterThievesArmband extends Artifact {
 							charge--;
 							exp += 3;
 							Talent.onArtifactUsed(Dungeon.hero);
-							while (exp >= (10 + Math.round(3.33f*level()))&&level()<levelCap) {
-								exp -= 10 + Math.round(3.33f*level());
+							while (exp >= (10 + Math.round(3.33f * level())) && level() < levelCap) {
+								exp -= 10 + Math.round(3.33f * level());
 								Catalog.countUse(MasterThievesArmband.class);
 								GLog.绿(Messages.get(MasterThievesArmband.class,"level_up"));
 								升级();
@@ -313,11 +313,11 @@ public class MasterThievesArmband extends Artifact {
 			} else {
 				charge -= chargesUsed;
 				exp += 4 * chargesUsed;
-				GLog.i(Messages.get(MasterThievesArmband.class,"stole_item",item.name()));
+				GLog.i(Messages.get(MasterThievesArmband.class, "stole_item", item.name()));
 
 				Talent.onArtifactUsed(Dungeon.hero);
-				while (exp >= (10 + Math.round(3.33f*level()))&&level()<levelCap) {
-					exp -= 10 + Math.round(3.33f*level());
+				while (exp >= (10 + Math.round(3.33f * level())) && level() < levelCap) {
+					exp -= 10 + Math.round(3.33f * level());
 					Catalog.countUse(MasterThievesArmband.class);
 					GLog.绿(Messages.get(MasterThievesArmband.class,"level_up"));
 					升级();
@@ -329,7 +329,7 @@ public class MasterThievesArmband extends Artifact {
 
 		public float stealChance(Item item){
 			int chargesUsed = chargesToUse(item);
-			float val = chargesUsed * (10+level()/2f);
+			float val = chargesUsed * (10 + level()/2f);
 			return Math.min(1f, val/item.value());
 		}
 
@@ -338,7 +338,7 @@ public class MasterThievesArmband extends Artifact {
 			float valUsing = 0;
 			int chargesUsed = 0;
 			while (valUsing < value && chargesUsed < charge){
-				valUsing +=10+level()/2f;
+				valUsing += 10 + level()/2f;
 				chargesUsed++;
 			}
 			return chargesUsed;

@@ -97,7 +97,7 @@ public class WandOfFireblast extends DamageWand {
 			}
 
 			//only ignite cells directly near caster if they are flammable or solid
-			if (Dungeon.level.adjacent(bolt.sourcePos,cell)
+			if (Dungeon.level.adjacent(bolt.sourcePos, cell)
 					&& !(Dungeon.level.flamable[cell] || Dungeon.level.solid[cell])){
 				adjacentCells.add(cell);
 				//do burn any heaps located here though
@@ -194,7 +194,7 @@ public class WandOfFireblast extends DamageWand {
 			return 1;
 		}
 		//consumes 30% of current charges, rounded up, with a min of 1 and a max of 3.
-		return (int) GameMath.gate(1,(int)Math.ceil(curCharges*0.3f),3);
+		return (int) GameMath.gate(1, (int)Math.ceil(curCharges*0.3f), 3);
 	}
 
 	@Override

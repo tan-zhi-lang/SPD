@@ -188,7 +188,7 @@ public class MagesStaff extends Weapon{
 	}
 
 	@Override
-	public boolean collect(Bag container ) {
+	public boolean collect( Bag container ) {
 		if (super.collect(container)) {
 			if (container.owner != null) {
 				applyWandChargeBuff(container.owner);

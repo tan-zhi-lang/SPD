@@ -36,12 +36,12 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 public class RingOfForce extends Ring{
 	
 	{
-		icon=ItemSpriteSheet.Icons.RING_FORCE;
-		buffClass=Force.class;
+		icon = ItemSpriteSheet.Icons.RING_FORCE;
+		buffClass = Force.class;
 	}
-	
+
 	@Override
-	protected RingBuff buff(){
+	protected RingBuff buff( ) {
 		return new Force();
 	}
 
@@ -124,7 +124,7 @@ public class RingOfForce extends Ring{
 		return Math.max(0,tier*(lvl+1)
 									 )*5/2f;
 	}
-	
+
 	@Override
 	public String statsInfo(){
 		float tier=tier();
@@ -142,7 +142,7 @@ public class RingOfForce extends Ring{
 			return Messages.get(this,"stats",max(0,tier));
 		}
 	}
-	
+
 	@Override
 	public String upgradeStat1(int level){
 		if(cursed&&cursedKnown){

@@ -27,10 +27,10 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.FungalCoreSprite;
 public class FungalCore extends Mob {
 
 	{
-		HP=HT= 300;
+		HP = HT = 300;
 		spriteClass = FungalCoreSprite.class;
 
-		EXP= 20;
+		EXP = 20;
 
 		state = PASSIVE;
 

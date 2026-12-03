@@ -166,10 +166,10 @@ public class SacrificialFire extends Blob {
 					exp = 1 + Dungeon.depth/2;
 				} else if (ch instanceof Wraith) {
 					exp = 1 + Dungeon.depth/3;
-				} else if (ch instanceof Swarm &&((Swarm) ch).EXP==0){
+				} else if (ch instanceof Swarm && ((Swarm) ch).EXP == 0){
 					//give 1 exp for child swarms, instead of 0
 					exp = 1;
-				} else if (((Mob) ch).EXP>0) {
+				} else if (((Mob) ch).EXP > 0) {
 					exp = 1 + ((Mob)ch).EXP;
 				}
 				exp *= Random.IntRange( 2, 3 );
@@ -188,7 +188,7 @@ public class SacrificialFire extends Blob {
 					bonusSpawns++;
 					CellEmitter.get(firePos).burst( SacrificialParticle.FACTORY, 20 );
 					Sample.INSTANCE.play(Assets.Sounds.BURNING );
-					GLog.w(Messages.get(SacrificialFire.class,"worthy"));
+					GLog.w( Messages.get(SacrificialFire.class, "worthy"));
 				} else {
 					clear(firePos);
 					if (volume <= 0) Notes.remove( landmark() );
@@ -199,7 +199,7 @@ public class SacrificialFire extends Blob {
 					Sample.INSTANCE.play(Assets.Sounds.BURNING );
 					Sample.INSTANCE.play(Assets.Sounds.BURNING );
 					Sample.INSTANCE.play(Assets.Sounds.BURNING );
-					GLog.w(Messages.get(SacrificialFire.class,"reward"));
+					GLog.w( Messages.get(SacrificialFire.class, "reward"));
 					if (prize != null) {
 						Dungeon.level.drop(prize, firePos).sprite().drop();
 					} else {
@@ -208,7 +208,7 @@ public class SacrificialFire extends Blob {
 				}
 			} else {
 
-				GLog.w(Messages.get(SacrificialFire.class,"unworthy"));
+				GLog.w( Messages.get(SacrificialFire.class, "unworthy"));
 
 			}
 		}

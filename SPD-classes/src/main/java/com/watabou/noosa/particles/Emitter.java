@@ -86,7 +86,7 @@ public class Emitter extends Group {
 	public void burst( Factory factory, float quantity ) {
 		start( factory, 0, quantity );
 	}
-
+	
 	public void pour( Factory factory, float interval ) {
 		start( factory, interval, 0 );
 	}

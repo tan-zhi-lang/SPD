@@ -42,7 +42,7 @@ public class GreatCrab extends Crab {
 		HP=HT= 20;
 		defenseSkill = 0; //see damage()
 
-		EXP= 6;
+		EXP = 6;
 
 		WANDERING = new Wandering();
 		state = WANDERING;
@@ -96,17 +96,17 @@ public class GreatCrab extends Crab {
 				&& state != SLEEPING
 				&& paralysed == 0
 				&& enemy == this.enemy
-				&& enemy.invisible == 0) {
+				&& enemy.invisible == 0){
 			if (sprite != null && sprite.visible) {
 				Sample.INSTANCE.play(Assets.Sounds.攻击格挡, 1, Random.Float(0.96f, 1.05f));
 				GLog.n(Messages.get(this, "noticed"));
 			}
-			if (enemy == Dungeon.hero) {
+			if (enemy == Dungeon.hero){
 				Statistics.questScores[0] -= 50;
 			}
 			return Char.INFINITE;
 		}
-		return super.defenseSkill(enemy);
+		return super.defenseSkill( enemy );
 	}
 
 	@Override

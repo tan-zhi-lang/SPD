@@ -89,9 +89,9 @@ public class Tengu extends Mob {
 	
 	{
 		spriteClass = TenguSprite.class;
-
-		HP=HT= Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 250 : 200;
-		EXP= 20;
+		
+		HP = HT = Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 250 : 200;
+		EXP = 20;
 		defenseSkill = 15;
 		
 		HUNTING = new Hunting();
@@ -169,7 +169,7 @@ public class Tengu extends Mob {
 		}
 
 		//phase 2 of the fight is over
-		if (HP==0&&state==PrisonBossLevel.State.FIGHT_ARENA) {
+		if (HP == 0 && state == PrisonBossLevel.State.FIGHT_ARENA) {
 			//let full attack action complete first
 			Actor.add(new Actor() {
 
@@ -188,8 +188,8 @@ public class Tengu extends Mob {
 		}
 
 		//phase 1 of the fight is over
-		if (state == PrisonBossLevel.State.FIGHT_START&&HP<=HT/2){
-			HP= (HT/2);
+		if (state == PrisonBossLevel.State.FIGHT_START && HP <= HT/2){
+			HP = (HT/2);
 			yell(Messages.get(this, "interesting"));
 			((PrisonBossLevel)Dungeon.level).progress();
 			BossHealthBar.bleed(true);
@@ -303,13 +303,13 @@ public class Tengu extends Mob {
 					newPos = Random.Int(level.length());
 					tries--;
 				} while (  tries > 0 &&
-						(level.solid[newPos]||
-						 level.distance(newPos,enemy.pos)<5||
-						 level.distance(newPos,enemy.pos)>7||
-						 level.distance(newPos,Dungeon.hero.pos)<5||
-						 level.distance(newPos,Dungeon.hero.pos)>7||
-						 level.distance(newPos,pos)<5||
-								Actor.findChar(newPos) != null||
+						(level.solid[newPos] ||
+								level.distance(newPos, enemy.pos) < 5 ||
+								level.distance(newPos, enemy.pos) > 7 ||
+								level.distance(newPos, Dungeon.hero.pos) < 5 ||
+								level.distance(newPos, Dungeon.hero.pos) > 7 ||
+								level.distance(newPos, pos) < 5 ||
+								Actor.findChar(newPos) != null ||
 								Dungeon.level.heaps.get(newPos) != null));
 
 				if (tries <= 0) newPos = pos;
@@ -349,8 +349,8 @@ public class Tengu extends Mob {
 		super.notice();
 		if (!BossHealthBar.isAssigned()) {
 			BossHealthBar.assignBoss(this);
-			if (HP<=HT/2) BossHealthBar.bleed(true);
-			if (HP==HT) {
+			if (HP <= HT/2) BossHealthBar.bleed(true);
+			if (HP == HT) {
 				yell(Messages.get(this, "notice_gotcha", Dungeon.hero.name()));
 				for (Char ch : Actor.chars()){
 					if (ch instanceof DriedRose.GhostHero){
@@ -364,10 +364,10 @@ public class Tengu extends Mob {
 	}
 	
 	{
-		immunities.add(Roots.class);
-		immunities.add(Blindness.class);
-		immunities.add(Dread.class);
-		immunities.add(Terror.class);
+		immunities.add( Roots.class );
+		immunities.add( Blindness.class );
+		immunities.add( Dread.class );
+		immunities.add( Terror.class );
 	}
 	
 	private static final String LAST_ABILITY     = "last_ability";
@@ -395,7 +395,7 @@ public class Tengu extends Mob {
 		abilityCooldown = bundle.getInt( ABILITY_COOLDOWN );
 		
 		BossHealthBar.assignBoss(this);
-		if (HP<=HT/2) BossHealthBar.bleed(true);
+		if (HP <= HT/2) BossHealthBar.bleed(true);
 	}
 
 	//tengu is always hunting, and can use simpler rules because he never moves
@@ -420,7 +420,7 @@ public class Tengu extends Mob {
 				return handleUnreachableTarget(enemyInFOV, justAlerted);
 			}
 		}
-		
+
 		@Override
 		protected boolean handleUnreachableTarget(boolean enemyInFOV, boolean justAlerted) {
 			Char oldEnemy = enemy;
@@ -432,16 +432,16 @@ public class Tengu extends Mob {
 				recursing = false;
 				return result;
 			}
-			
+
 			//attempt to use an ability, even if enemy can't be decided
 			//Tengu is always hunting, so we don't lose enemy in this case
 			if (canUseAbility()){
 				return useAbility();
 			}
-			
+
 			spend( TICK );
 			return true;
-			
+
 		}
 	}
 	
@@ -466,7 +466,7 @@ public class Tengu extends Mob {
 	//expects to be called once per turn;
 	public boolean canUseAbility(){
 		
-		if (HP>HT/2) return false;
+		if (HP > HT/2) return false;
 		
 		if (abilitiesUsed >= targetAbilityUses()){
 			return false;
@@ -735,7 +735,7 @@ public class Tengu extends Mob {
 			
 			@Override
 			public boolean doPickUp(Hero hero, int pos) {
-				GLog.w(Messages.get(this,"cant_pickup"));
+				GLog.w( Messages.get(this, "cant_pickup") );
 				return false;
 			}
 			
@@ -881,7 +881,7 @@ public class Tengu extends Mob {
 				for (int i = area.left; i < area.right; i++){
 					for (int j = area.top; j < area.bottom; j++){
 						cell = i + j* Dungeon.level.width();
-						off[cell] = (int)GameMath.gate(0,cur[cell]-1,1);
+						off[cell] = (int)GameMath.gate(0, cur[cell] - 1, 1);
 						
 						if (off[cell] > 0) {
 							volume += off[cell];
@@ -957,10 +957,10 @@ public class Tengu extends Mob {
 		//Targets closest cell which is adjacent to target, and not adjacent to thrower or another shocker
 		for (int i : PathFinder.NEIGHBOURS8){
 			int cell = target.pos + i;
-			if (Dungeon.level.distance(cell,thrower.pos)>=2&&!Dungeon.level.solid[cell]){
+			if (Dungeon.level.distance(cell, thrower.pos) >= 2 && !Dungeon.level.solid[cell]){
 				boolean validTarget = true;
 				for (ShockerAbility s : thrower.buffs(ShockerAbility.class)){
-					if (Dungeon.level.distance(cell,s.shockerPos)<2){
+					if (Dungeon.level.distance(cell, s.shockerPos) < 2){
 						validTarget = false;
 						break;
 					}
@@ -1016,7 +1016,7 @@ public class Tengu extends Mob {
 				target.sprite.parent.add(new Lightning(shockerPos - 1 - Dungeon.level.width(), shockerPos + 1 + Dungeon.level.width(), null));
 				target.sprite.parent.add(new Lightning(shockerPos - 1 + Dungeon.level.width(), shockerPos + 1 - Dungeon.level.width(), null));
 				
-				if (Dungeon.level.distance(Dungeon.hero.pos,shockerPos)<=1){
+				if (Dungeon.level.distance(Dungeon.hero.pos, shockerPos) <= 1){
 					Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
 				}
 				
@@ -1033,7 +1033,7 @@ public class Tengu extends Mob {
 				target.sprite.parent.add(new Lightning(shockerPos - Dungeon.level.width(), shockerPos + Dungeon.level.width(), null));
 				target.sprite.parent.add(new Lightning(shockerPos - 1, shockerPos + 1, null));
 				
-				if (Dungeon.level.distance(Dungeon.hero.pos,shockerPos)<=1){
+				if (Dungeon.level.distance(Dungeon.hero.pos, shockerPos) <= 1){
 					Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
 				}
 				
@@ -1108,7 +1108,7 @@ public class Tengu extends Mob {
 									Statistics.bossScores[1] -= 100;
 									if (!ch.isAlive()) {
 										Dungeon.fail(Tengu.class);
-										GLog.n(Messages.get(Electricity.class,"ondeath"));
+										GLog.n(Messages.get(Electricity.class, "ondeath"));
 									}
 								}
 							}
@@ -1145,7 +1145,7 @@ public class Tengu extends Mob {
 			
 			@Override
 			public boolean doPickUp(Hero hero, int pos) {
-				GLog.w(Messages.get(this,"cant_pickup"));
+				GLog.w( Messages.get(this, "cant_pickup") );
 				return false;
 			}
 			

@@ -126,7 +126,7 @@ public class Honeypot extends Item {
 			Bee bee = new Bee();
 			bee.spawn( Dungeon.真层数());
 			bee.setPotInfo( pos, owner );
-			bee.HP= bee.HT;
+			bee.HP = bee.HT;
 			bee.pos = newPos;
 			
 			GameScene.add( bee );

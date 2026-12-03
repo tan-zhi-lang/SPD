@@ -275,7 +275,7 @@ public class WandOfRegrowth extends DamageWand {
 			return 1;
 		}
 		//consumes 30% of current charges, rounded up, with a min of 1 and a max of 3.
-		return (int) GameMath.gate(1,(int)Math.ceil(curCharges*0.3f),3);
+		return (int) GameMath.gate(1, (int)Math.ceil(curCharges*0.3f), 3);
 	}
 
 	@Override
@@ -410,7 +410,7 @@ public class WandOfRegrowth extends DamageWand {
 
 		public void setLevel( int lvl ){
 			wandLvl = lvl;
-			HP=HT=25+3*lvl;
+			HP = HT = 25 + 3*lvl;
 		}
 
 		public boolean inRange(int pos){
@@ -430,7 +430,7 @@ public class WandOfRegrowth extends DamageWand {
 		protected boolean act() {
 			super.act();
 
-			if (--HP<=0){
+			if (--HP <= 0){
 				destroy();
 				sprite.die();
 			}
@@ -461,7 +461,7 @@ public class WandOfRegrowth extends DamageWand {
 		}
 
 		{
-			immunities.add(Doom.class);
+			immunities.add( Doom.class );
 		}
 
 		@Override

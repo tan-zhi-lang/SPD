@@ -144,8 +144,8 @@ public class EscapeCrystal extends Item {
 
 				if (score < 50){
 					GameScene.show(new WndTitledMessage(new ImpSprite(),
-														Messages.titleCase(Messages.get(Imp.class,"name")),
-														Messages.get(EscapeCrystal.class, "leaving_start")));
+							Messages.titleCase(Messages.get(Imp.class, "name")),
+							Messages.get(EscapeCrystal.class, "leaving_start")));
 				} else {
 					String message;
 					if (score < 500)        message = Messages.get(EscapeCrystal.class, "leaving_early");
@@ -156,10 +156,10 @@ public class EscapeCrystal extends Item {
 
 					int finalScore = score;
 					GameScene.show(new WndOptions(new ImpSprite(),
-												  Messages.titleCase(Messages.get(Imp.class, "name")),
-												  message,
-												  Messages.get(EscapeCrystal.class, "leaving_yes"),
-												  Messages.get(EscapeCrystal.class, "leaving_no")) {
+							Messages.titleCase(Messages.get(Imp.class, "name")),
+							message,
+							Messages.get(EscapeCrystal.class, "leaving_yes"),
+							Messages.get(EscapeCrystal.class, "leaving_no")) {
 						@Override
 						protected void onSelect(int index) {
 							if (index == 0) {
@@ -242,8 +242,8 @@ public class EscapeCrystal extends Item {
 
 			} else {
 				if (storedItems == null || !storedItems.contains(BELONGINGS)){
-					GameScene.show(new WndError(Messages.get(EscapeCrystal.class,"error_start")+"\n\n"+
-												Messages.get(EscapeCrystal.class, "error_no_items")));
+					GameScene.show(new WndError(Messages.get(EscapeCrystal.class, "error_start") + "\n\n" +
+							Messages.get(EscapeCrystal.class, "error_no_items")));
 					detachAll(hero.belongings.backpack);
 				} else {
 					GameScene.show(new WndError(Messages.get(EscapeCrystal.class, "error_start") + "\n\n" +
@@ -257,7 +257,7 @@ public class EscapeCrystal extends Item {
 	}
 
 	private void leaveVault( Item preserve, int score ){
-				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+		Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
 		Dungeon.hero.live(); //clears all non-persist buffs, resets hunger/regen
 		Dungeon.hero.HP = Dungeon.hero.HT; //full heal
@@ -270,28 +270,28 @@ public class EscapeCrystal extends Item {
 			//glyph always gets preserved
 			if (((Armor) preserve).glyph == null && attached != null){
 				((Armor) preserve).inscribe(attached);
-					}
+			}
 		} else if (preserve instanceof MagesStaff){
 			Wand w = Reflection.newInstance(((MagesStaff) preserve).wandClass());
 			w.identify(false);
 			w.升级(preserve.level()-1);
 			preserve = w;
-				}
+		}
 
 		restoreHeroBelongings(Dungeon.hero, preserve);
 		Dungeon.hero.更新数据();
 		detachAll(Dungeon.hero.belongings.backpack);
 		if (!Imp.Quest.isOld()) Imp.Quest.complete(score);
 
-				Level.beforeTransition();
-				InterlevelScene.curTransition = new LevelTransition(Dungeon.level,
+		Level.beforeTransition();
+		InterlevelScene.curTransition = new LevelTransition(Dungeon.level,
 				Dungeon.hero.pos,
-						LevelTransition.Type.BRANCH_ENTRANCE,
-						Dungeon.depth,
-						0,
-						LevelTransition.Type.BRANCH_EXIT);
-				InterlevelScene.mode = InterlevelScene.Mode.ASCEND;
-				Game.switchScene( InterlevelScene.class );
+				LevelTransition.Type.BRANCH_ENTRANCE,
+				Dungeon.depth,
+				0,
+				LevelTransition.Type.BRANCH_EXIT);
+		InterlevelScene.mode = InterlevelScene.Mode.ASCEND;
+		Game.switchScene(InterlevelScene.class);
 	}
 
 	public static String BELONGINGS = "belongings";

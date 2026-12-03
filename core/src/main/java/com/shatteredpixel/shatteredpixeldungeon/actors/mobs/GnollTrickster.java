@@ -43,10 +43,10 @@ public class GnollTrickster extends Gnoll {
 	{
 		spriteClass = GnollTricksterSprite.class;
 
-		HP=HT= 20;
+		HP = HT = 20;
 		defenseSkill = 5;
 
-		EXP= 5;
+		EXP = 5;
 
 		WANDERING = new Wandering();
 		state = WANDERING;
@@ -63,7 +63,7 @@ public class GnollTrickster extends Gnoll {
 	private int combo = 0;
 
 	@Override
-	public int attackSkill(Char target) {
+	public int attackSkill( Char target ) {
 		return 16;
 	}
 	
@@ -76,7 +76,7 @@ public class GnollTrickster extends Gnoll {
 	}
 	@Override
 	protected boolean canAttack( Char enemy ) {
-		return !Dungeon.level.adjacent(pos,enemy.pos)
+		return !Dungeon.level.adjacent( pos, enemy.pos )
 				&& (super.canAttack(enemy) || new Ballistica( pos, enemy.pos, Ballistica.PROJECTILE).collisionPos == enemy.pos);
 	}
 

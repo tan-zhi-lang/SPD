@@ -47,8 +47,8 @@ public class GnollSapper extends Mob {
 		HP=HT= 45;
 		defenseSkill = 13;
 
-		EXP= 10;
-		maxLvl= -2;
+		EXP = 10;
+		maxLvl = -2;
 
 		properties.add(Property.MINIBOSS);
 		
@@ -158,7 +158,7 @@ public class GnollSapper extends Mob {
 		@Override
 		public boolean act(boolean enemyInFOV, boolean justAlerted) {
 			if (!enemyInFOV) {
-				if (Dungeon.level.distance(spawnPos,target)>3){
+				if (Dungeon.level.distance(spawnPos, target) > 3){
 					//don't chase something more than a few tiles out of spawning position
 					target = pos;
 				}
@@ -173,7 +173,7 @@ public class GnollSapper extends Mob {
 				}
 
 				if (Actor.findById(partnerID) != null
-						&&Dungeon.level.distance(pos,enemy.pos)<=3){
+						&& Dungeon.level.distance(pos, enemy.pos) <= 3){
 					Mob partner = (Mob) Actor.findById(partnerID);
 					if (partner.state == partner.SLEEPING){
 						partner.notice();
@@ -217,7 +217,7 @@ public class GnollSapper extends Mob {
 					} else if (GnollGeomancer.prepRockFallAttack(enemy, GnollSapper.this, 2, true)) {
 						lastAbilityWasRockfall = true;
 						Dungeon.hero.interrupt();
-						spend(GameMath.gate(TICK,(int)Math.ceil(enemy.cooldown()),3*TICK));
+						spend(GameMath.gate(TICK, (int)Math.ceil(enemy.cooldown()), 3*TICK));
 						abilityCooldown = Random.NormalIntRange(4, 6);
 						return true;
 					}

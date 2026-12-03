@@ -103,8 +103,8 @@ public class HornOfPlenty extends Artifact {
 
 		if (action.equals(AC_EAT) || action.equals(AC_SNACK)){
 
-			if (!isEquipped(hero)) GLog.i(Messages.get(Artifact.class,"need_to_equip"));
-			else if (charge == 0)  GLog.i(Messages.get(this,"no_food"));
+			if (!isEquipped(hero)) GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+			else if (charge == 0)  GLog.i( Messages.get(this, "no_food") );
 			else {
 				//consume as much food as it takes to be full, to a minimum of 1
 				int satietyPerCharge = (int) (Hunger.STARVING/5f);
@@ -189,7 +189,7 @@ public class HornOfPlenty extends Artifact {
 	@Override
 	public Item level(int value) {
 		super.level(value);
-		chargeCap =5+level()/2;
+		chargeCap = 5 + level()/2;
 		return this;
 	}
 
@@ -201,7 +201,7 @@ public class HornOfPlenty extends Artifact {
 	}
 	
 	public void gainFoodValue( Food food ){
-		if (level()>=10) return;
+		if (level() >= 10) return;
 		
 		storedFoodEnergy += food.energy;
 		//Pasties and phantom meat are worth two upgrades instead of 1.5, meat pies are worth 4 instead of 3!
@@ -216,14 +216,14 @@ public class HornOfPlenty extends Artifact {
 			升级(upgrades);
 			Catalog.countUse(HornOfPlenty.class);
 			storedFoodEnergy -= upgrades * Hunger.HUNGRY;
-			if (level()==10){
+			if (level() == 10){
 				storedFoodEnergy = 0;
 				GLog.绿(Messages.get(this,"maxlevel"));
 			} else {
 				GLog.绿(Messages.get(this,"levelup"));
 			}
 		} else {
-			GLog.i(Messages.get(this,"feed"));
+			GLog.i( Messages.get(this, "feed") );
 		}
 	}
 	
@@ -293,7 +293,7 @@ public class HornOfPlenty extends Artifact {
 
 		@Override
 		public String textPrompt() {
-			return Messages.get(HornOfPlenty.class,"prompt");
+			return Messages.get(HornOfPlenty.class, "prompt");
 		}
 
 		@Override
@@ -310,7 +310,7 @@ public class HornOfPlenty extends Artifact {
 		public void onSelect( Item item ) {
 			if (item != null && item instanceof Food) {
 				if (item instanceof Blandfruit && ((Blandfruit) item).potionAttrib == null){
-					GLog.w(Messages.get(HornOfPlenty.class,"reject"));
+					GLog.w( Messages.get(HornOfPlenty.class, "reject") );
 				} else {
 					Hero hero = Dungeon.hero;
 					hero.sprite.operate( hero.pos );

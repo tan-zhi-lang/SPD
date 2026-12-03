@@ -71,7 +71,7 @@ public class ChaliceOfBlood extends Artifact {
 			actions.add(AC_PRICK);
 		return actions;
 	}
-	
+
 	@Override
 	public void execute(Hero hero, String action ) {
 		super.execute(hero, action);
@@ -151,7 +151,7 @@ public class ChaliceOfBlood extends Artifact {
 		hero.sprite.operate( hero.pos );
 		hero.busy();
 		hero.spend(Actor.TICK);
-		GLog.w(Messages.get(this,"onprick"));
+		GLog.w( Messages.get(this, "onprick") );
 		if (damage <= 0){
 			damage = 1;
 		} else {
@@ -164,7 +164,7 @@ public class ChaliceOfBlood extends Artifact {
 		if (!hero.isAlive()) {
 			Badges.validateDeathFromFriendlyMagic();
 			Dungeon.fail( this );
-			GLog.n(Messages.get(this,"ondeath"));
+			GLog.n( Messages.get(this, "ondeath") );
 		} else {
 			升级();
 			Catalog.countUse(getClass());
@@ -175,7 +175,7 @@ public class ChaliceOfBlood extends Artifact {
 	public Item 升级() {
 		if (level()>=6)
 			image = ItemSpriteSheet.ARTIFACT_CHALICE3;
-		else if (level()>=2)
+		else if (level() >= 2)
 			image = ItemSpriteSheet.ARTIFACT_CHALICE2;
 		return super.升级();
 	}
@@ -183,8 +183,8 @@ public class ChaliceOfBlood extends Artifact {
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		if (level()>=7) image = ItemSpriteSheet.ARTIFACT_CHALICE3;
-		else if (level()>=3) image = ItemSpriteSheet.ARTIFACT_CHALICE2;
+		if (level() >= 7) image = ItemSpriteSheet.ARTIFACT_CHALICE3;
+		else if (level() >= 3) image = ItemSpriteSheet.ARTIFACT_CHALICE2;
 	}
 
 	@Override
@@ -222,7 +222,7 @@ public class ChaliceOfBlood extends Artifact {
 			desc += "\n\n";
 			if (level()==0)
 				desc += Messages.get(this, "desc_1");
-			else if (level()<levelCap)
+			else if (level() < levelCap)
 				desc += Messages.get(this, "desc_2");
 			else
 				desc += Messages.get(this, "desc_3");

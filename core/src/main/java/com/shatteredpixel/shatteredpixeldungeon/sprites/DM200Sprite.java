@@ -79,7 +79,7 @@ public class DM200Sprite extends MobSprite {
 					}
 				} );
 		Sample.INSTANCE.play( Assets.Sounds.GAS );
-		GLog.w(Messages.get(DM200.class,"vent"));
+		GLog.w(Messages.get(DM200.class, "vent"));
 	}
 
 	@Override

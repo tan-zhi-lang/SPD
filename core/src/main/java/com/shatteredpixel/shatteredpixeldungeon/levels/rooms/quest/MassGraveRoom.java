@@ -235,7 +235,7 @@ public class MassGraveRoom extends SpecialRoom {
 		@Override
 		public String name(int tileX, int tileY) {
 			if (render[tileX + tileY*tileH] == 1) {
-			return Messages.get(this, "name");
+				return Messages.get(this, "name");
 			} else {
 				return super.name(tileX, tileY);
 			}
@@ -244,7 +244,7 @@ public class MassGraveRoom extends SpecialRoom {
 		@Override
 		public String desc(int tileX, int tileY) {
 			if (render[tileX + tileY*tileH] == 1) {
-			return Messages.get(this, "desc");
+				return Messages.get(this, "desc");
 			} else {
 				return super.desc(tileX, tileY);
 			}

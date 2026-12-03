@@ -165,18 +165,18 @@ public class ToxicGas extends Blob implements Hero.Doom {
 
 		emitter.pour( Speck.factory( Speck.TOXIC ), 0.4f );
 	}
-
+	
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");
 	}
-
+	
 	@Override
 	public void onDeath() {
-
+		
 		Badges.validateDeathFromGas();
-
+		
 		Dungeon.fail( this );
-		GLog.n(Messages.get(this,"ondeath"));
+		GLog.n( Messages.get(this, "ondeath") );
 	}
 }
