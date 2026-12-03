@@ -37,7 +37,7 @@ public abstract class OptionSlider extends Component {
 
 	private PointerArea pointerArea;
 
-	private RenderedTextBlock title;
+	public RenderedTextBlock title;
 	private RenderedTextBlock minTxt;
 	private RenderedTextBlock maxTxt;
 
@@ -85,7 +85,7 @@ public abstract class OptionSlider extends Component {
 	public void setSelectedValue(int val) {
 		this.selectedVal = val;
 		sliderNode.x = (int)(x + tickDist*(selectedVal-minVal)) + 0.5f;
-		sliderNode.y = sliderBG.y-4;
+		sliderNode.y = sliderBG.y-4-1;//-4拖条更大
 		PixelScene.align(sliderNode);
 	}
 
@@ -110,7 +110,8 @@ public abstract class OptionSlider extends Component {
 
 		add(sliderBG = new ColorBlock(1, 1, 0xFF222222));
 		sliderNode = Chrome.get(Chrome.Type.RED_BUTTON);
-		sliderNode.size(4, 7);
+		sliderNode.size(4/2f*3, 7/2f*3);//拖条更大
+//		sliderNode.size(4, 7);
 
 		pointerArea = new PointerArea(0, 0, 0, 0){
 			boolean pressed = false;
@@ -119,7 +120,7 @@ public abstract class OptionSlider extends Component {
 			protected void onPointerDown( PointerEvent event ) {
 				pressed = true;
 				PointF p = camera().screenToCamera((int) event.current.x, (int) event.current.y);
-				sliderNode.x = GameMath.gate(sliderBG.x-2, p.x - sliderNode.width()/2, sliderBG.x+sliderBG.width()-2);
+				sliderNode.x = GameMath.gate(sliderBG.x-2,p.x-sliderNode.width()/2,sliderBG.x+sliderBG.width()-2);
 				sliderNode.brightness(1.5f);
 				Sample.INSTANCE.play( Assets.Sounds.CLICK );
 			}
@@ -128,7 +129,7 @@ public abstract class OptionSlider extends Component {
 			protected void onPointerUp( PointerEvent event ) {
 				if (pressed) {
 					PointF p = camera().screenToCamera((int) event.current.x, (int) event.current.y);
-					sliderNode.x = GameMath.gate(sliderBG.x - 2, p.x - sliderNode.width()/2, sliderBG.x + sliderBG.width() - 2);
+					sliderNode.x = GameMath.gate(sliderBG.x-2,p.x-sliderNode.width()/2,sliderBG.x+sliderBG.width()-2);
 					sliderNode.resetColor();
 					
 					//sets the selected value
@@ -144,7 +145,7 @@ public abstract class OptionSlider extends Component {
 			protected void onDrag( PointerEvent event ) {
 				if (pressed) {
 					PointF p = camera().screenToCamera((int) event.current.x, (int) event.current.y);
-					sliderNode.x = GameMath.gate(sliderBG.x - 2, p.x - sliderNode.width()/2, sliderBG.x + sliderBG.width() - 2);
+					sliderNode.x = GameMath.gate(sliderBG.x-2,p.x-sliderNode.width()/2,sliderBG.x+sliderBG.width()-2);
 				}
 			}
 		};
@@ -188,7 +189,7 @@ public abstract class OptionSlider extends Component {
 		);
 
 		sliderNode.x = x + tickDist*(selectedVal-minVal) + 0.5f;
-		sliderNode.y = sliderBG.y-3;
+		sliderNode.y = sliderBG.y-3-2;//-3拖条更大
 		PixelScene.align(sliderNode);
 
 		pointerArea.x = x;

@@ -30,15 +30,16 @@ import com.watabou.noosa.RenderedText;
 import com.watabou.noosa.ui.Component;
 
 import java.util.ArrayList;
+import java.util.regex.Pattern;
 
-public class RenderedTextBlock extends Component {
+public class RenderedTextBlock extends Component{
 
 	private int maxWidth = Integer.MAX_VALUE;
 	public int nLines;
 
 	private static final RenderedText SPACE = new RenderedText();
 	private static final RenderedText NEWLINE = new RenderedText();
-	
+
 	protected String text;
 	protected String[] tokens = null;
 	protected ArrayList<RenderedText> words = new ArrayList<>();
@@ -47,9 +48,12 @@ public class RenderedTextBlock extends Component {
 	private int size;
 	private float zoom;
 	private int color = -1;
-	
+	//记录透明度，build()重建文字时需要重新应用，否则enable()设置的灰显会被覆盖
+	private float alphaValue = 1f;
+
 	private int hightlightColor = Window.TITLE_COLOR;
 	private boolean highlightingEnabled = true;
+	public boolean rightToLeft = false;
 
 	public static final int LEFT_ALIGN = 1;
 	public static final int CENTER_ALIGN = 2;
@@ -57,10 +61,7 @@ public class RenderedTextBlock extends Component {
 
 	private int alignment = LEFT_ALIGN;
 
-	//set when Arabic characters are detected
-	public boolean rightToLeft = false;
-
-	public RenderedTextBlock(int size) {
+	public RenderedTextBlock(int size){
 		this.size = size;
 	}
 
@@ -68,7 +69,6 @@ public class RenderedTextBlock extends Component {
 		this.size = size;
 		text(text);
 	}
-
 	public void text(String text){
 		//we persist the text here before editing it for displaying
 		this.text = text;
@@ -83,9 +83,8 @@ public class RenderedTextBlock extends Component {
 
 		if (text != null && !text.equals("")) {
 
-			//if we're RTL we have to split on words because of word reversing
-			tokens = Game.platform.splitforTextBlock(text, multiline || rightToLeft);
-			
+			tokens = Game.platform.splitforTextBlock(text, multiline);
+
 			build();
 		}
 	}
@@ -124,36 +123,124 @@ public class RenderedTextBlock extends Component {
 		return maxWidth;
 	}
 
-	private synchronized void build(){
+	private synchronized void build() {
 		if (tokens == null) return;
-		
+
 		clear();
+
 		words = new ArrayList<>();
 		boolean highlighting = false;
-		for (String str : tokens){
+		int currentDynamicColor = -1; // 当前动态颜色，-1表示未激活
 
-			//if highlighting is enabled, '_' or '**' is used to toggle highlighting on or off
-			// the actual symbols are not rendered
-			if ((str.equals("_") || str.equals("**")) && highlightingEnabled){
+		for (String str : expandColorMarkers(tokens)) {
+
+			// 原有高亮标记 _ 和 ** (切换高亮)
+			if ((str.equals("_")) && highlightingEnabled){
 				highlighting = !highlighting;
-			} else if (str.equals("\n")){
+				continue; // 跳过标记本身
+			}
+
+			// ---- 新增颜色标记 ----
+			if (str.equals("**")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF4444  : -1; // 红色
+				continue;
+			}
+			if (str.equals("@@")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x3399FF : -1; // 蓝色
+				continue;
+			}
+			if (str.equals("++")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x00FF00 : -1; // 绿色
+				continue;
+			}
+			if (str.equals("^^")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF4488 : -1; // 粉色
+				continue;
+			}
+			if (str.equals("##")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x8800FF : -1; // 紫色
+				continue;
+			}
+			if (str.equals("--")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x999999 : -1; // 灰色
+				continue;
+			}
+			if (str.equals(",,")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x000000 : -1; // 黑色
+				continue;
+			}
+			if (str.equals("==")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF8800 : -1; // 橙色
+				continue;
+			}
+			if (str.equals(";;")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x8F4E35 : -1; // 棕色
+				continue;
+			}
+			if (str.equals("!!")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0xb2f2ff : -1; // 青色
+				continue;
+			}
+			if (str.equals("??")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x2c0d49 : -1; // 靛色
+				continue;
+			}
+
+			// 普通文本或换行、空格处理
+			if (str.equals("\n")){
 				words.add(NEWLINE);
 			} else if (str.equals(" ")){
 				words.add(SPACE);
+				// 空格不渲染（保持原逻辑）
 			} else {
-				RenderedText word = new RenderedText(str, size, ArabicUtils.containsARChars(str));
-				
-				if (highlighting) word.hardlight(hightlightColor);
-				else if (color != -1) word.hardlight(color);
+				RenderedText word = new RenderedText(str, size);
+
+				// 颜色优先级：高亮 > 动态颜色 > 全局硬编码颜色
+				if (highlighting) {
+					word.hardlight(hightlightColor);
+				} else if (currentDynamicColor != -1) {
+					word.hardlight(currentDynamicColor);
+				} else if (color != -1) {
+					word.hardlight(color);
+				}
 				word.scale.set(zoom);
-				
+				word.alpha(alphaValue);
+
 				words.add(word);
 				add(word);
-				
+
 				if (height < word.height()) height = word.height();
 			}
 		}
 		layout();
+	}
+
+	//把粘连在文本中的颜色标记拆分成独立token，使标记无需用空格分隔也能被识别
+	private static final Pattern MARKER_SPLITTER = Pattern.compile(
+			"(?<=_)|(?=_)|(?<=\\*\\*)|(?=\\*\\*)" +
+					"|(?<===)|(?===)" +
+					"|(?<=\\+\\+)|(?=\\+\\+)" +
+					"|(?<=@@)|(?=@@)" +
+					"|(?<=\\^\\^)|(?=\\^\\^)" +
+					"|(?<=##)|(?=##)" +
+					"|(?<=--)|(?=--)" +
+					"|(?<=,,)|(?=,,)" +
+					"|(?<=;;)|(?=;;)" +
+					"|(?<=!!)|(?=!!)" +
+					"|(?<=\\?\\?)|(?=\\?\\?)");
+
+	private ArrayList<String> expandColorMarkers( String[] tokens ){
+		ArrayList<String> result = new ArrayList<>();
+		for (String token : tokens) {
+			if (token == null || token.length() <= 1) {
+				result.add(token);
+				continue;
+			}
+			for (String part : MARKER_SPLITTER.split(token)){
+				if (!part.isEmpty()) result.add(part);
+			}
+		}
+		return result;
 	}
 
 	public synchronized void zoom(float zoom){
@@ -170,24 +257,25 @@ public class RenderedTextBlock extends Component {
 			if (word != null) word.hardlight( color );
 		}
 	}
-	
+
 	public synchronized void resetColor(){
 		this.color = -1;
 		for (RenderedText word : words) {
 			if (word != null) word.resetColor();
 		}
 	}
-	
+
 	public synchronized void alpha(float value){
+		alphaValue = value;
 		for (RenderedText word : words) {
 			if (word != null) word.alpha( value );
 		}
 	}
-	
+
 	public synchronized void setHightlighting(boolean enabled){
 		setHightlighting(enabled, Window.TITLE_COLOR);
 	}
-	
+
 	public synchronized void setHightlighting(boolean enabled, int color){
 		if (enabled != highlightingEnabled || color != hightlightColor) {
 			hightlightColor = color;
@@ -232,7 +320,7 @@ public class RenderedTextBlock extends Component {
 		for (int i = 0; i < words.size(); i++){
 			RenderedText word = words.get(i);
 			if (word == SPACE){
-				x += 1.667f;
+				x += 1.667f;//空格宽度
 			} else if (word == NEWLINE) {
 				//newline
 				y += height+2f;
@@ -249,8 +337,8 @@ public class RenderedTextBlock extends Component {
 				//this is so that words split only by highlighting are still grouped in layout
 				//Chinese/Japanese always render every character separately without spaces however
 				while (Messages.lang() != Languages.CHI_SMPL && Messages.lang() != Languages.CHI_TRAD
-						&& Messages.lang() != Languages.JAPANESE
-						&& j < words.size() && words.get(j) != SPACE && words.get(j) != NEWLINE){
+					   && Messages.lang() != Languages.JAPANESE
+					   && j < words.size() && words.get(j) != SPACE && words.get(j) != NEWLINE){
 					fullWidth += words.get(j).width() - 0.667f;
 					j++;
 				}
@@ -270,7 +358,7 @@ public class RenderedTextBlock extends Component {
 				curLine.add(word);
 
 				if ((x - this.x) > width) width = (x - this.x);
-				
+
 				//Note that spacing currently doesn't factor in halfwidth and fullwidth characters
 				//(e.g. Ideographic full stop)
 				x -= 0.667f;

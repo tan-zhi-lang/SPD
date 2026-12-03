@@ -34,8 +34,9 @@ import com.watabou.noosa.Group;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
 import com.watabou.utils.PlatformSupport;
-import com.watabou.utils.Point;
 import com.watabou.utils.RectF;
+import com.watabou.utils.Point;
+import com.watabou.utils.PointF;
 import com.watabou.utils.Signal;
 
 public class Window extends Group implements Signal.Listener<KeyEvent> {
@@ -71,7 +72,13 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 				if (Window.this.parent != null && !Window.this.chrome.overlapsScreenPoint(
 					(int) event.current.x,
 					(int) event.current.y )) {
-					
+
+					//按下后明显移动过的是拖拽手势（如滑动滚动列表后手指移出窗外松开），
+					//不视为点击窗外，避免窗口被误关闭
+					if (PointF.distance( event.start, event.current ) > PixelScene.defaultZoom * 8){
+						return;
+					}
+
 					onBackPressed();
 				}
 			}
@@ -100,7 +107,7 @@ public class Window extends Group implements Signal.Listener<KeyEvent> {
 		RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_BLK);
 		int screenW = (int)(Game.width - insets.left - insets.right);
 		int screenH = (int)(Game.height - insets.top - insets.bottom);
-		
+
 		camera = new Camera( 0, 0,
 			(int)chrome.width,
 			(int)chrome.height,

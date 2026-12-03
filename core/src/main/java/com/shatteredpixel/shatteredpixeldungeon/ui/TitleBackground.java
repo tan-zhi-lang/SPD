@@ -1,23 +1,4 @@
-/*
- * Pixel Dungeon
- * Copyright (C) 2012-2015 Oleg Dolya
- *
- * Shattered Pixel Dungeon
- * Copyright (C) 2014-2026 Evan Debenham
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>
- */
+
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
@@ -44,12 +25,21 @@ public class TitleBackground extends Component {
 	private float density = 1f;
 
 	//Arch back layer
-	private static final TextureFilm ARCH_FILM = new TextureFilm(Assets.Splashes.Title.ARCHS, 333, 100);
+	//懒加载：类初始化不再同步解码标题大图集，推迟到首次取帧
+	private static TextureFilm archFilm;
+	private static TextureFilm ARCH_FILM(){
+		if (archFilm == null) archFilm = new TextureFilm(Assets.Splashes.Title.ARCHS, 333, 100);
+		return archFilm;
+	}
 	private static Group archLayer;
 	private static ArrayList<Image> archs;
 
 	//Cluster far layer
-	private static TextureFilm CLUSTER_FILM = new TextureFilm(Assets.Splashes.Title.BACK_CLUSTERS, 450, 250);
+	private static TextureFilm clusterFilm;
+	private static TextureFilm CLUSTER_FILM(){
+		if (clusterFilm == null) clusterFilm = new TextureFilm(Assets.Splashes.Title.BACK_CLUSTERS, 450, 250);
+		return clusterFilm;
+	}
 	private static ArrayList<Image> clusters;
 	private static Group clusterLayer;
 
@@ -57,12 +47,20 @@ public class TitleBackground extends Component {
 	private static Group clustersFarLayer;
 
 	//Small far layer
-	private static TextureFilm SMALL_FILM = new TextureFilm(Assets.Splashes.Title.FRONT_SMALL, 112, 116);
+	private static TextureFilm smallFilm;
+	private static TextureFilm SMALL_FILM(){
+		if (smallFilm == null) smallFilm = new TextureFilm(Assets.Splashes.Title.FRONT_SMALL, 112, 116);
+		return smallFilm;
+	}
 	private static ArrayList<Image> smallFars;
 	private static Group smallFarLayer;
 
 	//Mixed Item middle layer 1
-	private static TextureFilm MID_FILM = new TextureFilm(Assets.Splashes.Title.MID_MIXED, 273, 242);
+	private static TextureFilm midFilm;
+	private static TextureFilm MID_FILM(){
+		if (midFilm == null) midFilm = new TextureFilm(Assets.Splashes.Title.MID_MIXED, 273, 242);
+		return midFilm;
+	}
 	private static ArrayList<Image> mids1;
 	private static Group mids1Layer;
 	//Mixed Item middle layer 2
@@ -250,6 +248,9 @@ public class TitleBackground extends Component {
 
 	ArrayList<Image> toMove = new ArrayList<>();
 
+	//错峰填充：前几帧每帧只启动一个图层，避免多张图集同帧解码
+	private int 帧计数 = 0;
+
 	@Override
 	public synchronized void update() {
 		super.update();
@@ -260,22 +261,23 @@ public class TitleBackground extends Component {
 		if (width <= height){
 			shift /= 1.5f;
 		}
+		帧计数++;
 		updateArchLayer(scale, shift);
 		if (width <= height){
 			scale /= 1.5f;
 		}
 		shift *= 1.33f;
-		updateClusterFarLayer(scale, shift);
+		if (帧计数 > 1) updateClusterFarLayer(scale, shift);
 		shift *= 1.5f;
-		updateClusterLayer(scale, shift);
+		if (帧计数 > 2) updateClusterLayer(scale, shift);
 		shift *= 1.33f;
-		updateFarSmallLayer(scale, shift);
+		if (帧计数 > 3) updateFarSmallLayer(scale, shift);
 		shift *= 1.33f;
-		updateMid1Layer(scale, shift);
+		if (帧计数 > 4) updateMid1Layer(scale, shift);
 		shift *= 1.33f;
-		updateMid2Layer(scale, shift);
+		if (帧计数 > 5) updateMid2Layer(scale, shift);
 		shift *= 1.33f;
-		updateFrontSmallLayer(scale, shift);
+		if (帧计数 > 6) updateFrontSmallLayer(scale, shift);
 
 	}
 
@@ -293,7 +295,7 @@ public class TitleBackground extends Component {
 		}
 		arch_chances[tile]--;
 
-		return ARCH_FILM.get(tile);
+		return ARCH_FILM().get(tile);
 	}
 
 	private void updateArchLayer(float scale, float shift){
@@ -321,7 +323,9 @@ public class TitleBackground extends Component {
 		}
 
 		//if we aren't low enough, add more arch layers
-		while (bottom < height){
+		//首帧限流：每帧最多铺10个，把解码/上传开销分摊到多帧
+		int 帧预算 = 10;
+		while (bottom < height && 帧预算-- > 0){
 			float left = -5 + (-33.334f * Random.Int(1, 9) * scale);
 			while (left < width){
 				Image arch = new Image(Assets.Splashes.Title.ARCHS);
@@ -352,7 +356,7 @@ public class TitleBackground extends Component {
 		}
 		cluster_chances[tile]--;
 
-		return CLUSTER_FILM.get(tile);
+		return CLUSTER_FILM().get(tile);
 	}
 
 	private void updateClusterFarLayer(float scale, float shift){
@@ -387,7 +391,8 @@ public class TitleBackground extends Component {
 
 		//clusters are 250 tall, add a bit for safety
 		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
+		int 帧预算 = 10;
+		while (bottom < (height + padding) && 帧预算-- > 0){
 			Image cluster = new Image(Assets.Splashes.Title.BACK_CLUSTERS);
 			cluster.frame(getClusterFrame());
 			cluster.scale.set(scale * 0.5f);
@@ -442,7 +447,8 @@ public class TitleBackground extends Component {
 
 		//clusters are 250 tall, add a bit for safety
 		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
+		int 帧预算 = 10;
+		while (bottom < (height + padding) && 帧预算-- > 0){
 			Image cluster = new Image(Assets.Splashes.Title.BACK_CLUSTERS);
 			cluster.frame(getClusterFrame());
 			cluster.scale.set(scale);
@@ -489,7 +495,7 @@ public class TitleBackground extends Component {
 			lastMids.remove(19);
 		}
 
-		return MID_FILM.get(tile);
+		return MID_FILM().get(tile);
 	}
 
 	private void updateMid1Layer(float scale, float shift){
@@ -525,7 +531,8 @@ public class TitleBackground extends Component {
 
 		//mids are ~250 tall, add a bit for safety
 		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
+		int 帧预算 = 10;
+		while (bottom < (height + padding) && 帧预算-- > 0){
 			Image mid = new Image(Assets.Splashes.Title.MID_MIXED);
 			mid.frame(getMidFrame());
 			mid.scale.set(scale * Random.Float(0.75f, 1.25f));
@@ -580,7 +587,8 @@ public class TitleBackground extends Component {
 
 		//mids are ~250 tall, add a bit for safety
 		float padding = 300 - (300/2f / density);
-		while (bottom < (height + padding)){
+		int 帧预算 = 10;
+		while (bottom < (height + padding) && 帧预算-- > 0){
 			Image mid = new Image(Assets.Splashes.Title.MID_MIXED);
 			mid.frame(getMidFrame());
 			mid.scale.set(scale * Random.Float(1.25f, 1.75f));
@@ -625,7 +633,7 @@ public class TitleBackground extends Component {
 			lastSmalls.remove(14);
 		}
 
-		return SMALL_FILM.get(tile);
+		return SMALL_FILM().get(tile);
 	}
 
 	private void updateFarSmallLayer(float scale, float shift) {
@@ -661,7 +669,8 @@ public class TitleBackground extends Component {
 
 		//smalls are ~115 tall, add a bit for safety
 		float padding = 150 - (150 / 2f / density);
-		while (bottom < (height + padding)) {
+		int 帧预算 = 10;
+		while (bottom < (height + padding) && 帧预算-- > 0) {
 			Image small = new Image(Assets.Splashes.Title.FRONT_SMALL);
 			small.frame(getSmallFrame());
 			small.scale.set(scale * Random.Float(0.75f, 1.25f));
@@ -716,7 +725,8 @@ public class TitleBackground extends Component {
 
 		//smalls are ~115 tall, add a bit for safety
 		float padding = 150 - (150/2f / density);
-		while (bottom < (height + padding)){
+		int 帧预算 = 10;
+		while (bottom < (height + padding) && 帧预算-- > 0){
 			Image small = new Image(Assets.Splashes.Title.FRONT_SMALL);
 			small.frame(getSmallFrame());
 			small.scale.set(scale * Random.Float(2f, 2.5f));

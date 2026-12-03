@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndChallenges;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndGame;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndJournal;
@@ -65,25 +66,31 @@ public class MenuPane extends Component {
 	private Toolbar.PickedUpItem pickedUp;
 
 	private BitmapText version;
-	private NinePatch versionOverflowBG;
 
 	private DangerIndicator danger;
 
-	public static final int WIDTH = 31;
-
+	public static final int WIDTH = 32;
+	
+	static String asset=switch(Holiday.getCurrentHoliday()){
+		case NONE-> SPDSettings.透明界面()?Assets.Interfaces.MENU_BTN透明:Assets.Interfaces.MENU_BTN;
+		default->SPDSettings.透明界面()?Assets.Interfaces.MENU_BTN透明:Assets.Interfaces.MENU_BTN;
+		case 愚人节->Assets.Interfaces.MENU_BTN愚人;
+//		case 春节->Assets.Interfaces.MENU_BTN春节;
+//		case 圣诞节->Assets.Interfaces.MENU_BTN圣诞;
+		
+	};
 	@Override
 	protected void createChildren() {
 		super.createChildren();
 
-		bg = new Image(Assets.Interfaces.MENU, 1, 0, 31, 21);
+		bg = new Image(switch(Holiday.getCurrentHoliday()){
+			case NONE->SPDSettings.透明界面()?Assets.Interfaces.MENU透明:Assets.Interfaces.MENU;
+			default->SPDSettings.透明界面()?Assets.Interfaces.MENU透明:Assets.Interfaces.MENU;
+//			case 春节->Assets.Interfaces.MENU春节;
+//			case 圣诞节->Assets.Interfaces.MENU圣诞;
+			
+		});
 		add(bg);
-
-		versionOverflowBG = new NinePatch(bg.texture, 1, 22, 6, 8, 3, 0, 2, 0);
-		add(versionOverflowBG);
-
-		version = new BitmapText( "v" + Game.version , PixelScene.pixelFont);
-		version.hardlight( 0xCACFC2 );
-		add(version);
 
 		depthIcon = Icons.get(Dungeon.level.feeling);
 		add(depthIcon);
@@ -120,17 +127,17 @@ public class MenuPane extends Component {
 
 		if (Challenges.activeChallenges() > 0){
 			challengeIcon = Icons.get(Icons.CHAL_COUNT);
-			add(challengeIcon);
+//			add(challengeIcon);
 
 			challengeText = new BitmapText( Integer.toString( Challenges.activeChallenges() ), PixelScene.pixelFont);
 			challengeText.hardlight( 0xCACFC2 );
 			challengeText.measure();
-			add( challengeText );
+//			add( challengeText );
 
 			challengeButton = new Button(){
 				@Override
 				protected void onClick() {
-					GameScene.show(new WndChallenges(Dungeon.challenges, false));
+					GameScene.show(new WndChallenges(Dungeon.挑战表, false));
 				}
 
 				@Override
@@ -138,7 +145,7 @@ public class MenuPane extends Component {
 					return Messages.get(WndChallenges.class, "title");
 				}
 			};
-			add(challengeButton);
+//			add(challengeButton);
 		}
 
 		btnJournal = new JournalButton();
@@ -147,6 +154,10 @@ public class MenuPane extends Component {
 		btnMenu = new MenuButton();
 		add( btnMenu );
 
+		version = new BitmapText( "v" + Game.version, PixelScene.pixelFont);
+//		version.hardlight( 0xCACFC2 );
+		add(version);
+		
 		danger = new DangerIndicator();
 		add( danger );
 
@@ -160,31 +171,12 @@ public class MenuPane extends Component {
 		bg.x = x;
 		bg.y = y;
 
-		version.scale.set(PixelScene.align(0.5f));
-		version.measure();
-
-		float rightMargin = DeviceCompat.isDesktop() ? 1 : 8;
-		if (DeviceCompat.isDebug()) rightMargin = 1; //don't care about hiding 'indev'
-		float overFlow = version.width()-(bg.width()-4-rightMargin);
-		if (overFlow >= 1){
-			version.x = x + 2 - overFlow;
-			versionOverflowBG.size(overFlow+3, 8);
-			versionOverflowBG.x = version.x-3;
-			versionOverflowBG.y = y;
-		} else {
-			version.x = x + 3;
-			versionOverflowBG.visible = false;
-		}
-		version.y = y + 3 - (version.baseLine()*version.scale.y)/2f;
-		version.y -= .001f;
-		PixelScene.align(version);
-
 		btnMenu.setPos( x + WIDTH - btnMenu.width(), y );
 
 		btnJournal.setPos( btnMenu.left() - btnJournal.width() + 2, y );
 
 		depthIcon.x = btnJournal.left() - 7 + (7 - depthIcon.width())/2f - 0.1f;
-		depthIcon.y = y+8;
+		depthIcon.y = y + 1+1;
 		PixelScene.align(depthIcon);
 
 		depthText.scale.set(PixelScene.align(0.67f));
@@ -196,7 +188,7 @@ public class MenuPane extends Component {
 
 		if (challengeIcon != null){
 			challengeIcon.x = btnJournal.left() - 14 + (7 - challengeIcon.width())/2f - 0.1f;
-			challengeIcon.y = depthIcon.y;
+			challengeIcon.y = y + 1+1;
 			PixelScene.align(challengeIcon);
 
 			challengeText.scale.set(PixelScene.align(0.67f));
@@ -204,14 +196,23 @@ public class MenuPane extends Component {
 			challengeText.y = challengeIcon.y + challengeIcon.height();
 			PixelScene.align(challengeText);
 
-			challengeButton.setRect(challengeIcon.x, challengeIcon.y, challengeIcon.width(), challengeIcon.height() + challengeText.height());
+//			challengeButton.setRect(challengeIcon.x, challengeIcon.y, challengeIcon.width(), challengeIcon.height() + challengeText.height());
 		}
 
-		danger.setPos( x + WIDTH - danger.width(), y + bg.height + 1 );
-		danger.setSize( camera.width - danger.width(), danger.height());
+		version.scale.set(PixelScene.align(0.67f));
+		version.measure();
+		version.x = x-1 + WIDTH-0.5f - version.width();
+		version.y = y + bg.height() + (3 - version.baseLine());
+		PixelScene.align(version);
+		danger.setPos( x + WIDTH - danger.width(), y + bg.height+danger.height() + 4 );
 	}
-
-	public void pickup(Item item, int cell) {
+	
+	@Override
+	public synchronized void update(){
+		super.update();
+	}
+	
+	public void pickup(Item item,int cell) {
 		pickedUp.reset( item,
 				cell,
 				btnJournal.centerX(),
@@ -240,7 +241,7 @@ public class MenuPane extends Component {
 			super();
 
 			width = bg.width + 4;
-			height = bg.height + 10;
+			height = bg.height + 4;
 		}
 
 		@Override
@@ -251,11 +252,18 @@ public class MenuPane extends Component {
 		@Override
 		protected void createChildren() {
 			super.createChildren();
-
-			bg = new Image( Assets.Interfaces.MENU_BTN, 2, 2, 13, 11 );
+			String asset=switch(Holiday.getCurrentHoliday()){
+				case NONE-> SPDSettings.透明界面()?Assets.Interfaces.MENU_BTN透明:Assets.Interfaces.MENU_BTN;
+				default->SPDSettings.透明界面()?Assets.Interfaces.MENU_BTN透明:Assets.Interfaces.MENU_BTN;
+				case 愚人节->Assets.Interfaces.MENU_BTN愚人;
+//				case 春节->Assets.Interfaces.MENU_BTN春节;
+//				case 圣诞节->Assets.Interfaces.MENU_BTN圣诞;
+				
+			};
+			bg = new Image(asset, 2, 2, 13, 11 );
 			add( bg );
 
-			journalIcon = new Image( Assets.Interfaces.MENU_BTN, 31, 0, 11, 6);
+			journalIcon = new Image( asset, 31, 0, 11, 6);
 			add( journalIcon );
 
 			keyIcon = new KeyDisplay();
@@ -268,7 +276,7 @@ public class MenuPane extends Component {
 			super.layout();
 
 			bg.x = x + 2;
-			bg.y = y + 8;
+			bg.y = y + 2;
 
 			journalIcon.x = bg.x + (bg.width() - journalIcon.width())/2f;
 			journalIcon.y = bg.y + (bg.height() - journalIcon.height())/2f;
@@ -373,23 +381,29 @@ public class MenuPane extends Component {
 			super();
 
 			width = image.width + 4;
-			height = image.height + 10;
+			height = image.height + 4;
 		}
 
 		@Override
 		protected void createChildren() {
 			super.createChildren();
 
-			image = new Image( Assets.Interfaces.MENU_BTN, 17, 2, 12, 11 );
+			image = new Image(switch(Holiday.getCurrentHoliday()){
+				case NONE-> SPDSettings.透明界面()?Assets.Interfaces.MENU_BTN透明:Assets.Interfaces.MENU_BTN;
+				default->SPDSettings.透明界面()?Assets.Interfaces.MENU_BTN透明:Assets.Interfaces.MENU_BTN;
+				case 愚人节->Assets.Interfaces.MENU_BTN愚人;
+//				case 春节->Assets.Interfaces.MENU_BTN春节;
+//				case 圣诞节->Assets.Interfaces.MENU_BTN圣诞;
+				
+			}, 17, 2, 12, 11 );
 			add( image );
 		}
-
 		@Override
 		protected void layout() {
 			super.layout();
 
 			image.x = x + 2;
-			image.y = y + 8;
+			image.y = y + 2;
 		}
 
 		@Override

@@ -31,8 +31,8 @@ import com.watabou.noosa.audio.Sample;
 //simple button which support a background chrome, text, and an icon.
 public class StyledButton extends Button {
 	
-	protected NinePatch bg;
-	protected RenderedTextBlock text;
+	public NinePatch bg;
+	public RenderedTextBlock text;
 	protected Image icon;
 	public boolean leftJustify = false;
 

@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -31,6 +32,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfMet
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoTalent;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
@@ -70,9 +73,12 @@ public class TalentButton extends Button {
 		this.talent = talent;
 		this.pointsInTalent = points;
 		this.mode = mode;
+		if(talent.最大点数()==1||talent.最大点数()>4){
 
-		bg.frame(20*(talent.maxPoints()-1), 0, WIDTH, HEIGHT);
-
+			bg.frame(0, 0, WIDTH, HEIGHT);
+		}else {
+			bg.frame(20 * (talent.最大点数() - 1), 0, WIDTH, HEIGHT);
+		}
 		icon = new TalentIcon( talent );
 		add(icon);
 	}
@@ -84,7 +90,13 @@ public class TalentButton extends Button {
 		fill = new ColorBlock(0, 4, 0xFFFFFF44);
 		add(fill);
 
-		bg = new Image(Assets.Interfaces.TALENT_BUTTON);
+		bg = new Image(switch(Holiday.getCurrentHoliday()){
+			case NONE->SPDSettings.透明界面()?Assets.Interfaces.TALENT_BUTTON透明:Assets.Interfaces.TALENT_BUTTON;
+			default->SPDSettings.透明界面()?Assets.Interfaces.TALENT_BUTTON透明:Assets.Interfaces.TALENT_BUTTON;
+			case 愚人节->Assets.Interfaces.TALENT_BUTTON愚人;
+//			case 春节->Assets.Interfaces.TALENT_BUTTON春节;
+//			case 圣诞节->Assets.Interfaces.TALENT_BUTTON圣诞;
+		});
 		add(bg);
 	}
 
@@ -97,7 +109,7 @@ public class TalentButton extends Button {
 
 		fill.x = x+2;
 		fill.y = y + WIDTH - 1;
-		fill.size( pointsInTalent/(float)talent.maxPoints() * (WIDTH-4), 5);
+		fill.size( pointsInTalent/(float)talent.最大点数() * (WIDTH-4), 5);
 
 		bg.x = x;
 		bg.y = y;
@@ -113,10 +125,10 @@ public class TalentButton extends Button {
 
 		Window toAdd;
 		if (mode == Mode.UPGRADE
-				&& Dungeon.hero != null
+				&& Dungeon.hero()
 				&& Dungeon.hero.isAlive()
 				&& Dungeon.hero.talentPointsAvailable(tier) > 0
-				&& Dungeon.hero.pointsInTalent(talent) < talent.maxPoints()){
+				&& Dungeon.hero.pointsInTalent(talent) < talent.最大点数()){
 			toAdd = new WndInfoTalent(talent, pointsInTalent, new WndInfoTalent.TalentButtonCallback() {
 
 				@Override
@@ -128,9 +140,21 @@ public class TalentButton extends Button {
 				public void call() {
 					upgradeTalent();
 					Statistics.qualifiedForRandomVictoryBadge = false;
+
+					if(Dungeon.hero.lvl>=6)
+						if(Dungeon.hero.第2层天赋){
+							WndHero.INSTANCE.hide();//防止卡分支Bug
+						}
+
+					if(Dungeon.hero.第1层天赋)
+						if(Dungeon.hero.lvl>=1){
+							WndHero.INSTANCE.hide();//防止卡分支Bug
+						}
+
+
 				}
 			});
-		} else if (mode == Mode.METAMORPH_CHOOSE && Dungeon.hero != null && Dungeon.hero.isAlive()) {
+		} else if (mode == Mode.METAMORPH_CHOOSE && Dungeon.hero() && Dungeon.hero.isAlive()) {
 			toAdd = new WndInfoTalent(talent, pointsInTalent, new WndInfoTalent.TalentButtonCallback() {
 
 				@Override
@@ -151,7 +175,7 @@ public class TalentButton extends Button {
 					GameScene.show(new ScrollOfMetamorphosis.WndMetamorphReplace(talent, tier));
 				}
 			});
-		} else if (mode == Mode.METAMORPH_REPLACE && Dungeon.hero != null && Dungeon.hero.isAlive()) {
+		} else if (mode == Mode.METAMORPH_REPLACE && Dungeon.hero() && Dungeon.hero.isAlive()) {
 			toAdd = new WndInfoTalent(talent, pointsInTalent, new WndInfoTalent.TalentButtonCallback() {
 
 				@Override
@@ -252,6 +276,7 @@ public class TalentButton extends Button {
 			float oldWidth = fill.width();
 			pointsInTalent++;
 			layout();
+//			Sample.INSTANCE.play(Assets.Sounds.海克斯);
 			Sample.INSTANCE.play(Assets.Sounds.LEVELUP, 0.7f, 1.2f);
 			Emitter emitter = (Emitter) parent.recycle(Emitter.class);
 			emitter.revive();

@@ -32,6 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.宝物袋;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -48,6 +49,7 @@ import com.watabou.input.KeyEvent;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
@@ -72,6 +74,9 @@ public class InventoryPane extends Component {
 	private ArrayList<InventorySlot> equipped;
 	private ArrayList<InventorySlot> bagItems;
 
+	private Component bagGrid;
+	private ScrollPane bagScroll;
+
 	private Image gold;
 	private BitmapText goldTxt;
 	private Image energy;
@@ -80,11 +85,11 @@ public class InventoryPane extends Component {
 
 	private ArrayList<BagButton> bags;
 
-	public static final int WIDTH = 187;
-	public static final int HEIGHT = 82;
+	public static final int WIDTH = 20*10+17;
+	public static final int HEIGHT = 82+4+20+(20+1);//装备栏两排，多一行高度
 
-	private static final int SLOT_WIDTH = 17;
-	private static final int SLOT_HEIGHT = 24;
+	private static final int SLOT_WIDTH = 20;//17
+	private static final int SLOT_HEIGHT = 20;//24
 
 	private WndBag.ItemSelector selector;
 
@@ -140,7 +145,8 @@ public class InventoryPane extends Component {
 						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_2
 						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_3
 						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_4
-						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_5){
+						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_5
+						&& KeyBindings.getActionForKey(keyEvent) != SPDAction.BAG_6){
 					//any windows opened as a consequence of this should be centered on the inventory
 					GameScene.centerNextWndOnInvPane();
 					selector.onSelect(null);
@@ -153,7 +159,7 @@ public class InventoryPane extends Component {
 		};
 
 		equipped = new ArrayList<>();
-		for (int i = 0; i < 5; i++){
+		for (int i = 0; i < 20; i++){//装备栏
 			InventorySlot btn = new InventoryPaneSlot(null);
 			equipped.add(btn);
 			add(btn);
@@ -176,14 +182,18 @@ public class InventoryPane extends Component {
 		add(promptTxt);
 
 		bagItems = new ArrayList<>();
-		for (int i = 0; i < 20; i++){
+		bagGrid = new Component();
+		for (int i=0; i < 20+Dungeon.背包格子();i++){
 			InventorySlot btn = new InventoryPaneSlot(null);
 			bagItems.add(btn);
-			add(btn);
+			bagGrid.add(btn);
 		}
+		bagScroll = new ScrollPane(bagGrid);
+		bagScroll.neverBlockPointer();   // 物品格先于滚动面板创建，需放行指针事件才能点击
+		add(bagScroll);
 
 		bags = new ArrayList<>();
-		for (int i = 0; i < 5; i++){
+		for (int i = 0; i < 6; i++){//背包
 			BagButton btn = new BagButton(null, i+1);
 			bags.add(btn);
 			add(btn);
@@ -213,47 +223,62 @@ public class InventoryPane extends Component {
 		bg.size(width, height);
 
 		float left = x+4;
-		for (InventorySlot i : equipped){
-			i.setRect(left, y+4, SLOT_WIDTH, SLOT_HEIGHT);
+		int col = 0;
+		for (InventorySlot i : equipped){//每10个换到第二排
+			i.setRect(left, y+4+col/10*(SLOT_HEIGHT+1), SLOT_WIDTH, SLOT_HEIGHT);
 			left = i.right()+1;
+			col++;
+			if (col%10==0) left = x+4;
 		}
 
+		left = x+4+(SLOT_WIDTH+4)*6.25f;
 		promptTxt.maxWidth((int) (width - (left - x) - bg.marginRight()));
 		if (promptTxt.height() > 10){
-			promptTxt.setPos(left, y + 2 + (12 - promptTxt.height()) / 2);
+			promptTxt.setPos(left, y-promptTxt.height()+(SLOT_HEIGHT*1.618f+4) + 2 + (12 - promptTxt.height()) / 2);
 		} else {
-			promptTxt.setPos(left, y + 4 + (10 - promptTxt.height()) / 2);
+			promptTxt.setPos(left, y-(SLOT_HEIGHT*1.618f+4) + 4 + (10 - promptTxt.height()) / 2);
 		}
 
 		goldTxt.x = left;
-		goldTxt.y = y+5.5f;
+		goldTxt.y = y-goldTxt.height()+(SLOT_HEIGHT*1.618f+4+20+2);
 		PixelScene.align(goldTxt);
 
 		gold.x = goldTxt.x + goldTxt.width() + 1;
 		gold.y = goldTxt.y;
 
-		energyTxt.x = gold.x + gold.width() + 2;
-		energyTxt.y = y+5.5f;
+		energyTxt.x = gold.x + gold.width();
+		energyTxt.y = y-energyTxt.height()+(SLOT_HEIGHT*1.618f+4+20+2);
 		PixelScene.align(energyTxt);
 
 		energy.x = energyTxt.x + energyTxt.width() + 1;
 		energy.y = energyTxt.y;
 
+		left = x+4;
 		for (BagButton b : bags){
-			b.setRect(left, y + 14, SLOT_WIDTH, 14);
+			b.setRect(left, y + 14
+							+(4+SLOT_HEIGHT/3f+1)+(SLOT_HEIGHT+1), SLOT_WIDTH, 14);
 			left = b.right()+1;
 		}
 
-		left = x+4;
-		float top = y+4+SLOT_HEIGHT+1;
+		float scrollWidth = width - 17;
+		float slotsPerRow = Math.max( 1, scrollWidth / (SLOT_WIDTH + 1) );
+		float scrollTop = y+4+SLOT_HEIGHT+1+(4+SLOT_HEIGHT/2f+1)+(SLOT_HEIGHT+1);
+		float scrollHeight = height - (int)(scrollTop - y) - 1;
+		bagScroll.setRect( x+4, scrollTop, scrollWidth, scrollHeight );
+
+		float localLeft = 0;
+		float localTop = 0;
 		for (InventorySlot b : bagItems){
-			b.setRect(left, top, SLOT_WIDTH, SLOT_HEIGHT);
-			left = b.right()+1;
-			if (left - x > width - 17){
-				left = x+4;
-				top += SLOT_HEIGHT+1;
+			b.setRect( localLeft, localTop, SLOT_WIDTH, SLOT_HEIGHT );
+			localLeft += SLOT_WIDTH + 1;
+			if (localLeft + SLOT_WIDTH > scrollWidth){
+				localLeft = 0;
+				localTop += SLOT_HEIGHT + 1;
 			}
 		}
+		int totalRows = (int)Math.ceil( bagItems.size() / (float)slotsPerRow );
+		int gridHeight = totalRows * (SLOT_HEIGHT + 1) - 1;
+		bagGrid.setSize( scrollWidth, Math.max(gridHeight, scrollHeight) );
 
 		super.layout();
 	}
@@ -298,19 +323,62 @@ public class InventoryPane extends Component {
 		}
 
 		equipped.get(0).item(stuff.weapon == null ? new WndBag.Placeholder( ItemSpriteSheet.WEAPON_HOLDER ) : stuff.weapon);
-		equipped.get(1).item(stuff.armor == null ? new WndBag.Placeholder( ItemSpriteSheet.ARMOR_HOLDER ) : stuff.armor);
-		equipped.get(2).item(stuff.artifact == null ? new WndBag.Placeholder( ItemSpriteSheet.ARTIFACT_HOLDER ) : stuff.artifact);
-		equipped.get(3).item(stuff.misc == null ? new WndBag.Placeholder( ItemSpriteSheet.SOMETHING ) : stuff.misc);
-		equipped.get(4).item(stuff.ring == null ? new WndBag.Placeholder( ItemSpriteSheet.RING_HOLDER ) : stuff.ring);
+		equipped.get(1).item(stuff.主手套 == null ? new WndBag.Placeholder( ItemSpriteSheet.手套 ) : stuff.主手套);
+		equipped.get(2).item(stuff.misc == null ? new WndBag.Placeholder( ItemSpriteSheet.ITEM) : stuff.misc);
+		equipped.get(3).item(stuff.misc2 == null ? new WndBag.Placeholder( ItemSpriteSheet.ITEM) : stuff.misc2);
+		equipped.get(4).item(stuff.armor == null ? new WndBag.Placeholder( ItemSpriteSheet.ARMOR_HOLDER ) : stuff.armor);
+
+		equipped.get(5).item(stuff.armor2 == null ? new WndBag.Placeholder( ItemSpriteSheet.ARMOR_HOLDER ) : stuff.armor2);
+		equipped.get(6).item(stuff.misc3 == null ? new WndBag.Placeholder( ItemSpriteSheet.ITEM) : stuff.misc3);
+		equipped.get(7).item(stuff.misc4 == null ? new WndBag.Placeholder( ItemSpriteSheet.ITEM) : stuff.misc4);
+		equipped.get(8).item(stuff.副手套 == null ? new WndBag.Placeholder( ItemSpriteSheet.手套2 ) : stuff.副手套);
+		equipped.get(9).item(stuff.secondWep == null ? new WndBag.Placeholder( ItemSpriteSheet.WEAPON_HOLDER2 ) : stuff.secondWep);
+
+		equipped.get(10).item(stuff.misc5 == null ? new WndBag.Placeholder( ItemSpriteSheet.ITEM) : stuff.misc5);
+		equipped.get(11).item(stuff.misc6 == null ? new WndBag.Placeholder(ItemSpriteSheet.ITEM) : stuff.misc6);
+		equipped.get(12).item(stuff.misc7 == null ? new WndBag.Placeholder(ItemSpriteSheet.ITEM) : stuff.misc7);
+
+		equipped.get(13).item(new WndBag.Placeholder( ItemSpriteSheet.NULL ));
+		equipped.get(14).item(new WndBag.Placeholder( ItemSpriteSheet.NULL ));
+
+		if(Dungeon.hero.男人()) equipped.get(15).item(stuff.Lucky == null ? new WndBag.Placeholder(ItemSpriteSheet.感叹) : stuff.Lucky);
+		else equipped.get(15).item(new WndBag.Placeholder( ItemSpriteSheet.NULL ));
+
+		equipped.get(16).item(new WndBag.Placeholder( ItemSpriteSheet.NULL ));
+
+		equipped.get(17).item(stuff.misc8 == null ? new WndBag.Placeholder(ItemSpriteSheet.ITEM) : stuff.misc8);
+		equipped.get(18).item(stuff.misc9 == null ? new WndBag.Placeholder(ItemSpriteSheet.ITEM) : stuff.misc9);
+		equipped.get(19).item(stuff.misc10==null? new WndBag.Placeholder(ItemSpriteSheet.ITEM):stuff.misc10);
 
 		ArrayList<Item> items = (ArrayList<Item>) lastBag.items.clone();
-
-		if (lastBag == stuff.backpack && stuff.secondWep != null){
-			items.add(0, stuff.secondWep);
+		if(lastBag == stuff.backpack){
+//			if(stuff.weapon!=null){
+//				items.add(0,stuff.weapon);
+//			}
+//			if(stuff.armor!=null){
+//				items.add(1,stuff.armor);
+//			}
+//			if(Dungeon.hero()&&Dungeon.hero.男人())
+//			if(stuff.幸运!=null)
+//			{
+//				items.add(2,stuff.幸运);
+//			}
+//			if(stuff.armor2!=null){
+//				items.add(3,stuff.armor2);
+//			}
+//			if(stuff.secondWep!=null){
+//				items.add(4,stuff.secondWep);
+//			}
+//			if(stuff.主手套!=null){
+//				items.add(5,stuff.主手套);
+//			}
+//			if(stuff.副手套!=null){
+//				items.add(9,stuff.副手套);
+//			}
 		}
 
 		int j = 0;
-		for (int i = 0; i < 20; i++){
+		for (int i = 0; i < 20+Dungeon.背包格子(); i++){
 			if (i == 0 && lastBag != stuff.backpack){
 				bagItems.get(i).item(lastBag);
 				continue;
@@ -406,9 +474,15 @@ public class InventoryPane extends Component {
 	}
 
 	public static void useTargeting(){
+		//上一次目标已失效时，按目标优先级自动选取，修复准星不出现的问题
+		if (instance != null && instance.visible
+				&& !QuickSlotButton.目标有效(lastTarget)){
+			QuickSlotButton.自动选目标();
+		}
+
 		if (instance != null &&
 				instance.visible &&
-				lastTarget != null &&
+				QuickSlotButton.目标有效(lastTarget) &&
 				targetingSlot != null &&
 				Actor.chars().contains( lastTarget ) &&
 				lastTarget.isAlive() &&
@@ -483,6 +557,8 @@ public class InventoryPane extends Component {
 			return Icons.get( Icons.WAND_HOLSTER );
 		} else if (bag instanceof PotionBandolier) {
 			return Icons.get( Icons.POTION_BANDOLIER );
+		} else if (bag instanceof 宝物袋) {
+			return Icons.get( Icons.宝物袋);
 		} else {
 			return Icons.get( Icons.BACKPACK );
 		}
@@ -593,13 +669,13 @@ public class InventoryPane extends Component {
 			if (selector == null){
 				targetingSlot = this;
 				RightClickMenu r = new RightClickMenu(item);
-				parent.addToFront(r);
+				Game.scene().addToFront(r);
 				r.camera = camera();
 				PointF mousePos = PointerEvent.currentHoverPos();
 				mousePos = camera.screenToCamera((int)mousePos.x, (int)mousePos.y);
 				r.setPos(mousePos.x-3, mousePos.y-3);
-				r.setChildWindowOffset(new Point((int)centerX() - camera().width/2,
-						(int)centerY() - camera().height/2));
+				r.setChildWindowOffset(new Point((int)centerX()-camera().width/2,
+												 (int)centerY() - camera().height/2));
 			} else {
 				//do nothing
 			}
@@ -693,6 +769,8 @@ public class InventoryPane extends Component {
 					return SPDAction.BAG_4;
 				case 5:
 					return SPDAction.BAG_5;
+				case 6:
+					return SPDAction.BAG_6;
 			}
 		}
 

@@ -1,0 +1,424 @@
+
+
+package com.shatteredpixel.shatteredpixeldungeon.ui;
+
+import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.windows.Wndinfo;
+import com.watabou.noosa.Game;
+import com.watabou.noosa.RenderedText;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.regex.Pattern;
+
+public class RenderedTextBlock2 extends Button{
+	private static final LinkedHashMap<String, String> TERM_EXPLAIN = new LinkedHashMap<>();
+	static {
+		//英雄面板、Buff、改动、英雄信息、怪物、物品、信息、标题信息、天赋信息、解压系统派对、挑战炼狱更改玩法
+		// 长词在前，避免短词提前匹配
+		TERM_EXPLAIN.put("战斗状态", "_战斗状态_ :攻击和防御时获得5回合的战斗状态\n");
+		TERM_EXPLAIN.put("连杀状态", "_连杀状态_ :击杀敌人会获得10回合连杀状态\n");
+		TERM_EXPLAIN.put("首次攻击", "_首次攻击_ :对每个敌人的首次攻击\n");
+		TERM_EXPLAIN.put("近战攻击", "_近战攻击_ :敌人受到攻击时距离你小于等于2\n");
+		TERM_EXPLAIN.put("远程攻击", "_远程攻击_ :敌人受到攻击时距离你大于2\n");
+
+		TERM_EXPLAIN.put("攻击", "==攻击== :正常来说是最小~最大攻击，物理攻击，如果有攻击效果则是空手、武器或武器投掷造成伤害触发\n");
+		TERM_EXPLAIN.put("攻击伤害", "==攻击伤害== :物理攻击额外造成百分比伤害，这个计算还包括一些固定伤害的约值\n");
+		TERM_EXPLAIN.put("狙击", "_狙击_ :敌人受到伤害时距离你大于7\n");
+		TERM_EXPLAIN.put("防御", "++防御++ :正常来说是最小~最大防御，物理防御，在受到物理攻击经过防御减免伤时优先扣护盾>护甲>生命，如果有防御效果则是受到来自敌人的攻击触发\n");
+		TERM_EXPLAIN.put("物理抗性", "++物理抗性++ :在受到物理攻击伤害经过百分比减免，先物理抗性后防御，这个计算还包括一些固定伤害的约值\n");
+		TERM_EXPLAIN.put("元素抗性", "@@元素抗性@@ : 在受到魔法伤害经过百分比减免，并且大部分负面Buff施加也会百分比减免，先元素抗性后魔抗\n");
+		TERM_EXPLAIN.put("魔抗", "@@魔抗@@ :正常来说是最小~最大防御，魔法防御，在受到魔法伤害经过防御减免\n");
+
+		TERM_EXPLAIN.put("根据", "_根据_ :如果没有已损失的关键词，属性越接近最大属性越好，属性/最大属性\n");
+		TERM_EXPLAIN.put("已损失", "_已损失_ :属性越低于0越好，(最大属性-属性)/最大属性\n");
+		TERM_EXPLAIN.put("大残", "_大残_ :生命值低于15%的状态\n");
+		TERM_EXPLAIN.put("半血以下", "_半血以下_ :生命值低于50%的状态\n");
+		TERM_EXPLAIN.put("半血以上", "_半血以上_ :生命值高于50%的状态\n");
+		TERM_EXPLAIN.put("半血", "_半血_ :生命值低于等于60%并且高于等于40%的状态\n");
+		TERM_EXPLAIN.put("残血", "_残血_ :生命值低于40%的状态\n");
+		TERM_EXPLAIN.put("康血", "_康血_ :生命值高于60%的状态\n");
+		TERM_EXPLAIN.put("攻击范围", "**攻击范围**:攻击范围取最高的一把\n");
+		TERM_EXPLAIN.put("副武器", "副武器:攻击效果仅副防具倍，并且主副武器都穿，命中和攻速-20%\n");
+		TERM_EXPLAIN.put("副防具", "副防具:防御效果仅副防具倍，主防具和副防具都穿，受到的物理攻击伤害x1.15(内伤)，闪避和移速-15%\n");
+		TERM_EXPLAIN.put("副手套", "副手套:同副武器，但是装备武器时，手套不提供攻击，只提供命中、攻速和攻击效果\n");
+
+		TERM_EXPLAIN.put("综合属性", "++综合属性++ :影响生命和护甲、命中和闪避、攻速和移速\n");
+		TERM_EXPLAIN.put("治疗护盾", "++治疗护盾++ :影响恢复生命、恢复护甲、获得护盾的加成\n");
+		TERM_EXPLAIN.put("全能吸血", "**全能吸血** :敌人受到的大部分伤害为你恢复伤害x全能吸血的生命\n");
+		TERM_EXPLAIN.put("吸血", "**吸血** :造成的物理攻击伤害为你恢复伤害x吸血的生命\n");
+
+		TERM_EXPLAIN.put("穿甲", "==穿甲== :攻击伤害无视敌人固定值防御，先护甲穿透后穿甲\n");
+		TERM_EXPLAIN.put("护甲穿透", "==护甲穿透== :攻击伤害无视敌人百分比防御，先护甲穿透后穿甲\n");
+		TERM_EXPLAIN.put("法穿", "##法穿## :魔法伤害无视敌人固定值防御，先法术穿透后法穿\n");
+		TERM_EXPLAIN.put("法术穿透", "##法术穿透## :魔法伤害无视敌人百分比防御，先法术穿透后法穿\n");
+		TERM_EXPLAIN.put("幸运值", "^^幸运值^^ :能影响中闪避/攻击防御/暴击、搜索隐匿/陷阱、物品金币/装备成品/任务奖励、附魔刻印诅咒/海克斯\n");
+
+		TERM_EXPLAIN.put("生命", "**生命** :能受到所有伤害的属性，生命为0即死亡\n");
+		TERM_EXPLAIN.put("护甲", "@@护甲@@ :只能受到物理攻击伤害的属性，自带6%伤害减免\n");
+		TERM_EXPLAIN.put("饥饿", "++饥饿++ :大于0生命值自然再生，为0则每回合扣血\n");
+		TERM_EXPLAIN.put("饱腹", "++饱腹++ :吃下超过450饥饿的食物会将其转为饱腹Buff，并且会恢复更多生命\n");
+		TERM_EXPLAIN.put("吃饭", "吃饭 :每150触发一次，300触发2次，以此类推\n");
+
+		TERM_EXPLAIN.put("攻速", "_攻速_ :每回合能攻击的次数，小数则计算回合差，满1下次行动不消耗回合，并且大部分行动都需要用攻速来判定\n");
+		TERM_EXPLAIN.put("移速", "_移速_ :每回合能移动的格子，小数则计算回合差，满1下次行动不消耗回合\n");
+		TERM_EXPLAIN.put("暴击率", "_暴击率_ :物理攻击有暴击率的概率造额外造成额外伤害，并且暴击率/600次没有触发暴击时，下次物理攻击必定暴击\n");
+		TERM_EXPLAIN.put("暴击伤害", "_暴击伤害_ :物理攻击暴击造成的额外百分比伤害，并且超过100%的暴击率1/3转为暴击伤害\n");
+		TERM_EXPLAIN.put("惊醒距离", "##惊醒距离## :你的行动把敌人从睡眠状态变成惊醒状态的距离\n");
+		TERM_EXPLAIN.put("隐匿", "##隐匿## :敌人的行动，从地图上寻找到你的位置的机会\n");
+		TERM_EXPLAIN.put("搜索范围", "!!搜索范围!! :双击放大镜搜索的范围\n");
+		TERM_EXPLAIN.put("感知范围", "!!感知范围!! :透过墙体等，直接获取到范围内敌人的视野\n");
+
+		TERM_EXPLAIN.put("主属性", "_主属性_ :最大攻击和防御+主属性-10\n");
+		TERM_EXPLAIN.put("力量", "_力量_ :每点力量提供1%治疗护盾，0.4%暴击率，1最大生命，以及影响空手的攻击伤害，武器的适配条件和额外伤害\n");
+		TERM_EXPLAIN.put("敏捷", "_敏捷_ :每点敏捷提供0.5最大护甲，以及武器、防具、空手、裸衣的命中、攻速、闪避、移速\n");
+		TERM_EXPLAIN.put("魔力", "_魔力_ :每点魔力提供7.5%武器、法杖、神器充能速度，最大魔抗+魔力-10，以及法杖、法、巫、道、忍术的收益\n");
+	}
+
+	@Override
+	protected void onClick() {
+		//文本注解ps
+		StringBuilder s = new StringBuilder();
+		for (Map.Entry<String, String> e : TERM_EXPLAIN.entrySet()) {
+			if (text.contains(e.getKey())) {
+				s.append(e.getValue());
+			}
+		}
+		if (s.length() > 0) {
+			Game.scene().addToFront(new Wndinfo("文本注解", s.toString()));
+		}
+	}
+	private int maxWidth = Integer.MAX_VALUE;
+	public int nLines;
+
+	private static final RenderedText SPACE = new RenderedText();
+	private static final RenderedText NEWLINE = new RenderedText();
+
+	protected String text;
+	protected String[] tokens = null;
+	protected ArrayList<RenderedText> words = new ArrayList<>();
+	protected boolean multiline = false;
+
+	private int size;
+	private float zoom;
+	private int color = -1;
+	//记录透明度，build()重建文字时需要重新应用，否则alpha设置会被覆盖
+	private float alphaValue = 1f;
+
+	private int hightlightColor = Window.TITLE_COLOR;
+	private boolean highlightingEnabled = true;
+
+	public static final int LEFT_ALIGN = 1;
+	public static final int CENTER_ALIGN = 2;
+	public static final int RIGHT_ALIGN = 3;
+	private int alignment = LEFT_ALIGN;
+
+	public RenderedTextBlock2(int size){
+		this.size = size;
+	}
+
+	public RenderedTextBlock2(String text,int size){
+		this.size = size;
+		text(text);
+	}
+	public void text(String text){
+		this.text = text;
+		if (text != null && !text.equals("")) {
+
+			tokens = Game.platform.splitforTextBlock(text, multiline);
+
+			build();
+		}
+	}
+
+	//for manual text block splitting, a space between each word is assumed
+	public void tokens(String... words){
+		StringBuilder fullText = new StringBuilder();
+		for (String word : words) {
+			fullText.append(word);
+		}
+		text = fullText.toString();
+
+		tokens = words;
+		build();
+	}
+
+	public void text(String text, int maxWidth){
+		this.maxWidth = maxWidth;
+		multiline = true;
+		text(text);
+	}
+
+	public String text(){
+		return text;
+	}
+
+	public void maxWidth(int maxWidth){
+		if (this.maxWidth != maxWidth){
+			this.maxWidth = maxWidth;
+			multiline = true;
+			text(text);
+		}
+	}
+
+	public int maxWidth(){
+		return maxWidth;
+	}
+
+	private synchronized void build() {
+		if (tokens == null) return;
+
+		clear();
+		add(hotArea); // 重新加回触摸热区
+
+		words = new ArrayList<>();
+		boolean highlighting = false;
+		int currentDynamicColor = -1; // 当前动态颜色，-1表示未激活
+
+		for (String str : expandColorMarkers(tokens)) {
+
+			// 原有高亮标记 _ 和 ** (切换高亮)
+			if ((str.equals("_")) && highlightingEnabled){
+				highlighting = !highlighting;
+				continue; // 跳过标记本身
+				}
+
+			// ---- 新增颜色标记 ----
+				if (str.equals("**")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF4444  : -1; // 红色
+					continue;
+				}  if (str.equals("@@")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x3399FF : -1; // 蓝色
+					continue;
+				}  if (str.equals("++")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x00FF00 : -1; // 绿色
+					continue;
+				}  if (str.equals("^^")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF4488 : -1; // 粉色
+					continue;
+				}  if (str.equals("##")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x8800FF : -1; // 紫色
+					continue;
+				}  if (str.equals("--")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x999999 : -1; // 灰色
+					continue;
+				}  if (str.equals(",,")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x000000 : -1; // 黑色
+					continue;
+				}  if (str.equals("==")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0xFF8800 : -1; // 橙色
+					continue;
+				}if (str.equals(";;")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x8F4E35 : -1; // 棕色
+					continue;
+				}if (str.equals("!!")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0xb2f2ff : -1; // 青色
+					continue;
+				}if (str.equals("??")) {
+				currentDynamicColor = (currentDynamicColor == -1) ? 0x2c0d49 : -1; // 靛色
+					continue;
+				}
+
+			// 普通文本或换行、空格处理
+		if (str.equals("\n")) {
+			words.add(NEWLINE);
+			} else if (str.equals(" ")){
+			words.add(SPACE);
+				// 空格不渲染（保持原逻辑）
+		} else {
+				RenderedText word = new RenderedText(str, size);
+
+				// 颜色优先级：高亮 > 动态颜色 > 全局硬编码颜色
+				if (highlighting) {
+					word.hardlight(hightlightColor);
+				} else if (currentDynamicColor != -1) {
+					word.hardlight(currentDynamicColor);
+				} else if (color != -1) {
+					word.hardlight(color);
+		}
+				word.scale.set(zoom);
+				word.alpha(alphaValue);
+
+		words.add(word);
+		add(word);
+
+				if (height < word.height()) height = word.height();
+		}
+	}
+		layout();
+	}
+
+	//把粘连在文本中的颜色标记拆分成独立token，使标记无需用空格分隔也能被识别
+	private static final Pattern MARKER_SPLITTER = Pattern.compile(
+			"(?<=_)|(?=_)|(?<=\\*\\*)|(?=\\*\\*)" +
+					"|(?<===)|(?===)" +
+					"|(?<=\\+\\+)|(?=\\+\\+)" +
+					"|(?<=@@)|(?=@@)" +
+					"|(?<=\\^\\^)|(?=\\^\\^)" +
+					"|(?<=##)|(?=##)" +
+					"|(?<=--)|(?=--)" +
+					"|(?<=,,)|(?=,,)" +
+					"|(?<=;;)|(?=;;)" +
+					"|(?<=!!)|(?=!!)" +
+					"|(?<=\\?\\?)|(?=\\?\\?)");
+
+	private ArrayList<String> expandColorMarkers( String[] tokens ){
+		ArrayList<String> result = new ArrayList<>();
+		for (String token : tokens) {
+			if (token == null || token.length() <= 1) {
+				result.add(token);
+				continue;
+			}
+			for (String part : MARKER_SPLITTER.split(token)){
+				if (!part.isEmpty()) result.add(part);
+			}
+		}
+		return result;
+	}
+
+	public synchronized void zoom(float zoom){
+		this.zoom = zoom;
+		for (RenderedText word : words) {
+			if (word != null) word.scale.set(zoom);
+		}
+		layout();
+	}
+
+	public synchronized void hardlight(int color){
+		this.color = color;
+		for (RenderedText word : words) {
+			if (word != null) word.hardlight( color );
+		}
+	}
+	
+	public synchronized void resetColor(){
+		this.color = -1;
+		for (RenderedText word : words) {
+			if (word != null) word.resetColor();
+		}
+	}
+	
+	public synchronized void alpha(float value){
+		alphaValue = value;
+		for (RenderedText word : words) {
+			if (word != null) word.alpha( value );
+		}
+	}
+	
+	public synchronized void setHightlighting(boolean enabled){
+		setHightlighting(enabled, Window.TITLE_COLOR);
+	}
+	
+	public synchronized void setHightlighting(boolean enabled, int color){
+		if (enabled != highlightingEnabled || color != hightlightColor) {
+			hightlightColor = color;
+			highlightingEnabled = enabled;
+			build();
+		}
+	}
+
+	public synchronized void invert(){
+		if (words != null) {
+			for (RenderedText word : words) {
+				if (word != null) {
+					word.ra = 0.77f;
+					word.ga = 0.73f;
+					word.ba = 0.62f;
+					word.rm = -0.77f;
+					word.gm = -0.73f;
+					word.bm = -0.62f;
+				}
+			}
+		}
+	}
+
+	public synchronized void align(int align){
+		alignment = align;
+		layout();
+	}
+
+	@Override
+	protected synchronized void layout() {
+		super.layout();
+		float x = this.x;
+		float y = this.y;
+		float height = 0;
+		nLines = 1;
+
+		ArrayList<ArrayList<RenderedText>> lines = new ArrayList<>();
+		ArrayList<RenderedText> curLine = new ArrayList<>();
+		lines.add(curLine);
+
+		width = 0;
+		for (int i = 0; i < words.size(); i++){
+			RenderedText word = words.get(i);
+			if (word == SPACE){
+				x += 1.667f;//空格宽度
+			} else if (word == NEWLINE) {
+				//newline
+				y += height+2f;
+				x = this.x;
+				nLines++;
+				curLine = new ArrayList<>();
+				lines.add(curLine);
+			} else {
+				if (word.height() > height) height = word.height();
+
+				float fullWidth = word.width();
+				int j = i+1;
+
+				//this is so that words split only by highlighting are still grouped in layout
+				//Chinese/Japanese always render every character separately without spaces however
+				while (Messages.lang() != Languages.CHI_SMPL && Messages.lang() != Languages.CHI_TRAD
+						&& Messages.lang() != Languages.JAPANESE
+						&& j < words.size() && words.get(j) != SPACE && words.get(j) != NEWLINE){
+					fullWidth += words.get(j).width() - 0.667f;
+					j++;
+				}
+
+				if ((x - this.x) + fullWidth - 0.001f > maxWidth && !curLine.isEmpty()){
+					y += height+2f;
+					x = this.x;
+					nLines++;
+					curLine = new ArrayList<>();
+					lines.add(curLine);
+				}
+
+				word.x = x;
+				word.y = y;
+				PixelScene.align(word);
+				x += word.width();
+				curLine.add(word);
+
+				if ((x - this.x) > width) width = (x - this.x);
+				
+				//Note that spacing currently doesn't factor in halfwidth and fullwidth characters
+				//(e.g. Ideographic full stop)
+				x -= 0.667f;
+
+			}
+		}
+		this.height = (y - this.y) + height;
+
+		if (alignment != LEFT_ALIGN){
+			for (ArrayList<RenderedText> line : lines){
+				if (line.size() == 0) continue;
+				float lineWidth = line.get(line.size()-1).width() + line.get(line.size()-1).x - this.x;
+				if (alignment == CENTER_ALIGN){
+					for (RenderedText text : line){
+						text.x += (width() - lineWidth)/2f;
+						PixelScene.align(text);
+					}
+				} else if (alignment == RIGHT_ALIGN) {
+					for (RenderedText text : line){
+						text.x += width() - lineWidth;
+						PixelScene.align(text);
+					}
+				}
+			}
+		}
+	}
+}

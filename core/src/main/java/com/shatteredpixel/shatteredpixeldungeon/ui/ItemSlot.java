@@ -22,14 +22,25 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CapeOfThorns;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.Food;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.PotionOfShielding;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.枪械.P250;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
+import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.护甲修理工具包;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.血药;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -39,14 +50,14 @@ import com.watabou.noosa.Image;
 import com.watabou.utils.Rect;
 
 public class ItemSlot extends Button {
-
-	public static final int DEGRADED	= 0xFF4444;
-	public static final int UPGRADED	= 0x44FF44;
-	public static final int FADED       = 0x999999;
-	public static final int WARNING		= 0xFF8800;
-	public static final int ENHANCED	= 0x3399FF;
-	public static final int MASTERED	= 0xFFFF44;
-	public static final int CURSE_INFUSED	= 0x8800FF;
+	public static final int DEGRADED    = 0xFF4444; // 红色
+	public static final int UPGRADED    = 0x44FF44; // 亮绿色
+	public static final int FADED       = 0x999999; // 灰色
+	public static final int WARNING     = 0xFF8800; // 橙色
+	public static final int ENHANCED    = 0x3399FF; // 蓝色
+	public static final int MASTERED    = 0xFFFF44; // 黄色
+	public static final int CURSE_INFUSED = 0x8800FF; // 紫色
+	
 	
 	private static final float ENABLED	= 1.0f;
 	private static final float DISABLED	= 0.3f;
@@ -59,12 +70,12 @@ public class ItemSlot extends Button {
 	protected BitmapText extra;
 	protected Image      itemIcon;
 	protected BitmapText level;
-	
-	private static final String TXT_STRENGTH	= ":%d";
-	private static final String TXT_TYPICAL_STR	= "%d?";
 
-	private static final String TXT_LEVEL	= "%+d";
+	protected BitmapText center;
 
+	private static final String TXT	= "%s";
+	private static final String ADD_INT= "+%d";
+	private static final String ADD2_INT= "%d";
 	// Special "virtual items"
 	public static final Item CHEST = new Item() {
 		public int image() { return ItemSpriteSheet.CHEST; }
@@ -101,7 +112,7 @@ public class ItemSlot extends Button {
 		this();
 		item( item );
 	}
-		
+	float 字体大小=0.9f;
 	@Override
 	protected void createChildren() {
 		
@@ -118,6 +129,9 @@ public class ItemSlot extends Button {
 		
 		level = new BitmapText( PixelScene.pixelFont);
 		add(level);
+
+		center = new BitmapText( PixelScene.pixelFont);
+		add(center);
 	}
 	
 	@Override
@@ -127,14 +141,19 @@ public class ItemSlot extends Button {
 		sprite.x = x + margin.left + (width - sprite.width - (margin.left + margin.right)) / 2f;
 		sprite.y = y + margin.top + (height - sprite.height - (margin.top + margin.bottom)) / 2f;
 		PixelScene.align(sprite);
-		
+
+		status.scale.set(字体大小);
+		extra.scale.set(字体大小);
+		level.scale.set(字体大小);
+		center.scale.set(字体大小);
+
 		if (status != null) {
 			status.measure();
-			if (status.width > width - (margin.left + margin.right)){
-				status.scale.set(PixelScene.align(0.8f));
-			} else {
-				status.scale.set(1f);
-			}
+//			if (status.width > width - (margin.left + margin.right)){
+//				status.scale.set(PixelScene.align(0.8f));
+//			} else {
+//				status.scale.set(1);
+//			}
 			status.x = x + margin.left;
 			status.y = y + margin.top;
 			PixelScene.align(status);
@@ -154,20 +173,25 @@ public class ItemSlot extends Button {
 
 		if (itemIcon != null){
 			//center the icon slightly if there is enough room
-			if (width >= 24 || height >= 24) {
-				itemIcon.x = x + width - (ItemSpriteSheet.Icons.SIZE + itemIcon.width()) / 2f - margin.right;
-				itemIcon.y = y + (ItemSpriteSheet.Icons.SIZE - itemIcon.height) / 2f + margin.top;
-			} else {
+//			if (width >= 24 || height >= 24) {
+//				itemIcon.x = x + width - (物品表.Icons.SIZE + itemIcon.width()) / 2f - margin.right;
+//				itemIcon.y = y + (物品表.Icons.SIZE - itemIcon.height) / 2f + margin.top;
+//			} else {
 				itemIcon.x = x + width - itemIcon.width() - margin.right;
 				itemIcon.y = y + margin.top;
-			}
+//			}
 			PixelScene.align(itemIcon);
 		}
 		
 		if (level != null) {
-			level.x = x + (width - level.width()) - margin.right;
-			level.y = y + (height - level.baseLine() - 1) - margin.bottom;
+			level.x = x - margin.right;
+			level.y = y;
 			PixelScene.align(level);
+		}
+		if (center != null) {
+			center.x = x + (width - center.width()) - margin.right;
+			center.y = y + (height - center.baseLine() - 1);
+			PixelScene.align(center);
 		}
 
 	}
@@ -179,13 +203,14 @@ public class ItemSlot extends Button {
 		if (status != null)     status.alpha(value);
 		if (itemIcon != null)   itemIcon.alpha(value);
 		if (level != null)      level.alpha(value);
+		if (center != null)      center.alpha(value);
 	}
 
 	public void clear(){
 		item(null);
 		enable(true);
 		sprite.visible(true);
-		sprite.view(ItemSpriteSheet.SOMETHING, null);
+		sprite.view(ItemSpriteSheet.ITEM,null);
 		layout();
 	}
 	
@@ -225,22 +250,20 @@ public class ItemSlot extends Button {
 		}
 
 		if (item == null){
-			status.visible = extra.visible = level.visible = false;
+			status.visible = extra.visible = level.visible = center.visible = false;
 			return;
 		} else {
-			status.visible = extra.visible = level.visible = true;
+			status.visible = extra.visible = level.visible = center.visible = true;
 		}
 
+		status.text(null);
+		extra.text(null);
+		center.text(null);
+		level.text(null);
 		status.text( item.status() );
 
-		//thrown weapons on their last use show quantity in orange, unless they are single-use
-		if (item instanceof MissileWeapon
-				&& ((MissileWeapon) item).durabilityLeft() <= 50f
-				&& ((MissileWeapon) item).durabilityLeft() <= ((MissileWeapon) item).durabilityPerUse()){
-			status.hardlight(WARNING);
-		} else {
-			status.resetColor();
-		}
+		if(item instanceof Armor a&&a.BrokenSeal!=null)
+			status.hardlight( UPGRADED );
 
 		if (item.icon != -1 && (item.isIdentified() || (item instanceof Ring && ((Ring) item).isKnown()))){
 			extra.text( null );
@@ -252,53 +275,167 @@ public class ItemSlot extends Button {
 		} else if (item instanceof Weapon || item instanceof Armor) {
 
 			if (item.levelKnown){
-				int str = item instanceof Weapon ? ((Weapon)item).STRReq() : ((Armor)item).STRReq();
-				extra.text( Messages.format( TXT_STRENGTH, str ) );
-				if (Dungeon.hero != null && str > Dungeon.hero.STR()) {
-					extra.hardlight( DEGRADED );
-				} else if (item instanceof Weapon && ((Weapon) item).masteryPotionBonus){
+				float str =item instanceof Weapon ? ((Weapon)item).strength() : ((Armor)item).strength();
+				extra.text( Messages.format( TXT, (int)str) );
+				if (Dungeon.hero() && str > Dungeon.hero.strength()) {
+					if(str == Dungeon.hero.strength()){
+						extra.hardlight( WARNING );
+					}else{
+						extra.hardlight( DEGRADED );
+					}
+				} else if (Dungeon.hero() && item instanceof Weapon && str > Dungeon.hero.strength()&& ((Weapon) item).神力){
 					extra.hardlight( MASTERED );
-				} else if (item instanceof Armor && ((Armor) item).masteryPotionBonus) {
+				} else if (Dungeon.hero() && item instanceof Armor && str > Dungeon.hero.strength()&& ((Armor) item).神力) {
 					extra.hardlight( MASTERED );
 				} else {
-					extra.resetColor();
+					if(extra.text!=null){
+						extra.text(null);
+						extra.resetColor();
+					}
 				}
 			} else {
-				int str = item instanceof Weapon ? ((Weapon)item).STRReq(0) : ((Armor)item).STRReq(0);
-				extra.text( Messages.format( TXT_TYPICAL_STR, str ) );
-				extra.hardlight( WARNING );
+				float str = item instanceof Weapon ? ((Weapon)item).strength(0) : ((Armor)item).strength(0);
+			
+				extra.text( Messages.format( TXT, (int)str ) );
+				if (Dungeon.hero() && str > Dungeon.hero.strength()) {
+					if(str == Dungeon.hero.strength()){
+						extra.hardlight( WARNING );
+					}else{
+						extra.hardlight( DEGRADED );
+					}
+				} else if (Dungeon.hero() && item instanceof Weapon && str > Dungeon.hero.strength()&&((Weapon) item).神力){
+					extra.hardlight( MASTERED );
+				} else if (Dungeon.hero() && item instanceof Armor && str > Dungeon.hero.strength()&&((Armor) item).神力) {
+					extra.hardlight( MASTERED );
+				} else {
+					if(extra.text!=null){
+						extra.text(null);
+						extra.resetColor();
+					}
+				}
 			}
 			extra.measure();
 
 		} else {
-
-			extra.text( null );
-
+			if(extra.text==null){
+				extra.text(null);
+				extra.resetColor();
+			}
 		}
+		
+		//装备图标
+		if(Dungeon.hero() && item.isIdentified()){
+			if (item instanceof Food food){
+				float f=food.energy;
+				f*=Hunger.吃饭效果();
 
+				float h= f/300f;
+				if(Dungeon.符文("吃货"))h+=Dungeon.hero.HT(0.125f);
+				if(Dungeon.符文("饭桶"))h+=Dungeon.hero.HT(0.05f);
+				if(Dungeon.符文("细嚼慢咽"))h*=2;
+
+				center.text( Messages.format( "+"+TXT, Math.round(f)) );
+				center.measure();
+				center.hardlight( UPGRADED );
+				if(h>0){
+					extra.text(Messages.format("+"+TXT,Math.round(h)));
+					extra.measure();
+					extra.hardlight(DEGRADED);
+				}
+			}else if (item instanceof Waterskin s) {
+				center.text( Messages.format( TXT, Math.round(Dungeon.hero.HT(0.05f*s.volume))) );
+				center.measure();
+				center.hardlight( UPGRADED );
+			}else if (item instanceof PotionOfHealing&&!Dungeon.isChallenged(Challenges.NO_HEALING)) {
+				center.text( Messages.format( TXT, Math.round(Dungeon.hero.HT(0.9f))) );
+				center.measure();
+				center.hardlight( UPGRADED );
+			}else if (item instanceof PotionOfShielding&&!Dungeon.isChallenged(Challenges.NO_HEALING)) {
+				center.text( Messages.format( TXT, Math.round(Dungeon.hero.HT(0.75f))) );
+				center.measure();
+			}else if (item instanceof 护甲修理工具包) {
+				center.text( Messages.format( TXT, Math.round(Dungeon.hero.最大护甲(0.9f))) );
+				center.measure();
+			}else if (item instanceof 血药&&!Dungeon.isChallenged(Challenges.NO_HEALING)) {
+				center.text( Messages.format( TXT, Math.round(Dungeon.hero.HT(0.3f))) );
+				center.measure();
+				center.hardlight( UPGRADED );
+			}else if (item instanceof CapeOfThorns x) {
+				extra.text( Messages.format( TXT, Math.round(Dungeon.hero.最大护甲((1+x.level())/3f))));
+				extra.measure();
+				extra.hardlight( FADED );
+			}else{
+				if(center.text==null){
+					center.text(null);
+					center.resetColor();
+				}
+			}
+		}
+		
 		int trueLvl = item.visiblyUpgraded();
 		int buffedLvl = item.buffedVisiblyUpgraded();
-
-		if (trueLvl != 0 || buffedLvl != 0) {
-			level.text( Messages.format( TXT_LEVEL, buffedLvl ) );
-			level.measure();
-			if (trueLvl == buffedLvl || buffedLvl <= 0) {
-				if (buffedLvl > 0){
-					if ((item instanceof Weapon && ((Weapon) item).curseInfusionBonus)
-						|| (item instanceof Armor && ((Armor) item).curseInfusionBonus)
-							|| (item instanceof Wand && ((Wand) item).curseInfusionBonus)){
-						level.hardlight(CURSE_INFUSED);
+		if(item instanceof MagesStaff||
+		   item instanceof P250||
+		   item instanceof Ring||
+		   item instanceof Weapon||
+		   item instanceof Armor||
+		   item instanceof Wand||
+		   item instanceof Artifact){
+			if (trueLvl != 0 || buffedLvl != 0) {
+				if(buffedLvl<0)
+				center.text(Messages.format(ADD2_INT,buffedLvl));
+				else
+				center.text(Messages.format(ADD_INT,buffedLvl));
+				center.measure();
+				if (trueLvl == buffedLvl || buffedLvl <= 0) {
+					if (buffedLvl > 0) {
+						if ((item instanceof Weapon && ((Weapon) item).curseInfusionBonus)
+								|| (item instanceof Armor && ((Armor) item).curseInfusionBonus)
+								|| (item instanceof Wand && ((Wand) item).curseInfusionBonus)) {
+							center.hardlight(CURSE_INFUSED);
+						} else {
+							center.hardlight(UPGRADED);
+						}
 					} else {
-						level.hardlight(UPGRADED);
+						center.hardlight(DEGRADED);
 					}
 				} else {
-					level.hardlight( DEGRADED );
+					center.hardlight(buffedLvl > trueLvl ? ENHANCED : WARNING);
 				}
 			} else {
-				level.hardlight(buffedLvl > trueLvl ? ENHANCED : WARNING);
+				if(center.text==null){
+					center.text(null);
+					center.resetColor();
+				}
 			}
-		} else {
-			level.text( null );
+		}else {
+				if (trueLvl != 0 || buffedLvl != 0) {
+					if(buffedLvl<0)
+						level.text(Messages.format(ADD2_INT,buffedLvl));
+					else
+					level.text(Messages.format(ADD_INT,buffedLvl));
+					level.measure();
+					if (trueLvl == buffedLvl || buffedLvl <= 0) {
+						if (buffedLvl > 0) {
+							if ((item instanceof Weapon && ((Weapon) item).curseInfusionBonus)
+								|| (item instanceof Armor && ((Armor) item).curseInfusionBonus)
+								|| (item instanceof Wand && ((Wand) item).curseInfusionBonus)) {
+								level.hardlight(CURSE_INFUSED);
+							} else {
+								level.hardlight(UPGRADED);
+							}
+						} else {
+							level.hardlight(DEGRADED);
+						}
+					} else {
+						level.hardlight(buffedLvl > trueLvl ? ENHANCED : WARNING);
+					}
+				} else {
+					if(level.text==null){
+						level.text(null);
+						level.resetColor();
+					}
+				}
 		}
 
 		layout();
@@ -320,6 +457,7 @@ public class ItemSlot extends Button {
 		status.alpha( alpha );
 		extra.alpha( alpha );
 		level.alpha( alpha );
+		center.alpha( alpha );
 		if (itemIcon != null) itemIcon.alpha( alpha );
 	}
 
@@ -327,8 +465,10 @@ public class ItemSlot extends Button {
 
 		if (show){
 			add(extra);
+			add(level);
 		} else {
 			remove(extra);
+			remove(level);
 		}
 
 	}
@@ -338,10 +478,12 @@ public class ItemSlot extends Button {
 			add(status);
 			add(extra);
 			add(level);
+			add(center);
 		} else {
 			remove(status);
 			remove(extra);
 			remove(level);
+			remove(center);
 		}
 	}
 

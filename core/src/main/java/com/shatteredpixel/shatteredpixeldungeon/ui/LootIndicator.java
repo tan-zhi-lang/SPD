@@ -76,7 +76,7 @@ public class LootIndicator extends Tag {
 				return SPDAction.WAIT_OR_PICKUP;
 			}
 		};
-		slot.showExtraInfo( false );
+//		slot.showExtraInfo( false );
 		add( slot );
 	}
 	
@@ -109,7 +109,7 @@ public class LootIndicator extends Tag {
 					heap.type == Heap.Type.SKELETON ? ItemSlot.SKELETON :
 					heap.type == Heap.Type.REMAINS ? ItemSlot.REMAINS :
 					heap.peek();
-				if (item != lastItem || item.quantity() != lastQuantity) {
+				if (item != lastItem ||item.quantity()!=lastQuantity) {
 					lastItem = item;
 					lastQuantity = item.quantity();
 					

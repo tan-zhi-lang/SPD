@@ -26,8 +26,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -39,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTerrainTilemap;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
@@ -119,7 +118,7 @@ public class Toolbar extends Component {
 					return;
 				}
 
-				if (Dungeon.hero != null && Dungeon.hero.ready && !GameScene.cancel()) {
+				if (Dungeon.hero() && Dungeon.hero.ready && !GameScene.cancel()) {
 
 					String[] slotNames = new String[6];
 					Image[] slotIcons = new Image[6];
@@ -132,7 +131,7 @@ public class Toolbar extends Component {
 							slotIcons[i] = new ItemSprite(item);
 						} else {
 							slotNames[i] = Messages.get(Toolbar.class, "quickslot_assign");
-							slotIcons[i] = new ItemSprite(ItemSpriteSheet.SOMETHING);
+							slotIcons[i] = new ItemSprite(ItemSpriteSheet.ITEM);
 						}
 					}
 
@@ -198,7 +197,7 @@ public class Toolbar extends Component {
 		add(btnWait = new Tool(24, 0, 20, 26) {
 			@Override
 			protected void onClick() {
-				if (Dungeon.hero != null &&  Dungeon.hero.ready && !GameScene.cancel()) {
+				if (Dungeon.hero() &&  Dungeon.hero.ready && !GameScene.cancel()) {
 					examining = false;
 					Dungeon.hero.rest(false);
 				}
@@ -220,7 +219,7 @@ public class Toolbar extends Component {
 			}
 
 			protected boolean onLongClick() {
-				if (Dungeon.hero != null && Dungeon.hero.ready && !GameScene.cancel()) {
+				if (Dungeon.hero() && Dungeon.hero.ready && !GameScene.cancel()) {
 					examining = false;
 					Dungeon.hero.rest(true);
 				}
@@ -233,7 +232,7 @@ public class Toolbar extends Component {
 		add(new Button(){
 			@Override
 			protected void onClick() {
-				if (Dungeon.hero != null && Dungeon.hero.ready && !GameScene.cancel()) {
+				if (Dungeon.hero() && Dungeon.hero.ready && !GameScene.cancel()) {
 					examining = false;
 					Dungeon.hero.rest(true);
 				}
@@ -250,17 +249,13 @@ public class Toolbar extends Component {
 		add(new Button(){
 			@Override
 			protected void onClick() {
-				if (Dungeon.hero != null && Dungeon.hero.ready && !GameScene.cancel()) {
+				if (Dungeon.hero() && Dungeon.hero.ready && !GameScene.cancel()) {
 					Dungeon.hero.waitOrPickup = true;
 					if ((Dungeon.level.heaps.get(Dungeon.hero.pos) != null || Dungeon.hero.canSelfTrample())
 						&& Dungeon.hero.handle(Dungeon.hero.pos)){
 						//trigger hold fast and patient strike here, even if the hero didn't specifically wait
-						if (Dungeon.hero.hasTalent(Talent.HOLD_FAST)){
-							Buff.affect(Dungeon.hero, HoldFast.class).pos = Dungeon.hero.pos;
-						}
-						if (Dungeon.hero.hasTalent(Talent.PATIENT_STRIKE)){
-							Buff.affect(Dungeon.hero, Talent.PatientStrikeTracker.class).pos = Dungeon.hero.pos;
-						}
+						
+						Talent.休息时(Dungeon.hero,Dungeon.hero.pos);
 						Dungeon.hero.next();
 					} else {
 						examining = false;
@@ -270,7 +265,7 @@ public class Toolbar extends Component {
 			}
 
 			protected boolean onLongClick() {
-				if (Dungeon.hero != null && Dungeon.hero.ready && !GameScene.cancel()) {
+				if (Dungeon.hero() && Dungeon.hero.ready && !GameScene.cancel()) {
 					examining = false;
 					Dungeon.hero.rest(true);
 				}
@@ -287,7 +282,7 @@ public class Toolbar extends Component {
 		add(btnSearch = new Tool(44, 0, 20, 26) {
 			@Override
 			protected void onClick() {
-				if (Dungeon.hero != null && Dungeon.hero.ready) {
+				if (Dungeon.hero() && Dungeon.hero.ready) {
 					if (!examining && !GameScene.cancel()) {
 						GameScene.selectCell(informer);
 						examining = true;
@@ -323,8 +318,8 @@ public class Toolbar extends Component {
 
 			@Override
 			protected void onClick() {
-				if (Dungeon.hero != null && (Dungeon.hero.ready || !Dungeon.hero.isAlive())) {
-					if (SPDSettings.interfaceSize() == 2) {
+				if (Dungeon.hero() && (Dungeon.hero.ready || !Dungeon.hero.isAlive())) {
+					if (SPDSettings.interfaceSize()) {
 						GameScene.toggleInvPane();
 					} else {
 						if (!GameScene.cancel()) {
@@ -360,7 +355,7 @@ public class Toolbar extends Component {
 				super.createChildren();
 				arrow = Icons.get(Icons.COMPASS);
 				arrow.originToCenter();
-				arrow.visible = SPDSettings.interfaceSize() == 2;
+				arrow.visible = SPDSettings.interfaceSize();
 				arrow.tint(0x3D2E18, 1f);
 				add(arrow);
 
@@ -394,7 +389,7 @@ public class Toolbar extends Component {
 		add(new Button(){
 			@Override
 			protected void onClick() {
-				if (Dungeon.hero != null && Dungeon.hero.ready && !GameScene.cancel()) {
+				if (Dungeon.hero() && Dungeon.hero.ready && !GameScene.cancel()) {
 					ArrayList<Bag> bags = Dungeon.hero.belongings.getBags();
 					String[] names = new String[bags.size()];
 					Image[] images = new Image[bags.size()];
@@ -425,12 +420,15 @@ public class Toolbar extends Component {
 
 							if (idx == 0){
 								Belongings b = Dungeon.hero.belongings;
-								if (b.ring() != null) items.add(0, b.ring());
 								if (b.misc() != null) items.add(0, b.misc());
-								if (b.artifact() != null) items.add(0, b.artifact());
-								if (b.armor() != null) items.add(0, b.armor());
-								if (b.secondWep() != null) items.add(0, b.secondWep());
-								if (b.weapon() != null) items.add(0, b.weapon());
+								if (b.misc2() != null) items.add(0, b.misc2());
+								if (b.misc3() != null) items.add(0, b.misc3());
+								if (b.misc4() != null) items.add(0, b.misc4());
+								if (b.misc5() != null) items.add(0, b.misc5());
+								if (b.armorDR()!=null) items.add(0,b.armorDR());
+								if (b.armor2() != null) items.add(0, b.armor2());
+								if (b.weapon1() != null) items.add(0, b.weapon1());
+								if (b.weapon2() != null) items.add(0, b.weapon2());
 							}
 
 							if (items.size() == 0){
@@ -482,7 +480,7 @@ public class Toolbar extends Component {
 		});
 
 		//hidden button for showing the inventory pane on non-full UI if bag button is pressed
-		if (SPDSettings.interfaceSize() != 2){
+		if (!SPDSettings.interfaceSize()){
 			for (int i = 1; i <= 5; i++){
 				final int index = i;
 				add(new Button(){
@@ -553,12 +551,39 @@ public class Toolbar extends Component {
 			}
 		}
 
-		if (SPDSettings.interfaceSize() > 0){
-			btnInventory.setPos(right - btnInventory.width(), y);
-			btnWait.setPos(btnInventory.left() - btnWait.width(), y);
-			btnSearch.setPos(btnWait.left() - btnSearch.width(), y);
+		if (SPDSettings.interfaceSize()){
 
-			right = btnSearch.left();
+			Toolbar.Mode mode;
+			try {
+				mode = Mode.valueOf(SPDSettings.toolbarMode());
+			} catch (Exception e){
+				Game.reportException(e);
+				mode = Mode.GROUP;
+			}
+
+			switch(mode){
+				case SPLIT:
+
+					btnInventory.setPos(right - btnWait.width(), y);
+					btnSearch.setPos(btnInventory.left() - btnSearch.width(), y);
+					btnWait.setPos(btnSearch.left() - btnInventory.width(), y);
+
+					right = btnWait.left();
+
+					break;
+				case GROUP:
+				case CENTER:
+				default:
+
+					btnWait.setPos(right - btnWait.width(), y);
+					btnSearch.setPos(btnWait.left() - btnSearch.width(), y);
+					btnInventory.setPos(btnSearch.left() - btnInventory.width(), y);
+
+					right = btnInventory.left();
+
+					break;
+			}
+
 			for(int i = endingSlot; i >= startingSlot; i--) {
 				if (i == endingSlot){
 					btnQuick[i].border(0, 2);
@@ -579,13 +604,13 @@ public class Toolbar extends Component {
 			return;
 		}
 
-		for(int i = startingSlot; i <= endingSlot; i++) {
-			if (i == startingSlot && !SPDSettings.flipToolbar() ||
-				i == endingSlot && SPDSettings.flipToolbar()){
+		for(int i = startingSlot; i <= endingSlot; i++) {//翻转工具栏
+			if (i == startingSlot && true ||
+				i == endingSlot && false){
 				btnQuick[i].border(0, 2);
 				btnQuick[i].frame(106, 0, 19, 24);
-			} else if (i == startingSlot && SPDSettings.flipToolbar() ||
-					i == endingSlot && !SPDSettings.flipToolbar()){
+			} else if (i == startingSlot && false ||
+					i == endingSlot && true){
 				btnQuick[i].border(2, 1);
 				btnQuick[i].frame(86, 0, 20, 24);
 			} else {
@@ -595,12 +620,13 @@ public class Toolbar extends Component {
 		}
 
 		float shift = 0;
+
 		Toolbar.Mode mode;
 		try {
 			mode = Mode.valueOf(SPDSettings.toolbarMode());
 		} catch (Exception e){
 			Game.reportException(e);
-			mode = PixelScene.landscape() ? Mode.GROUP : Mode.SPLIT;
+			mode = Mode.GROUP;
 		}
 		switch(mode){
 			case SPLIT:
@@ -664,7 +690,7 @@ public class Toolbar extends Component {
 
 		right = width;
 
-		if (SPDSettings.flipToolbar()) {
+		if (false) {//翻转工具栏
 
 			btnWait.setPos( (right - btnWait.right()), y);
 			btnSearch.setPos( (right - btnSearch.right()), y);
@@ -758,7 +784,14 @@ public class Toolbar extends Component {
 		}
 
 		public void icon( int x, int y, int width, int height){
-			if (icon == null) icon = new Image( Assets.Interfaces.TOOLBAR );
+			if (icon == null) icon = new Image(switch(Holiday.getCurrentHoliday()){
+				case NONE->SPDSettings.透明界面()?Assets.Interfaces.TOOLBAR透明:Assets.Interfaces.TOOLBAR;
+				default->SPDSettings.透明界面()?Assets.Interfaces.TOOLBAR透明:Assets.Interfaces.TOOLBAR;
+				case 愚人节->Assets.Interfaces.TOOLBAR愚人;
+//				case 春节->Assets.Interfaces.TOOLBAR春节;
+//				case 圣诞节->Assets.Interfaces.TOOLBAR圣诞;
+				
+			});
 			add(icon);
 
 			icon.frame( x, y, width, height);
@@ -768,7 +801,14 @@ public class Toolbar extends Component {
 		protected void createChildren() {
 			super.createChildren();
 			
-			base = new Image( Assets.Interfaces.TOOLBAR );
+			base = new Image(switch(Holiday.getCurrentHoliday()){
+				case NONE->SPDSettings.透明界面()?Assets.Interfaces.TOOLBAR透明:Assets.Interfaces.TOOLBAR;
+				default->SPDSettings.透明界面()?Assets.Interfaces.TOOLBAR透明:Assets.Interfaces.TOOLBAR;
+				case 愚人节->Assets.Interfaces.TOOLBAR愚人;
+//				case 春节->Assets.Interfaces.TOOLBAR春节;
+//				case 圣诞节->Assets.Interfaces.TOOLBAR圣诞;
+				
+			});
 			add( base );
 		}
 		
@@ -888,7 +928,7 @@ public class Toolbar extends Component {
 
 			int slot;
 			int slotDir;
-			if (SPDSettings.flipToolbar()){
+			if (false){//翻转工具栏
 				slot = swappedQuickslots ? 0 : 3;
 				slotDir = +1;
 			} else {

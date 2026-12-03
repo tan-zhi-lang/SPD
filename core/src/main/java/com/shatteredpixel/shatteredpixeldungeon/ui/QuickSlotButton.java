@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -86,8 +87,20 @@ public class QuickSlotButton extends Button {
 				if (!Dungeon.hero.isAlive() || !Dungeon.hero.ready){
 					return;
 				}
-				if (targetingSlot == slotNum && lastTarget != null) {
-					int cell = autoAim(lastTarget, select(slotNum));
+				Item item = select(slotNum);
+				//自愈：快捷位指向的物品不在随身物品中（投出后捡回/自动装备等导致实例错位），
+				//用随身同类真身替换快捷位后再走正常流程
+				if (item != null && !Dungeon.hero.belongings.contains(item)) {
+					Item real = Dungeon.hero.belongings.getItem(item.getClass());
+					if (real != null) {
+						Dungeon.quickslot.setSlot(slotNum, real);
+						refresh();
+						item = real;
+					}
+				}
+				if (targetingSlot == slotNum && lastTarget != null
+						&& item != null && Dungeon.hero.belongings.contains(item)) {
+					int cell = autoAim(lastTarget, item);
 
 					if (cell != -1){
 						GameScene.handleCell(cell);
@@ -95,15 +108,14 @@ public class QuickSlotButton extends Button {
 						//couldn't auto-aim, just target the position and hope for the best.
 						GameScene.handleCell( lastTarget.pos );
 					}
-				} else {
-					Item item = select(slotNum);
-					if (Dungeon.hero.belongings.contains(item) && !GameScene.cancel()) {
-						GameScene.centerNextWndOnInvPane();
-						item.execute(Dungeon.hero);
-						if (item.usesTargeting) {
-							useTargeting();
-						}
+				} else if (item != null && Dungeon.hero.belongings.contains(item) && !GameScene.cancel()) {
+					GameScene.centerNextWndOnInvPane();
+					item.execute(Dungeon.hero);
+					if (item.usesTargeting) {
+						useTargeting();
 					}
+				} else if (item != null) {
+					GLog.n(item.name() + " 不在随身物品中，无法使用");
 				}
 			}
 
@@ -179,6 +191,7 @@ public class QuickSlotButton extends Button {
 		if (targetingSlot != -1 && lastTarget != null && lastTarget.sprite != null){
 			crossM.point(lastTarget.sprite.center(crossM));
 		}
+		
 	}
 
 	@Override
@@ -303,6 +316,10 @@ public class QuickSlotButton extends Button {
 	}
 	
 	private void enableSlot() {
+		if (Dungeon.hero == null || Dungeon.hero.belongings == null) {
+			slot.enable(false);
+			return;
+		}
 		slot.enable(Dungeon.quickslot.isNonePlaceholder( slotNum )
 				&& (!Dungeon.hero.belongings.lostInventory() || Dungeon.quickslot.getItem(slotNum).keptThroughLostInventory()));
 	}
@@ -315,13 +332,73 @@ public class QuickSlotButton extends Button {
 		instance[idx].useTargeting();
 	}
 
+	//目标优先级模式
+	public static final int 目标优先_残血 = 0;
+	public static final int 目标优先_最近 = 1;
+	public static final int 目标优先_最远 = 2;
+	public static final int 目标优先_满血 = 3;
+
+	/**
+	 * 目标是否有效（存活、非友方、在视野内）
+	 */
+	public static boolean 目标有效(Char target) {
+		return target != null
+				&& Actor.chars().contains(target)
+				&& target.isAlive()
+				&& target.alignment != Char.Alignment.ALLY
+				&& Dungeon.level != null
+				&& Dungeon.level.heroFOV[target.pos];
+	}
+
+	/**
+	 * 按设置的目标优先级，从视野内敌人中自动选取目标。
+	 * 找到后同步更新 lastTarget（含 InventoryPane.lastTarget），无敌人时返回 null。
+	 */
+	public static Char 自动选目标() {
+		if (Dungeon.hero == null || Dungeon.level == null) return null;
+
+		Char 最优 = null;
+		float 最优值 = Float.MAX_VALUE;
+
+		for (Char ch : Actor.chars()) {
+			if (ch == Dungeon.hero || !目标有效(ch)) {
+				continue;
+			}
+
+			int 距离 = Dungeon.hero.distance(ch);
+			float 值;
+
+			float 血量比例 =ch.HP*1000f/Math.max(1,ch.HT);
+			if (SPDSettings.目标优先级() == 目标优先_最近) {
+				值 = 距离;
+			}else if (SPDSettings.目标优先级() == 目标优先_最远) {
+				值 = -距离;
+			}else if (SPDSettings.目标优先级() == 目标优先_满血) {
+				值 = -血量比例 + 距离;
+			}  else {
+				值 = 血量比例 + 距离;
+			}
+
+			if (值 < 最优值) {
+				最优值 = 值;
+				最优 = ch;
+			}
+		}
+
+		if (最优 != null) {
+			target(最优);
+		}
+		return 最优;
+	}
+
 	private void useTargeting() {
 
-		if (lastTarget != null &&
-				Actor.chars().contains( lastTarget ) &&
-				lastTarget.isAlive() &&
-				lastTarget.alignment != Char.Alignment.ALLY &&
-				Dungeon.level.heroFOV[lastTarget.pos]) {
+		//上一次目标已失效时，按目标优先级自动选取，修复准星不出现的问题
+		if (!目标有效(lastTarget)) {
+			自动选目标();
+		}
+
+		if (目标有效(lastTarget)) {
 
 			targetingSlot = slotNum;
 			CharSprite sprite = lastTarget.sprite;

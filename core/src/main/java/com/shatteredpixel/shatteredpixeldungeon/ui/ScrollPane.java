@@ -31,6 +31,7 @@ import com.watabou.input.ScrollEvent;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
+import com.watabou.noosa.PointerArea;
 import com.watabou.noosa.ScrollArea;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.GameMath;
@@ -72,7 +73,7 @@ public class ScrollPane extends Component {
 					} else {
 						keyScroll -= 1;
 					}
-					keyScroll = GameMath.gate(-1f, keyScroll, +1f);
+					keyScroll = GameMath.gate(-1f,keyScroll,+1f);
 					return true;
 				} else if (action == SPDAction.ZOOM_OUT){
 					if (keyEvent.pressed){
@@ -80,7 +81,7 @@ public class ScrollPane extends Component {
 					} else {
 						keyScroll += 1;
 					}
-					keyScroll = GameMath.gate(-1f, keyScroll, +1f);
+					keyScroll = GameMath.gate(-1f,keyScroll,+1f);
 					return true;
 				}
 				return false;
@@ -117,7 +118,8 @@ public class ScrollPane extends Component {
 	public synchronized void update() {
 		super.update();
 		if (keyScroll != 0){
-			scrollTo(content.camera.scroll.x, content.camera.scroll.y + (keyScroll * 150 * Game.elapsed));
+			//键位滚动速度已+50%（150→225）
+			scrollTo(content.camera.scroll.x, content.camera.scroll.y + (keyScroll * 225 * Game.elapsed));
 		}
 	}
 
@@ -140,7 +142,14 @@ public class ScrollPane extends Component {
 		controller.width = width;
 		controller.height = height;
 
-		Point p = camera().cameraToScreen( x, y );
+		//组件未加入场景/父节点时 camera() 返回 null，跳过相机相关布局避免 NPE
+		Camera cm = camera();
+		if (cm == null) {
+			thumb.visible = false;
+			return;
+		}
+
+		Point p = cm.cameraToScreen( x, y );
 		Camera cs = content.camera;
 		cs.x = p.x;
 		cs.y = p.y;
@@ -158,8 +167,15 @@ public class ScrollPane extends Component {
 		return content;
 	}
 
-	//TODO might be nice to have pointer down and up here too!
-	// this would allow sub-elements to behave more like real buttons
+	/**
+	 * 让滚动控制器不拦截指针事件（PointerArea.NEVER_BLOCK）。
+	 * 用于内容中的按钮先于本组件创建的场景：指针事件分发为栈模式（后注册优先），
+	 * 若不设置，控制器会优先收到事件并拦截，导致内容中的按钮收不到点击。
+	 */
+	public void neverBlockPointer() {
+		controller.blockLevel = PointerArea.NEVER_BLOCK;
+	}
+
 	public void onClick( float x, float y ) {
 	}
 
@@ -175,7 +191,8 @@ public class ScrollPane extends Component {
 		@Override
 		protected void onScroll(ScrollEvent event) {
 			PointF newPt = new PointF(lastPos);
-			newPt.y -= event.amount * content.camera.zoom * 10;
+			//滚轮滚动速度已+50%（10→15）
+			newPt.y -= event.amount * content.camera.zoom * 15;
 			scroll(newPt);
 			dragging = false;
 		}
@@ -200,7 +217,7 @@ public class ScrollPane extends Component {
 
 		@Override
 		protected void onDrag( PointerEvent event ) {
-			if (dragging) {
+			if (event == curEvent && dragging) {
 
 				scroll(event.current);
 
