@@ -107,7 +107,7 @@ public class MineGiantRoom extends CaveRoom {
 					for (Door d : doors){
 						dist = Math.min(dist, Point.distance(p, d));
 					}
-					dist = GameMath.gate(1f, dist-0.5f, 3.1f);
+					dist = GameMath.gate(1f,dist-0.5f,3.1f);
 					float val = Random.Float((float) Math.pow(dist, 2));
 					if (val <= 0.75f || dist <= 1) {
 						Painter.set(level, cell, Terrain.MINE_BOULDER);
@@ -124,7 +124,7 @@ public class MineGiantRoom extends CaveRoom {
 
 			GnollGeomancer g = new GnollGeomancer();
 			g.pos = level.pointToCell(center);
-			Buff.affect(g, GnollGeomancer.RockArmor.class).setShield(50);
+			Buff.affect(g,GnollGeomancer.RockArmor.class).设置(50);
 			level.mobs.add(g);
 
 		} else if (Blacksmith.Quest.Type() == Blacksmith.Quest.FUNGI){

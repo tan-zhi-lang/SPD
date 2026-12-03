@@ -80,15 +80,15 @@ public class BlacksmithRoom extends StandardRoom {
 		}
 		for (int i=0; i < 2; i++) {
 			level.drop(
-					Generator.random( Random.oneOf(
-							Generator.Category.ARMOR,
+				Generator.random( Random.oneOf(
+					Generator.Category.ARMOR,
 							Generator.Category.WEAPON,
-							Generator.Category.MISSILE
+							Generator.Category.WEAPON
 					) ), equipPos );
 			Painter.set(level, equipPos, Terrain.PEDESTAL);
 			equipPos--;
 		}
-
+		
 		boolean entranceOnLeft = Random.Int(2) == 0;
 		for (Door d : connected.values()){
 			if (d.y <= top+2){
@@ -141,17 +141,6 @@ public class BlacksmithRoom extends StandardRoom {
 		}
 	}
 
-	//single top connection can only be at corners, no left/right connection at corner
-	@Override
-	public boolean canConnect(Point p) {
-		if (p.y == top && p.x != left+1 && p.x != right-1){
-			return false;
-		} else if (p.y == top+1){
-			return false;
-		}
-		return super.canConnect(p);
-	}
-
 	@Override
 	public boolean canPlaceCharacter(Point p, Level l) {
 		return false;
@@ -180,6 +169,17 @@ public class BlacksmithRoom extends StandardRoom {
 	@Override
 	public boolean canMerge(Level l, Room other, Point p, int mergeTerrain) {
 		return false;
+	}
+
+	//single top connection can only be at corners, no left/right connection at corner
+	@Override
+	public boolean canConnect(Point p) {
+		if (p.y == top && p.x != left+1 && p.x != right-1){
+			return false;
+		} else if (p.y == top+1){
+			return false;
+		}
+		return super.canConnect(p);
 	}
 
 	public static class QuestEntrance extends CustomTilemap {

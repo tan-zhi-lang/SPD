@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.quest.AmbitiousImpR
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.custom.Carpet;
+import com.shatteredpixel.shatteredpixeldungeon.高玩禁止;
 import com.watabou.noosa.Tilemap;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
@@ -116,6 +117,8 @@ public class VaultEntranceRoom extends VaultRoom {
 		}
 
 		boolean addTorch = Dungeon.isChallenged(Challenges.DARKNESS);
+
+		if(Dungeon.高玩禁止(高玩禁止.火把禁止)) addTorch=false;
 		switch (Random.Int(3)){
 			case 0:
 				if (addTorch) level.drop(new Torch(), level.pointToCell(furthest)-ofs);

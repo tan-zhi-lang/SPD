@@ -34,9 +34,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.ImpStatue;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MagesStaff;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.MagesStaff;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
@@ -304,7 +303,7 @@ public class VaultFinalRoom extends SpecialRoom {
 				GameScene.updateMap(Dungeon.level.pointToCell(lockedDoor)); //to update custom visual
 				lockTriggered = true;
 			} else if (distance == 4 && warnState < 2) {
-				GLog.n(Messages.get(VaultFinalRoom.class, "final_warning"));
+				GLog.w(Messages.get(VaultFinalRoom.class, "final_warning"));
 				Sample.INSTANCE.play(Assets.Sounds.CHARGEUP);
 				hero.interrupt();
 				warnState = 2;
@@ -327,10 +326,9 @@ public class VaultFinalRoom extends SpecialRoom {
 										prepCriteria[2] = true;
 									}
 								}
-								else if (i instanceof MeleeWeapon) prepCriteria[0] = true;
-								else if (i instanceof MissileWeapon) prepCriteria[1] = true;
-								else if (i instanceof Armor) prepCriteria[2] = true;
-								else if (i instanceof Wand) prepCriteria[3] = true;
+								else if (i instanceof Weapon) prepCriteria[0] =prepCriteria[1] = true;
+								else if (i instanceof Armor) prepCriteria[1] = true;
+								else if (i instanceof Wand) prepCriteria[2] = true;
 							}
 						}
 
@@ -542,10 +540,11 @@ public class VaultFinalRoom extends SpecialRoom {
 		@Override
 		public String desc(int tileX, int tileY) {
 			if (Messages.lang() == Languages.ENGLISH){
+				//TODO, translate this in either v4.1 or v4.0 patches that have other text changes
 				if (!Dungeon.level.locked){
-					return Messages.get(this, "desc");
+					return "This door has symbols on it that seem similar to the marker on this room's floor. Perhaps they're tied together in some way?";
 				} else {
-					return Messages.get(this, "desc_locked");
+					return "The symbols on the door are glowing and emitting the same energy as the greater elemental.\n\nThere's no way you're going to be able to open the door while it courses with the elemental's energy.";
 				}
 			} else {
 				return super.desc(tileX, tileY);

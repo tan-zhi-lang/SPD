@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Firebloom;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.Tilemap;
@@ -57,6 +58,7 @@ public class MassGraveRoom extends SpecialRoom {
 		Door entrance = entrance();
 		entrance.set(Door.Type.BARRICADE);
 		level.addItemToSpawn(new PotionOfLiquidFlame());
+		level.addItemToSpawn( new Firebloom.Seed().房间物品());
 
 		Painter.fill(level, this, Terrain.WALL);
 		Painter.fill(level, this, 1, Terrain.CUSTOM_DECO_EMPTY);
@@ -103,8 +105,8 @@ public class MassGraveRoom extends SpecialRoom {
 		items.add(new CorpseDust());
 		items.add(new Gold(1));
 		items.add(new Gold(1));
-		if (Random.Float() <= 0.3f) items.add(new Gold());
-		if (Random.Float() <= 0.3f) items.add(new Gold());
+		if (Random.Float() <= 0.3f) items.add(new Gold().random());
+		if (Random.Float() <= 0.3f) items.add(new Gold().random());
 		if (Random.Float() <= 0.6f) items.add(Generator.random());
 		if (Random.Float() <= 0.3f) items.add(Generator.randomArmor());
 
@@ -233,7 +235,7 @@ public class MassGraveRoom extends SpecialRoom {
 		@Override
 		public String name(int tileX, int tileY) {
 			if (render[tileX + tileY*tileH] == 1) {
-				return Messages.get(this, "name");
+			return Messages.get(this, "name");
 			} else {
 				return super.name(tileX, tileY);
 			}
@@ -242,7 +244,7 @@ public class MassGraveRoom extends SpecialRoom {
 		@Override
 		public String desc(int tileX, int tileY) {
 			if (render[tileX + tileY*tileH] == 1) {
-				return Messages.get(this, "desc");
+			return Messages.get(this, "desc");
 			} else {
 				return super.desc(tileX, tileY);
 			}

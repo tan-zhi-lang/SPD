@@ -59,7 +59,7 @@ public class RitualSiteRoom extends StandardRoom {
 		Painter.fill(level, this, 1, Terrain.EMPTY);
 
 		boolean[] validTopRowCells = new boolean[10];
-		Arrays.fill(validTopRowCells, true);
+		Arrays.fill(validTopRowCells,true);
 		//set wall tiles to false
 		validTopRowCells[0] = validTopRowCells[3] = validTopRowCells[6] = validTopRowCells[9] = false;
 		for (Door d : connected.values()){
@@ -123,22 +123,22 @@ public class RitualSiteRoom extends StandardRoom {
 		
 		Painter.fill(level, c.x-1, c.y-1, 3, 3, Terrain.CUSTOM_DECO_EMPTY);
 
-		level.addItemToSpawn(new CeremonialCandle());
-		level.addItemToSpawn(new CeremonialCandle());
-		level.addItemToSpawn(new CeremonialCandle());
-		level.addItemToSpawn(new CeremonialCandle());
+		level.addItemToSpawn(new CeremonialCandle().房间物品());
+		level.addItemToSpawn(new CeremonialCandle().房间物品());
+		level.addItemToSpawn(new CeremonialCandle().房间物品());
+		level.addItemToSpawn(new CeremonialCandle().房间物品());
 
 		CeremonialCandle.ritualPos = c.x + (level.width() * c.y);
 	}
 
 	@Override
 	public boolean canPlaceItem(Point p, Level l) {
-		return super.canPlaceItem(p, l) && l.distance(CeremonialCandle.ritualPos, l.pointToCell(p)) >= 2;
+		return super.canPlaceItem(p, l) &&l.distance(CeremonialCandle.ritualPos,l.pointToCell(p))>=2;
 	}
 
 	@Override
 	public boolean canPlaceCharacter(Point p, Level l) {
-		return super.canPlaceCharacter(p, l) && l.distance(CeremonialCandle.ritualPos, l.pointToCell(p)) >= 2;
+		return super.canPlaceCharacter(p, l) &&l.distance(CeremonialCandle.ritualPos,l.pointToCell(p))>=2;
 	}
 
 	@Override
@@ -157,13 +157,13 @@ public class RitualSiteRoom extends StandardRoom {
 			
 			tileW = tileH = 5;
 		}
-		
+
 		final int TEX_WIDTH = 256;
 
 		@Override
 		public Tilemap create() {
 			Tilemap v = super.create();
-			v.map(mapSimpleImage(0, 2, TEX_WIDTH), 5);
+			v.map(mapSimpleImage(0, 2, TEX_WIDTH), 5);//位置，多少范围，宽度
 			return v;
 		}
 
@@ -205,7 +205,7 @@ public class RitualSiteRoom extends StandardRoom {
 			tileW = 1;
 			tileH = 2;
 		}
-
+		
 		final int TEX_WIDTH = 256;
 
 		@Override
@@ -214,17 +214,6 @@ public class RitualSiteRoom extends StandardRoom {
 			v.map(mapSimpleImage(0, 0, TEX_WIDTH), 1);
 			return v;
 		}
-
-		@Override
-		public String name(int tileX, int tileY) {
-			return Messages.get(this, "name");
-		}
-
-		@Override
-		public String desc(int tileX, int tileY) {
-			return Messages.get(this, "desc");
-		}
-
 	}
 
 }
