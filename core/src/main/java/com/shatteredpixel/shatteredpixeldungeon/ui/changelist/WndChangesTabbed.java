@@ -80,7 +80,15 @@ public class WndChangesTabbed extends WndTabbed {
 			});
 		}
 
-		while (PixelScene.landscape()
+		//messages为空时largest为null，补一个空文本占位，避免NPE
+		if (largest == null){
+			largest = PixelScene.renderTextBlock( 6 );
+			largest.text( "", width );
+			largest.setPos( titlebar.left(), titlebar.bottom() + 2*GAP );
+			add( largest );
+		}
+
+		while (PixelScene.横屏()
 				&& largest.bottom() > (PixelScene.MIN_HEIGHT_L - 20)
 				&& width < WIDTH_MAX){
 			width += 20;
