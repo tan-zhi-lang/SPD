@@ -220,7 +220,7 @@ abstract public class MissileWeapon extends Weapon {
 		return accFactor;
 	}
 
-	protected float adjacentAccFactor(Char owner, Char target){
+	public float adjacentAccFactor(Char owner, Char target){
 		if (Dungeon.level.adjacent( owner.pos, target.pos )) {
 			if (owner instanceof Hero){
 				return (0.5f + 0.25f*((Hero) owner).pointsInTalent(Talent.POINT_BLANK));
@@ -301,9 +301,9 @@ abstract public class MissileWeapon extends Weapon {
 			if (bow != null && bow.enchantment != null && Dungeon.hero.buff(MagicImmune.class) == null) {
 				if (bow.enchantment instanceof Crystal){
 					//crystal specifically needs to proc on the bow, but it's just based on dmg so it doesn't really matter
-					damage = bow.enchantment.proc(bow, attacker, defender, damage);
+					damage = (int)bow.enchantment.proc(bow, attacker, defender, damage);
 				} else {
-					damage = bow.enchantment.proc(this, attacker, defender, damage);
+					damage = (int)bow.enchantment.proc(this, attacker, defender, damage);
 				}
 			}
 		}

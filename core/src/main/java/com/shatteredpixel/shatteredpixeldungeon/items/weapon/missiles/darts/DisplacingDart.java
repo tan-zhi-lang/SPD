@@ -99,7 +99,7 @@ public class DisplacingDart extends TippedDart {
 					Dungeon.observe();
 					GameScene.updateFog();
 				} else if (!Dungeon.level.heroFOV[chosenPos]){
-					Buff.append(attacker, TalismanOfForesight.CharAwareness.class, 5f).charID = defender.id();
+					Buff.affect(attacker, TalismanOfForesight.CharAwareness.class, 5f).charID = defender.id();
 				}
 			}
 		
