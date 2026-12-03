@@ -21,215 +21,361 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x10;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x11;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x12;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x13;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x14;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x15;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x16;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x17;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x18;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x19;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x2;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x20;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x21;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x22;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x23;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x24;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x25;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x28;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x29;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x30;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x31;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x32;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x7;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x8;
+import static com.shatteredpixel.shatteredpixeldungeon.算法.x9;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ArtifactRecharge;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CounterBuff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.EnhancedRings;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CountBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.LostInventory;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PhysicalEmpower;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invulnerability;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ScrollEmpower;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WandEmpower;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.无名.装甲冲击;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.无名.醍醐灌顶冷却;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.机制.静止状态;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.Ratmogrify;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.DivineSense;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.RecallInscription;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
-import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
-import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
+import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
+import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.KindofMisc;
+import com.shatteredpixel.shatteredpixeldungeon.items.LiquidMetal;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
-import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.叛忍护额;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.四叶草法典;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HolyTome;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.鬼帝钟;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.MysteryMeat;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRecharging;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.Runestone;
-import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfIntuition;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfPassage;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ShardOfOblivion;
-import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.宝石肛塞;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.暗影飞刀;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.紫色心情;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.Gloves;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
-import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.变态刀;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
-import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
+import com.shatteredpixel.shatteredpixeldungeon.简易轻松;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
-import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
-import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.Map;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.CounterBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 
 public enum Talent {
 
-	//Warrior T1
-	HEARTY_MEAL(0), VETERANS_INTUITION(1), PROVOKED_ANGER(2), IRON_WILL(3),
-	//Warrior T2
-	IRON_STOMACH(4), LIQUID_WILLPOWER(5), RUNIC_TRANSFERENCE(6), LETHAL_MOMENTUM(7), IMPROVISED_PROJECTILES(8),
-	//Warrior T3
-	HOLD_FAST(9, 3), STRONGMAN(10, 3),
+	纹章荣耀(9, 4), 身经百战(10,4),
 	//Berserker T3
-	ENDLESS_RAGE(11, 3), DEATHLESS_FURY(12, 3), ENRAGED_CATALYST(13, 3),
-	//Gladiator T3
-	CLEAVE(14, 3), LETHAL_DEFENSE(15, 3), ENHANCED_COMBO(16, 3),
-	//Heroic Leap T4
-	BODY_SLAM(17, 4), IMPACT_WAVE(18, 4), DOUBLE_JUMP(19, 4),
-	//Shockwave T4
-	EXPANDING_WAVE(20, 4), STRIKING_WAVE(21, 4), SHOCK_FORCE(22, 4),
-	//Endure T4
-	SUSTAINED_RETRIBUTION(23, 4), SHRUG_IT_OFF(24, 4), EVEN_THE_ODDS(25, 4),
+	蛇腹剑刺(11,4),血饮狂舞(12,4),贪欲燔祭(13,4),
+	大饱口福(14,4),吃饱才有力(15,4),人是铁饭是钢(16,4),
 
-	//Mage T1
-	EMPOWERING_MEAL(32), SCHOLARS_INTUITION(33), LINGERING_MAGIC(34), BACKUP_BARRIER(35),
-	//Mage T2
-	ENERGIZING_MEAL(36), INSCRIBED_POWER(37), WAND_PRESERVATION(38), ARCANE_VISION(39), SHIELD_BATTERY(40),
-	//Mage T3
-	DESPERATE_POWER(41, 3), ALLY_WARP(42, 3),
+	//Gladiator T3
+	高级魔杖(x2+9,4),轻便法典(x2+10,4),
 	//Battlemage T3
-	EMPOWERED_STRIKE(43, 3), MYSTICAL_CHARGE(44, 3), EXCESS_CHARGE(45, 3),
-	//Warlock T3
-	SOUL_EATER(46, 3), SOUL_SIPHON(47, 3), NECROMANCERS_MINIONS(48, 3),
+	寒冰之境(x2+11, 4), 冰魄成剑(x2+12,4), 冰封领域(x2+13,4),
+	SHIELD_BATTERY(x2+14, 4), 破冰飞刃(x2+15,4), 元素掌控(x2+16,4),
 	//Elemental Blast T4
-	BLAST_RADIUS(49, 4), ELEMENTAL_POWER(50, 4), REACTIVE_BARRIER(51, 4),
 	//Wild Magic T4
 	WILD_POWER(52, 4), FIRE_EVERYTHING(53, 4), CONSERVED_MAGIC(54, 4),
 	//Warp Beacon T4
-	TELEFRAG(55, 4), REMOTE_BEACON(56, 4), LONGRANGE_WARP(57, 4),
 
-	//Rogue T1
-	CACHED_RATIONS(64), THIEFS_INTUITION(65), SUCKER_PUNCH(66), PROTECTIVE_SHADOWS(67),
-	//Rogue T2
-	MYSTICAL_MEAL(68), INSCRIBED_STEALTH(69), WIDE_SEARCH(70), SILENT_STEPS(71), ROGUES_FORESIGHT(72),
-	//Rogue T3
-	ENHANCED_RINGS(73, 3), LIGHT_CLOAK(74, 3),
+	体生匿影(73, 4), 轻便斗篷(74,4),
 	//Assassin T3
-	ENHANCED_LETHALITY(75, 3), ASSASSINS_REACH(76, 3), BOUNTY_HUNTER(77, 3),
-	//Freerunner T3
-	EVASIVE_ARMOR(78, 3), PROJECTILE_MOMENTUM(79, 3), SPEEDY_STEALTH(80, 3),
-	//Smoke Bomb T4
-	HASTY_RETREAT(81, 4), BODY_REPLACEMENT(82, 4), SHADOW_STEP(83, 4),
-	//Death Mark T4
-	FEAR_THE_REAPER(84, 4), DEATHLY_DURABILITY(85, 4), DOUBLE_MARK(86, 4),
-	//Shadow Clone T4
-	SHADOW_BLADE(87, 4), CLONED_ARMOR(88, 4), PERFECT_COPY(89, 4),
+	ENHANCED_LETHALITY(75, 4), ASSASSINS_REACH(76, 4), BOUNTY_HUNTER(77, 4),
+	边搜边打(78, 4),盗墓大师(79, 4), 捉拿抓鬼(80,4),
 
-	//Huntress T1
-	NATURES_BOUNTY(96), SURVIVALISTS_INTUITION(97), FOLLOWUP_STRIKE(98), NATURES_AID(99),
-	//Huntress T2
-	INVIGORATING_MEAL(100), LIQUID_NATURE(101), REJUVENATING_STEPS(102), HEIGHTENED_SENSES(103), DURABLE_PROJECTILES(104),
-	//Huntress T3
-	POINT_BLANK(105, 3), SEER_SHOT(106, 3),
+	自然之护(105,4), SEER_SHOT(106,4),
 	//Sniper T3
-	FARSIGHT(107, 3), SHARED_ENCHANTMENT(108, 3), SHARED_UPGRADES(109, 3),
+	鹰眼远视(107,4), SHARED_ENCHANTMENT(108,4), 狙击弱点(109,4),
 	//Warden T3
-	DURABLE_TIPS(110, 3), BARKSKIN(111, 3), SHIELDING_DEW(112, 3),
-	//Spectral Blades T4
-	FAN_OF_BLADES(113, 4), PROJECTING_BLADES(114, 4), SPIRIT_BLADES(115, 4),
-	//Natures Power T4
-	GROWING_POWER(116, 4), NATURES_WRATH(117, 4), WILD_MOMENTUM(118, 4),
-	//Spirit Hawk T4
+	消受投掷(110,4), 丛林法则(111,4), SHIELDING_DEW(112,4),
 	EAGLE_EYE(119, 4), GO_FOR_THE_EYES(120, 4), SWIFT_SPIRIT(121, 4),
 
-	//Duelist T1
-	STRENGTHENING_MEAL(128), ADVENTURERS_INTUITION(129), PATIENT_STRIKE(130), AGGRESSIVE_BARRIER(131),
-	//Duelist T2
-	FOCUSED_MEAL(132), LIQUID_AGILITY(133), WEAPON_RECHARGING(134), LETHAL_HASTE(135), SWIFT_EQUIP(136),
-	//Duelist T3
-	PRECISE_ASSAULT(137, 3), DEADLY_FOLLOWUP(138, 3),
+	附魔打击(137, 4), 高阶配装(138,4),
 	//Champion T3
-	VARIED_CHARGE(139, 3), TWIN_UPGRADES(140, 3), COMBINED_LETHALITY(141, 3),
+	双武格挡(139,4), TWIN_UPGRADES(140,4), 复合损伤(141,4),
 	//Monk T3
-	UNENCUMBERED_SPIRIT(142, 3), MONASTIC_VIGOR(143, 3), COMBINED_ENERGY(144, 3),
+	连战热忱(142,4), 以战养战(143,4), 连击强化(144,4),
 	//Challenge T4
 	CLOSE_THE_GAP(145, 4), INVIGORATING_VICTORY(146, 4), ELIMINATION_MATCH(147, 4),
 	//Elemental Strike T4
 	ELEMENTAL_REACH(148, 4), STRIKING_FORCE(149, 4), DIRECTED_POWER(150, 4),
 	//Feint T4
+
 	FEIGNED_RETREAT(151, 4), EXPOSE_WEAKNESS(152, 4), COUNTER_ABILITY(153, 4),
 
-	//Cleric T1
-	SATIATED_SPELLS(160), HOLY_INTUITION(161), SEARING_LIGHT(162), SHIELD_OF_LIGHT(163),
 	//Cleric T2
-	ENLIGHTENING_MEAL(164), RECALL_INSCRIPTION(165), SUNRAY(166), DIVINE_SENSE(167), BLESS(168),
-	//Cleric T3
-	CLEANSE(169, 3), LIGHT_READING(170, 3),
+	神圣净化(169,4), 轻量阅读(170,4),
 	//Priest T3
-	HOLY_LANCE(171, 3), HALLOWED_GROUND(172, 3), MNEMONIC_PRAYER(173, 3),
+	神圣长枪(171,4), 神圣领域(172,4), 祈愿诗篇(173,4),
 	//Paladin T3
-	LAY_ON_HANDS(174, 3), AURA_OF_PROTECTION(175, 3), WALL_OF_LIGHT(176, 3),
-	//Ascended Form T4
-	DIVINE_INTERVENTION(177, 4), JUDGEMENT(178, 4), FLASH(179, 4),
-	//Trinity T4
-	BODY_FORM(180, 4), MIND_FORM(181, 4), SPIRIT_FORM(182, 4),
-	//Power of Many T4
-	BEAMING_RAY(183, 4), LIFE_LINK(184, 4), STASIS(185, 4),
+	神圣之触(174,4), 守御灵光(175,4), 神圣屏障(176,4),
+
+	血爆巫术(x7+8,3),
+	顶福精华(x7+9,4),强能处消(x7+10,4),
+	嗜血如故(x7+11,4),兽性猎手(x7+12,4),追捕猎物(x7+13,4),
+	高级痛命(x7+14,4),高级死血(x7+15,4),高级吸血(x7+16,4),
+
+	重铸冰门(x8+9,4),冰门高防(x8+10,4),
+	以攻为守(x8+11,4),用盾诀窍(x8+12,4),高阶盾武(x8+13,4),
+	快速布阵(x8+14,4),全副武装(x8+15,4),步兵冲锋(x8+16,4),
+
+	分身升力(x9+9,4),镜板镀层(x9+10,4),
+	灵魂摄击(x9+11,4),生命汲取(x9+12,4),灵魂烈焰(x9+13,4),
+	UNENCUMBERED_SPIRIT(x9+14, 4), MONASTIC_VIGOR(x9+15, 4), COMBINED_ENERGY(x9+16, 4),
+
+
+	残魂侵蚀(x10+9,4),轻便帝钟(x10+10,4),
+	SOUL_EATER(x10+11, 4), SOUL_SIPHON(x10+12, 4), NECROMANCERS_MINIONS(x10+13, 4),
+	控物术法(x10+14, 4), 诡异身法(x10+15, 4), 金光护罩(x10+16, 4),
+
+	蓄意轰拳(x11+9,4),铁布回音(x11+10,4),
+	EVASIVE_ARMOR(x11+11, 4), PROJECTILE_MOMENTUM(x11+12, 4), SPEEDY_STEALTH(x11+13, 4),
+	奥术专精(x11+14, 4), 符文势力(x11+15, 4), 曲境折迁(x11+16, 4),
+
+	战斗本能(x12+9,4),防御具铠(x12+10,4),
+	战争热诚(x12+11,4),致命节奏(x12+12,4),征服之姿(x12+13,4),
+	荣耀之证(x12+14,4),皇室传承(x12+15,4),钢铁甲胄(x12+16,4),
+
+	兽性之力(x13+9,4),心灵之力(x13+10,4),
+	狂暴爪击(x13+11,4),坚铁甲胄(x13+12,4),极凌飓风(x13+13,4),
+	蜂蛊技术(x13+14,4),群羊牵引(x13+15,4),撒子鱼群(x13+16,4),
+
+	水中漫步(x14+9,4),防雨钢皮(x14+10,4),
+	手臂强化(x14+11,4),躯体强化(x14+12,4),下肢强化(x14+13,4),
+	高额炼化(x14+14,4),能量守恒(x14+15,4),能量迸发(x14+16,4),
+
+	元素之力(x15+9,4),轻便护额(x15+10,4),
+	蓄势待发(x15+11,4),错失良机(x15+12,4),偷袭姿态(x15+13,4),
+	砂之守护(x15+14,4),绝密尘遁(x15+15,4),浮石冲浪(x15+16,4),
+
+	戒之九型(x16+9,4),命运罗盘(x16+10,4),
+	大暗黑天(x16+11,4),波动印记(x16+12,4),杀意波动(x16+13,4),
+	以戒之名(x16+14,4),破刺戒冲(x16+15,4),戒护环法(x16+16,4),
+
+	女中豪杰(x17+9,4),灵鞭强化(x17+10,4),
+	六芒星针(x17+11,4),丝缕缠流(x17+12,4),引针族射(x17+13,4),
+	舞动身法(x17+14,4),灵爆之至(x17+15,4),更之以蝶(x17+16,4),
+
+	嗜杀狼卫(x18+9,4),
+	狼怒之气(x18+10,4),//还有残余神器
+	口腹之食(x18+11,4),乳目真视(x18+12,4),干戚双持(x18+13,4),
+	不灭之魂(x18+14,4),怀恨在心(x18+15,4),慷慨赴死(x18+16,4),
+
+	药剂测试(x19+9,4),破解符文(x19+10,4),
+	天命之赐(x19+11,4),天命眷顾(x19+12,4),欧皇庇护(x19+13,4),
+	废寝忘食(x19+14,4),醍醐灌顶(x19+15,4),归档资料(x19+16,4),
+
+
+	捕鱼达人(x20+9,4),猫反应7(x20+10,4),
+	白猫主导(x20+11,4),渡魂灵猫(x20+12,4),黑猫主导(x20+13,4),
+	夜行专精(x20+14,4),无声突袭(x20+15,4),精准感知(x20+16,4),
+
+	灵动尾击(x21+9,4),窄区突围(x21+10,4),
+	吱援部队(x21+11,4),外交鼠段(x21+12,4),鼠手鼠脚(x21+13,4),
+	狂血疯撕(x21+14,4),狂齿猎食(x21+15,4),鼠爪刺击(x21+16,4),
+
+	遮云见日(x22+9,4),响破云霄(x22+10,4),
+	洪荒法力(x22+11,4),以身做法(x22+12,4),燕飞云疾(x22+13,4),
+	全面吞噬(x22+14,4),机体解构(x22+15,4),纯极密度(x22+16,4),
+
+	死亡抗拒(x23+9,4),适应身体(x23+10,4),
+	洪荒之怒(x23+11,4), 血气旺盛(x23+12,4), 嗜血成性(x23+13,4),
+	血之潮汐(x23+14,4),血色契约(x23+15,4),鲜血转换(x23+16,4),
+
+	来世金币(x24+9,4),来世能量(x24+10,4),
+	关键时刻(x24+11,4),时间控制(x24+12,4),穿越零界(x24+13,4),
+	完美谢幕(x24+14,4),致命华彩(x24+15,4),万众倾倒(x24+16,4),
+
+	钻研精神(x28),
+
+	军工艺(x29),
+	套装铠甲(x30),
+	轻便装备(x31),
+	经验之谈(x32),
+
+	勇武之志(x28+1),
+
+	攻击技巧(x29+1),
+	铁血硬抗(x30+1),
+	避他锋芒(x31+1),
+	久经沙场(x32+1),
+
+	背水一战(x28+2),
+
+	十足把握(x29+2),
+	武装部位(x30+2),
+	迅捷步伐(x31+2),
+	叠穿防具(x32+2),
+
+	点子王(x28+3),
+
+	暗藏杀招(x29+3),
+	心惊肉跳(x30+3),
+	蛇皮走位(x31+3),
+	杂物骚扰(x32+3),
+
+	后起之秀(x28+4),
+
+	生死磨练(x29+4),
+	意志坚定(x30+4),
+	后期有为(x31+4),
+	透支身体(x32+4),
+
+
+
+
+	强健体魄(x28+6,3),
+
+	大猛攻(x29+6,3),
+	皮糙肉厚(x30+6,3),
+	坚韧肌肤(x31+6,3),
+	心肌强大(x32+6,3),
+
+	机敏之姿(x28+7,3),
+
+	看破敌绽(x29+7,3),
+	快步流星(x30+7,3),
+	悄然静步(x31+7,3),
+	地牢探查(x32+7,3),
+
+	聪慧过人(x28+8,3),
+
+	敏锐感知(x29+8,3),
+	咒术之刃(x30+8,3),
+	洞察之眼(x31+8,3),
+	魔能充沛(x32+8,3),
+
+	全能天才(x28+9,3),
+
+	花招佯攻(x29+9,3),
+	戒备之心(x30+9,3),
+	傲慢之虚(x31+9,3),
+	专精精通(x32+9,3),
+
+	死板愚钝(x28+10,3),
+
+	贪婪获取(x29+10,3),
+	暴饮暴食(x30+10,3),
+	杞人忧天(x31+10,3),
+	嫉妒全非(x32+10,3),
+
 
 	//universal T4
 	HEROIC_ENERGY(26, 4), //See icon() and title() for special logic for this one
-	//Ratmogrify T4
-	RATSISTANCE(215, 4), RATLOMACY(216, 4), RATFORCEMENTS(217, 4);
 
-	public static class ImprovisedProjectileCooldown extends FlavourBuff{
-		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.15f, 0.2f, 0.5f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 50); }
-	};
-	public static class LethalMomentumTracker extends FlavourBuff{};
-	public static class StrikingWaveTracker extends FlavourBuff{};
-	public static class WandPreservationCounter extends CounterBuff{{revivePersists = true;}};
-	public static class EmpoweredStrikeTracker extends FlavourBuff{
-		//blast wave on-hit doesn't resolve instantly, so we delay detaching for it
-		public boolean delayedDetach = false;
-	};
+	充能护甲(x25+11,4),
+	MYSTICAL_CHARGE(x25+12,4),
+	盈能打击(x25+13,4),
+
+	任督二脉(x28+11,4),
+	洗筋伐髓(x28+12,4),
+	八门遁甲(x28+13,4),
+
+	远程攻击(x28+14,4),
+	魔法攻击(x28+15,4),
+	全能属性(x28+16,4),
+	//===== 4.0.3 上游天赋（合并补充）=====
+	HEARTY_MEAL(0), VETERANS_INTUITION(1), PROVOKED_ANGER(2), IRON_WILL(3), IRON_STOMACH(4),
+	LIQUID_WILLPOWER(5), RUNIC_TRANSFERENCE(6), LETHAL_MOMENTUM(7), IMPROVISED_PROJECTILES(8), HOLD_FAST(9, 3),
+	STRONGMAN(10, 3), ENDLESS_RAGE(11, 3), DEATHLESS_FURY(12, 3), ENRAGED_CATALYST(13, 3), CLEAVE(14, 3),
+	LETHAL_DEFENSE(15, 3), ENHANCED_COMBO(16, 3), BODY_SLAM(17, 4), IMPACT_WAVE(18, 4), DOUBLE_JUMP(19, 4),
+	EXPANDING_WAVE(20, 4), STRIKING_WAVE(21, 4), SHOCK_FORCE(22, 4), SUSTAINED_RETRIBUTION(23, 4), SHRUG_IT_OFF(24, 4),
+	EVEN_THE_ODDS(25, 4), EMPOWERING_MEAL(32), SCHOLARS_INTUITION(33), LINGERING_MAGIC(34), BACKUP_BARRIER(35),
+	ENERGIZING_MEAL(36), INSCRIBED_POWER(37), WAND_PRESERVATION(38), ARCANE_VISION(39), DESPERATE_POWER(41, 3),
+	ALLY_WARP(42, 3), EMPOWERED_STRIKE(43, 3), EXCESS_CHARGE(45, 3), BLAST_RADIUS(49, 4), ELEMENTAL_POWER(50, 4),
+	REACTIVE_BARRIER(51, 4), TELEFRAG(55, 4), REMOTE_BEACON(56, 4), LONGRANGE_WARP(57, 4), CACHED_RATIONS(64),
+	THIEFS_INTUITION(65), SUCKER_PUNCH(66), PROTECTIVE_SHADOWS(67), MYSTICAL_MEAL(68), INSCRIBED_STEALTH(69),
+	WIDE_SEARCH(70), SILENT_STEPS(71), ROGUES_FORESIGHT(72), ENHANCED_RINGS(73, 3), LIGHT_CLOAK(74, 3),
+	HASTY_RETREAT(81, 4), BODY_REPLACEMENT(82, 4), SHADOW_STEP(83, 4), FEAR_THE_REAPER(84, 4), DEATHLY_DURABILITY(85, 4),
+	DOUBLE_MARK(86, 4), SHADOW_BLADE(87, 4), CLONED_ARMOR(88, 4), PERFECT_COPY(89, 4), NATURES_BOUNTY(96),
+	SURVIVALISTS_INTUITION(97), FOLLOWUP_STRIKE(98), NATURES_AID(99), INVIGORATING_MEAL(100), LIQUID_NATURE(101),
+	REJUVENATING_STEPS(102), HEIGHTENED_SENSES(103), DURABLE_PROJECTILES(104), POINT_BLANK(105, 3), FARSIGHT(107, 3),
+	SHARED_UPGRADES(109, 3), DURABLE_TIPS(110, 3), BARKSKIN(111, 3), FAN_OF_BLADES(113, 4), PROJECTING_BLADES(114, 4),
+	SPIRIT_BLADES(115, 4), GROWING_POWER(116, 4), NATURES_WRATH(117, 4), WILD_MOMENTUM(118, 4), STRENGTHENING_MEAL(128),
+	ADVENTURERS_INTUITION(129), PATIENT_STRIKE(130), AGGRESSIVE_BARRIER(131), FOCUSED_MEAL(132), LIQUID_AGILITY(133),
+	WEAPON_RECHARGING(134), LETHAL_HASTE(135), SWIFT_EQUIP(136), PRECISE_ASSAULT(137, 3), DEADLY_FOLLOWUP(138, 3),
+	VARIED_CHARGE(139, 3), COMBINED_LETHALITY(141, 3), SATIATED_SPELLS(160), HOLY_INTUITION(161), SEARING_LIGHT(162),
+	SHIELD_OF_LIGHT(163), ENLIGHTENING_MEAL(164), RECALL_INSCRIPTION(165), SUNRAY(166), DIVINE_SENSE(167),
+	BLESS(168), CLEANSE(169, 3), LIGHT_READING(170, 3), HOLY_LANCE(171, 3), HALLOWED_GROUND(172, 3),
+	MNEMONIC_PRAYER(173, 3), LAY_ON_HANDS(174, 3), AURA_OF_PROTECTION(175, 3), WALL_OF_LIGHT(176, 3), DIVINE_INTERVENTION(177, 4),
+	JUDGEMENT(178, 4), FLASH(179, 4), BODY_FORM(180, 4), MIND_FORM(181, 4), SPIRIT_FORM(182, 4),
+	BEAMING_RAY(183, 4), LIFE_LINK(184, 4), STASIS(185, 4), RATSISTANCE(215, 4), RATLOMACY(216, 4),
+	RATFORCEMENTS(217, 4),
+
+	;
+
+	//region Buff
+
+	public static class LethalMomentumTracker extends FlavourBuff{}
+	public static class WandPreservationCount extends CountBuff{{revivePersists = true;}}
+	
 	public static class ProtectiveShadowsTracker extends Buff {
 		float barrierInc = 0.5f;
 
 		@Override
 		public boolean act() {
+			if(target instanceof Hero hero)
 			//barrier every 2/1 turns, to a max of 3/5
-			if (((Hero)target).hasTalent(Talent.PROTECTIVE_SHADOWS) && target.invisible > 0){
-				Barrier barrier = Buff.affect(target, Barrier.class);
-				if (barrier.shielding() < 1 + 2*((Hero)target).pointsInTalent(Talent.PROTECTIVE_SHADOWS)) {
-					barrierInc += 0.5f * ((Hero) target).pointsInTalent(Talent.PROTECTIVE_SHADOWS);
-				}
-				if (barrierInc >= 1){
+			if (hero.hasTalent(Talent.体生匿影)&&target.invisible>0){
+				barrierInc += 1;
+				if (barrierInc >= 4){
 					barrierInc = 0;
-					barrier.incShield(1);
-				} else {
-					barrier.incShield(0); //resets barrier decay
+					if (hero.hasTalent(Talent.体生匿影)) {
+						hero.回血(hero.HT(hero.pointsInTalent(Talent.体生匿影,0.025f)));
+					}
 				}
 			} else {
 				detach();
@@ -251,56 +397,17 @@ public enum Talent {
 			barrierInc = bundle.getFloat( BARRIER_INC );
 		}
 	}
-	public static class BountyHunterTracker extends FlavourBuff{};
-	public static class RejuvenatingStepsCooldown extends FlavourBuff{
+	public static class BountyHunterTracker extends FlavourBuff{}
+	
+	public static class RejuvenatingStepsCooldown extends FlavourBuff{//复春步伐
 		public int icon() { return BuffIndicator.TIME; }
 		public void tintIcon(Image icon) { icon.hardlight(0f, 0.35f, 0.15f); }
-		public float iconFadePercent() { return GameMath.gate(0, visualcooldown() / (15 - 5*Dungeon.hero.pointsInTalent(REJUVENATING_STEPS)), 1); }
-	};
-	public static class RejuvenatingStepsFurrow extends CounterBuff{{revivePersists = true;}};
-	public static class SeerShotCooldown extends FlavourBuff{
-		public int icon() { return target.buff(RevealedArea.class) != null ? BuffIndicator.NONE : BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.7f, 0.4f, 0.7f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 20); }
-	};
-	public static class SpiritBladesTracker extends FlavourBuff{};
-	public static class PatientStrikeTracker extends Buff {
-		public int pos;
-		{ type = Buff.buffType.POSITIVE; }
-		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0f, 1f); }
-		@Override
-		public boolean act() {
-			if (pos != target.pos) {
-				detach();
-			} else {
-				spend(TICK);
-			}
-			return true;
-		}
-		private static final String POS = "pos";
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put(POS, pos);
-		}
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			pos = bundle.getInt(POS);
-		}
-	};
-	public static class AggressiveBarrierCooldown extends FlavourBuff{
-		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.35f, 0f, 0.7f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 50); }
-	};
-	public static class LiquidAgilEVATracker extends FlavourBuff{
-		{
-			//detaches after hero acts, not after mobs act
-			actPriority = HERO_PRIO+1;
-		}
-	};
+		public float iconFadePercent() { return GameMath.gate(0,visualcooldown()/(20 ),1); }
+	}
+	
+	public static class RejuvenatingStepsFurrow extends CountBuff{{revivePersists = true;}}
+
+	
 	public static class LiquidAgilACCTracker extends FlavourBuff{
 		public int uses;
 
@@ -320,79 +427,16 @@ public enum Talent {
 			super.restoreFromBundle(bundle);
 			uses = bundle.getInt(USES);
 		}
-	};
-	public static class LethalHasteCooldown extends FlavourBuff{
-		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) { icon.hardlight(0.35f, 0f, 0.7f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 100); }
-	};
-	public static class SwiftEquipCooldown extends FlavourBuff{
-		public boolean secondUse;
-		public boolean hasSecondUse(){
-			return secondUse;
-		}
-
-		public int icon() { return BuffIndicator.TIME; }
-		public void tintIcon(Image icon) {
-			if (hasSecondUse()) icon.hardlight(0.85f, 0f, 1.0f);
-			else                icon.hardlight(0.35f, 0f, 0.7f);
-		}
-		public float iconFadePercent() { return GameMath.gate(0, visualcooldown() / 20f, 1); }
-
-		private static final String SECOND_USE = "second_use";
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put(SECOND_USE, secondUse);
-		}
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			secondUse = bundle.getBoolean(SECOND_USE);
-		}
-	};
-	public static class DeadlyFollowupTracker extends FlavourBuff{
-		public int object;
-		{ type = Buff.buffType.POSITIVE; }
-		public int icon() { return BuffIndicator.INVERT_MARK; }
-		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0f, 1f); }
-		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
-		private static final String OBJECT    = "object";
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put(OBJECT, object);
-		}
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			object = bundle.getInt(OBJECT);
-		}
 	}
+	
 	public static class PreciseAssaultTracker extends FlavourBuff{
 		{ type = buffType.POSITIVE; }
 		public int icon() { return BuffIndicator.INVERT_MARK; }
 		public void tintIcon(Image icon) { icon.hardlight(1f, 1f, 0.0f); }
 		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
-	};
-	public static class VariedChargeTracker extends Buff{
-		public Class weapon;
-
-		private static final String WEAPON    = "weapon";
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put(WEAPON, weapon);
-		}
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			weapon = bundle.getClass(WEAPON);
-		}
 	}
-	public static class CombinedLethalityAbilityTracker extends FlavourBuff{
-		public MeleeWeapon weapon;
-	};
+	
+	
 	public static class CombinedEnergyAbilityTracker extends FlavourBuff{
 		public boolean monkAbilused = false;
 		public boolean wepAbilUsed = false;
@@ -419,64 +463,49 @@ public enum Talent {
 			return BuffIndicator.SPELL_FOOD;
 		}
 	}
-	//used for metamorphed searing light
-	public static class SearingLightCooldown extends FlavourBuff{
-		@Override
-		public int icon() {
-			return BuffIndicator.TIME;
-		}
-		public void tintIcon(Image icon) { icon.hardlight(0f, 0f, 1f); }
-		public float iconFadePercent() { return Math.max(0, visualcooldown() / 20); }
-	}
-
 	int icon;
-	int maxPoints;
+	int 最大点数;
 
-	// tiers 1/2/3/4 start at levels 2/7/13/21
-	public static int[] tierLevelThresholds = new int[]{0, 2, 7, 13, 21, 31};
+	// tiers 1/2/3/4 start at levels 2/7/13/21 5 6 8 -> 2/6/11/21/25 4 5 10
+	public static int[] 天赋解锁 = new int[]{0, 2, 6, 11, 21, 25};//25
+//	public static int[] 天赋解锁 = new int[]{0, 2, 7, 13, 21, 30};
 
 	Talent( int icon ){
 		this(icon, 2);
 	}
 
-	Talent( int icon, int maxPoints ){
+	Talent( int icon, int 最大点数){
 		this.icon = icon;
-		this.maxPoints = maxPoints;
+		this.最大点数 = 最大点数;
 	}
 
 	public int icon(){
 		if (this == HEROIC_ENERGY){
-			if (Ratmogrify.useRatroicEnergy){
-				return 218;
-			}
-			HeroClass cls = Dungeon.hero != null ? Dungeon.hero.heroClass : GamesInProgress.selectedClass;
+			HeroClass cls = Dungeon.hero() ? Dungeon.hero.heroClass : GamesInProgress.selectedClass;
 			switch (cls){
 				case WARRIOR: default:
 					return 26;
 				case MAGE:
-					return 58;
-				case ROGUE:
-					return 90;
+					return 26*2;
+				case 盗贼:
+					return 26*3;
 				case HUNTRESS:
-					return 122;
+					return 26*4;
 				case DUELIST:
-					return 154;
+					return 26*5;
 				case CLERIC:
-					return 186;
+					return 26*6;
 			}
 		} else {
 			return icon;
 		}
 	}
 
-	public int maxPoints(){
-		return maxPoints;
+	public int 最大点数(){
+		return 最大点数;
 	}
 
 	public String title(){
-		if (this == HEROIC_ENERGY && Ratmogrify.useRatroicEnergy){
-			return Messages.get(this, name() + ".rat_title");
-		}
 		return Messages.get(this, name() + ".title");
 	}
 
@@ -487,477 +516,426 @@ public enum Talent {
 	public String desc(boolean metamorphed){
 		if (metamorphed){
 			String metaDesc = Messages.get(this, name() + ".meta_desc");
-			if (!metaDesc.equals(Messages.NO_TEXT_FOUND)){
+			if (!metaDesc.equals("没找到")){
+//			if (!metaDesc.equals(Messages.NO_TEXT_FOUND)){
 				return Messages.get(this, name() + ".desc") + "\n\n" + metaDesc;
 			}
 		}
-		return Messages.get(this, name() + ".desc");
+		String s="";
+		String f="天赋分支:\n";
+
+
+		// 1. 建立分支 -> 子项对象数组的映射（子项均为枚举或常量，拥有 name() 方法）
+		Map<Talent, Talent[]> branchMap = new LinkedHashMap<>();
+		branchMap.put(钻研精神,new Talent[]{军工艺,
+				套装铠甲,
+				轻便装备,
+				经验之谈});
+		branchMap.put(勇武之志,new Talent[]{攻击技巧,
+				铁血硬抗,
+				避他锋芒,
+				久经沙场});
+		branchMap.put(背水一战,new Talent[]{十足把握,
+				武装部位,
+				迅捷步伐,
+				叠穿防具});
+		branchMap.put(点子王,new Talent[]{暗藏杀招,
+				心惊肉跳,
+				蛇皮走位,
+				杂物骚扰});
+		branchMap.put(后起之秀,new Talent[]{生死磨练,
+				意志坚定,
+				后期有为,
+				透支身体});
+
+		branchMap.put(强健体魄,new Talent[]{大猛攻,
+				皮糙肉厚,
+				坚韧肌肤,
+				心肌强大});
+		branchMap.put(机敏之姿,new Talent[]{看破敌绽,
+				快步流星,
+				悄然静步,
+				地牢探查});
+		branchMap.put(聪慧过人,new Talent[]{敏锐感知,
+				咒术之刃,
+				洞察之眼,
+				魔能充沛});
+		branchMap.put(全能天才,new Talent[]{花招佯攻,
+				戒备之心,
+				傲慢之虚,
+				专精精通});
+		branchMap.put(死板愚钝,new Talent[]{嫉妒全非,
+				杞人忧天,暴饮暴食, 贪婪获取});
+
+		// 2. 统一处理
+		if (branchMap.containsKey(this)) {
+
+			Talent[] items = branchMap.get(this);
+			for (int i = 0; i < items.length; i++) {
+				Talent item = items[i];
+				if (i == 0) {
+					s += "\n\n" + f;                     // 首项前加 f（原代码逻辑）
+				} else {
+					s += "\n\n";
+				}
+				// 调用 get(Object, String) 重载，与原始完全一致
+				s += Messages.get(item, item.name() + ".title") + ":"
+					 + Messages.get(item, item.name() + ".desc");
+			}
+			if (Dungeon.hero.belongings.secondWep() != null && !ShardOfOblivion.passiveIDDisabled()){
+				Dungeon.hero.belongings.secondWep().identify();
+			}
+		}
+
+
+		return Messages.get(this, name() + ".desc")+s;
 	}
 
-	public static void onTalentUpgraded( Hero hero, Talent talent ){
-		//for metamorphosis
-		if (talent == IRON_WILL && hero.heroClass != HeroClass.WARRIOR){
-			Buff.affect(hero, BrokenSeal.WarriorShield.class);
-		}
+	public static void onTalentUpgraded(Hero hero, Talent talent ){
+		if(!hero.第1层天赋){
+			if(talent==钻研精神||talent==勇武之志||talent==背水一战||talent==点子王||talent==后起之秀)
+				hero.第1层天赋=true;
+		}else hero.第1层天赋=false;
 
-		if (talent == VETERANS_INTUITION && hero.pointsInTalent(VETERANS_INTUITION) == 2){
-			if (hero.belongings.armor() != null && !ShardOfOblivion.passiveIDDisabled())  {
-				hero.belongings.armor.identify();
-			}
-		}
-		if (talent == THIEFS_INTUITION && hero.pointsInTalent(THIEFS_INTUITION) == 2){
-			if (hero.belongings.ring instanceof Ring && !ShardOfOblivion.passiveIDDisabled()) {
-				hero.belongings.ring.identify();
-			}
-			if (hero.belongings.misc instanceof Ring && !ShardOfOblivion.passiveIDDisabled()) {
-				hero.belongings.misc.identify();
-			}
+		if(!hero.第2层天赋){
+			if(talent==强健体魄||talent==机敏之姿||talent==聪慧过人||talent==全能天才||talent==死板愚钝)
+				hero.第2层天赋=true;
+		}else hero.第2层天赋=false;
+
 			for (Item item : Dungeon.hero.belongings){
-				if (item instanceof Ring){
-					((Ring) item).setKnown();
-				}
-			}
-		}
-		if (talent == THIEFS_INTUITION && hero.pointsInTalent(THIEFS_INTUITION) == 1){
-			if (hero.belongings.ring instanceof Ring) hero.belongings.ring.setKnown();
-			if (hero.belongings.misc instanceof Ring) ((Ring) hero.belongings.misc).setKnown();
-		}
-		if (talent == ADVENTURERS_INTUITION && hero.pointsInTalent(ADVENTURERS_INTUITION) == 2){
-			if (hero.belongings.weapon() != null && !ShardOfOblivion.passiveIDDisabled()){
-				hero.belongings.weapon().identify();
-			}
-			if (hero.belongings.secondWep() != null && !ShardOfOblivion.passiveIDDisabled()){
-				hero.belongings.secondWep().identify();
-			}
-		}
-
-		if (talent == PROTECTIVE_SHADOWS && hero.invisible > 0){
-			Buff.affect(hero, Talent.ProtectiveShadowsTracker.class);
-		}
-
-		if (talent == LIGHT_CLOAK && hero.heroClass == HeroClass.ROGUE){
-			for (Item item : Dungeon.hero.belongings.backpack){
-				if (item instanceof CloakOfShadows){
+				if (talent==轻便斗篷&&item instanceof CloakOfShadows){
 					if (!hero.belongings.lostInventory() || item.keptThroughLostInventory()) {
 						((CloakOfShadows) item).activate(Dungeon.hero);
 					}
 				}
-			}
-		}
-
-		if (talent == HEIGHTENED_SENSES || talent == FARSIGHT || talent == DIVINE_SENSE){
-			Dungeon.observe();
-			Dungeon.hero.checkVisibleMobs();
-		}
-
-		if (talent == TWIN_UPGRADES || talent == DESPERATE_POWER
-				|| talent == STRONGMAN || talent == DURABLE_PROJECTILES){
-			Item.updateQuickslot();
-		}
-
-		if (talent == UNENCUMBERED_SPIRIT && hero.pointsInTalent(talent) == 3){
-			Item toGive = new ClothArmor().identify();
-			if (!toGive.collect()){
-				Dungeon.level.drop(toGive, hero.pos).sprite.drop();
-			}
-			toGive = new Gloves().identify();
-			if (!toGive.collect()){
-				Dungeon.level.drop(toGive, hero.pos).sprite.drop();
-			}
-		}
-
-		if (talent == LIGHT_READING && hero.heroClass == HeroClass.CLERIC){
-			for (Item item : Dungeon.hero.belongings.backpack){
-				if (item instanceof HolyTome){
+				if (talent==轻便法典&&item instanceof 四叶草法典){
+					if (!hero.belongings.lostInventory() || item.keptThroughLostInventory()) {
+						((四叶草法典) item).activate(Dungeon.hero);
+					}
+				}
+				if (talent==轻便护额&&item instanceof 叛忍护额){
+					if (!hero.belongings.lostInventory() || item.keptThroughLostInventory()) {
+						((叛忍护额) item).activate(Dungeon.hero);
+					}
+				}
+				if (talent==轻便帝钟&&item instanceof 鬼帝钟){
+					if (!hero.belongings.lostInventory() || item.keptThroughLostInventory()) {
+						((鬼帝钟) item).activate(Dungeon.hero);
+					}
+				}
+				if (talent==轻量阅读&&item instanceof HolyTome){
 					if (!hero.belongings.lostInventory() || item.keptThroughLostInventory()) {
 						((HolyTome) item).activate(Dungeon.hero);
 					}
 				}
 			}
+
+		
+	}
+	
+	public static class 寻宝猎人 extends CountBuff{{revivePersists = true;}}
+	
+	public static class NatureBerriesDropped extends CountBuff{{revivePersists = true;}}
+	
+	public static void 休息时(Hero hero, int pos){
+
+		if(算法.isDebug()){
+//			Dungeon.hero.interrupt();
+//			InterlevelScene.mode=InterlevelScene.Mode.FALL;
+//			if(Dungeon.level instanceof RegularLevel&&((RegularLevel)Dungeon.level).room(pos) instanceof WeakFloorRoom){
+//				InterlevelScene.fallIntoPit=true;
+//				Notes.remove(Notes.Landmark.DISTANT_WELL);
+//			}else{
+//				InterlevelScene.fallIntoPit=false;
+//			}
+//			Game.switchScene(InterlevelScene.class);
 		}
 
-		//if we happen to have spirit form applied with a ring of might
-		if (talent == SPIRIT_FORM){
-			Dungeon.hero.updateHT(false);
+		if(hero.符文("我等你")){
+			Buff.prolong(hero,Invulnerability.class,1);
+		}
+
+		Buff.affect(hero, 静止状态.class).set(1);
+		hero.buff(静止状态.class).pos = hero.pos;
+		if(hero.符文("永不动摇")&&hero.buff(静止状态.class).count>=5)hero.回已损失血(0.05f);
+
+		if(hero.buff(静止状态.class).count>3){
+			if(hero.belongings.weapon instanceof 变态刀)
+				Buff.prolong(hero,Invisibility.class,Invisibility.DURATION);
+		}
+		if (false){//不动如山
+			Buff.affect(hero, HoldFast.class).pos = hero.pos;
 		}
 	}
+	public static void 吃饭时(Hero hero, float foodVal ){
+		float h=foodVal*hero.pointsInTalent(Talent.背水一战,1.5f);
+		if(Dungeon.符文("吃货"))h+=hero.HT(0.125f);
+		if(Dungeon.符文("饭桶"))h+=hero.HT(0.05f);
+		h+=foodVal/2f;
+		if(Dungeon.符文("细嚼慢咽"))h*=2;
 
-	public static class CachedRationsDropped extends CounterBuff{{revivePersists = true;}};
-	public static class NatureBerriesDropped extends CounterBuff{{revivePersists = true;}};
+		hero.回血(h);
 
-	public static void onFoodEaten( Hero hero, float foodVal, Item foodSource ){
-		if (hero.hasTalent(HEARTY_MEAL)){
-			//4/6 HP healed, when hero is below 33% health (with a little rounding up)
-			if (hero.HP/(float)hero.HT < 0.334f) {
-				int healing = 2 + 2 * hero.pointsInTalent(HEARTY_MEAL);
-				hero.HP = Math.min(hero.HP + healing, hero.HT);
-				hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(healing), FloatingText.HEALING);
+		if(hero.符文("饿死鬼投胎")&&hero.buff(Hunger.class).isStarving()){
+			hero.回百分比血(0.2f*foodVal);
+		}
+		if(hero.符文("牙结石")){
+			hero.护甲(foodVal*0.075f);
+		}
+		if(hero.符文("一口吃得成大胖子")){
+			hero.生命成长+=foodVal*5f;
+			hero.大小成长+=foodVal*0.025f;
+		}
+		if(hero.符文("饭桶")){
+			hero.回百分比护甲(0.1f*foodVal);
+		}
+			if(hero.subClass(HeroSubClass.先天饭桶)&&hero.进阶){
+				hero.strength+=foodVal;
+			}
+		if(hero.hasTalent(Talent.吃饱才有力))
+			hero.strength+=hero.pointsInTalent(Talent.吃饱才有力,0.5f)*foodVal;
 
-			}
+		if(hero.hasTalent(Talent.人是铁饭是钢))
+			hero.防御成长+=hero.pointsInTalent(Talent.人是铁饭是钢,0.5f)*foodVal;
+
+		if(hero.hasTalent(Talent.口腹之食)){
+			hero.strength+=hero.pointsInTalent(Talent.口腹之食,0.25f)*foodVal;
+			hero.生命成长+=hero.pointsInTalent(Talent.口腹之食,2)*foodVal;
 		}
-		if (hero.hasTalent(IRON_STOMACH)){
-			if (hero.cooldown() > 0) {
-				Buff.affect(hero, WarriorFoodImmunity.class, hero.cooldown());
-			}
-		}
-		if (hero.hasTalent(EMPOWERING_MEAL)){
-			//2/3 bonus wand damage for next 3 zaps
-			Buff.affect( hero, WandEmpower.class).set(1 + hero.pointsInTalent(EMPOWERING_MEAL), 3);
-			ScrollOfRecharging.charge( hero );
-		}
-		int wandChargeTurns = 0;
-		if (hero.hasTalent(ENERGIZING_MEAL)){
-			//5/8 turns of recharging
-			wandChargeTurns += 2 + 3*hero.pointsInTalent(ENERGIZING_MEAL);
-		}
-		int artifactChargeTurns = 0;
-		if (hero.hasTalent(MYSTICAL_MEAL)){
-			//3/5 turns of recharging
-			artifactChargeTurns += 1 + 2*hero.pointsInTalent(MYSTICAL_MEAL);
-		}
-		if (hero.hasTalent(INVIGORATING_MEAL)){
-			//effectively 1/2 turns of haste
-			Buff.prolong( hero, Haste.class, 0.67f+hero.pointsInTalent(INVIGORATING_MEAL));
-		}
-		if (hero.hasTalent(STRENGTHENING_MEAL)){
-			//3 bonus physical damage for next 2/3 attacks
-			Buff.affect( hero, PhysicalEmpower.class).set(3, 1 + hero.pointsInTalent(STRENGTHENING_MEAL));
-		}
-		if (hero.hasTalent(FOCUSED_MEAL)){
-			if (hero.heroClass == HeroClass.DUELIST){
-				//0.67/1 charge for the duelist
-				Buff.affect( hero, MeleeWeapon.Charger.class ).gainCharge((hero.pointsInTalent(FOCUSED_MEAL)+1)/3f);
-				ScrollOfRecharging.charge( hero );
-			} else {
-				// lvl/3 / lvl/2 bonus dmg on next hit for other classes
-				Buff.affect( hero, PhysicalEmpower.class).set(Math.round(hero.lvl / (4f - hero.pointsInTalent(FOCUSED_MEAL))), 1);
-			}
-		}
-		if (hero.hasTalent(SATIATED_SPELLS)){
-			if (hero.heroClass == HeroClass.CLERIC) {
-				Buff.affect(hero, SatiatedSpellsTracker.class);
-			} else {
-				//3/5 shielding, delayed up to 10 turns
-				int amount = 1 + 2*hero.pointsInTalent(SATIATED_SPELLS);
-				Barrier b = Buff.affect(hero, Barrier.class);
-				if (b.shielding() <= amount){
-					b.setShield(amount);
-					b.delay(Math.max(10-b.cooldown(), 0));
-				}
-			}
-		}
-		if (hero.hasTalent(ENLIGHTENING_MEAL)){
-			if (hero.heroClass == HeroClass.CLERIC) {
-				HolyTome tome = hero.belongings.getItem(HolyTome.class);
-				if (tome != null) {
-					// 2/3 of a charge at +1, 1 full charge at +2
-					tome.directCharge( (1+hero.pointsInTalent(ENLIGHTENING_MEAL))/3f );
-					ScrollOfRecharging.charge(hero);
-				}
-			} else {
-				//2/3 turns of recharging, both kinds
-				wandChargeTurns += 1 + hero.pointsInTalent(ENLIGHTENING_MEAL);
-				artifactChargeTurns += 1 + hero.pointsInTalent(ENLIGHTENING_MEAL);
-			}
-		}
+		//法杖伤害
+//			Buff.施加( hero, WandEmpower.class).set(5, 1);
+//			ScrollOfRecharging.charge( hero );
+		//加伤
+//			//3 bonus physical damage for next 2/3 attacks
+//			Buff.施加( hero, PhysicalEmpower.class).set(1, 1);
+		//武技充能
+//		if (hero.有天赋()){
+//			if (hero.heroClass(HeroClass.DUELIST)){
+//				//0.67/1 charge for the duelist
+//				Buff.施加( hero, Weapon.Charger.class ).gainCharge(hero.天赋点数(,0.5f));
+//				ScrollOfRecharging.charge( hero );
+//			} else {
+//				// lvl/3 / lvl/2 bonus dmg on next hit for other classes
+//				Buff.施加( hero, PhysicalEmpower.class).set(Math.round(hero.lvl / (4f - hero.天赋点数())), 1);
+//			}
+//		}
+		//施法获得护盾
+//			if (hero.heroClass(HeroClass.CLERIC)) {
+//				Buff.施加(hero, SatiatedSpellsTracker.class);
+//			} else {
+//				//3/5 shielding, delayed up to 10 turns
+//				int amount = hero.天赋点数(,5);
+//				Barrier b = Buff.施加(hero, Barrier.class);
+//				if (b.护盾量() <= amount){
+//					b.设置(amount);
+//					b.delay(Math.max(10-b.cooldown(), 0));
+//				}
+//			}
+		//法典充能
+//		if (hero.有天赋(ENLIGHTENING_MEAL)){
+//			if (hero.heroClass(HeroClass.CLERIC))) {
+//				神圣法典 tome = hero.belongings.getItem(神圣法典.class);
+//				if (tome != null) {
+//					// 2/3 of a charge at +1, 1 full charge at +2
+//					tome.directCharge( hero.天赋点数(ENLIGHTENING_MEAL,0.5f));
+//					ScrollOfRecharging.charge(hero);
+//				}
+//			} else {
+//				//2/3 turns of recharging, both kinds
+//				wandChargeTurns += hero.天赋点数(ENLIGHTENING_MEAL,2);
+//				artifactChargeTurns += hero.天赋点数(ENLIGHTENING_MEAL,2);
+//			}
+//		}
 
 		//we process these at the end as they can stack together from some talents
-		if (wandChargeTurns > 0){
-			Buff.prolong( hero, Recharging.class, wandChargeTurns );
-			ScrollOfRecharging.charge( hero );
-			SpellSprite.show(hero, SpellSprite.CHARGE);
-		}
-		if (artifactChargeTurns > 0){
-			ArtifactRecharge buff = Buff.affect( hero, ArtifactRecharge.class);
-			if (buff.left() < artifactChargeTurns){
-				buff.set(artifactChargeTurns).ignoreHornOfPlenty = foodSource instanceof HornOfPlenty;
-			}
-			ScrollOfRecharging.charge( hero );
-			SpellSprite.show(hero, SpellSprite.CHARGE, 0, 1, 1);
-		}
+//		if (wandChargeTurns > 0){
+//			Buff.prolong( hero, Recharging.class, wandChargeTurns );
+//			ScrollOfRecharging.charge( hero );
+//			SpellSprite.show(hero, SpellSprite.CHARGE);
+//		}
+//		if (artifactChargeTurns > 0){
+//			ArtifactRecharge buff = Buff.施加( hero, ArtifactRecharge.class);
+//			if (buff.left() < artifactChargeTurns){
+//				buff.set(artifactChargeTurns).ignoreHornOfPlenty = foodSource instanceof HornOfPlenty;
+//			}
+//			ScrollOfRecharging.charge( hero );
+//			SpellSprite.show(hero, SpellSprite.CHARGE, 0, 1, 1);
+//		}
 	}
 
 	public static class WarriorFoodImmunity extends FlavourBuff{
 		{ actPriority = HERO_PRIO+1; }
 	}
 
-	public static float itemIDSpeedFactor( Hero hero, Item item ){
+	public static float 鉴定速度(Hero hero,Item item){
 		float factor = 1f;
+		factor+= hero.pointsInTalent(钻研精神,2);
 
-		// Affected by both Warrior(1.75x/2.5x) and Duelist(2.5x/inst.) talents
-		if (item instanceof MeleeWeapon){
-			factor *= 1f + 1.5f*hero.pointsInTalent(ADVENTURERS_INTUITION); //instant at +2 (see onItemEquipped)
-			factor *= 1f + 0.75f*hero.pointsInTalent(VETERANS_INTUITION);
-		}
-		// Affected by both Warrior(2.5x/inst.) and Duelist(1.75x/2.5x) talents
-		if (item instanceof Armor){
-			factor *= 1f + 0.75f*hero.pointsInTalent(ADVENTURERS_INTUITION);
-			factor *= 1f + hero.pointsInTalent(VETERANS_INTUITION); //instant at +2 (see onItemEquipped)
-		}
-		// 3x/instant for Mage (see Wand.wandUsed())
-		if (item instanceof Wand){
-			factor *= 1f + 2.0f*hero.pointsInTalent(SCHOLARS_INTUITION);
-		}
-		// 3x/instant speed with Huntress talent (see MissileWeapon.proc)
-		if (item instanceof MissileWeapon){
-			factor *= 1f + 2.0f*hero.pointsInTalent(SURVIVALISTS_INTUITION);
-		}
-		// 2x/instant for Rogue (see onItemEqupped), also id's type on equip/on pickup
-		if (item instanceof Ring){
-			factor *= 1f + hero.pointsInTalent(THIEFS_INTUITION);
-		}
 		return factor;
 	}
 
-	public static void onPotionUsed( Hero hero, int cell, float factor ){
-		if (hero.hasTalent(LIQUID_WILLPOWER)){
+	public static void 饮用药剂(Hero hero,int cell,float factor,Item item){
+
+
+		if(hero.hasTalent(药剂测试))hero.回百分比血(hero.pointsInTalent(Talent.药剂测试,0.04f));
+		if(hero.符文("止渴"))hero.回百分比血(0.08f);
+if(hero.符文("备用治疗药剂")&&item instanceof PotionOfHealing&&Random.Int(0,1)==0)new PotionOfHealing().collect();
+		if(hero.符文("三国杀:华佗")&&!(item instanceof PotionOfHealing)&&Random.Int(2)==0)new PotionOfHealing().apply(hero);
+		if(hero.符文("5号化合剂"))hero.化合剂++;
+		if(hero.符文("我不是药王"))hero.生命成长+=5;
+		if (false){//喝药加纹章盾
 			// 6.5/10% of max HP
-			int shieldToGive = Math.round( factor * hero.HT * (0.030f + 0.035f*hero.pointsInTalent(LIQUID_WILLPOWER)));
-			hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shieldToGive), FloatingText.SHIELDING);
-			Buff.affect(hero, Barrier.class).setShield(shieldToGive);
+			float shieldToGive = Math.round( factor * hero.HT);
+			Buff.affect(hero, Barrier.class).设置(shieldToGive);
 		}
-		if (hero.hasTalent(LIQUID_NATURE)){
-			ArrayList<Integer> grassCells = new ArrayList<>();
-			for (int i : PathFinder.NEIGHBOURS9){
-				grassCells.add(cell+i);
-			}
-			Random.shuffle(grassCells);
-			for (int grassCell : grassCells){
-				Char ch = Actor.findChar(grassCell);
-				if (ch != null && ch.alignment == Char.Alignment.ENEMY){
-					//1/2 turns of roots
-					Buff.affect(ch, Roots.class, factor * hero.pointsInTalent(LIQUID_NATURE));
-				}
-				if (Dungeon.level.map[grassCell] == Terrain.EMPTY ||
-						Dungeon.level.map[grassCell] == Terrain.EMBERS ||
-						Dungeon.level.map[grassCell] == Terrain.EMPTY_DECO){
-					Level.set(grassCell, Terrain.GRASS);
-					GameScene.updateMap(grassCell);
-				}
-				CellEmitter.get(grassCell).burst(LeafParticle.LEVEL_SPECIFIC, 4);
-			}
-			// 4/6 cells total
-			int totalGrassCells = (int) (factor * (2 + 2 * hero.pointsInTalent(LIQUID_NATURE)));
-			while (grassCells.size() > totalGrassCells){
-				grassCells.remove(0);
-			}
-			for (int grassCell : grassCells){
-				int t = Dungeon.level.map[grassCell];
-				if ((t == Terrain.EMPTY || t == Terrain.EMPTY_DECO || t == Terrain.EMBERS
-						|| t == Terrain.GRASS || t == Terrain.FURROWED_GRASS)
-						&& Dungeon.level.plants.get(grassCell) == null){
-					Level.set(grassCell, Terrain.HIGH_GRASS);
-					GameScene.updateMap(grassCell);
-				}
-			}
-			Dungeon.observe();
-		}
-		if (hero.hasTalent(LIQUID_AGILITY)){
-			Buff.prolong(hero, LiquidAgilEVATracker.class, hero.cooldown() + Math.max(0, factor-1));
+		if (false){//喝药加闪
 			if (factor >= 0.5f){
 				Buff.prolong(hero, LiquidAgilACCTracker.class, 5f).uses = Math.round(factor);
 			}
 		}
 	}
 
-	public static void onScrollUsed( Hero hero, int pos, float factor, Class<?extends Item> cls ){
-		if (hero.hasTalent(INSCRIBED_POWER)){
-			// 2/3 empowered wand zaps
-			Buff.affect(hero, ScrollEmpower.class).reset((int) (factor * (1 + hero.pointsInTalent(INSCRIBED_POWER))));
+	public static void onScrollUsed(Hero hero,int pos,float factor,Class<?extends Item> cls){
+
+
+		if(Dungeon.更改玩法(更改玩法.规则怪谈)&&hero.visibleEnemy())hero.damage(hero.HT(0.15f));
+		if(hero.hasTalent(破解符文))hero.回百分比血(hero.pointsInTalent(Talent.破解符文,0.04f));
+
+		if(hero.符文("读万卷书"))hero.生命成长+=5;
+		if(hero.符文("作弊:我能回城")&&cls==ScrollOfPassage.class){
+			new ScrollOfPassage().collect();
 		}
-		if (hero.hasTalent(INSCRIBED_STEALTH)){
-			// 3/5 turns of stealth
-			Buff.affect(hero, Invisibility.class, factor * (1 + 2*hero.pointsInTalent(INSCRIBED_STEALTH)));
-			Sample.INSTANCE.play( Assets.Sounds.MELD );
+		if(hero.subClass(HeroSubClass.图书管理员)){
+			Buff.affect(hero, Swiftthistle.TimeBubble.class).reset(2);
+			hero.earnExp(Math.round(factor*2*Dungeon.相对层数()),Talent.class);
 		}
-		if (hero.hasTalent(RECALL_INSCRIPTION) && Scroll.class.isAssignableFrom(cls) && cls != ScrollOfUpgrade.class){
-			if (hero.heroClass == HeroClass.CLERIC){
-				Buff.prolong(hero, RecallInscription.UsedItemTracker.class, hero.pointsInTalent(RECALL_INSCRIPTION) == 2 ? 300 : 10).item = cls;
-			} else {
-				// 10/15%
-				if (Random.Int(20) < 1 + hero.pointsInTalent(RECALL_INSCRIPTION)){
-					Reflection.newInstance(cls).collect();
-					GLog.p(Messages.get(Talent.class, RECALL_INSCRIPTION.name() + ".refunded"));
-				}
+		if(hero.hasTalent(Talent.废寝忘食))hero.buff(Hunger.class).吃饭(factor*hero.pointsInTalent(Talent.废寝忘食,37.5f));
+		if(hero.hasTalent(Talent.醍醐灌顶)&&hero.nobuff(醍醐灌顶冷却.class)){
+			try{
+				cls.newInstance().quantity(Math.round(factor)).collect();
+				Buff.affect(hero,醍醐灌顶冷却.class,750-hero.pointsInTalent(Talent.醍醐灌顶,150));
+			}catch(Exception e){
+
 			}
 		}
+		if(hero.hasTalent(Talent.归档资料)){
+			hero.strength+=factor*hero.pointsInTalent(Talent.归档资料,0.5f);
+			hero.魔力+=factor*hero.pointsInTalent(Talent.归档资料,0.5f);
+		}
+		if (false){//阅读法杖升级
+			// 2/3 empowered wand zaps
+			Buff.affect(hero, ScrollEmpower.class).reset((int) (factor));
+		}
+		if (false){//阅读隐形
+			// 3/5 turns of stealth
+			Buff.affect(hero, Invisibility.class, factor);
+			Sample.INSTANCE.play( Assets.Sounds.MELD );
+		}
+
 	}
 
 	public static void onRunestoneUsed( Hero hero, int pos, Class<?extends Item> cls ){
-		if (hero.hasTalent(RECALL_INSCRIPTION) && Runestone.class.isAssignableFrom(cls)){
-			if (hero.heroClass == HeroClass.CLERIC){
-				Buff.prolong(hero, RecallInscription.UsedItemTracker.class, hero.pointsInTalent(RECALL_INSCRIPTION) == 2 ? 300 : 10).item = cls;
-			} else {
 
-				//don't trigger on 1st intuition use
-				if (cls.equals(StoneOfIntuition.class) && hero.buff(StoneOfIntuition.IntuitionUseTracker.class) != null){
-					return;
-				}
-				// 10/15%
-				if (Random.Int(20) < 1 + hero.pointsInTalent(RECALL_INSCRIPTION)){
-					Reflection.newInstance(cls).collect();
-					GLog.p(Messages.get(Talent.class, RECALL_INSCRIPTION.name() + ".refunded"));
-				}
-			}
-		}
+
 	}
 
 	public static void onArtifactUsed( Hero hero ){
-		if (hero.hasTalent(ENHANCED_RINGS)){
-			Buff.prolong(hero, EnhancedRings.class, 3f*hero.pointsInTalent(ENHANCED_RINGS));
-		}
 
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.DIVINE_SENSE)){
-			Buff.prolong(Dungeon.hero, DivineSense.DivineSenseTracker.class, Dungeon.hero.cooldown()+1);
-		}
-
-		// 10/20/30%
-		if (Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.CLEANSE)
-				&& Random.Int(10) < Dungeon.hero.pointsInTalent(Talent.CLEANSE)){
-			boolean removed = false;
-			for (Buff b : Dungeon.hero.buffs()) {
-				if (b.type == Buff.buffType.NEGATIVE
-						&& !(b instanceof LostInventory)) {
-					b.detach();
-					removed = true;
-				}
-			}
-			if (removed && Dungeon.hero.sprite != null) {
-				new Flare( 6, 32 ).color(0xFF4CD2, true).show( Dungeon.hero.sprite, 2f );
-			}
-		}
+		if(hero.符文("万世催化石"))hero.回血(20);
+		if(hero.符文("古式佳酿"))hero.回百分比血(0.045f);
+		if(hero.符文("装甲冲击"))Buff.affect(hero, 装甲冲击.class);
 	}
 
-	public static void onItemEquipped( Hero hero, Item item ){
+	public static void 装备时(Hero hero, Item item ){
 		boolean identify = false;
-		if (hero.pointsInTalent(VETERANS_INTUITION) == 2 && item instanceof Armor){
-			identify = true;
-		}
-		if (hero.hasTalent(THIEFS_INTUITION) && item instanceof Ring){
-			if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
-				identify = true;
-			}
-			((Ring) item).setKnown();
-		}
-		if (hero.pointsInTalent(ADVENTURERS_INTUITION) == 2 && item instanceof Weapon){
-			identify = true;
-		}
 
-		if (identify) {
-			if (ShardOfOblivion.passiveIDDisabled()) {
-				if (item instanceof Weapon){
-					((Weapon) item).setIDReady();
-				} else if (item instanceof Armor){
-					((Armor) item).setIDReady();
-				} else if (item instanceof Ring){
-					((Ring) item).setIDReady();
+
+		if (identify){
+			if(ShardOfOblivion.passiveIDDisabled()){
+				if(item instanceof Weapon){
+					((Weapon)item).setIDReady();
+				}else if(item instanceof Armor){
+					((Armor)item).setIDReady();
+				}else if(item instanceof Ring){
+					((Ring)item).setIDReady();
 				}
-			} else {
+			}else{
 				item.identify();
 			}
 		}
 	}
 
-	public static void onItemCollected( Hero hero, Item item ){
-		if (hero.pointsInTalent(THIEFS_INTUITION) == 2){
-			if (item instanceof Ring) ((Ring) item).setKnown();
+	public static void 拾取时(Hero hero, Item item ){
+
+		if(Dungeon.更改玩法(更改玩法.简单模式))item.identify();
+		if(Dungeon.简易轻松(简易轻松.全知冒险家))item.identify();
+
+		if(
+				(item instanceof LiquidMetal||
+				item instanceof Dewdrop)
+		   &&紫色心情.回合()>0)
+			Buff.affect(hero,Charm.class,紫色心情.回合());
+
+		if(hero.符文("天材地宝"))item.identify();
+		if(hero.符文("肉鸽:武器")){
+			if(item instanceof KindofMisc){
+				if(!(item instanceof Weapon))
+				Generator.randomWeapon().collect();
+			}
 		}
+		if(hero.符文("我不吃牛肉")){
+			if(item instanceof MysteryMeat){
+				item.detach();
+				hero.strength+=7.5f;
+			}
+		}
+
+		if(hero.hasTalent(Talent.经验之谈)&&!item.isIdentified()&&!item.丢过)
+			hero.earnExp(hero.pointsInTalent(Talent.经验之谈,4),Talent.class);
+
+		if(hero.符文("肉鸽:药剂")){
+			if(item instanceof Scroll){
+				Generator.randomPotion().collect();
+			}
+		}
+		if(hero.符文("肉鸽:卷轴")){
+			if(item instanceof Potion){
+				Generator.randomScroll().collect();
+			}
+		}
+
 	}
 
-	public static int onAttackProc( Hero hero, Char enemy, int dmg ){
+	public static float 伏击时(Hero hero, Char enemy, float dmg ){
 
-		if (hero.hasTalent(Talent.PROVOKED_ANGER)
-			&& hero.buff(ProvokedAngerTracker.class) != null){
-			dmg += 1 + 2*hero.pointsInTalent(Talent.PROVOKED_ANGER);
-			hero.buff(ProvokedAngerTracker.class).detach();
-		}
+		dmg*=宝石肛塞.伏击();
 
-		if (hero.hasTalent(Talent.LINGERING_MAGIC)
-				&& hero.buff(LingeringMagicTracker.class) != null){
-			dmg += Random.IntRange(hero.pointsInTalent(Talent.LINGERING_MAGIC) , 2);
-			hero.buff(LingeringMagicTracker.class).detach();
-		}
+		dmg*=暗影飞刀.伏击();
 
-		if (hero.hasTalent(Talent.SUCKER_PUNCH)
-				&& enemy instanceof Mob && ((Mob) enemy).surprisedBy(hero)
-				&& enemy.buff(SuckerPunchTracker.class) == null){
-			dmg += Random.IntRange(hero.pointsInTalent(Talent.SUCKER_PUNCH) , 2);
-			Buff.affect(enemy, SuckerPunchTracker.class);
-		}
-
-		if (hero.hasTalent(Talent.FOLLOWUP_STRIKE) && enemy.isAlive() && enemy.alignment == Char.Alignment.ENEMY) {
-			if (hero.belongings.attackingWeapon() instanceof MissileWeapon) {
-				Buff.prolong(hero, FollowupStrikeTracker.class, 5f).object = enemy.id();
-			} else if (hero.buff(FollowupStrikeTracker.class) != null
-					&& hero.buff(FollowupStrikeTracker.class).object == enemy.id()){
-				dmg += 1 + hero.pointsInTalent(FOLLOWUP_STRIKE);
-				hero.buff(FollowupStrikeTracker.class).detach();
+		enemy.第x次背袭++;
+		if(enemy.第x次背袭==1){
+			enemy.sprite.愤怒();
+			if (!Document.ADVENTURERS_GUIDE.isPageRead(Document.地势)){
+				GameScene.flashForDocument(Document.ADVENTURERS_GUIDE,Document.地势);
 			}
 		}
-
-		if (hero.buff(Talent.SpiritBladesTracker.class) != null
-				&& Random.Int(10) < 3*hero.pointsInTalent(Talent.SPIRIT_BLADES)){
-			SpiritBow bow = hero.belongings.getItem(SpiritBow.class);
-			if (bow != null) dmg = bow.proc( hero, enemy, dmg );
-			hero.buff(Talent.SpiritBladesTracker.class).detach();
-		}
-
-		if (hero.hasTalent(PATIENT_STRIKE)){
-			if (hero.buff(PatientStrikeTracker.class) != null
-					&& !(hero.belongings.attackingWeapon() instanceof MissileWeapon)){
-				hero.buff(PatientStrikeTracker.class).detach();
-				dmg += Random.IntRange(hero.pointsInTalent(Talent.PATIENT_STRIKE), 2);
-			}
-		}
-
-		if (hero.hasTalent(DEADLY_FOLLOWUP) && enemy.alignment == Char.Alignment.ENEMY) {
-			if (hero.belongings.attackingWeapon() instanceof MissileWeapon) {
-				if (!(hero.belongings.attackingWeapon() instanceof SpiritBow.SpiritArrow)) {
-					Buff.prolong(hero, DeadlyFollowupTracker.class, 5f).object = enemy.id();
-				}
-			} else if (hero.buff(DeadlyFollowupTracker.class) != null
-					&& hero.buff(DeadlyFollowupTracker.class).object == enemy.id()){
-				dmg = Math.round(dmg * (1.0f + .1f*hero.pointsInTalent(DEADLY_FOLLOWUP)));
-			}
-		}
-
 		return dmg;
 	}
+	public static float attackProc(Hero hero, Char enemy, float dmg ){
 
-	public static class ProvokedAngerTracker extends FlavourBuff{
-		{ type = Buff.buffType.POSITIVE; }
-		public int icon() { return BuffIndicator.WEAPON; }
-		public void tintIcon(Image icon) { icon.hardlight(1.43f, 1.43f, 1.43f); }
-		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
-	}
-	public static class LingeringMagicTracker extends FlavourBuff{
-		{ type = Buff.buffType.POSITIVE; }
-		public int icon() { return BuffIndicator.WEAPON; }
-		public void tintIcon(Image icon) { icon.hardlight(1.43f, 1.43f, 0f); }
-		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
-	}
-	public static class SuckerPunchTracker extends Buff{};
-	public static class FollowupStrikeTracker extends FlavourBuff{
-		public int object;
-		{ type = Buff.buffType.POSITIVE; }
-		public int icon() { return BuffIndicator.INVERT_MARK; }
-		public void tintIcon(Image icon) { icon.hardlight(0f, 0.75f, 1f); }
-		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
-		private static final String OBJECT    = "object";
-		@Override
-		public void storeInBundle(Bundle bundle) {
-			super.storeInBundle(bundle);
-			bundle.put(OBJECT, object);
+		if (enemy instanceof Mob && ((Mob) enemy).surprisedBy(hero)){
+			dmg=伏击时(hero,enemy,dmg);
 		}
-		@Override
-		public void restoreFromBundle(Bundle bundle) {
-			super.restoreFromBundle(bundle);
-			object = bundle.getInt(OBJECT);
-		}
-	};
+		
+		//region 附带效果
 
+		//endregion
+		
+		
+		
+		return dmg;
+	}
+	
 	public static final int MAX_TALENT_TIERS = 4;
 
 	public static void initClassTalents( Hero hero ){
@@ -974,28 +952,14 @@ public enum Talent {
 		}
 
 		ArrayList<Talent> tierTalents = new ArrayList<>();
-
 		//tier 1
-		switch (cls){
-			case WARRIOR: default:
-				Collections.addAll(tierTalents, HEARTY_MEAL, VETERANS_INTUITION, PROVOKED_ANGER, IRON_WILL);
-				break;
-			case MAGE:
-				Collections.addAll(tierTalents, EMPOWERING_MEAL, SCHOLARS_INTUITION, LINGERING_MAGIC, BACKUP_BARRIER);
-				break;
-			case ROGUE:
-				Collections.addAll(tierTalents, CACHED_RATIONS, THIEFS_INTUITION, SUCKER_PUNCH, PROTECTIVE_SHADOWS);
-				break;
-			case HUNTRESS:
-				Collections.addAll(tierTalents, NATURES_BOUNTY, SURVIVALISTS_INTUITION, FOLLOWUP_STRIKE, NATURES_AID);
-				break;
-			case DUELIST:
-				Collections.addAll(tierTalents, STRENGTHENING_MEAL, ADVENTURERS_INTUITION, PATIENT_STRIKE, AGGRESSIVE_BARRIER);
-				break;
-			case CLERIC:
-				Collections.addAll(tierTalents, SATIATED_SPELLS, HOLY_INTUITION, SEARING_LIGHT, SHIELD_OF_LIGHT);
-				break;
-		}
+		//解析：先全部添加 然后隐藏分支，拥有后
+		Collections.addAll(tierTalents,钻研精神,军工艺,套装铠甲,轻便装备,经验之谈);
+		Collections.addAll(tierTalents,勇武之志,攻击技巧,铁血硬抗,避他锋芒,久经沙场);
+		Collections.addAll(tierTalents,背水一战,十足把握,武装部位,迅捷步伐,叠穿防具);
+		Collections.addAll(tierTalents,点子王,暗藏杀招,心惊肉跳,蛇皮走位,杂物骚扰);
+		Collections.addAll(tierTalents,后起之秀,生死磨练,意志坚定,后期有为,透支身体);
+
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
 				talent = replacements.get(talent);
@@ -1003,28 +967,14 @@ public enum Talent {
 			talents.get(0).put(talent, 0);
 		}
 		tierTalents.clear();
-
+		
 		//tier 2
-		switch (cls){
-			case WARRIOR: default:
-				Collections.addAll(tierTalents, IRON_STOMACH, LIQUID_WILLPOWER, RUNIC_TRANSFERENCE, LETHAL_MOMENTUM, IMPROVISED_PROJECTILES);
-				break;
-			case MAGE:
-				Collections.addAll(tierTalents, ENERGIZING_MEAL, INSCRIBED_POWER, WAND_PRESERVATION, ARCANE_VISION, SHIELD_BATTERY);
-				break;
-			case ROGUE:
-				Collections.addAll(tierTalents, MYSTICAL_MEAL, INSCRIBED_STEALTH, WIDE_SEARCH, SILENT_STEPS, ROGUES_FORESIGHT);
-				break;
-			case HUNTRESS:
-				Collections.addAll(tierTalents, INVIGORATING_MEAL, LIQUID_NATURE, REJUVENATING_STEPS, HEIGHTENED_SENSES, DURABLE_PROJECTILES);
-				break;
-			case DUELIST:
-				Collections.addAll(tierTalents, FOCUSED_MEAL, LIQUID_AGILITY, WEAPON_RECHARGING, LETHAL_HASTE, SWIFT_EQUIP);
-				break;
-			case CLERIC:
-				Collections.addAll(tierTalents, ENLIGHTENING_MEAL, RECALL_INSCRIPTION, SUNRAY, DIVINE_SENSE, BLESS);
-				break;
-		}
+		Collections.addAll(tierTalents,强健体魄,大猛攻,皮糙肉厚,坚韧肌肤,心肌强大);
+		Collections.addAll(tierTalents,机敏之姿,看破敌绽,快步流星,悄然静步,地牢探查);
+		Collections.addAll(tierTalents,聪慧过人,咒术之刃,敏锐感知,洞察之眼,魔能充沛);
+		Collections.addAll(tierTalents,全能天才,花招佯攻,戒备之心,傲慢之虚,专精精通);
+		Collections.addAll(tierTalents,死板愚钝,嫉妒全非,杞人忧天,暴饮暴食,贪婪获取);
+
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
 				talent = replacements.get(talent);
@@ -1032,28 +982,85 @@ public enum Talent {
 			talents.get(1).put(talent, 0);
 		}
 		tierTalents.clear();
-
+		
 		//tier 3
-		switch (cls){
-			case WARRIOR: default:
-				Collections.addAll(tierTalents, HOLD_FAST, STRONGMAN);
+		switch(cls){
+			default:
+			case NONE:
+				break;
+			case WARRIOR:
+				Collections.addAll(tierTalents,纹章荣耀,身经百战);
 				break;
 			case MAGE:
-				Collections.addAll(tierTalents, DESPERATE_POWER, ALLY_WARP);
+				Collections.addAll(tierTalents,高级魔杖,轻便法典);
 				break;
-			case ROGUE:
-				Collections.addAll(tierTalents, ENHANCED_RINGS, LIGHT_CLOAK);
+			case 盗贼:
+				Collections.addAll(tierTalents,体生匿影,轻便斗篷);
 				break;
 			case HUNTRESS:
-				Collections.addAll(tierTalents, POINT_BLANK, SEER_SHOT);
+				Collections.addAll(tierTalents,自然之护,SEER_SHOT);
 				break;
 			case DUELIST:
-				Collections.addAll(tierTalents, PRECISE_ASSAULT, DEADLY_FOLLOWUP);
+				Collections.addAll(tierTalents,附魔打击,高阶配装);
 				break;
 			case CLERIC:
-				Collections.addAll(tierTalents, CLEANSE, LIGHT_READING);
+				Collections.addAll(tierTalents,神圣净化,轻量阅读);
 				break;
-		}
+			case 巫女:
+				Collections.addAll(tierTalents,顶福精华,强能处消);
+				break;
+			case 重武:
+				Collections.addAll(tierTalents,重铸冰门,冰门高防);
+				break;
+			case 镜魔:
+				Collections.addAll(tierTalents,分身升力,镜板镀层);
+				break;
+			case 道士:
+				Collections.addAll(tierTalents,残魂侵蚀,轻便帝钟);
+				break;
+			case 行僧:
+				Collections.addAll(tierTalents,蓄意轰拳,铁布回音);
+				break;
+			case 近卫:
+				Collections.addAll(tierTalents,战斗本能,防御具铠);
+				break;
+			case 兽灵:
+				Collections.addAll(tierTalents,兽性之力,心灵之力);
+				break;
+			case 机器:
+				Collections.addAll(tierTalents,水中漫步,防雨钢皮);
+				break;
+			case 女忍:
+				Collections.addAll(tierTalents,元素之力,轻便护额);
+				break;
+			case 戒老:
+				Collections.addAll(tierTalents,戒之九型,命运罗盘);
+				break;
+			case 逐姝:
+				Collections.addAll(tierTalents,女中豪杰,灵鞭强化);
+				break;
+			case 狼卜:
+				Collections.addAll(tierTalents,嗜杀狼卫,狼怒之气);
+				break;
+			case 学士:
+				Collections.addAll(tierTalents,药剂测试,破解符文);
+				break;
+			case 灵猫:
+				Collections.addAll(tierTalents,捕鱼达人,猫反应7);
+				break;
+			case 鼠弟:
+				Collections.addAll(tierTalents,灵动尾击,窄区突围);
+				break;
+			case 凌云:
+				Collections.addAll(tierTalents,遮云见日,响破云霄);
+				break;
+			case 血鬼:
+				Collections.addAll(tierTalents,死亡抗拒,适应身体);
+				break;
+			case 来世:
+				Collections.addAll(tierTalents,来世金币,来世能量);
+				break;
+	}
 		for (Talent talent : tierTalents){
 			if (replacements.containsKey(talent)){
 				talent = replacements.get(talent);
@@ -1061,8 +1068,16 @@ public enum Talent {
 			talents.get(2).put(talent, 0);
 		}
 		tierTalents.clear();
-
+		
 		//tier4
+//		Collections.addAll(tierTalents,);
+//		for (Talent talent : tierTalents){
+//			if (replacements.containsKey(talent)){
+//				talent = replacements.get(talent);
+//			}
+//			talents.get(3).put(talent, 0);
+//		}
+//		tierTalents.clear();
 		//TBD
 	}
 
@@ -1081,41 +1096,159 @@ public enum Talent {
 
 		//tier 3
 		switch (cls){
-			case BERSERKER: default:
-				Collections.addAll(tierTalents, ENDLESS_RAGE, DEATHLESS_FURY, ENRAGED_CATALYST);
+			default:
+			case 奇经八脉:
+				Collections.addAll(tierTalents,任督二脉,洗筋伐髓,八门遁甲);
 				break;
-			case GLADIATOR:
-				Collections.addAll(tierTalents, CLEAVE, LETHAL_DEFENSE, ENHANCED_COMBO);
+			case 多面手:
+				Collections.addAll(tierTalents,远程攻击,魔法攻击,全能属性);
 				break;
-			case BATTLEMAGE:
-				Collections.addAll(tierTalents, EMPOWERED_STRIKE, MYSTICAL_CHARGE, EXCESS_CHARGE);
+			case 战斗法师:
+				Collections.addAll(tierTalents,充能护甲,MYSTICAL_CHARGE,盈能打击);
 				break;
-			case WARLOCK:
-				Collections.addAll(tierTalents, SOUL_EATER, SOUL_SIPHON, NECROMANCERS_MINIONS);
+			case 剑魔:
+				Collections.addAll(tierTalents,蛇腹剑刺,血饮狂舞,贪欲燔祭);
 				break;
-			case ASSASSIN:
+			case 先天饭桶:
+				Collections.addAll(tierTalents,大饱口福,吃饱才有力,人是铁饭是钢);
+				break;
+			case 冰魄剑神:
+				Collections.addAll(tierTalents,寒冰之境,冰魄成剑,冰封领域);
+				break;
+			case 大魔法师:
+				Collections.addAll(tierTalents,SHIELD_BATTERY, 破冰飞刃, 元素掌控);
+				break;
+			case 冥法刺客:
 				Collections.addAll(tierTalents, ENHANCED_LETHALITY, ASSASSINS_REACH, BOUNTY_HUNTER);
 				break;
-			case FREERUNNER:
-				Collections.addAll(tierTalents, EVASIVE_ARMOR, PROJECTILE_MOMENTUM, SPEEDY_STEALTH);
+			case 神偷无影:
+				Collections.addAll(tierTalents,边搜边打,盗墓大师,捉拿抓鬼);
 				break;
-			case SNIPER:
-				Collections.addAll(tierTalents, FARSIGHT, SHARED_ENCHANTMENT, SHARED_UPGRADES);
+			case 狙击手:
+				Collections.addAll(tierTalents,鹰眼远视,SHARED_ENCHANTMENT,狙击弱点);
 				break;
-			case WARDEN:
-				Collections.addAll(tierTalents, DURABLE_TIPS, BARKSKIN, SHIELDING_DEW);
+			case 守望者:
+				Collections.addAll(tierTalents,消受投掷,丛林法则,SHIELDING_DEW);
 				break;
-			case CHAMPION:
-				Collections.addAll(tierTalents, VARIED_CHARGE, TWIN_UPGRADES, COMBINED_LETHALITY);
+			case 武器大师:
+				Collections.addAll(tierTalents,双武格挡,TWIN_UPGRADES,复合损伤);
 				break;
-			case MONK:
+			case 角斗士:
+				Collections.addAll(tierTalents,连战热忱,以战养战,连击强化);
+				break;
+			case 圣骑士:
+				Collections.addAll(tierTalents,神圣之触,守御灵光,神圣屏障);
+				break;
+			case 祭司:
+				Collections.addAll(tierTalents,神圣长枪,神圣领域,祈愿诗篇);
+				break;
+			case 金刚独狼:
+				Collections.addAll(tierTalents,嗜血如故,兽性猎手,追捕猎物);
+				break;
+			case 黑魔导师:
+				Collections.addAll(tierTalents, 高级痛命, 高级死血, 高级吸血);
+				break;
+			case 盾之勇者:
+				Collections.addAll(tierTalents,以攻为守,用盾诀窍,高阶盾武);
+				break;
+			case 轻装步兵:
+				Collections.addAll(tierTalents,快速布阵,全副武装,步兵冲锋);
+				break;
+			case 灵魂武者:
+				Collections.addAll(tierTalents,灵魂摄击,生命汲取,灵魂烈焰);
+				break;
+			case 内力武者:
 				Collections.addAll(tierTalents, UNENCUMBERED_SPIRIT, MONASTIC_VIGOR, COMBINED_ENERGY);
 				break;
-			case PRIEST:
-				Collections.addAll(tierTalents, HOLY_LANCE, HALLOWED_GROUND, MNEMONIC_PRAYER);
+			case 死灵术士:
+				Collections.addAll(tierTalents, SOUL_EATER, SOUL_SIPHON, NECROMANCERS_MINIONS);
 				break;
-			case PALADIN:
-				Collections.addAll(tierTalents, LAY_ON_HANDS, AURA_OF_PROTECTION, WALL_OF_LIGHT);
+			case 真人:
+				Collections.addAll(tierTalents, 控物术法, 诡异身法, 金光护罩);
+				break;
+			case 苦行者:
+				Collections.addAll(tierTalents, EVASIVE_ARMOR, PROJECTILE_MOMENTUM, SPEEDY_STEALTH);
+				break;
+			case 符文法师:
+				Collections.addAll(tierTalents, 奥术专精,符文势力,曲境折迁);
+				break;
+			case 征服者:
+				Collections.addAll(tierTalents,战争热诚,致命节奏,征服之姿);
+				break;
+			case 皇室卫兵:
+				Collections.addAll(tierTalents,荣耀之证,皇室传承,钢铁甲胄);
+				break;
+			case 神兽之灵:
+				Collections.addAll(tierTalents,狂暴爪击,坚铁甲胄,极凌飓风);
+				break;
+			case 养殖专家:
+				Collections.addAll(tierTalents,蜂蛊技术,群羊牵引,撒子鱼群);
+				break;
+			case 机械教主:
+				Collections.addAll(tierTalents,手臂强化,躯体强化,下肢强化);
+				break;
+			case 魔法灵枢:
+				Collections.addAll(tierTalents,高额炼化,能量守恒,能量迸发);
+				break;
+			case 灵月杀手:
+				Collections.addAll(tierTalents, 蓄势待发, 错失良机, 偷袭姿态);
+				break;
+			case 土影:
+				Collections.addAll(tierTalents,砂之守护,绝密尘遁,浮石冲浪);
+				break;
+			case 阿修罗:
+				Collections.addAll(tierTalents,大暗黑天,波动印记,杀意波动);
+				break;
+			case 指环王:
+				Collections.addAll(tierTalents,以戒之名,破刺戒冲,戒护环法);
+				break;
+			case 灵剪刺客:
+				Collections.addAll(tierTalents,六芒星针,丝缕缠流,引针族射);
+				break;
+			case 圣女:
+				Collections.addAll(tierTalents,舞动身法,灵爆之至,更之以蝶);
+				break;
+			case 不灭战士:
+				Collections.addAll(tierTalents, 不灭之魂, 怀恨在心, 慷慨赴死);
+				break;
+			case 刑天化身:
+				Collections.addAll(tierTalents,口腹之食,乳目真视,干戚双持);
+				break;
+			case 幸运之子:
+				Collections.addAll(tierTalents,天命之赐,天命眷顾,欧皇庇护);
+				break;
+			case 图书管理员:
+				Collections.addAll(tierTalents,废寝忘食,醍醐灌顶,归档资料);
+				break;
+			case 黑白双子:
+				Collections.addAll(tierTalents,白猫主导,渡魂灵猫,黑猫主导);
+				break;
+			case 猫头鹰:
+				Collections.addAll(tierTalents,夜行专精,无声突袭,精准感知);
+				break;
+			case 巫咒王鼠:
+				Collections.addAll(tierTalents,吱援部队,外交鼠段,鼠手鼠脚);
+				break;
+			case 实验狂鼠:
+				Collections.addAll(tierTalents,狂血疯撕,狂齿猎食,鼠爪刺击);
+				break;
+			case 解咒真人:
+				Collections.addAll(tierTalents,洪荒法力,以身做法,燕飞云疾);
+				break;
+			case 吞噬云烟:
+				Collections.addAll(tierTalents,全面吞噬,机体解构,纯极密度);
+				break;
+			case 狂战士:
+				Collections.addAll(tierTalents,洪荒之怒,血气旺盛,嗜血成性);
+				break;
+			case 血法师:
+				Collections.addAll(tierTalents,血之潮汐,血色契约,鲜血转换);
+				break;
+			case 时间刺客:
+				Collections.addAll(tierTalents,关键时刻,时间控制,穿越零界);
+				break;
+			case 戏命师:
+				Collections.addAll(tierTalents,完美谢幕,致命华彩,万众倾倒);
 				break;
 		}
 		for (Talent talent : tierTalents){
@@ -1153,7 +1286,7 @@ public enum Talent {
 					tierBundle.put(talent.name(), tier.get(talent));
 				}
 				if (tierBundle.contains(talent.name())){
-					tier.put(talent, Math.min(tierBundle.getInt(talent.name()), talent.maxPoints()));
+					tier.put(talent, Math.min(tierBundle.getInt(talent.name()), talent.最大点数()));
 				}
 			}
 			bundle.put(TALENT_TIER+(i+1), tierBundle);
@@ -1209,7 +1342,7 @@ public enum Talent {
 						try {
 							Talent talent = Talent.valueOf(tName);
 							if (tier.containsKey(talent)) {
-								tier.put(talent, Math.min(points, talent.maxPoints()));
+								tier.put(talent, Math.min(points, talent.最大点数()));
 							}
 						} catch (Exception e) {
 							ShatteredPixelDungeon.reportException(e);
@@ -1219,5 +1352,187 @@ public enum Talent {
 			}
 		}
 	}
+
+
+	//===== 4.0.3 天赋追踪器（自上游移植）=====
+	public static class ImprovisedProjectileCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.15f, 0.2f, 0.5f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 50); }
+	};
+
+	public static class StrikingWaveTracker extends FlavourBuff{};
+
+	public static class WandPreservationCounter extends CounterBuff{{revivePersists = true;}};
+
+	public static class EmpoweredStrikeTracker extends FlavourBuff{
+		//blast wave on-hit doesn't resolve instantly, so we delay detaching for it
+		public boolean delayedDetach = false;
+	};
+
+	public static class SeerShotCooldown extends FlavourBuff{
+		public int icon() { return target.buff(RevealedArea.class) != null ? BuffIndicator.NONE : BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.7f, 0.4f, 0.7f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 20); }
+	};
+
+	public static class SpiritBladesTracker extends FlavourBuff{};
+
+	public static class PatientStrikeTracker extends Buff {
+		public int pos;
+		{ type = Buff.buffType.POSITIVE; }
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0f, 1f); }
+		@Override
+		public boolean act() {
+			if (pos != target.pos) {
+				detach();
+			} else {
+				spend(TICK);
+			}
+			return true;
+		}
+		private static final String POS = "pos";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(POS, pos);
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			pos = bundle.getInt(POS);
+		}
+	};
+
+	public static class AggressiveBarrierCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.35f, 0f, 0.7f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 50); }
+	};
+
+	public static class LiquidAgilEVATracker extends FlavourBuff{
+		{
+			//detaches after hero acts, not after mobs act
+			actPriority = HERO_PRIO+1;
+		}
+	};
+
+	public static class LethalHasteCooldown extends FlavourBuff{
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) { icon.hardlight(0.35f, 0f, 0.7f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 100); }
+	};
+
+	public static class SwiftEquipCooldown extends FlavourBuff{
+		public boolean secondUse;
+		public boolean hasSecondUse(){
+			return secondUse;
+		}
+
+		public int icon() { return BuffIndicator.TIME; }
+		public void tintIcon(Image icon) {
+			if (hasSecondUse()) icon.hardlight(0.85f, 0f, 1.0f);
+			else                icon.hardlight(0.35f, 0f, 0.7f);
+		}
+		public float iconFadePercent() { return GameMath.gate(0, visualcooldown() / 20f, 1); }
+
+		private static final String SECOND_USE = "second_use";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(SECOND_USE, secondUse);
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			secondUse = bundle.getBoolean(SECOND_USE);
+		}
+	};
+
+	public static class DeadlyFollowupTracker extends FlavourBuff{
+		public int object;
+		{ type = Buff.buffType.POSITIVE; }
+		public int icon() { return BuffIndicator.INVERT_MARK; }
+		public void tintIcon(Image icon) { icon.hardlight(0.5f, 0f, 1f); }
+		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+		private static final String OBJECT    = "object";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(OBJECT, object);
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			object = bundle.getInt(OBJECT);
+		}
+	}
+
+	public static class VariedChargeTracker extends Buff{
+		public Class weapon;
+
+		private static final String WEAPON    = "weapon";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(WEAPON, weapon);
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			weapon = bundle.getClass(WEAPON);
+		}
+	}
+
+	public static class CombinedLethalityAbilityTracker extends FlavourBuff{
+		public MeleeWeapon weapon;
+	};
+
+	public static class SearingLightCooldown extends FlavourBuff{
+		@Override
+		public int icon() {
+			return BuffIndicator.TIME;
+		}
+		public void tintIcon(Image icon) { icon.hardlight(0f, 0f, 1f); }
+		public float iconFadePercent() { return Math.max(0, visualcooldown() / 20); }
+	}
+
+	public static class CachedRationsDropped extends CounterBuff{{revivePersists = true;}};
+
+	public static class ProvokedAngerTracker extends FlavourBuff{
+		{ type = Buff.buffType.POSITIVE; }
+		public int icon() { return BuffIndicator.WEAPON; }
+		public void tintIcon(Image icon) { icon.hardlight(1.43f, 1.43f, 1.43f); }
+		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+	}
+
+	public static class LingeringMagicTracker extends FlavourBuff{
+		{ type = Buff.buffType.POSITIVE; }
+		public int icon() { return BuffIndicator.WEAPON; }
+		public void tintIcon(Image icon) { icon.hardlight(1.43f, 1.43f, 0f); }
+		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+	}
+
+	public static class SuckerPunchTracker extends Buff{};
+
+	public static class FollowupStrikeTracker extends FlavourBuff{
+		public int object;
+		{ type = Buff.buffType.POSITIVE; }
+		public int icon() { return BuffIndicator.INVERT_MARK; }
+		public void tintIcon(Image icon) { icon.hardlight(0f, 0.75f, 1f); }
+		public float iconFadePercent() { return Math.max(0, 1f - (visualcooldown() / 5)); }
+		private static final String OBJECT    = "object";
+		@Override
+		public void storeInBundle(Bundle bundle) {
+			super.storeInBundle(bundle);
+			bundle.put(OBJECT, object);
+		}
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			object = bundle.getInt(OBJECT);
+		}
+	};
 
 }
