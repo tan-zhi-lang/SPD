@@ -206,12 +206,8 @@ public class IOSPlatformSupport extends PlatformSupport {
 		resetGenerators(false);
 		fonts = new HashMap<>();
 
-		if (systemfont) {
-			pixelFontGenerator = smoothFontGenerator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/droid_sans.ttf"));
-		} else {
-			pixelFontGenerator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/pixel_font.ttf"));
-			smoothFontGenerator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/droid_sans.ttf"));
-		}
+		//只保留中文：统一使用内置字体
+		pixelFontGenerator = smoothFontGenerator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/sy.otf"));
 
 		fonts.put(pixelFontGenerator, new HashMap<>());
 		fonts.put(smoothFontGenerator, new HashMap<>());
