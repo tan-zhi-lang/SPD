@@ -26,13 +26,15 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.LeafParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Camouflage;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfRegrowth;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -41,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndUseItem;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -61,17 +64,14 @@ public abstract class Plant implements Bundlable {
 
 		Char ch = Actor.findChar(pos);
 
-		if (ch instanceof Hero){
-			((Hero) ch).interrupt();
-			if(((Hero) ch).hasTalent(Talent.BARKSKIN)){
-				Barkskin.conditionallyAppend(ch, (((Hero) ch).lvl* ((Hero) ch).pointsInTalent(Talent.BARKSKIN))/3, 1 );
-			}
+		if (ch instanceof Hero hero){
+			hero.interrupt();
+			hero.生命成长+=hero.pointsInTalent(Talent.元素掌控);//元素掌控土
+
+			Camouflage.activate(ch,ch.glyphLevel(Camouflage.class));
 		}
 
-		if (Dungeon.level.heroFOV[pos] && Dungeon.hero.hasTalent(Talent.NATURES_AID)){
-			// 3/5 turns based on talent points spent
-			Barkskin.conditionallyAppend(Dungeon.hero, 2, 1 + 2*(Dungeon.hero.pointsInTalent(Talent.NATURES_AID)));
-		}
+		//视野内植物触发
 
 		wither();
 		activate( ch );
@@ -82,6 +82,7 @@ public abstract class Plant implements Bundlable {
 	public abstract void activate( Char ch );
 	
 	public void wither() {
+		
 		Dungeon.level.uproot( pos );
 
 		if (Dungeon.level.heroFOV[pos]) {
@@ -100,7 +101,7 @@ public abstract class Plant implements Bundlable {
 
 		if (Random.Float() < seedChance){
 			if (seedClass != null && seedClass != Rotberry.Seed.class) {
-				Dungeon.level.drop(Reflection.newInstance(seedClass), pos).sprite.drop();
+				Dungeon.level.drop(Reflection.newInstance(seedClass), pos).sprite().drop();
 			}
 		}
 		
@@ -124,7 +125,7 @@ public abstract class Plant implements Bundlable {
 
 	public String desc() {
 		String desc = Messages.get(this, "desc");
-		if (Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.WARDEN){
+		if (Dungeon.hero()&&Dungeon.hero.职业精通()&&Dungeon.hero.subClass==HeroSubClass.守望者){
 			desc += "\n\n" + Messages.get(this, "warden_desc");
 		}
 		return desc;
@@ -133,12 +134,14 @@ public abstract class Plant implements Bundlable {
 	public static class Seed extends Item {
 
 		public static final String AC_PLANT	= "PLANT";
-		
-		private static final float TIME_TO_PLANT = 1f;
+		protected static final String AC_USE = "USE";
 		
 		{
-			stackable = true;
-			defaultAction = AC_THROW;
+			stackable= true;
+			defaultAction = AC_USE;
+
+
+
 		}
 		
 		protected Class<? extends Plant> plantClass;
@@ -147,6 +150,10 @@ public abstract class Plant implements Bundlable {
 		public ArrayList<String> actions( Hero hero ) {
 			ArrayList<String> actions = super.actions( hero );
 			actions.add( AC_PLANT );
+			if(Dungeon.isChallenged(Challenges.NO_HERBALISM)){
+				actions.remove( AC_PLANT );
+				actions.remove( AC_THROW );
+			}
 			return actions;
 		}
 		
@@ -159,8 +166,15 @@ public abstract class Plant implements Bundlable {
 				super.onThrow( cell );
 			} else {
 				Catalog.countUse(getClass());
-				Dungeon.level.plant( this, cell );
-				if (Dungeon.hero.subClass == HeroSubClass.WARDEN) {
+				Plant plant = Dungeon.level.plant( this, cell );
+
+				if (plant != null && Actor.findChar(cell) instanceof Mob m){
+					if(m instanceof Piranha){
+					}
+					else plant.trigger();
+				}
+
+				if (Dungeon.hero.subClass == HeroSubClass.守望者) {
 					for (int i : PathFinder.NEIGHBOURS8) {
 						int c = Dungeon.level.map[cell + i];
 						if ( c == Terrain.EMPTY || c == Terrain.EMPTY_DECO
@@ -178,14 +192,23 @@ public abstract class Plant implements Bundlable {
 		public void execute( Hero hero, String action ) {
 
 			super.execute (hero, action );
-
+			if(action.equals(AC_USE)){
+				GameScene.show(new WndUseItem(null,this));
+			}
 			if (action.equals( AC_PLANT )) {
 
 				hero.busy();
-				((Seed)detach( hero.belongings.backpack )).onThrow( hero.pos );
-				hero.spend( TIME_TO_PLANT );
+
+				detach( hero.belongings.backpack );
+				Plant plant = Dungeon.level.plant( this, hero.pos );
+
+				hero.spend( 1 );
 
 				hero.sprite.operate( hero.pos );
+
+				if (plant != null) {
+					plant.trigger();
+				}
 				
 			}
 		}
@@ -222,7 +245,7 @@ public abstract class Plant implements Bundlable {
 		@Override
 		public String desc() {
 			String desc = Messages.get(plantClass, "desc");
-			if (Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.WARDEN){
+			if (Dungeon.hero()&&Dungeon.hero.职业精通()&&Dungeon.hero.subClass==HeroSubClass.守望者){
 				desc += "\n\n" + Messages.get(plantClass, "warden_desc");
 			}
 			return desc;

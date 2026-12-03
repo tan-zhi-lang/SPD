@@ -44,13 +44,11 @@ public class Mageroyal extends Plant {
 		if (ch != null) {
 			PotionOfHealing.cure(ch);
 
-			if (ch instanceof Hero) {
-				GLog.i( Messages.get(this, "refreshed") );
-
-				if (((Hero) ch).subClass == HeroSubClass.WARDEN){
+				GLog.i(Messages.get(this,"refreshed"));
+				
+				if (ch instanceof Hero hero&&hero.职业精通()&&hero.subClass==HeroSubClass.守望者){
 					Buff.affect(ch, BlobImmunity.class, BlobImmunity.DURATION/2f);
 				}
-			}
 		}
 	}
 

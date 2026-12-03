@@ -46,7 +46,7 @@ public class Earthroot extends Plant {
 	public void activate( Char ch ) {
 
 		if (ch != null){
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN) {
+			if (ch instanceof Hero hero&&hero.职业精通()&&hero.subClass==HeroSubClass.守望者){
 				Barkskin.conditionallyAppend(Dungeon.hero, Dungeon.hero.lvl + 5, 5);
 			} else {
 				Buff.affect(ch, Armor.class).level(ch.HT);
@@ -64,8 +64,6 @@ public class Earthroot extends Plant {
 			image = ItemSpriteSheet.SEED_EARTHROOT;
 
 			plantClass = Earthroot.class;
-
-			bones = true;
 		}
 	}
 	
@@ -74,7 +72,7 @@ public class Earthroot extends Plant {
 		private static final float STEP = 1f;
 		
 		private int pos;
-		private int level;
+		private float level;
 
 		{
 			type = buffType.POSITIVE;
@@ -91,15 +89,15 @@ public class Earthroot extends Plant {
 		}
 		
 		private static int blocking(){
-			return (Dungeon.scalingDepth() + 5)/2;
+			return (Dungeon.真层数()+5)/2;
 		}
 		
-		public int absorb( int damage ) {
+		public float absorb( float damage ) {
 			if (pos != target.pos){
 				detach();
 				return damage;
 			}
-			int block = Math.min( damage, blocking());
+			float block = Math.min( damage, blocking());
 			if (level <= block) {
 				detach();
 				return damage - block;
@@ -109,7 +107,7 @@ public class Earthroot extends Plant {
 			}
 		}
 		
-		public void level( int value ) {
+		public void level( float value ) {
 			if (target != null) {
 				if (level < value) {
 					level = value;
@@ -125,12 +123,12 @@ public class Earthroot extends Plant {
 
 		@Override
 		public float iconFadePercent() {
-			return Math.max(0, (target.HT - level) / (float) target.HT);
+			return Math.max(0,(target.HT-level)/(float) target.HT);
 		}
 
 		@Override
 		public String iconTextDisplay() {
-			return Integer.toString(level);
+			return Math.round(level)+"";
 		}
 
 		@Override
@@ -152,7 +150,7 @@ public class Earthroot extends Plant {
 		public void restoreFromBundle( Bundle bundle ) {
 			super.restoreFromBundle( bundle );
 			pos = bundle.getInt( POS );
-			level = bundle.getInt( LEVEL );
+			level = bundle.getFloat( LEVEL );
 		}
 	}
 }

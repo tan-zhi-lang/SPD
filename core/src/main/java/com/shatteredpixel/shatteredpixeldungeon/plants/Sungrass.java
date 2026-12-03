@@ -28,10 +28,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShaftParticle;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
@@ -47,8 +45,8 @@ public class Sungrass extends Plant {
 	public void activate( Char ch ) {
 		
 		if (ch != null){
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN) {
-				Buff.affect(ch, Healing.class).setHeal(ch.HT, 0, 1);
+			if (ch instanceof Hero hero&&hero.职业精通()&&hero.subClass==HeroSubClass.守望者){
+				Buff.affect(ch, Healing.class).setHeal(ch.HT,0,1);
 			} else {
 				Buff.affect(ch, Health.class).boost(ch.HT);
 			}
@@ -64,8 +62,6 @@ public class Sungrass extends Plant {
 			image = ItemSpriteSheet.SEED_SUNGRASS;
 
 			plantClass = Sungrass.class;
-
-			bones = true;
 		}
 	}
 	
@@ -75,7 +71,7 @@ public class Sungrass extends Plant {
 		
 		private int pos;
 		private float partialHeal;
-		private int level;
+		private float level;
 
 		{
 			type = buffType.POSITIVE;
@@ -89,20 +85,18 @@ public class Sungrass extends Plant {
 			}
 			
 			//for the hero, full heal takes ~50/93/111/120 turns at levels 1/10/20/30
-			partialHeal += (40 + target.HT)/150f;
+			partialHeal +=(40 + target.HT)/150f;
 			
 			if (partialHeal > 1){
-				int healThisTurn = (int)partialHeal;
+				float healThisTurn = partialHeal;
 				partialHeal -= healThisTurn;
 				level -= healThisTurn;
 
-				if (target.HP < target.HT) {
+				if (target.HP<target.HT) {
 
-					target.HP += healThisTurn;
-					target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(healThisTurn), FloatingText.HEALING);
-
-					if (target.HP >= target.HT) {
-						target.HP = target.HT;
+					target.回血(healThisTurn);
+					if (target.HP>=target.HT) {
+						target.HP= target.HT;
 						if (target instanceof Hero) {
 							((Hero) target).resting = false;
 						}
@@ -120,7 +114,7 @@ public class Sungrass extends Plant {
 			return true;
 		}
 
-		public void boost( int amount ){
+		public void boost( float amount ){
 			if (target != null) {
 				level += amount;
 				pos = target.pos;
@@ -134,12 +128,12 @@ public class Sungrass extends Plant {
 
 		@Override
 		public float iconFadePercent() {
-			return Math.max(0, (target.HT - level) / (float)target.HT);
+			return Math.max(0,(target.HT-level)/(float)target.HT);
 		}
 
 		@Override
 		public String iconTextDisplay() {
-			return Integer.toString(level);
+			return Math.round(level)+"";
 		}
 
 		@Override
@@ -164,7 +158,7 @@ public class Sungrass extends Plant {
 			super.restoreFromBundle( bundle );
 			pos = bundle.getInt( POS );
 			partialHeal = bundle.getFloat( PARTIAL );
-			level = bundle.getInt( LEVEL );
+			level = bundle.getFloat( LEVEL );
 
 		}
 	}

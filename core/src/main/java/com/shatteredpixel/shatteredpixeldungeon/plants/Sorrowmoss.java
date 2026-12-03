@@ -43,7 +43,7 @@ public class Sorrowmoss extends Plant {
 	
 	@Override
 	public void activate( Char ch ) {
-		if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN){
+		if (ch instanceof Hero hero&&hero.职业精通()&&hero.subClass==HeroSubClass.守望者){
 			Buff.affect(ch, ToxicImbue.class).set(ToxicImbue.DURATION*0.3f);
 		}
 		
@@ -51,7 +51,7 @@ public class Sorrowmoss extends Plant {
 			if (ch instanceof Mob){
 				Buff.prolong(ch, Trap.HazardAssistTracker.class, Trap.HazardAssistTracker.DURATION);
 			}
-			Buff.affect( ch, Poison.class ).set( 6 + Math.round(2*Dungeon.scalingDepth() / 3f) );
+			Buff.affect( ch, Poison.class ).set( 6 + Math.round(2*Dungeon.真层数()/3f));
 		}
 		
 		if (Dungeon.level.heroFOV[pos]) {

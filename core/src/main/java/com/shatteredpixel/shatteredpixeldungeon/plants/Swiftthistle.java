@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Haste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -51,7 +52,7 @@ public class Swiftthistle extends Plant {
 	public void activate( Char ch ) {
 		if (ch != null) {
 			Buff.affect(ch, TimeBubble.class).reset();
-			if (ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN){
+			if (ch instanceof Hero hero&&hero.职业精通()&&hero.subClass==HeroSubClass.守望者){
 				Buff.affect(ch, Haste.class, 1f);
 			}
 		}
@@ -88,20 +89,27 @@ public class Swiftthistle extends Plant {
 		}
 
 		@Override
+		public boolean attachTo(Char target){
+			SpellSprite.show(target,SpellSprite.时间回溯);
+			return super.attachTo(target);
+		}
+
+		@Override
 		public float iconFadePercent() {
 			return Math.max(0, (6f - left) / 6f);
 		}
 
 		@Override
 		public String iconTextDisplay() {
-			return Integer.toString((int)(left + 0.001f));
+			return Math.round(left)+"";
+//			return Integer.toString((int)(left + 0.001f));
 		}
 
 		public void reset(){
 			reset(6);
 		}
 
-		public void reset(int turns){
+		public void reset(float turns){
 			left = turns + 1; //add 1 as we're spending it on our action
 		}
 		
@@ -114,7 +122,8 @@ public class Swiftthistle extends Plant {
 			left -= time;
 
 			//use 1/1,000 to account for rounding errors
-			if (left < -0.001f){
+			if (left <=0){
+//			if (left < -0.001f){
 				detach();
 			}
 			
