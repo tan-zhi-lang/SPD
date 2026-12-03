@@ -26,9 +26,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
 public class PhantomMeat extends Food {
@@ -50,12 +49,21 @@ public class PhantomMeat extends Food {
 
 	public static void effect(Hero hero){
 
-		Barkskin.conditionallyAppend( hero, hero.HT / 4, 1 );
+		Barkskin.conditionallyAppend(hero,hero.HT/4,1);
 		Buff.affect( hero, Invisibility.class, Invisibility.DURATION );
-		hero.HP = Math.min( hero.HP + hero.HT / 4, hero.HT );
-		hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(hero.HT / 4), FloatingText.HEALING );
+		hero.回血(0.25f);
 		PotionOfHealing.cure(hero);
 
+	}
+	public static class R extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
+		{
+			inputs =  new Class[]{MysteryMeat.class, PotionOfInvisibility.class};
+			inQuantity = new int[]{1,1};
+
+			cost = 4;
+
+			output = PhantomMeat.class;
+		}
 	}
 
 

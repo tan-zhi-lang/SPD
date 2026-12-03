@@ -21,12 +21,13 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.food;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Slow;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -39,8 +40,19 @@ public class MysteryMeat extends Food {
 	{
 		image = ItemSpriteSheet.MEAT;
 		energy = Hunger.HUNGRY/2f;
+		炼金全放 = true;
 	}
-	
+
+	public MysteryMeat(Char c){
+		this.真name=c.name()+name();
+	}
+
+	public MysteryMeat(){
+	}
+	@Override
+	public boolean isSimilar( Item item ) {
+		return super.isSimilar(item)&&item.真name.equals(真name);
+	}
 	@Override
 	protected void satisfy(Hero hero) {
 		super.satisfy(hero);
@@ -54,20 +66,20 @@ public class MysteryMeat extends Food {
 	public static void effect(Hero hero){
 		switch (Random.Int( 5 )) {
 			case 0:
-				GLog.w( Messages.get(MysteryMeat.class, "hot") );
+				GLog.w(Messages.get(MysteryMeat.class,"hot"));
 				Buff.affect( hero, Burning.class ).reignite( hero );
 				break;
 			case 1:
-				GLog.w( Messages.get(MysteryMeat.class, "legs") );
+				GLog.w(Messages.get(MysteryMeat.class,"legs"));
 				Buff.prolong( hero, Roots.class, Roots.DURATION*2f );
 				break;
 			case 2:
-				GLog.w( Messages.get(MysteryMeat.class, "not_well") );
+				GLog.w(Messages.get(MysteryMeat.class,"not_well"));
 				// harms the hero for ~40% of their max HP in poison
 				Buff.affect( hero, Poison.class ).set(4 + hero.lvl/2);
 				break;
 			case 3:
-				GLog.w( Messages.get(MysteryMeat.class, "stuffed") );
+				GLog.w(Messages.get(MysteryMeat.class,"stuffed"));
 				Buff.prolong( hero, Slow.class, Slow.DURATION );
 				break;
 		}
@@ -85,6 +97,22 @@ public class MysteryMeat extends Food {
 					|| item instanceof ChargrilledMeat || item instanceof FrozenCarpaccio;
 		}
 		
+		@Override
+		public String info() {
+			return "";
+		}
+	}
+	public static class PlaceHolderC extends MysteryMeat {
+
+		{
+			image = ItemSpriteSheet.MEAT;
+		}
+
+		@Override
+		public boolean isSimilar(Item item) {
+			return item instanceof MysteryMeat;
+		}
+
 		@Override
 		public String info() {
 			return "";
