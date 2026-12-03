@@ -45,6 +45,7 @@ public abstract class Actor implements Bundlable {
 	//default priority values for general actor categories
 	//note that some specific actors pick more specific values
 	//e.g. a buff acting before all normal buffs might have priority BUFF_PRIO + 1
+	protected static final int MAX    = 99;//最高优先级
 	protected static final int VFX_PRIO    = 100;   //visual effects take priority
 	protected static final int HERO_PRIO   = 0;     //positive is before hero, negative after
 	protected static final int BLOB_PRIO   = -10;   //blobs act after hero, before mobs
@@ -62,12 +63,22 @@ public abstract class Actor implements Bundlable {
 	protected abstract boolean act();
 
 	//Always spends exactly the specified amount of time, regardless of time-influencing factors
-	protected void spendConstant( float time ){
+	//所有时间推进（spend / 恒定时间 / 延迟）都在这里统一按跨过的整数回合触发每回合()
+	public void spendConstant(float time){
+		float before = this.time;
 		this.time += time;
 		//if time is very close to a whole number, round to a whole number to fix errors
 		float ex = Math.abs(this.time % 1f);
 		if (ex < .001f){
 			this.time = Math.round(this.time);
+		}
+		//时间冻结时子类不调用本方法，不推进时间也不触发
+		float delta = this.time - before;
+		if (delta > 0) {
+			int turns = (int)Math.floor(before + delta) - (int)Math.floor(before);
+			for (int i = 0; i < turns; i++) {
+				每回合();
+			}
 		}
 	}
 
@@ -76,8 +87,19 @@ public abstract class Actor implements Bundlable {
 		spendConstant( time );
 	}
 
+	//真正的每回合：每跨过 1.0 个完整时间单位触发一次（等同 FlavourBuff spend(1) 的节拍）
+	//子类各自的时间轴各自触发，行动加速/减速时按真实时间累计，不会漏也不会多
+	public void 每回合(){
+
+	}
+
 	public void spendToWhole(){
 		time = (float)Math.ceil(time);
+	}
+
+	//把该角色的时间轴提前到当前时间，下一轮调度立刻轮到它（塔防模式点击即时响应用）
+	public void actNow(){
+		time = Math.min(time, now);
 	}
 	
 	protected void postpone( float time ) {
@@ -113,6 +135,8 @@ public abstract class Actor implements Bundlable {
 		time -= decrement;
 	}
 	
+	//used when now is being cleared as a part of statix fixTime()
+
 	protected void diactivate() {
 		time = Float.MAX_VALUE;
 	}
@@ -195,7 +219,7 @@ public abstract class Actor implements Bundlable {
 		}
 		TargetedCell.fixTime(min);
 
-		if (Dungeon.hero != null && all.contains( Dungeon.hero )) {
+		if (Dungeon.hero() && all.contains( Dungeon.hero )) {
 			Statistics.duration += min;
 		}
 		now -= min;
@@ -277,12 +301,12 @@ public abstract class Actor implements Bundlable {
 
 						//some actors will always go before others if time is equal.
 						if (actor.time < earliest ||
-								actor.time == earliest && (current == null || actor.actPriority() > current.actPriority())) {
+							actor.time == earliest && (current == null || actor.actPriority > current.actPriority)) {
 							earliest = actor.time;
 							current = actor;
 						}
-
 					}
+
 				}
 			}
 
@@ -348,7 +372,7 @@ public abstract class Actor implements Bundlable {
 	public static void add( Actor actor ) {
 		add( actor, now );
 	}
-	
+
 	public static void addDelayed( Actor actor, float delay ) {
 		add( actor, now + Math.max(delay, 0) );
 	}
@@ -396,6 +420,9 @@ public abstract class Actor implements Bundlable {
 		}
 	}
 	
+	public static synchronized boolean hasfindChar( int pos ) {
+		return findChar(pos)!=null;
+	}
 	public static synchronized Char findChar( int pos ) {
 		for (Char ch : chars){
 			if (ch.pos == pos)
