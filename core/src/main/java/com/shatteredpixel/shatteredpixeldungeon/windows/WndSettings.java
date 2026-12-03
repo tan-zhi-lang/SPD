@@ -70,7 +70,6 @@ public class WndSettings extends WndTabbed {
 	private InputTab    input;
 	private DataTab     data;
 	private AudioTab    audio;
-	private LangsTab    langs;
 
 	public static int last_index = 0;
 
@@ -159,35 +158,7 @@ public class WndSettings extends WndTabbed {
 			}
 		});
 
-		langs = new LangsTab();
-		langs.setSize(width, 0);
-		height = Math.max(height, langs.height());
-		add( langs );
-
-
-		IconTab langsTab = new IconTab(Icons.get(Icons.LANGS)){
-			@Override
-			protected void select(boolean value) {
-				super.select(value);
-				langs.visible = langs.active = value;
-				if (value) last_index = 5;
-			}
-
-			@Override
-			protected void createChildren() {
-				super.createChildren();
-				switch(Messages.lang().status()){
-					case X_UNFINISH:
-						icon.hardlight(1.5f, 0, 0);
-						break;
-					case __UNREVIEW:
-						icon.hardlight(1.5f, 0.75f, 0f);
-						break;
-				}
-			}
-
-		};
-		add( langsTab );
+		//只保留中文，语言切换入口已移除
 
 		resize(width, (int)Math.ceil(height));
 

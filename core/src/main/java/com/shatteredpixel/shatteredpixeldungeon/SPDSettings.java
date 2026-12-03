@@ -434,12 +434,8 @@ public class SPDSettings extends GameSettings {
 	}
 	
 	public static Languages language() {
-		String code = getString(KEY_LANG, null);
-		if (code == null){
-			return Languages.matchLocale(Locale.getDefault());
-		} else {
-			return Languages.matchCode(code);
-		}
+		//只保留中文，不再读取系统语言或存档设置
+		return Languages.CHI_SMPL;
 	}
 
 	//Window management (desktop only atm)

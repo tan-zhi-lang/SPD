@@ -86,16 +86,9 @@ public class Messages {
 
 		//store language and locale info for various string logic
 		Messages.lang = lang;
-		Locale bundleLocal;
-		if (lang == Languages.ENGLISH){
-			locale = Locale.ENGLISH;
-			bundleLocal = Locale.ROOT; //english is source, uses root locale for fetching bundle
-		} else {
-			locale = new Locale(lang.code());
-			bundleLocal = locale;
-			//Currently we use English numerals (0-9) in Arabic, so we want English here
-			if (lang == Languages.ARABIC) locale = Locale.ENGLISH;
-		}
+		//只保留中文：中文已合并进基准 properties，统一按 ROOT 读取
+		locale = Locale.CHINA;
+		Locale bundleLocal = Locale.ROOT;
 		formatters.clear();
 
 		bundles = new ArrayList<>();
