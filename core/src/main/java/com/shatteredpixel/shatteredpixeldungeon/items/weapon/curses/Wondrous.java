@@ -27,15 +27,12 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.WondrousResin;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.CursedWand;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.watabou.utils.Random;
 
 public class Wondrous extends Weapon.Enchantment {
 
-	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
-
 	@Override
-	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
+	public float proc(Weapon weapon, Char attacker, Char defender, float damage) {
 		float procChance = 1/8f * procChanceMultiplier(attacker);
 
 		if (Random.Float() < procChance){
@@ -50,14 +47,5 @@ public class Wondrous extends Weapon.Enchantment {
 		return damage;
 	}
 
-	@Override
-	public boolean curse() {
-		return true;
-	}
-
-	@Override
-	public ItemSprite.Glowing glowing() {
-		return BLACK;
-	}
 
 }

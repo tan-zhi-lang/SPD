@@ -45,7 +45,7 @@ public class Explosive extends Weapon.Enchantment {
 	private int durability = 100;
 
 	@Override
-	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
+	public float proc( Weapon weapon, Char attacker, Char defender, float damage ) {
 
 		if (weapon instanceof MissileWeapon
 				&& ((MissileWeapon)weapon).parent != null && ((MissileWeapon) weapon).parent.enchantment instanceof Explosive){

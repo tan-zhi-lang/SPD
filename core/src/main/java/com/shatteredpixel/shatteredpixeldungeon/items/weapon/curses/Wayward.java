@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.FlavourBuff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -35,13 +36,19 @@ public class Wayward extends Weapon.Enchantment {
 	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x000000 );
 
 	@Override
-	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
-		float procChance = 1/4f * procChanceMultiplier(attacker);
+	public float proc( Weapon weapon, Char attacker, Char defender, float damage ) {
+		if(defender!=null){
+			float procChance=1/4f*procChanceMultiplier(attacker);
 
-		if (attacker.buff(WaywardBuff.class) != null){
-			Buff.detach(attacker, WaywardBuff.class);
-		} else if (Random.Float() < procChance){
-			Buff.prolong(attacker, WaywardBuff.class, WaywardBuff.DURATION);
+			if(attacker.buff(WaywardBuff.class)!=null){
+				Buff.detach(attacker,WaywardBuff.class);
+				Buff.detach(defender,Hex.class);
+			}else
+				if(Random.Float()<procChance){
+					float powerMulti=Math.max(1f,procChance);
+					Buff.prolong(attacker,WaywardBuff.class,WaywardBuff.DURATION*powerMulti);
+					Buff.prolong(defender,Hex.class,Hex.DURATION*powerMulti);
+				}
 		}
 
 		return damage;
