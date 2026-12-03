@@ -36,15 +36,16 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfLullaby;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRage;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
+
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTerror;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -69,9 +70,10 @@ public class UnstableSpellbook extends Artifact {
 
 		levelCap = 10;
 
-		charge = (int)(level()*0.6f)+2;
+		增强方式="用此收集卷轴";
+		charge =(int)(level()*0.6f)+2;
 		partialCharge = 0;
-		chargeCap = (int)(level()*0.6f)+2;
+		chargeCap =(int)(level()*0.6f)+2;
 
 		defaultAction = AC_READ;
 	}
@@ -106,10 +108,10 @@ public class UnstableSpellbook extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero ) && charge > 0 && !cursed && hero.buff(MagicImmune.class) == null) {
+		if (isEquipped( hero ) && charge > 0 &&  hero.buff(MagicImmune.class) == null) {
 			actions.add(AC_READ);
 		}
-		if (isEquipped( hero ) && level() < levelCap && !cursed && hero.buff(MagicImmune.class) == null) {
+		if (isEquipped( hero )&&level()<levelCap&&hero.buff(MagicImmune.class)==null) {
 			actions.add(AC_ADD);
 		}
 		return actions;
@@ -124,10 +126,9 @@ public class UnstableSpellbook extends Artifact {
 
 		if (action.equals( AC_READ )) {
 
-			if (hero.buff( Blindness.class ) != null) GLog.w( Messages.get(this, "blinded") );
-			else if (!isEquipped( hero ))             GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-			else if (charge <= 0)                     GLog.i( Messages.get(this, "no_charge") );
-			else if (cursed)                          GLog.i( Messages.get(this, "cursed") );
+			if (hero.buff( Blindness.class ) != null) GLog.w(Messages.get(this,"blinded"));
+			else if (!isEquipped( hero ))             GLog.i(Messages.get(Artifact.class,"need_to_equip"));
+			else if (charge <= 0)                     GLog.i(Messages.get(this,"no_charge"));
 			else {
 				doReadEffect(hero);
 			}
@@ -262,7 +263,7 @@ public class UnstableSpellbook extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (charge < chargeCap && !cursed && target.buff(MagicImmune.class) == null){
+		if (charge < chargeCap &&  target.buff(MagicImmune.class) == null){
 			partialCharge += 0.1f*amount;
 			while (partialCharge >= 1){
 				partialCharge--;
@@ -276,15 +277,15 @@ public class UnstableSpellbook extends Artifact {
 	}
 
 	@Override
-	public Item upgrade() {
-		chargeCap = (int)((level()+1)*0.6f)+2;
+	public Item 升级() {
+		chargeCap =(int)((level()+1)*0.6f)+2;
 
 		//for artifact transmutation.
 		while (!scrolls.isEmpty() && scrolls.size() > (levelCap-1-level())) {
 			scrolls.remove(0);
 		}
 
-		return super.upgrade();
+		return super.升级();
 	}
 
 	@Override
@@ -301,11 +302,8 @@ public class UnstableSpellbook extends Artifact {
 		String desc = super.desc();
 
 		if (isEquipped(Dungeon.hero)) {
-			if (cursed) {
-				desc += "\n\n" + Messages.get(this, "desc_cursed");
-			}
 			
-			if (level() < levelCap && scrolls.size() > 0) {
+			if (level()<levelCap&&scrolls.size()>0) {
 				desc += "\n\n" + Messages.get(this, "desc_index");
 				desc += "\n" + "_" + Messages.get(scrolls.get(0), "name") + "_";
 				if (scrolls.size() > 1)
@@ -313,7 +311,7 @@ public class UnstableSpellbook extends Artifact {
 			}
 		}
 		
-		if (level() > 0) {
+		if (level()>0) {
 			desc += "\n\n" + Messages.get(this, "desc_empowered");
 		}
 
@@ -343,7 +341,6 @@ public class UnstableSpellbook extends Artifact {
 		@Override
 		public boolean act() {
 			if (charge < chargeCap
-					&& !cursed
 					&& target.buff(MagicImmune.class) == null
 					&& Regeneration.regenOn()) {
 				//120 turns to charge at full, 80 turns to charge at 0/8
@@ -401,15 +398,15 @@ public class UnstableSpellbook extends Artifact {
 						scrolls.remove(i);
 						item.detach(hero.belongings.backpack);
 
-						upgrade();
+						升级();
 						Catalog.countUse(UnstableSpellbook.class);
-						GLog.i( Messages.get(UnstableSpellbook.class, "infuse_scroll") );
+						GLog.i(Messages.get(UnstableSpellbook.class,"infuse_scroll"));
 						return;
 					}
 				}
-				GLog.w( Messages.get(UnstableSpellbook.class, "unable_scroll") );
+				GLog.w(Messages.get(UnstableSpellbook.class,"unable_scroll"));
 			} else if (item instanceof Scroll && !item.isIdentified()) {
-				GLog.w( Messages.get(UnstableSpellbook.class, "unknown_scroll") );
+				GLog.w(Messages.get(UnstableSpellbook.class,"unknown_scroll"));
 			}
 		}
 	};

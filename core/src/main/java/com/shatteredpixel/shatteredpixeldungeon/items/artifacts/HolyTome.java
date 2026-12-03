@@ -28,19 +28,23 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.ClericSpell;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.圣光;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.HeroIcon;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndClericSpells;
+import com.watabou.noosa.Image;
+import com.watabou.noosa.Visual;
 import com.watabou.utils.Bundle;
 
 import java.util.ArrayList;
@@ -48,19 +52,22 @@ import java.util.ArrayList;
 public class HolyTome extends Artifact {
 
 	{
-		image = ItemSpriteSheet.ARTIFACT_TOME;
+		image = ItemSpriteSheet.HolyTome;
 
 		exp = 0;
 		levelCap = 10;
 
-		charge = Math.min(level()+3, 10);
+		charge = Math.min(level()+3,10);
 		partialCharge = 0;
-		chargeCap = Math.min(level()+3, 10);
+		chargeCap = Math.min(level()+3,10);
 
 		defaultAction = AC_CAST;
 
-		unique = true;
-		bones = false;
+		黄底色 = true;
+
+
+		专属= true;
+		嬗变= false;
 	}
 
 	public static final String AC_CAST = "CAST";
@@ -68,8 +75,7 @@ public class HolyTome extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if ((isEquipped( hero ) || hero.hasTalent(Talent.LIGHT_READING))
-				&& !cursed
+		if ((isEquipped( hero ) || hero.hasTalent(Talent.轻量阅读))
 				&& hero.buff(MagicImmune.class) == null) {
 			actions.add(AC_CAST);
 		}
@@ -85,8 +91,7 @@ public class HolyTome extends Artifact {
 
 		if (action.equals(AC_CAST)) {
 
-			if (!isEquipped(hero) && !hero.hasTalent(Talent.LIGHT_READING)) GLog.i(Messages.get(Artifact.class, "need_to_equip"));
-			else if (cursed)       GLog.i( Messages.get(this, "cursed") );
+			if (!isEquipped(hero) && !hero.hasTalent(Talent.轻量阅读)) GLog.i(Messages.get(Artifact.class,"need_to_equip"));
 			else {
 
 				GameScene.show(new WndClericSpells(this, hero, false));
@@ -111,7 +116,7 @@ public class HolyTome extends Artifact {
 	@Override
 	public boolean doUnequip(Hero hero, boolean collect, boolean single) {
 		if (super.doUnequip(hero, collect, single)){
-			if (collect && hero.hasTalent(Talent.LIGHT_READING)){
+			if (collect && hero.hasTalent(Talent.轻量阅读)){
 				activate(hero);
 			}
 
@@ -121,11 +126,11 @@ public class HolyTome extends Artifact {
 	}
 
 	@Override
-	public boolean collect( Bag container ) {
+	public boolean collect(Bag container ) {
 		if (super.collect(container)){
 			if (container.owner instanceof Hero
 					&& passiveBuff == null
-					&& ((Hero) container.owner).hasTalent(Talent.LIGHT_READING)){
+					&& ((Hero) container.owner).hasTalent(Talent.轻量阅读)){
 				activate((Hero) container.owner);
 			}
 			return true;
@@ -143,7 +148,7 @@ public class HolyTome extends Artifact {
 	}
 
 	public boolean canCast( Hero hero, ClericSpell spell ){
-		return (isEquipped(hero) || (Dungeon.hero.hasTalent(Talent.LIGHT_READING) && hero.belongings.contains(this)))
+		return (isEquipped(hero) || (Dungeon.hero.hasTalent(Talent.轻量阅读)&&hero.belongings.contains(this)))
 				&& hero.buff(MagicImmune.class) == null
 				&& charge >= spell.chargeUse(hero)
 				&& spell.canCast(hero);
@@ -159,8 +164,8 @@ public class HolyTome extends Artifact {
 		//target hero level is 1 + 2*tome level
 		int lvlDiffFromTarget = Dungeon.hero.lvl - (1+level()*2);
 		//plus an extra one for each level after 6
-		if (level() >= 7){
-			lvlDiffFromTarget -= level()-6;
+		if (level()>=7){
+			lvlDiffFromTarget -=level()-6;
 		}
 
 		if (lvlDiffFromTarget >= 0){
@@ -169,11 +174,11 @@ public class HolyTome extends Artifact {
 			exp += Math.round(chargesSpent * 10f * Math.pow(0.75f, -lvlDiffFromTarget));
 		}
 
-		if (exp >= (level() + 1) * 50 && level() < levelCap) {
-			upgrade();
+		if (exp >=(level()+1)*50&&level()<levelCap) {
+			升级();
 			Catalog.countUse(HolyTome.class);
-			exp -= level() * 50;
-			GLog.p(Messages.get(this, "levelup"));
+			exp -=level()*50;
+			GLog.绿(Messages.get(this,"levelup"));
 
 		}
 
@@ -197,9 +202,9 @@ public class HolyTome extends Artifact {
 	}
 
 	@Override
-	public Item upgrade() {
+	public Item 升级() {
 		chargeCap = Math.min(chargeCap + 1, 10);
-		return super.upgrade();
+		return super.升级();
 	}
 
 	@Override
@@ -209,10 +214,10 @@ public class HolyTome extends Artifact {
 
 	@Override
 	public void charge(Hero target, float amount) {
-		if (cursed || target.buff(MagicImmune.class) != null) return;
+		if ( target.buff(MagicImmune.class) != null) return;
 
 		if (charge < chargeCap) {
-			if (!isEquipped(target)) amount *= 0.75f*target.pointsInTalent(Talent.LIGHT_READING)/3f;
+			if (!isEquipped(target)) amount *= target.pointsInTalent(Talent.轻量阅读,0.25f);
 			partialCharge += 0.25f*amount;
 			while (partialCharge >= 1f) {
 				charge++;
@@ -285,15 +290,14 @@ public class HolyTome extends Artifact {
 
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && !cursed && target.buff(MagicImmune.class) == null) {
+			if (charge < chargeCap && target.buff(MagicImmune.class) == null) {
 				if (Regeneration.regenOn()) {
 					float missing = (chargeCap - charge);
-					if (level() > 7) missing += 5*(level() - 7)/3f;
 					float turnsToCharge = (45 - missing);
 					turnsToCharge /= rechargeSpeedMultiplier(target);
 					float chargeToGain = (1f / turnsToCharge);
 					if (!isEquipped(Dungeon.hero)){
-						chargeToGain *= 0.75f*Dungeon.hero.pointsInTalent(Talent.LIGHT_READING)/3f;
+						chargeToGain *= Dungeon.hero.pointsInTalent(Talent.轻量阅读,0.25f);
 					}
 					partialCharge += chargeToGain;
 				}
@@ -324,12 +328,24 @@ public class HolyTome extends Artifact {
 
 		@Override
 		public int actionIcon() {
-			return quickSpell.icon() + HeroIcon.SPELL_ACTION_OFFSET;
+			return quickSpell.icon() + 1;
 		}
-
+		@Override
+		public Visual primaryVisual() {
+			Image ico= new HeroIcon(this);
+			ico.width += 4; //shift slightly to the left to separate from smaller icon
+			return ico;
+		}
+		@Override
+		public Visual secondaryVisual() {
+			Image ico= new ItemSprite(new HolyTome());
+			ico.scale.set(PixelScene.align(0.51f));
+			ico.brightness(0.6f);
+			return ico;
+		}
 		@Override
 		public int indicatorColor() {
-			if (quickSpell == GuidingLight.INSTANCE && quickSpell.chargeUse(Dungeon.hero) == 0){
+			if (quickSpell==圣光.INSTANCE&&quickSpell.chargeUse(Dungeon.hero)==0){
 				return 0x0063ff;
 			} else {
 				return 0x002157;
@@ -338,13 +354,8 @@ public class HolyTome extends Artifact {
 
 		@Override
 		public void doAction() {
-			if (cursed){
-				GLog.w(Messages.get(HolyTome.this, "cursed"));
-				return;
-			}
-
 			if (!canCast(Dungeon.hero, quickSpell)){
-				GLog.w(Messages.get(HolyTome.this, "no_spell"));
+				GLog.w(Messages.get(HolyTome.this,"no_spell"));
 				return;
 			}
 

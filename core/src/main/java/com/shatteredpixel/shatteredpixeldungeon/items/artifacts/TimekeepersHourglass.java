@@ -34,6 +34,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
@@ -51,20 +52,19 @@ import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
 public class TimekeepersHourglass extends Artifact {
 
 	{
-		image = ItemSpriteSheet.ARTIFACT_HOURGLASS;
+		image = ItemSpriteSheet.TimekeepersHourglass;
 
 		levelCap = 5;
-
-		charge = 5+level();
+		增强方式="收集魔力流沙";
+		charge =5+level();
 		partialCharge = 0;
-		chargeCap = 5+level();
+		chargeCap =5+level();
 
 		defaultAction = AC_ACTIVATE;
 	}
@@ -72,7 +72,7 @@ public class TimekeepersHourglass extends Artifact {
 	@Override
 	public void resetForTrinity(int visibleLevel) {
 		super.resetForTrinity(visibleLevel);
-		charge = visibleLevel/2 - 1; //grants 4-10 turns of time freeze
+		charge = visibleLevel/2f - 1; //grants 4-10 turns of time freeze
 	}
 
 	public static final String AC_ACTIVATE = "ACTIVATE";
@@ -84,7 +84,7 @@ public class TimekeepersHourglass extends Artifact {
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
 		if (isEquipped( hero )
-				&& !cursed
+
 				&& hero.buff(MagicImmune.class) == null
 				&& (charge > 0 || activeBuff != null)) {
 			actions.add(AC_ACTIVATE);
@@ -101,15 +101,15 @@ public class TimekeepersHourglass extends Artifact {
 
 		if (action.equals(AC_ACTIVATE)){
 
-			if (!isEquipped( hero ))        GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+			if (!isEquipped( hero ))        GLog.i(Messages.get(Artifact.class,"need_to_equip"));
 			else if (activeBuff != null) {
 				if (activeBuff instanceof timeStasis) { //do nothing
 				} else {
 					activeBuff.detach();
-					GLog.i( Messages.get(this, "deactivate") );
+					GLog.i(Messages.get(this,"deactivate"));
 				}
-			} else if (charge <= 0)         GLog.i( Messages.get(this, "no_charge") );
-			else if (cursed)                GLog.i( Messages.get(this, "cursed") );
+			} else if (charge <= 0)         GLog.i(Messages.get(this,"no_charge"));
+
 			else GameScene.show(
 						new WndOptions(new ItemSprite(this),
 								Messages.titleCase(name()),
@@ -119,7 +119,7 @@ public class TimekeepersHourglass extends Artifact {
 							@Override
 							protected void onSelect(int index) {
 								if (index == 0) {
-									GLog.i( Messages.get(TimekeepersHourglass.class, "onstasis") );
+									GLog.i(Messages.get(TimekeepersHourglass.class,"onstasis"));
 									GameScene.flash(0x80FFFFFF);
 									Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
@@ -135,11 +135,11 @@ public class TimekeepersHourglass extends Artifact {
 										}
 									}
 
-									GLog.i( Messages.get(TimekeepersHourglass.class, "onfreeze") );
+									GLog.i(Messages.get(TimekeepersHourglass.class,"onfreeze"));
 									GameScene.flash(0x80FFFFFF);
 									Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
 
-									Invisibility.dispel(Dungeon.hero);
+									Invisibility.notimedispel();
 									activeBuff = new timeFreeze();
 									Talent.onArtifactUsed(Dungeon.hero);
 									activeBuff.attachTo(Dungeon.hero);
@@ -178,7 +178,7 @@ public class TimekeepersHourglass extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (charge < chargeCap && !cursed && target.buff(MagicImmune.class) == null){
+		if (charge < chargeCap &&  target.buff(MagicImmune.class) == null){
 			partialCharge += 0.25f*amount;
 			while (partialCharge >= 1){
 				partialCharge--;
@@ -192,29 +192,14 @@ public class TimekeepersHourglass extends Artifact {
 	}
 
 	@Override
-	public Item upgrade() {
+	public Item 升级() {
 		chargeCap+= 1;
 
 		//for artifact transmutation.
-		while (level()+1 > sandBags)
+		while (level()+1>sandBags)
 			sandBags ++;
 
-		return super.upgrade();
-	}
-
-	@Override
-	public String desc() {
-		String desc = super.desc();
-
-		if (isEquipped( Dungeon.hero )){
-			if (!cursed) {
-				if (level() < levelCap )
-					desc += "\n\n" + Messages.get(this, "desc_hint");
-
-			} else
-				desc += "\n\n" + Messages.get(this, "desc_cursed");
-		}
-		return desc;
+		return super.升级();
 	}
 
 
@@ -253,7 +238,7 @@ public class TimekeepersHourglass extends Artifact {
 		public boolean act() {
 
 			if (charge < chargeCap
-					&& !cursed
+
 					&& target.buff(MagicImmune.class) == null
 					&& Regeneration.regenOn()) {
 				//90 turns to charge at full, 60 turns to charge at 0/10
@@ -269,8 +254,7 @@ public class TimekeepersHourglass extends Artifact {
 						partialCharge = 0;
 					}
 				}
-			} else if (cursed && Random.Int(10) == 0)
-				((Hero) target).spend( TICK );
+			}
 
 			updateQuickslot();
 
@@ -292,16 +276,16 @@ public class TimekeepersHourglass extends Artifact {
 
 			if (super.attachTo(target)) {
 
-				Invisibility.dispel();
+				Invisibility.notimedispel();
 
-				int usedCharge = Math.min(charge, 2);
+				float usedCharge = Math.min(charge, 2);
 				//buffs always act last, so the stasis buff should end a turn early.
 				spend(5*usedCharge);
 
 				//shouldn't punish the player for going into stasis frequently
 				Hunger hunger = Buff.affect(target, Hunger.class);
 				if (hunger != null && !hunger.isStarving()) {
-					hunger.satisfy(5 * usedCharge);
+					hunger.吃饭(5*usedCharge);
 				}
 
 				charge -= usedCharge;
@@ -312,7 +296,7 @@ public class TimekeepersHourglass extends Artifact {
 
 				updateQuickslot();
 
-				if (Dungeon.hero != null) {
+				if (Dungeon.hero()) {
 					Dungeon.observe();
 				}
 
@@ -380,6 +364,11 @@ public class TimekeepersHourglass extends Artifact {
 				presses.add(cell);
 		}
 
+		@Override
+		public boolean attachTo(Char target){
+			SpellSprite.show(target,SpellSprite.时间回溯);
+			return super.attachTo(target);
+		}
 		public void triggerPresses(){
 			ArrayList<Integer> toTrigger = presses;
 			presses = new ArrayList<>();
@@ -467,7 +456,7 @@ public class TimekeepersHourglass extends Artifact {
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc", Messages.decimalFormat("#.##", Math.max(0, turnsToCost)));
+			return Messages.get(this, "desc", Math.max(0, turnsToCost));
 		}
 
 		private static final String PRESSES = "presses";
@@ -509,18 +498,18 @@ public class TimekeepersHourglass extends Artifact {
 			Statistics.itemTypesDiscovered.add(getClass());
 			TimekeepersHourglass hourglass = hero.belongings.getItem( TimekeepersHourglass.class );
 			if (hourglass != null && !hourglass.cursed) {
-				hourglass.upgrade();
+				hourglass.升级();
 				Catalog.countUses(hourglass.getClass(), 2);
 				Sample.INSTANCE.play( Assets.Sounds.DEWDROP );
-				if (hourglass.level() == hourglass.levelCap)
-					GLog.p( Messages.get(this, "maxlevel") );
+				if (hourglass.level()==hourglass.levelCap)
+					GLog.绿(Messages.get(this,"maxlevel"));
 				else
-					GLog.i( Messages.get(this, "levelup") );
+					GLog.i(Messages.get(this,"levelup"));
 				GameScene.pickUp(this, pos);
-				hero.spendAndNext(pickupDelay());
+				hero.spendAndNext(hero.attackDelay());
 				return true;
 			} else {
-				GLog.w( Messages.get(this, "no_hourglass") );
+				GLog.w(Messages.get(this,"no_hourglass"));
 				return false;
 			}
 		}

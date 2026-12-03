@@ -49,7 +49,6 @@ import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Callback;
 import com.watabou.utils.PathFinder;
-import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -59,20 +58,21 @@ public class EtherealChains extends Artifact {
 
 	{
 		image = ItemSpriteSheet.ARTIFACT_CHAINS;
-
+		描边颜色=0x38abab;
 		levelCap = 5;
 		exp = 0;
 
+		增强方式="获得经验";
 		charge = 5;
 
 		defaultAction = AC_CAST;
-		usesTargeting = true;
+
 	}
 
 	@Override
 	public ArrayList<String> actions(Hero hero) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped(hero) && charge > 0 && !cursed && hero.buff(MagicImmune.class) == null) {
+		if (isEquipped(hero) && charge > 0 &&  hero.buff(MagicImmune.class) == null) {
 			actions.add(AC_CAST);
 		}
 		return actions;
@@ -94,19 +94,15 @@ public class EtherealChains extends Artifact {
 			curUser = hero;
 
 			if (!isEquipped( hero )) {
-				GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-				usesTargeting = false;
+				GLog.i(Messages.get(Artifact.class,"need_to_equip"));
+
 
 			} else if (charge < 1) {
-				GLog.i( Messages.get(this, "no_charge") );
-				usesTargeting = false;
+				GLog.i(Messages.get(this,"no_charge"));
 
-			} else if (cursed) {
-				GLog.w( Messages.get(this, "cursed") );
-				usesTargeting = false;
 
 			} else {
-				usesTargeting = true;
+
 				GameScene.selectCell(caster);
 			}
 
@@ -128,7 +124,7 @@ public class EtherealChains extends Artifact {
 				//chains cannot be used to go where it is impossible to walk to
 				PathFinder.buildDistanceMap(target, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));
 				if (!(Dungeon.level instanceof MiningLevel) && PathFinder.distance[curUser.pos] == Integer.MAX_VALUE){
-					GLog.w( Messages.get(EtherealChains.class, "cant_reach") );
+					GLog.w(Messages.get(EtherealChains.class,"cant_reach"));
 					return;
 				}
 				
@@ -146,18 +142,18 @@ public class EtherealChains extends Artifact {
 
 		@Override
 		public String prompt() {
-			return Messages.get(EtherealChains.class, "prompt");
+			return Messages.get(EtherealChains.class,"prompt");
 		}
 	};
 	
 	//pulls an enemy to a position along the chain's path, as close to the hero as possible
 	private void chainEnemy( Ballistica chain, final Hero hero, final Char enemy ){
-		
+
 		if (enemy.properties().contains(Char.Property.IMMOVABLE)) {
-			GLog.w( Messages.get(this, "cant_pull") );
+			GLog.w(Messages.get(this,"cant_pull"));
 			return;
 		}
-		
+
 		int bestPos = -1;
 		for (int i : chain.subPath(1, chain.dist)){
 			//prefer to the earliest point on the path
@@ -168,22 +164,23 @@ public class EtherealChains extends Artifact {
 				break;
 			}
 		}
-		
+
 		if (bestPos == -1) {
-			GLog.i(Messages.get(this, "does_nothing"));
+			GLog.i(Messages.get(this,"does_nothing"));
 			return;
 		}
-		
+
 		final int pulledPos = bestPos;
-		
-		int chargeUse = Dungeon.level.distance(enemy.pos, pulledPos);
+
+		int chargeUse = Dungeon.level.distance(enemy.pos,pulledPos);
 		if (chargeUse > charge) {
-			GLog.w( Messages.get(this, "no_charge") );
+			GLog.w(Messages.get(this,"no_charge"));
 			return;
 		}
-		
+
 		hero.busy();
-		throwSound();
+		Sample.INSTANCE.play(Assets.Sounds.MISS, 0.6f, 0.6f, 1.5f);
+
 		Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 		hero.sprite.parent.add(new Chains(hero.sprite.center(),
 				enemy.sprite.center(),
@@ -200,6 +197,7 @@ public class EtherealChains extends Artifact {
 						updateQuickslot();
 
 						Dungeon.level.occupyCell(enemy);
+						Buff.prolong(enemy, Cripple.class, 4f);
 						Dungeon.observe();
 						GameScene.updateFog();
 						hero.spendAndNext(1f);
@@ -218,14 +216,14 @@ public class EtherealChains extends Artifact {
 		//don't pull if rooted
 		if (hero.rooted){
 			PixelScene.shake( 1, 1f );
-			GLog.w( Messages.get(EtherealChains.class, "rooted") );
+			GLog.w(Messages.get(EtherealChains.class,"rooted"));
 			return;
 		}
 
 		//don't pull if the collision spot is in a wall
 		if (Dungeon.level.solid[chain.collisionPos]
 			|| !(Dungeon.level.passable[chain.collisionPos] || Dungeon.level.avoid[chain.collisionPos])){
-			GLog.i( Messages.get(this, "inside_wall"));
+			GLog.i(Messages.get(this,"inside_wall"));
 			return;
 		}
 		
@@ -238,20 +236,21 @@ public class EtherealChains extends Artifact {
 			}
 		}
 		if (!solidFound){
-			GLog.i( Messages.get(EtherealChains.class, "nothing_to_grab") );
+			GLog.i(Messages.get(EtherealChains.class,"nothing_to_grab"));
 			return;
 		}
 		
 		final int newHeroPos = chain.collisionPos;
 		
-		int chargeUse = Dungeon.level.distance(hero.pos, newHeroPos);
+		int chargeUse = Dungeon.level.distance(hero.pos,newHeroPos);
 		if (chargeUse > charge){
-			GLog.w( Messages.get(EtherealChains.class, "no_charge") );
+			GLog.w(Messages.get(EtherealChains.class,"no_charge"));
 			return;
 		}
 		
 		hero.busy();
-		throwSound();
+		Sample.INSTANCE.play(Assets.Sounds.MISS, 0.6f, 0.6f, 1.5f);
+
 		Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 		hero.sprite.parent.add(new Chains(hero.sprite.center(),
 				DungeonTilemap.raisedTileCenterToWorld(newHeroPos),
@@ -285,7 +284,7 @@ public class EtherealChains extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (cursed || target.buff(MagicImmune.class) != null) return;
+		if (target.buff(MagicImmune.class) != null) return;
 		int chargeTarget = 5+(level()*2);
 		if (charge < chargeTarget*2){
 			partialCharge += 0.5f*amount;
@@ -301,13 +300,8 @@ public class EtherealChains extends Artifact {
 	public String desc() {
 		String desc = super.desc();
 
-		if (isEquipped( Dungeon.hero )){
-			desc += "\n\n";
-			if (cursed)
-				desc += Messages.get(this, "desc_cursed");
-			else
 				desc += Messages.get(this, "desc_equipped");
-		}
+
 		return desc;
 	}
 
@@ -317,15 +311,13 @@ public class EtherealChains extends Artifact {
 		public boolean act() {
 			int chargeTarget = 5+(level()*2);
 			if (charge < chargeTarget
-					&& !cursed
+
 					&& target.buff(MagicImmune.class) == null
 					&& Regeneration.regenOn()) {
 				//gains a charge in 40 - 2*missingCharge turns
 				float chargeGain = (1 / (40f - (chargeTarget - charge)*2f));
 				chargeGain *= rechargeSpeedMultiplier(target);
 				partialCharge += chargeGain;
-			} else if (cursed && Random.Int(100) == 0){
-				Buff.prolong( target, Cripple.class, 10f);
 			}
 
 			while (partialCharge >= 1) {
@@ -341,21 +333,21 @@ public class EtherealChains extends Artifact {
 		}
 
 		public void gainExp( float levelPortion ) {
-			if (cursed || target.buff(MagicImmune.class) != null || levelPortion == 0) return;
+			if (target.buff(MagicImmune.class) != null || levelPortion == 0) return;
 
 			exp += Math.round(levelPortion*100);
 
 			//past the soft charge cap, gaining  charge from leveling is slowed.
 			if (charge > 5+(level()*2)){
-				levelPortion *= (5+((float)level()*2))/charge;
+				levelPortion *=(5+((float) level()*2))/charge;
 			}
 			partialCharge += levelPortion*6f;
 
-			if (exp > 100+level()*100 && level() < levelCap){
-				exp -= 100+level()*100;
-				GLog.p( Messages.get(this, "levelup") );
-				Catalog.countUses(EtherealChains.class, 2);
-				upgrade();
+			if (exp >100+level()*100&&level()<levelCap){
+				exp -=100+level()*100;
+				GLog.绿(Messages.get(this,"levelup"));
+				Catalog.countUses(EtherealChains.class,2);
+				升级();
 			}
 
 		}

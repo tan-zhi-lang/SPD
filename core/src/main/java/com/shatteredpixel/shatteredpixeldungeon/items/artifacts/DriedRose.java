@@ -25,24 +25,23 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.CorrosiveGas;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Stasis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Wraith;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.DirectableAlly;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShaftParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -51,7 +50,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRetribution;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfPsionicBlast;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -59,7 +57,6 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GhostSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -101,7 +98,7 @@ public class DriedRose extends Artifact {
 	private GhostHero ghost = null;
 	private int ghostID = 0;
 	
-	private MeleeWeapon weapon = null;
+	private Weapon weapon = null;
 	private Armor armor = null;
 
 	public int droppedPetals = 0;
@@ -118,7 +115,7 @@ public class DriedRose extends Artifact {
 		}
 		if (isEquipped( hero )
 				&& charge == chargeCap
-				&& !cursed
+
 				&& hero.buff(MagicImmune.class) == null
 				&& ghostID == 0) {
 			actions.add(AC_SUMMON);
@@ -126,8 +123,7 @@ public class DriedRose extends Artifact {
 		if (ghostID != 0){
 			actions.add(AC_DIRECT);
 		}
-		//cannot outfit a rose that's cursed, unIDed, or in the vault to prevent smuggling exploits
-		if (isIdentified() && !cursed && !(Dungeon.level instanceof VaultLevel)){
+		if (isIdentified() ){
 			actions.add(AC_OUTFIT);
 		}
 		
@@ -153,13 +149,13 @@ public class DriedRose extends Artifact {
 			if (hero.buff(MagicImmune.class) != null) return;
 
 			if (!Ghost.Quest.completed())   GameScene.show(new WndUseItem(null, this));
-			else if (ghost != null)         GLog.i( Messages.get(this, "spawned") );
-			else if (!isEquipped( hero ))   GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-			else if (charge != chargeCap)   GLog.i( Messages.get(this, "no_charge") );
-			else if (cursed)                GLog.i( Messages.get(this, "cursed") );
+			else if (ghost != null)         GLog.i(Messages.get(this,"spawned"));
+			else if (!isEquipped( hero ))   GLog.i(Messages.get(Artifact.class,"need_to_equip"));
+			else if (charge != chargeCap)   GLog.i(Messages.get(this,"no_charge"));
+
 			else {
 				ArrayList<Integer> spawnPoints = new ArrayList<>();
-				for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
+				for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
 					int p = hero.pos + PathFinder.NEIGHBOURS8[i];
 					if (Actor.findChar(p) == null && (Dungeon.level.passable[p] || Dungeon.level.avoid[p])) {
 						spawnPoints.add(p);
@@ -201,15 +197,12 @@ public class DriedRose extends Artifact {
 					updateQuickslot();
 
 				} else
-					GLog.i( Messages.get(this, "no_space") );
+					GLog.i(Messages.get(this,"no_space"));
 			}
 
 		} else if (action.equals(AC_DIRECT)){
 			if (ghost == null && ghostID != 0){
 				findGhost();
-			}
-			if (ghost != null && ghost != Stasis.getStasisAlly()){
-				GameScene.selectCell(ghostDirector);
 			}
 			
 		} else if (action.equals(AC_OUTFIT)){
@@ -221,18 +214,11 @@ public class DriedRose extends Artifact {
 		Actor a = Actor.findById(ghostID);
 		if (a != null){
 			ghost = (GhostHero)a;
-		} else {
-			if (Stasis.getStasisAlly() instanceof GhostHero){
-				ghost = (GhostHero) Stasis.getStasisAlly();
-				ghostID = ghost.id();
-			} else {
-				ghostID = 0;
-			}
 		}
 	}
 	
 	public int ghostStrength(){
-		return 13 + level()/2;
+		return 13+level()/2;
 	}
 
 	@Override
@@ -243,17 +229,6 @@ public class DriedRose extends Artifact {
 		}
 		
 		String desc = super.desc();
-
-		if (isEquipped( Dungeon.hero )){
-			if (!cursed){
-
-				if (level() < levelCap)
-					desc+= "\n\n" + Messages.get(this, "desc_hint");
-
-			} else {
-				desc += "\n\n" + Messages.get(this, "desc_cursed");
-			}
-		}
 
 		if (weapon != null || armor != null) {
 			desc += "\n";
@@ -297,7 +272,7 @@ public class DriedRose extends Artifact {
 		if (ghost == null){
 			return super.status();
 		} else {
-			return ((ghost.HP*100) / ghost.HT) + "%";
+			return ((ghost.HP*100)/ghost.HT)+"%";
 		}
 	}
 	
@@ -308,7 +283,7 @@ public class DriedRose extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (cursed || target.buff(MagicImmune.class) != null) return;
+		if (target.buff(MagicImmune.class) != null) return;
 
 		if (ghost == null){
 			if (charge < chargeCap) {
@@ -320,36 +295,33 @@ public class DriedRose extends Artifact {
 				if (charge >= chargeCap) {
 					charge = chargeCap;
 					partialCharge = 0;
-					GLog.p(Messages.get(DriedRose.class, "charged"));
+					GLog.绿(Messages.get(DriedRose.class,"charged"));
 				}
 				updateQuickslot();
 			}
-		} else if (ghost.HP < ghost.HT) {
-			int heal = Math.round((1 + level()/3f)*amount);
-			ghost.HP = Math.min( ghost.HT, ghost.HP + heal);
-			if (ghost.sprite != null) {
-				ghost.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
-			}
+		} else if (ghost.HP<ghost.HT) {
+			int heal = Math.round((1+level()/3f)*amount);
+			ghost.回血(heal);
 			updateQuickslot();
 		}
 	}
 	
 	@Override
-	public Item upgrade() {
-		if (level() >= 9)
+	public Item 升级() {
+		if (level()>=9)
 			image = ItemSpriteSheet.ARTIFACT_ROSE3;
-		else if (level() >= 4)
+		else if (level()>=4)
 			image = ItemSpriteSheet.ARTIFACT_ROSE2;
 
 		//For upgrade transferring via well of transmutation
-		droppedPetals = Math.max( level(), droppedPetals );
+		droppedPetals = Math.max(level(),droppedPetals);
 		
 		if (ghost != null){
 			ghost.updateRose();
-			ghost.HP = Math.min(ghost.HP+8, ghost.HT);
+			ghost.HP= Math.min(ghost.HP+8,ghost.HT);
 		}
 
-		return super.upgrade();
+		return super.升级();
 	}
 	
 	public Weapon ghostWeapon(){
@@ -390,7 +362,7 @@ public class DriedRose extends Artifact {
 		ghostID = bundle.getInt( GHOSTID );
 		droppedPetals = bundle.getInt( PETALS );
 		
-		if (bundle.contains(WEAPON)) weapon = (MeleeWeapon)bundle.get( WEAPON );
+		if (bundle.contains(WEAPON)) weapon = (Weapon)bundle.get( WEAPON );
 		if (bundle.contains(ARMOR))  armor = (Armor)bundle.get( ARMOR );
 	}
 
@@ -410,17 +382,17 @@ public class DriedRose extends Artifact {
 			}
 			
 			//rose does not charge while ghost hero is alive
-			if (ghost != null && !cursed && target.buff(MagicImmune.class) == null){
+			if (ghost != null &&  target.buff(MagicImmune.class) == null){
 				
 				//heals to full over 500 turns
-				if (ghost.HP < ghost.HT && Regeneration.regenOn()) {
-					partialCharge += (ghost.HT / 500f) * rechargeSpeedMultiplier(target);
+				if (ghost.HP<ghost.HT&&Regeneration.regenOn()) {
+					partialCharge +=(ghost.HT/500f)*RingOfEnergy.artifactChargeMultiplier(target);
 					updateQuickslot();
 					
 					while (partialCharge > 1) {
 						ghost.HP++;
 						partialCharge--;
-						if (ghost.HP == ghost.HT){
+						if (ghost.HP==ghost.HT){
 							partialCharge = 0;
 						}
 					}
@@ -432,7 +404,7 @@ public class DriedRose extends Artifact {
 			}
 			
 			if (charge < chargeCap
-					&& !cursed
+
 					&& target.buff(MagicImmune.class) == null
 					&& Regeneration.regenOn()) {
 				//500 turns to a full charge
@@ -442,14 +414,14 @@ public class DriedRose extends Artifact {
 					partialCharge--;
 					if (charge == chargeCap){
 						partialCharge = 0f;
-						GLog.p( Messages.get(DriedRose.class, "charged") );
+						GLog.绿(Messages.get(DriedRose.class,"charged"));
 					}
 				}
 			} else if (cursed && Random.Int(100) == 0) {
 
 				ArrayList<Integer> spawnPoints = new ArrayList<>();
 
-				for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
+				for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
 					int p = target.pos + PathFinder.NEIGHBOURS8[i];
 					if (Actor.findChar(p) == null && (Dungeon.level.passable[p] || Dungeon.level.avoid[p])) {
 						spawnPoints.add(p);
@@ -490,7 +462,7 @@ public class DriedRose extends Artifact {
 	public static class Petal extends Item {
 
 		{
-			stackable = true;
+			stackable= true;
 			dropsDownHeap = true;
 			
 			image = ItemSpriteSheet.PETAL;
@@ -503,24 +475,24 @@ public class DriedRose extends Artifact {
 			DriedRose rose = hero.belongings.getItem( DriedRose.class );
 
 			if (rose == null){
-				GLog.w( Messages.get(this, "no_rose") );
+				GLog.w(Messages.get(this,"no_rose"));
 				return false;
-			} if ( rose.level() >= rose.levelCap ){
-				GLog.i( Messages.get(this, "no_room") );
-				hero.spendAndNext(pickupDelay());
+			} if (rose.level()>=rose.levelCap ){
+				GLog.i(Messages.get(this,"no_room"));
+				hero.spendAndNext(hero.attackDelay());
 				return true;
 			} else {
 
-				rose.upgrade();
+				rose.升级();
 				Catalog.countUse(rose.getClass());
-				if (rose.level() == rose.levelCap) {
-					GLog.p( Messages.get(this, "maxlevel") );
+				if (rose.level()==rose.levelCap) {
+					GLog.绿(Messages.get(this,"maxlevel"));
 				} else
-					GLog.i( Messages.get(this, "levelup") );
+					GLog.i(Messages.get(this,"levelup"));
 
 				Sample.INSTANCE.play( Assets.Sounds.DEWDROP );
 				GameScene.pickUp(this, pos);
-				hero.spendAndNext(pickupDelay());
+				hero.spendAndNext(hero.attackDelay());
 				return true;
 
 			}
@@ -547,8 +519,7 @@ public class DriedRose extends Artifact {
 			
 			state = HUNTING;
 			
-			properties.add(Property.UNDEAD);
-			properties.add(Property.INORGANIC);
+			properties.add(Property.灵魂);
 		}
 		
 		private DriedRose rose = null;
@@ -561,7 +532,7 @@ public class DriedRose extends Artifact {
 			super();
 			this.rose = rose;
 			updateRose();
-			HP = HT;
+			HP=HT;
 		}
 
 		@Override
@@ -592,9 +563,9 @@ public class DriedRose extends Artifact {
 			}
 			
 			//same dodge as the hero
-			defenseSkill = (Dungeon.hero.lvl+4);
+			defenseSkill = (Dungeon.hero.lvl +4);
 			if (rose == null) return;
-			HT = 40 + 10*rose.level();
+			HT=40+10*rose.level();
 		}
 
 		public Weapon weapon(){
@@ -652,33 +623,35 @@ public class DriedRose extends Artifact {
 		}
 		
 		@Override
-		public int damageRoll() {
+		public float min() {
 			int dmg = 0;
 			if (weapon() != null){
-				dmg += weapon().damageRoll(this);
-				if (rose != null){
-					int excessStr = rose.ghostStrength()-weapon().STRReq();
-					if (excessStr > 0){
-						dmg += Random.NormalIntRange(0, excessStr);
-					}
-				}
-			} else if (rose != null) {
-				//1-5 to 1-10
-				dmg += Random.NormalIntRange(1, rose.ghostStrength()-8);
+				dmg += weapon().min();
+			}
+			
+			return dmg;
+		}
+		@Override
+		public float max() {
+			int dmg = 0;
+			if (weapon() != null){
+				dmg += weapon().max();
+			} else {
+				dmg += 5;
 			}
 			
 			return dmg;
 		}
 		
 		@Override
-		public int attackProc(Char enemy, int damage) {
+		public float attackProc(final Char enemy, float damage) {
 			damage = super.attackProc(enemy, damage);
 
 			if (weapon() != null) {
-				damage = weapon().proc(this, enemy, damage);
+				damage = weapon().attackProc(this, enemy, damage);
 				if (!enemy.isAlive() && enemy == Dungeon.hero) {
 					Dungeon.fail(this);
-					GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+					GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
 				}
 			}
 
@@ -686,16 +659,16 @@ public class DriedRose extends Artifact {
 		}
 		
 		@Override
-		public int defenseProc(Char enemy, int damage) {
+		public float 防御时(Char enemy, float damage) {
 			if (armor() != null) {
-				damage = armor().proc( enemy, this, damage );
+				damage = armor().防御时( enemy, this, damage );
 			}
-			return super.defenseProc(enemy, damage);
+			return super.防御时(enemy, damage);
 		}
 		
 		@Override
-		public void damage(int dmg, Object src) {
-			super.damage( dmg, src );
+		public void damage(float dmg, Object 来源) {
+			super.damage(dmg,来源);
 			
 			//for the rose status indicator
 			Item.updateQuickslot();
@@ -708,7 +681,7 @@ public class DriedRose extends Artifact {
 			//moves 2 tiles at a time when returning to the hero
 			if (state == WANDERING
 					&& defendingPos == -1
-					&& Dungeon.level.distance(pos, Dungeon.hero.pos) > 1){
+					&&Dungeon.level.distance(pos,Dungeon.hero.pos)>1){
 				speed *= 2;
 			}
 			
@@ -727,25 +700,42 @@ public class DriedRose extends Artifact {
 		}
 		
 		@Override
-		public int drRoll() {
-			int dr = super.drRoll();
+		public float 最小防御() {
+			float dr = super.最小防御();
 			if (armor() != null){
-				dr += Random.NormalIntRange( armor().DRMin(), armor().DRMax());
+				dr += armor().最小防御();
+			}
+			return dr;
+		}
+		@Override
+		public float drRoll() {
+			float dr = super.drRoll();
+			if (armor() != null){
+				dr += armor().最大防御();
 			}
 			if (weapon() != null){
-				dr += Random.NormalIntRange( 0, weapon().defenseFactor( this ));
+				dr += weapon().最大防御(this);
 			}
 			return dr;
 		}
 
 		@Override
-		public int glyphLevel(Class<? extends Armor.Glyph> cls) {
+		public float glyphLevel(Class<? extends Armor.Glyph> cls) {
 			if (armor() != null && armor().hasGlyph(cls, this)){
-				return Math.max(super.glyphLevel(cls), armor().buffedLvl());
+				return 0.03f*(1+armor().强化等级());
 			} else {
 				return super.glyphLevel(cls);
 			}
 		}
+		@Override
+		public float enchantmentlevel(Class<? extends Weapon.Enchantment> cls) {
+			if (weapon() != null){
+				return 0.03f*(1+weapon().强化等级());
+			} else {
+				return super.enchantmentlevel(cls);
+			}
+		}
+
 
 		@Override
 		public boolean interact(Char c) {
@@ -765,9 +755,9 @@ public class DriedRose extends Artifact {
 		}
 
 		@Override
-		public void die(Object cause) {
+		public void die(Object 来源) {
 			sayDefeated();
-			super.die(cause);
+			super.die(来源);
 		}
 
 		@Override
@@ -862,11 +852,11 @@ public class DriedRose extends Artifact {
 		}
 		
 		{
-			immunities.add( CorrosiveGas.class );
-			immunities.add( Burning.class );
-			immunities.add( ScrollOfRetribution.class );
-			immunities.add( ScrollOfPsionicBlast.class );
-			immunities.add( AllyBuff.class );
+			immunities.add(CorrosiveGas.class);
+			immunities.add(Burning.class);
+			immunities.add(ScrollOfRetribution.class);
+			immunities.add(ScrollOfPsionicBlast.class);
+			immunities.add(AllyBuff.class);
 		}
 
 	}
@@ -919,32 +909,32 @@ public class DriedRose extends Artifact {
 
 							@Override
 							public boolean itemSelectable(Item item) {
-								return item instanceof MeleeWeapon;
+								return item instanceof Weapon;
 							}
 
 							@Override
 							public void onSelect(Item item) {
-								if (!(item instanceof MeleeWeapon)) {
+								if (!(item instanceof Weapon)) {
 									//do nothing, should only happen when window is cancelled
-								} else if (item.unique) {
-									GLog.w( Messages.get(WndGhostHero.class, "cant_unique"));
+								} else if (false) {
+									GLog.w(Messages.get(WndGhostHero.class,"cant_unique"));
 									hide();
 								} else if (item.cursed || !item.cursedKnown) {
-									GLog.w(Messages.get(WndGhostHero.class, "cant_cursed"));
+									GLog.w(Messages.get(WndGhostHero.class,"cant_cursed"));
 									hide();
-								}  else if (!item.levelKnown && ((MeleeWeapon)item).STRReq(0) > rose.ghostStrength()){
-									GLog.w( Messages.get(WndGhostHero.class, "cant_strength_unknown"));
+								}  else if (!item.levelKnown && ((Weapon)item).strength(0) > rose.ghostStrength()){
+									GLog.w(Messages.get(WndGhostHero.class,"cant_strength_unknown"));
 									hide();
-								} else if (((MeleeWeapon)item).STRReq() > rose.ghostStrength()) {
-									GLog.w( Messages.get(WndGhostHero.class, "cant_strength"));
+								} else if (((Weapon)item).strength() > rose.ghostStrength()) {
+									GLog.w(Messages.get(WndGhostHero.class,"cant_strength"));
 									hide();
 								} else {
 									if (item.isEquipped(Dungeon.hero)){
-										((MeleeWeapon) item).doUnequip(Dungeon.hero, false, false);
+										((Weapon) item).doUnequip(Dungeon.hero, false, false);
 									} else {
 										item.detach(Dungeon.hero.belongings.backpack);
 									}
-									rose.weapon = (MeleeWeapon) item;
+									rose.weapon = (Weapon) item;
 									item(rose.weapon);
 								}
 								
@@ -1001,17 +991,17 @@ public class DriedRose extends Artifact {
 							public void onSelect(Item item) {
 								if (!(item instanceof Armor)) {
 									//do nothing, should only happen when window is cancelled
-								} else if (item.unique || ((Armor) item).checkSeal() != null) {
-									GLog.w( Messages.get(WndGhostHero.class, "cant_unique"));
+								} else if (false||((Armor) item).checkSeal()!=null) {
+									GLog.w(Messages.get(WndGhostHero.class,"cant_unique"));
 									hide();
 								} else if (item.cursed || !item.cursedKnown) {
-									GLog.w(Messages.get(WndGhostHero.class, "cant_cursed"));
+									GLog.w(Messages.get(WndGhostHero.class,"cant_cursed"));
 									hide();
-								}  else if (!item.levelKnown && ((Armor)item).STRReq(0) > rose.ghostStrength()){
-									GLog.w( Messages.get(WndGhostHero.class, "cant_strength_unknown"));
+								}  else if (!item.levelKnown && ((Armor)item).strength(0) > rose.ghostStrength()){
+									GLog.w(Messages.get(WndGhostHero.class,"cant_strength_unknown"));
 									hide();
-								} else if (((Armor)item).STRReq() > rose.ghostStrength()) {
-									GLog.w( Messages.get(WndGhostHero.class, "cant_strength"));
+								} else if (((Armor)item).strength() > rose.ghostStrength()) {
+									GLog.w(Messages.get(WndGhostHero.class,"cant_strength"));
 									hide();
 								} else {
 									if (item.isEquipped(Dungeon.hero)){

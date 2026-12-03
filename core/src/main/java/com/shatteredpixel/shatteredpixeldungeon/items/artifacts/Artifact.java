@@ -23,22 +23,19 @@ package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.GuidingLight;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindofMisc;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.utils.Bundle;
-import com.watabou.utils.Random;
 
 public class Artifact extends KindofMisc {
 
@@ -53,23 +50,49 @@ public class Artifact extends KindofMisc {
 	protected int levelCap = 0;
 
 	//the current artifact charge
-	protected int charge = 0;
+	protected float charge = 0;
 	//the build towards next charge, usually rolls over at 1.
 	//better to keep charge as an int and use a separate float than casting.
 	protected float partialCharge = 0;
 	//the maximum charge, varies per artifact, not all artifacts use this.
-	protected int chargeCap = 0;
+	protected float chargeCap = 0;
 
 	//used by some artifacts to keep track of duration of effects or cooldowns to use.
 	protected int cooldown = 0;
+	String 增强方式="使用此";
+	@Override
+	public String desc(){
+		String desc = super.desc();
+		return desc+stas();
+	}
+	public String stas(){
+		String stas = "";
+		if (isEquipped( Dungeon.hero )){
+			if (level()<levelCap )
+				stas += "\n\n" + Messages.get(this, "desc_hint",增强方式);
+
+			if (cursed)
+				stas += "\n\n" + Messages.get(this, "desc_cursed");
+		}
+		return stas;
+	}
 
 	@Override
 	public boolean doEquip( final Hero hero ) {
 
-		if ((hero.belongings.artifact != null && hero.belongings.artifact.getClass() == this.getClass())
-				|| (hero.belongings.misc != null && hero.belongings.misc.getClass() == this.getClass())){
+		if ((hero.belongings.misc != null && hero.belongings.misc.getClass() == this.getClass())
+				|| (hero.belongings.misc2 != null && hero.belongings.misc2.getClass() == this.getClass())
+				|| (hero.belongings.misc3 != null && hero.belongings.misc3.getClass() == this.getClass())
+				|| (hero.belongings.misc4 != null && hero.belongings.misc4.getClass() == this.getClass())
+				|| (hero.belongings.misc5 != null && hero.belongings.misc5.getClass() == this.getClass())
+				|| (hero.belongings.misc6 != null && hero.belongings.misc6.getClass() == this.getClass())
+				|| (hero.belongings.misc7 != null && hero.belongings.misc7.getClass() == this.getClass())
+				|| (hero.belongings.misc8 != null && hero.belongings.misc8.getClass() == this.getClass())
+				|| (hero.belongings.misc9 != null && hero.belongings.misc9.getClass() == this.getClass())
+				|| (hero.belongings.misc10 != null && hero.belongings.misc10.getClass() == this.getClass())
+		){
 
-			GLog.w( Messages.get(Artifact.class, "cannot_wear_two") );
+			GLog.w(Messages.get(Artifact.class,"cannot_wear_two"));
 			return false;
 
 		} else {
@@ -138,14 +161,20 @@ public class Artifact extends KindofMisc {
 	}
 
 	@Override
-	public int buffedLvl() {
+	public int 强化等级() {
 		//level isn't affected by buffs/debuffs
 		return level();
 	}
 
+	@Override
+	public int level(){
+		if(cursed)return 0;
+		return super.level();
+	}
+
 	//transfers upgrades from another artifact, transfer level will equal the displayed level
 	public void transferUpgrade(int transferLvl) {
-		upgrade(Math.round((transferLvl*levelCap)/10f));
+		升级(Math.round((transferLvl*levelCap)/10f));
 	}
 
 	public void resetForTrinity(int visibleLevel){
@@ -156,32 +185,13 @@ public class Artifact extends KindofMisc {
 	}
 
 	public static void artifactProc(Char target, int artifLevel, int chargesUsed){
-		if (Dungeon.hero.subClass == HeroSubClass.PRIEST && target.buff(GuidingLight.Illuminated.class) != null) {
-			target.buff(GuidingLight.Illuminated.class).detach();
-			target.damage(5+Dungeon.hero.lvl, GuidingLight.INSTANCE);
-		}
+	
 
-		if (target.alignment != Char.Alignment.ALLY
-				&& Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.SEARING_LIGHT)
-				&& Dungeon.hero.buff(Talent.SearingLightCooldown.class) == null){
-			Buff.affect(target, GuidingLight.Illuminated.class);
-			Buff.affect(Dungeon.hero, Talent.SearingLightCooldown.class, 20f);
-		}
-
-		if (target.alignment != Char.Alignment.ALLY
-				&& Dungeon.hero.heroClass != HeroClass.CLERIC
-				&& Dungeon.hero.hasTalent(Talent.SUNRAY)){
-			// 15/25% chance
-			if (Random.Int(20) < 1 + 2*Dungeon.hero.pointsInTalent(Talent.SUNRAY)){
-				Buff.prolong(target, Blindness.class, 4f);
-			}
-		}
 	}
 
 	@Override
 	public String info() {
-		if (cursed && cursedKnown && !isEquipped( Dungeon.hero )) {
+		if ( cursed&&cursedKnown && !isEquipped( Dungeon.hero )) {
 			return super.info() + "\n\n" + Messages.get(Artifact.class, "curse_known");
 			
 		} else if (!isIdentified() && cursedKnown && !isEquipped( Dungeon.hero)) {
@@ -197,7 +207,7 @@ public class Artifact extends KindofMisc {
 	public String status() {
 		
 		//if the artifact isn't IDed, or is cursed, don't display anything
-		if (!isIdentified() || cursed){
+		if (!isIdentified()){
 			return null;
 		}
 
@@ -207,16 +217,16 @@ public class Artifact extends KindofMisc {
 
 		//display as percent
 		if (chargeCap == 100)
-			return Messages.format( "%d%%", charge );
+			return Messages.format( "%d%%", Math.round(charge) );
 
 		//display as #/#
 		if (chargeCap > 0)
-			return Messages.format( "%d/%d", charge, chargeCap );
+			return Messages.format( "%d/%d", Math.round(charge), Math.round(chargeCap) );
 
 		//if there's no cap -
 		//- but there is charge anyway, display that charge
 		if (charge != 0)
-			return Messages.format( "%d", charge );
+			return Messages.format( "%d", Math.round(charge) );
 
 		//otherwise, if there's no charge, return null.
 		return null;
@@ -225,9 +235,11 @@ public class Artifact extends KindofMisc {
 	@Override
 	public Item random() {
 		//always +0
-		
+
+		float 概率=1;
+		概率/=Dungeon.hero.幸运值();
 		//30% chance to be cursed
-		if (Random.Float() < 0.3f) {
+		if (算法.概率学(概率*3/10f)) {
 			cursed = true;
 		}
 		return this;
@@ -236,7 +248,7 @@ public class Artifact extends KindofMisc {
 	@Override
 	public int value() {
 		int price = 100;
-		if (level() > 0)
+		if (level()>0)
 			price += 20*visiblyUpgraded();
 		if (cursed && cursedKnown) {
 			price /= 2;
@@ -247,7 +259,10 @@ public class Artifact extends KindofMisc {
 		return price;
 	}
 
-
+	@Override
+	public int energyVal() {
+		return Math.round(金币提升()*装备能量);
+	}
 	protected ArtifactBuff passiveBuff() {
 		return null;
 	}
@@ -287,6 +302,7 @@ public class Artifact extends KindofMisc {
 		}
 
 		public int itemLevel() {
+			if(target.buff(MagicImmune.class) == null &&cursed)return 0;
 			return level();
 		}
 
@@ -297,11 +313,11 @@ public class Artifact extends KindofMisc {
 		public void charge(Hero target, float amount){
 			Artifact.this.charge(target, amount);
 		}
-
 	}
 	
 	private static final String EXP = "exp";
 	private static final String CHARGE = "charge";
+	private static final String CHARGECAP = "chargeCap";
 	private static final String PARTIALCHARGE = "partialcharge";
 
 	@Override
@@ -309,6 +325,7 @@ public class Artifact extends KindofMisc {
 		super.storeInBundle(bundle);
 		bundle.put( EXP , exp );
 		bundle.put( CHARGE , charge );
+		bundle.put( CHARGECAP , chargeCap );
 		bundle.put( PARTIALCHARGE , partialCharge );
 	}
 
@@ -316,8 +333,8 @@ public class Artifact extends KindofMisc {
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle(bundle);
 		exp = bundle.getInt( EXP );
-		if (chargeCap > 0)  charge = Math.min( chargeCap, bundle.getInt( CHARGE ));
-		else                charge = bundle.getInt( CHARGE );
+		chargeCap = bundle.getInt( CHARGECAP );
+		charge = bundle.getInt( CHARGE );
 		partialCharge = bundle.getFloat( PARTIALCHARGE );
 	}
 }

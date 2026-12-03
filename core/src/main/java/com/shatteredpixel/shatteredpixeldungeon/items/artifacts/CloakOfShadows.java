@@ -51,17 +51,16 @@ public class CloakOfShadows extends Artifact {
 	{
 		image = ItemSpriteSheet.ARTIFACT_CLOAK;
 
-		exp = 0;
 		levelCap = 10;
 
-		charge = Math.min(level()+3, 10);
-		partialCharge = 0;
-		chargeCap = Math.min(level()+3, 10);
+		charge = Math.min(level()+3,10);
+		chargeCap = Math.min(level()+3,10);
 
 		defaultAction = AC_STEALTH;
+		黑底色=true;
 
-		unique = true;
-		bones = false;
+		专属= true;
+		嬗变= false;
 	}
 
 	public static final String AC_STEALTH = "STEALTH";
@@ -69,8 +68,7 @@ public class CloakOfShadows extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if ((isEquipped( hero ) || hero.hasTalent(Talent.LIGHT_CLOAK))
-				&& !cursed
+		if ((isEquipped( hero ) || hero.hasTalent(Talent.轻便斗篷))
 				&& hero.buff(MagicImmune.class) == null
 				&& (charge > 0 || activeBuff != null)) {
 			actions.add(AC_STEALTH);
@@ -88,9 +86,8 @@ public class CloakOfShadows extends Artifact {
 		if (action.equals( AC_STEALTH )) {
 
 			if (activeBuff == null){
-				if (!isEquipped(hero) && !hero.hasTalent(Talent.LIGHT_CLOAK)) GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-				else if (cursed)       GLog.i( Messages.get(this, "cursed") );
-				else if (charge <= 0)  GLog.i( Messages.get(this, "no_charge") );
+				if (!isEquipped(hero) && !hero.hasTalent(Talent.轻便斗篷)) GLog.i(Messages.get(Artifact.class,"need_to_equip"));
+				else if (charge <= 0)  GLog.i(Messages.get(this,"no_charge"));
 				else {
 					hero.spend( 1f );
 					hero.busy();
@@ -98,12 +95,12 @@ public class CloakOfShadows extends Artifact {
 					activeBuff = activeBuff();
 					activeBuff.attachTo(hero);
 					Talent.onArtifactUsed(Dungeon.hero);
-					hero.sprite.operate(hero.pos);
+					hero.sprite.operate();
 				}
 			} else {
 				activeBuff.detach();
 				activeBuff = null;
-				if (hero.invisible <= 0 && hero.buff(Preparation.class) != null){
+				if (hero.invisible <= 0 &&hero.buff(Preparation.class)!=null){
 					hero.buff(Preparation.class).detach();
 				}
 				hero.sprite.operate( hero.pos );
@@ -123,7 +120,7 @@ public class CloakOfShadows extends Artifact {
 	@Override
 	public boolean doUnequip(Hero hero, boolean collect, boolean single) {
 		if (super.doUnequip(hero, collect, single)){
-			if (!collect || !hero.hasTalent(Talent.LIGHT_CLOAK)){
+			if (!collect || !hero.hasTalent(Talent.轻便斗篷)){
 				if (activeBuff != null){
 					activeBuff.detach();
 					activeBuff = null;
@@ -138,11 +135,11 @@ public class CloakOfShadows extends Artifact {
 	}
 
 	@Override
-	public boolean collect( Bag container ) {
+	public boolean collect(Bag container ) {
 		if (super.collect(container)){
 			if (container.owner instanceof Hero
 					&& passiveBuff == null
-					&& ((Hero) container.owner).hasTalent(Talent.LIGHT_CLOAK)){
+					&& ((Hero) container.owner).hasTalent(Talent.轻便斗篷)){
 				activate((Hero) container.owner);
 			}
 			return true;
@@ -175,10 +172,10 @@ public class CloakOfShadows extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (cursed || target.buff(MagicImmune.class) != null) return;
+		if (target.buff(MagicImmune.class) != null) return;
 
 		if (charge < chargeCap) {
-			if (!isEquipped(target)) amount *= 0.75f*target.pointsInTalent(Talent.LIGHT_CLOAK)/3f;
+			if (!isEquipped(target)) amount *= target.pointsInTalent(Talent.轻便斗篷,0.25f);
 			partialCharge += 0.25f*amount;
 			while (partialCharge >= 1f) {
 				charge++;
@@ -198,9 +195,9 @@ public class CloakOfShadows extends Artifact {
 	}
 	
 	@Override
-	public Item upgrade() {
+	public Item 升级() {
 		chargeCap = Math.min(chargeCap + 1, 10);
-		return super.upgrade();
+		return super.升级();
 	}
 
 	private static final String STEALTHED = "stealthed";
@@ -229,16 +226,18 @@ public class CloakOfShadows extends Artifact {
 	public class cloakRecharge extends ArtifactBuff{
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && !cursed && target.buff(MagicImmune.class) == null) {
+			if (charge < chargeCap &&  target.buff(MagicImmune.class) == null) {
 				if (activeBuff == null && Regeneration.regenOn()) {
 					float missing = (chargeCap - charge);
-					if (level() > 7) missing += 5*(level() - 7)/3f;
+
 					float turnsToCharge = (45 - missing);
 					turnsToCharge /= rechargeSpeedMultiplier(target);
 					float chargeToGain = (1f / turnsToCharge);
 					if (!isEquipped(Dungeon.hero)){
-						chargeToGain *= 0.75f*Dungeon.hero.pointsInTalent(Talent.LIGHT_CLOAK)/3f;
+						chargeToGain *= Dungeon.hero.pointsInTalent(Talent.轻便斗篷,0.25f);
 					}
+					if(Dungeon.符文("升级暗影斗篷"))
+					chargeToGain*=1.45f;
 					partialCharge += chargeToGain;
 				}
 
@@ -253,9 +252,6 @@ public class CloakOfShadows extends Artifact {
 			} else {
 				partialCharge = 0;
 			}
-
-			if (cooldown > 0)
-				cooldown --;
 
 			updateQuickslot();
 
@@ -286,7 +282,7 @@ public class CloakOfShadows extends Artifact {
 
 		@Override
 		public float iconFadePercent() {
-			return (4f - turnsToCost) / 4f;
+			return ((4f+(Dungeon.符文("升级暗影斗篷")?4f:0)) - turnsToCost) / (4f+(Dungeon.符文("升级暗影斗篷")?4:0));
 		}
 
 		@Override
@@ -303,10 +299,10 @@ public class CloakOfShadows extends Artifact {
 		public boolean attachTo( Char target ) {
 			if (super.attachTo( target )) {
 				target.invisible++;
-				if (target instanceof Hero && ((Hero) target).subClass == HeroSubClass.ASSASSIN){
+				if (target instanceof Hero && ((Hero) target).subClass == HeroSubClass.冥法刺客){
 					Buff.affect(target, Preparation.class);
 				}
-				if (target instanceof Hero && ((Hero) target).hasTalent(Talent.PROTECTIVE_SHADOWS)){
+				if (target instanceof Hero && ((Hero) target).hasTalent(Talent.体生匿影)){
 					Buff.affect(target, Talent.ProtectiveShadowsTracker.class);
 				}
 				return true;
@@ -324,29 +320,20 @@ public class CloakOfShadows extends Artifact {
 				if (charge < 0) {
 					charge = 0;
 					detach();
-					GLog.w(Messages.get(this, "no_charge"));
+					GLog.w(Messages.get(this,"no_charge"));
 					((Hero) target).interrupt();
 				} else {
-					//target hero level is 1 + 2*cloak level
-					int lvlDiffFromTarget = ((Hero) target).lvl - (1+level()*2);
-					//plus an extra one for each level after 6
-					if (level() >= 7){
-						lvlDiffFromTarget -= level()-6;
-					}
-					if (lvlDiffFromTarget >= 0){
-						exp += Math.round(10f * Math.pow(1.1f, lvlDiffFromTarget));
-					} else {
-						exp += Math.round(10f * Math.pow(0.75f, -lvlDiffFromTarget));
-					}
+
+						exp +=10f;
 					
-					if (exp >= (level() + 1) * 50 && level() < levelCap) {
-						upgrade();
+					if (exp >=(level()+1)*50&&level()<levelCap) {
+						升级();
 						Catalog.countUse(CloakOfShadows.class);
-						exp -= level() * 50;
-						GLog.p(Messages.get(this, "levelup"));
+						exp -=level()*50;
+						GLog.绿(Messages.get(this,"levelup"));
 						
 					}
-					turnsToCost = 4;
+					turnsToCost = 4+(Dungeon.符文("升级暗影斗篷")?4:0);
 				}
 				updateQuickslot();
 			}

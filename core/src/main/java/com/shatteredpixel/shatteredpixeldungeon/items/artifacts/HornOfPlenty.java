@@ -23,14 +23,15 @@ package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
-import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -58,12 +59,18 @@ public class HornOfPlenty extends Artifact {
 		image = ItemSpriteSheet.ARTIFACT_HORN1;
 
 		levelCap = 10;
+		增强方式="使用此收集食物";
 
 		charge = 0;
 		partialCharge = 0;
-		chargeCap = 5 + level()/2;
-
-		defaultAction = AC_SNACK;
+		chargeCap =5+level()/2;
+	}
+	@Override
+	public String defaultAction(){
+		if (charge==0) {
+			return AC_STORE;
+		}
+		return AC_SNACK;
 	}
 
 	private int storedFoodEnergy = 0;
@@ -76,11 +83,12 @@ public class HornOfPlenty extends Artifact {
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
 		if (hero.buff(MagicImmune.class) != null) return actions;
+		if(!(hero.heroClass(HeroClass.机器)))
 		if (isEquipped( hero ) && charge > 0) {
 			actions.add(AC_SNACK);
 			actions.add(AC_EAT);
 		}
-		if (isEquipped( hero ) && level() < levelCap && !cursed) {
+		if (isEquipped( hero )&&level()<levelCap) {
 			actions.add(AC_STORE);
 		}
 		return actions;
@@ -95,17 +103,14 @@ public class HornOfPlenty extends Artifact {
 
 		if (action.equals(AC_EAT) || action.equals(AC_SNACK)){
 
-			if (!isEquipped(hero)) GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-			else if (charge == 0)  GLog.i( Messages.get(this, "no_food") );
+			if (!isEquipped(hero)) GLog.i(Messages.get(Artifact.class,"need_to_equip"));
+			else if (charge == 0)  GLog.i(Messages.get(this,"no_food"));
 			else {
 				//consume as much food as it takes to be full, to a minimum of 1
 				int satietyPerCharge = (int) (Hunger.STARVING/5f);
-				if (Dungeon.isChallenged(Challenges.NO_FOOD)){
-					satietyPerCharge /= 3;
-				}
 
 				Hunger hunger = Buff.affect(Dungeon.hero, Hunger.class);
-				int chargesToUse = Math.max( 1, hunger.hunger() / satietyPerCharge);
+				float chargesToUse = Math.max( 1, (Hunger.STARVING - hunger.hunger()) / satietyPerCharge);
 				if (chargesToUse > charge) chargesToUse = charge;
 
 				//always use 1 charge if snacking
@@ -123,37 +128,24 @@ public class HornOfPlenty extends Artifact {
 		}
 	}
 
-	public void doEatEffect(Hero hero, int chargesToUse){
+	public void doEatEffect(Hero hero, float chargesToUse){
 		int satietyPerCharge = (int) (Hunger.STARVING/5f);
-		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
-			satietyPerCharge /= 3;
-		}
+		if(hero.符文("升级丰饶之角"))satietyPerCharge*=2;
 
-		Buff.affect(hero, Hunger.class).satisfy(satietyPerCharge * chargesToUse);
-
+		Buff.affect(hero, Hunger.class).吃饭(satietyPerCharge*chargesToUse);
+		hero.回血(satietyPerCharge*chargesToUse/100f);
 		Statistics.foodEaten++;
 
 		charge -= chargesToUse;
 		Talent.onArtifactUsed(hero);
 
-		hero.sprite.operate(hero.pos);
+		hero.sprite.operate();
 		hero.busy();
 		SpellSprite.show(hero, SpellSprite.FOOD);
 		Sample.INSTANCE.play(Assets.Sounds.EAT);
-		GLog.i( Messages.get(this, "eat") );
+		GLog.i(Messages.get(this,"eat"));
 
-		if (Dungeon.hero.hasTalent(Talent.IRON_STOMACH)
-				|| Dungeon.hero.hasTalent(Talent.ENERGIZING_MEAL)
-				|| Dungeon.hero.hasTalent(Talent.MYSTICAL_MEAL)
-				|| Dungeon.hero.hasTalent(Talent.INVIGORATING_MEAL)
-				|| Dungeon.hero.hasTalent(Talent.FOCUSED_MEAL)
-				|| Dungeon.hero.hasTalent(Talent.ENLIGHTENING_MEAL)){
-			hero.spend(Food.TIME_TO_EAT - 2);
-		} else {
-			hero.spend(Food.TIME_TO_EAT);
-		}
-
-		Talent.onFoodEaten(hero, satietyPerCharge * chargesToUse, this);
+		hero.spend(Food.TIME_TO_EAT);
 
 		Badges.validateFoodEaten();
 
@@ -172,14 +164,14 @@ public class HornOfPlenty extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (charge < chargeCap && !cursed && target.buff(MagicImmune.class) == null){
+		if (charge < chargeCap &&  target.buff(MagicImmune.class) == null){
 			partialCharge += 0.25f*amount;
 			while (partialCharge >= 1){
 				partialCharge--;
 				charge++;
 				
 				if (charge == chargeCap){
-					GLog.p( Messages.get(HornOfPlenty.class, "full") );
+					GLog.绿(Messages.get(HornOfPlenty.class,"full"));
 					partialCharge = 0;
 				}
 
@@ -192,39 +184,24 @@ public class HornOfPlenty extends Artifact {
 			}
 		}
 	}
-	
-	@Override
-	public String desc() {
-		String desc = super.desc();
 
-		if ( isEquipped( Dungeon.hero ) ){
-			if (!cursed) {
-				if (level() < levelCap)
-					desc += "\n\n" +Messages.get(this, "desc_hint");
-			} else {
-				desc += "\n\n" +Messages.get(this, "desc_cursed");
-			}
-		}
-
-		return desc;
-	}
 
 	@Override
 	public Item level(int value) {
 		super.level(value);
-		chargeCap = 5 + level()/2;
+		chargeCap =5+level()/2;
 		return this;
 	}
 
 	@Override
-	public Item upgrade() {
-		super.upgrade();
-		chargeCap = 5 + level()/2;
+	public Item 升级() {
+		super.升级();
+		chargeCap =5+level()/2;
 		return this;
 	}
 	
 	public void gainFoodValue( Food food ){
-		if (level() >= 10) return;
+		if (level()>=10) return;
 		
 		storedFoodEnergy += food.energy;
 		//Pasties and phantom meat are worth two upgrades instead of 1.5, meat pies are worth 4 instead of 3!
@@ -235,18 +212,18 @@ public class HornOfPlenty extends Artifact {
 		}
 		if (storedFoodEnergy >= Hunger.HUNGRY){
 			int upgrades = storedFoodEnergy / (int)Hunger.HUNGRY;
-			upgrades = Math.min(upgrades, 10 - level());
-			upgrade(upgrades);
+			upgrades = Math.min(upgrades,10-level());
+			升级(upgrades);
 			Catalog.countUse(HornOfPlenty.class);
 			storedFoodEnergy -= upgrades * Hunger.HUNGRY;
-			if (level() == 10){
+			if (level()==10){
 				storedFoodEnergy = 0;
-				GLog.p( Messages.get(this, "maxlevel") );
+				GLog.绿(Messages.get(this,"maxlevel"));
 			} else {
-				GLog.p( Messages.get(this, "levelup") );
+				GLog.绿(Messages.get(this,"levelup"));
 			}
 		} else {
-			GLog.i( Messages.get(this, "feed") );
+			GLog.i(Messages.get(this,"feed"));
 		}
 	}
 	
@@ -272,7 +249,7 @@ public class HornOfPlenty extends Artifact {
 	public class hornRecharge extends ArtifactBuff{
 
 		public void gainCharge(float levelPortion) {
-			if (cursed || target.buff(MagicImmune.class) != null) return;
+			if (target.buff(MagicImmune.class) != null) return;
 			
 			if (charge < chargeCap) {
 
@@ -280,8 +257,10 @@ public class HornOfPlenty extends Artifact {
 				//to a max of 1.5x max hunger value per hero level
 				//This means that a standard ration will be recovered in ~5.333 hero levels
 				float chargeGain = Hunger.STARVING * levelPortion * (0.25f + (0.125f*level()));
-				chargeGain *= rechargeSpeedMultiplier(target);
-
+				chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
+				if(target instanceof Hero hero){
+					if(hero.符文("升级丰饶之角"))chargeGain*=1.45f;
+				}
 				//each charge is equal to 1/5 the max hunger value
 				chargeGain /= Hunger.STARVING/5;
 				partialCharge += chargeGain;
@@ -299,7 +278,7 @@ public class HornOfPlenty extends Artifact {
 					updateQuickslot();
 
 					if (charge == chargeCap){
-						GLog.p( Messages.get(HornOfPlenty.class, "full") );
+						GLog.绿(Messages.get(HornOfPlenty.class,"full"));
 						partialCharge = 0;
 					}
 				}
@@ -314,7 +293,7 @@ public class HornOfPlenty extends Artifact {
 
 		@Override
 		public String textPrompt() {
-			return Messages.get(HornOfPlenty.class, "prompt");
+			return Messages.get(HornOfPlenty.class,"prompt");
 		}
 
 		@Override
@@ -331,7 +310,7 @@ public class HornOfPlenty extends Artifact {
 		public void onSelect( Item item ) {
 			if (item != null && item instanceof Food) {
 				if (item instanceof Blandfruit && ((Blandfruit) item).potionAttrib == null){
-					GLog.w( Messages.get(HornOfPlenty.class, "reject") );
+					GLog.w(Messages.get(HornOfPlenty.class,"reject"));
 				} else {
 					Hero hero = Dungeon.hero;
 					hero.sprite.operate( hero.pos );

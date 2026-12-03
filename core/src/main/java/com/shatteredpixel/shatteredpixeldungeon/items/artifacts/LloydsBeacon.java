@@ -63,14 +63,14 @@ public class LloydsBeacon extends Artifact {
 	
 	{
 		image = ItemSpriteSheet.ARTIFACT_BEACON;
-
+		描边颜色=0x38abab;
 		levelCap = 3;
 
 		charge = 0;
-		chargeCap = 3+level();
+		chargeCap =3+level();
 
 		defaultAction = AC_ZAP;
-		usesTargeting = true;
+
 	}
 	
 	private static final String DEPTH	= "depth";
@@ -111,15 +111,15 @@ public class LloydsBeacon extends Artifact {
 		if (action == AC_SET || action == AC_RETURN) {
 			
 			if (Dungeon.bossLevel() || !Dungeon.interfloorTeleportAllowed()) {
-				hero.spend( LloydsBeacon.TIME_TO_USE );
-				GLog.w( Messages.get(this, "preventing") );
+				hero.spend(LloydsBeacon.TIME_TO_USE);
+				GLog.w(Messages.get(this,"preventing"));
 				return;
 			}
 			
-			for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
+			for (int i=0; i < PathFinder.NEIGHBOURS8.length;i++) {
 				Char ch = Actor.findChar(hero.pos + PathFinder.NEIGHBOURS8[i]);
 				if (ch != null && ch.alignment == Char.Alignment.ENEMY) {
-					GLog.w( Messages.get(this, "creatures") );
+					GLog.w(Messages.get(this,"creatures"));
 					return;
 				}
 			}
@@ -131,11 +131,11 @@ public class LloydsBeacon extends Artifact {
 			int chargesToUse = Dungeon.depth > 20 ? 2 : 1;
 
 			if (!isEquipped( hero )) {
-				GLog.i( Messages.get(Artifact.class, "need_to_equip") );
+				GLog.i(Messages.get(Artifact.class,"need_to_equip"));
 				QuickSlotButton.cancel();
 
 			} else if (charge < chargesToUse) {
-				GLog.i( Messages.get(this, "no_charge") );
+				GLog.i(Messages.get(this,"no_charge"));
 				QuickSlotButton.cancel();
 
 			} else {
@@ -147,18 +147,18 @@ public class LloydsBeacon extends Artifact {
 			returnDepth = Dungeon.depth;
 			returnPos = hero.pos;
 			
-			hero.spend( LloydsBeacon.TIME_TO_USE );
+			hero.spend(LloydsBeacon.TIME_TO_USE);
 			hero.busy();
 			
 			hero.sprite.operate( hero.pos );
 			Sample.INSTANCE.play( Assets.Sounds.BEACON );
 			
-			GLog.i( Messages.get(this, "return") );
+			GLog.i(Messages.get(this,"return"));
 			
 		} else if (action == AC_RETURN) {
 			
 			if (returnDepth == Dungeon.depth) {
-				ScrollOfTeleportation.appear( hero, returnPos );
+				ScrollOfTeleportation.appear(hero,returnPos);
 				for(Mob m : Dungeon.level.mobs){
 					if (m.pos == hero.pos){
 						//displace mob
@@ -195,7 +195,7 @@ public class LloydsBeacon extends Artifact {
 			if (target == null) return;
 
 			Invisibility.dispel();
-			charge -= Dungeon.scalingDepth() > 20 ? 2 : 1;
+			charge -=Dungeon.真层数()>20 ? 2 : 1;
 			updateQuickslot();
 
 			if (Actor.findChar(target) == curUser){
@@ -233,11 +233,11 @@ public class LloydsBeacon extends Artifact {
 
 										if (pos == -1 || Dungeon.bossLevel()) {
 
-											GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+											GLog.w(Messages.get(ScrollOfTeleportation.class,"no_tele"));
 
 										} else if (ch.properties().contains(Char.Property.IMMOVABLE)) {
 
-											GLog.w( Messages.get(LloydsBeacon.class, "tele_fail") );
+											GLog.w(Messages.get(LloydsBeacon.class,"tele_fail"));
 
 										} else  {
 
@@ -263,7 +263,7 @@ public class LloydsBeacon extends Artifact {
 
 		@Override
 		public String prompt() {
-			return Messages.get(LloydsBeacon.class, "prompt");
+			return Messages.get(LloydsBeacon.class,"prompt");
 		}
 	};
 
@@ -290,11 +290,11 @@ public class LloydsBeacon extends Artifact {
 	}
 
 	@Override
-	public Item upgrade() {
-		if (level() == levelCap) return this;
+	public Item 升级() {
+		if (level()==levelCap) return this;
 		chargeCap ++;
-		GLog.p( Messages.get(this, "levelup") );
-		return super.upgrade();
+		GLog.绿(Messages.get(this,"levelup"));
+		return super.升级();
 	}
 
 	@Override
@@ -316,7 +316,7 @@ public class LloydsBeacon extends Artifact {
 	public class beaconRecharge extends ArtifactBuff{
 		@Override
 		public boolean act() {
-			if (charge < chargeCap && !cursed && Regeneration.regenOn()) {
+			if (charge < chargeCap &&  Regeneration.regenOn()) {
 				partialCharge += 1 / (100f - (chargeCap - charge)*10f);
 
 				while (partialCharge >= 1) {

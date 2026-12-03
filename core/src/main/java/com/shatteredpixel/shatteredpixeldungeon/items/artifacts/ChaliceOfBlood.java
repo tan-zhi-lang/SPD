@@ -21,15 +21,18 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.圣盾;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWard;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
+
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
@@ -37,7 +40,6 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Earthroot;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -52,7 +54,7 @@ public class ChaliceOfBlood extends Artifact {
 
 	{
 		image = ItemSpriteSheet.ARTIFACT_CHALICE1;
-
+		defaultAction=AC_PRICK;
 		levelCap = 10;
 	}
 
@@ -62,70 +64,72 @@ public class ChaliceOfBlood extends Artifact {
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
 		if (isEquipped( hero )
-				&& level() < levelCap
-				&& !cursed
-				&& !hero.isInvulnerable(getClass())
-				&& hero.buff(MagicImmune.class) == null)
+			&&level()<levelCap
+
+			&&!hero.isInvulnerable(getClass())
+			&& hero.buff(MagicImmune.class) == null)
 			actions.add(AC_PRICK);
 		return actions;
 	}
-
+	
 	@Override
 	public void execute(Hero hero, String action ) {
 		super.execute(hero, action);
+		
+		if (action.equals(AC_PRICK)
+			&&isEquipped(hero)&&level()<levelCap){
 
-		if (action.equals(AC_PRICK)){
+			//实际伤害=PrickDmg-防御随机减免(Random.NormalFloat(最小防御,最大防御))，区间据此得出
+			float minDmg=Math.max(0,PrickDmg()-hero.drRoll());
+			float maxDmg=Math.max(0,PrickDmg()-hero.最小防御());
+			
+			float totalHeroHP=hero.HP+hero.shielding()+hero.drRoll()+hero.护甲;
+			if(hero.hasbuff(圣盾.class)){
+				minDmg=0;
+				maxDmg=0;
+			}
+			float deathChance=0;
 
-			int minDmg = minPrickDmg();
-			int maxDmg = maxPrickDmg();
-
-			int totalHeroHP = hero.HP + hero.shielding();
-
-			float deathChance = 0;
-
-			if (totalHeroHP <= maxDmg) {
-				//initial death chance is the number of results that will kill you divided by total possible results
-				//subtract 1 from hero HP as we want to include dmg == hp as a kill
-				deathChance = (maxDmg - (totalHeroHP-1)) / (float) ((maxDmg - minDmg)+1);
-				if (deathChance < 0.5f) {
-					deathChance = (float) Math.pow(2 * deathChance, 2) / 2f;
-				} else if (deathChance < 1f) {
-					deathChance = 1f - deathChance;
-					deathChance = (float) Math.pow(2 * deathChance, 2) / 2f;
-					deathChance = 1f - deathChance;
-				} else {
-					deathChance = 1;
+			if(totalHeroHP<maxDmg){
+				if(maxDmg>minDmg){
+					//initial death chance is the number of results that will kill you divided by total possible results
+					//subtract 1 from hero HP as we want to include dmg == hp as a kill
+					deathChance = (maxDmg - (totalHeroHP-1)) / (float) ((maxDmg - minDmg)+1);
+					if(deathChance<0.5f){
+						deathChance=(float)Math.pow(2*deathChance,2)/2f;
+					}else if(deathChance<1f){
+						deathChance=1f-deathChance;
+						deathChance=(float)Math.pow(2*deathChance,2)/2f;
+						deathChance=1f-deathChance;
+					}else{
+						deathChance=1;
+					}
+				}else{
+					//防御无波动时伤害固定，超出生命池即必死（原代码此处除0得NaN/Inf）
+					deathChance=1;
 				}
 			}
 
-			GameScene.show(
-				new WndOptions(new ItemSprite(this),
-						Messages.titleCase(name()),
-						Messages.get(this, "prick_warn", minDmg, maxDmg, Messages.decimalFormat("#.##", 100*deathChance)),
-						Messages.get(this, "yes"),
-						Messages.get(this, "no")) {
+				GameScene.show(new WndOptions(new ItemSprite(this),Messages.titleCase(name()),
+											  Messages.get(this,"prick_warn",
+							   kw2(minDmg),kw2(maxDmg),Math.round(100*deathChance)),Messages.get(this,"yes"),Messages.get(this,"no")){
 					@Override
-					protected void onSelect(int index) {
-						if (index == 0) {
+					protected void onSelect(int index){
+						if(index==0)
 							prick(Dungeon.hero);
-						}
 					}
-				}
-			);
+					
+				});
 
 		}
 	}
 
-	private int minPrickDmg(){
-		return (int)Math.ceil(3 + 2.5f*(level()*level()));
-	}
-
-	private int maxPrickDmg(){
-		return (int)Math.floor(7 + 3.5f*(level()*level()));
+	private float PrickDmg(){
+		return 1.5f*(level()*level());
 	}
 
 	private void prick(Hero hero){
-		int damage = Random.NormalIntRange(minPrickDmg(), maxPrickDmg());
+		float damage = PrickDmg();
 
 		//need to process on-hit effects manually
 		Earthroot.Armor armor = hero.buff(Earthroot.Armor.class);
@@ -142,12 +146,12 @@ public class ChaliceOfBlood extends Artifact {
 			damage = rockArmor.absorb(damage);
 		}
 
-		damage -= hero.drRoll();
+		damage=hero.物理受伤(damage,this);
 
 		hero.sprite.operate( hero.pos );
 		hero.busy();
 		hero.spend(Actor.TICK);
-		GLog.w( Messages.get(this, "onprick") );
+		GLog.w(Messages.get(this,"onprick"));
 		if (damage <= 0){
 			damage = 1;
 		} else {
@@ -155,32 +159,32 @@ public class ChaliceOfBlood extends Artifact {
 			hero.sprite.emitter().burst( ShadowParticle.CURSE, 4+(damage/10) );
 		}
 
-		hero.damage(damage, this);
+//		hero.受伤时(damage, this);
 
 		if (!hero.isAlive()) {
 			Badges.validateDeathFromFriendlyMagic();
 			Dungeon.fail( this );
-			GLog.n( Messages.get(this, "ondeath") );
+			GLog.n(Messages.get(this,"ondeath"));
 		} else {
-			upgrade();
+			升级();
 			Catalog.countUse(getClass());
 		}
 	}
 
 	@Override
-	public Item upgrade() {
-		if (level() >= 6)
+	public Item 升级() {
+		if (level()>=6)
 			image = ItemSpriteSheet.ARTIFACT_CHALICE3;
-		else if (level() >= 2)
+		else if (level()>=2)
 			image = ItemSpriteSheet.ARTIFACT_CHALICE2;
-		return super.upgrade();
+		return super.升级();
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
-		if (level() >= 7) image = ItemSpriteSheet.ARTIFACT_CHALICE3;
-		else if (level() >= 3) image = ItemSpriteSheet.ARTIFACT_CHALICE2;
+		if (level()>=7) image = ItemSpriteSheet.ARTIFACT_CHALICE3;
+		else if (level()>=3) image = ItemSpriteSheet.ARTIFACT_CHALICE2;
 	}
 
 	@Override
@@ -190,24 +194,22 @@ public class ChaliceOfBlood extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (cursed || target.buff(MagicImmune.class) != null) return;
+		if (target.buff(MagicImmune.class) != null) return;
 
 		//grants 5 turns of healing up-front, if hero isn't starving
 		if (target.isStarving()) return;
 
-		float healDelay = 10f - (1.33f + level()*0.667f);
+		float healDelay =(10f - (1.33f+level()*0.667f))*0.75f;
 		healDelay /= amount;
 		float heal = 5f/healDelay;
 		//effectively 0.5/1/1.5/2/2.5 HP per turn at +0/+6/+8/+9/+10
 		if (Random.Float() < heal%1){
 			heal++;
 		}
-		if (heal >= 1f && target.HP < target.HT) {
-			target.HP = Math.min(target.HT, target.HP + (int)heal);
-			target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString((int)heal), FloatingText.HEALING);
-
-			if (target.HP == target.HT && target instanceof Hero) {
-				((Hero) target).resting = false;
+		if (heal >= 1f &&target.HP<target.HT) {
+			target.回血(Math.round(heal));
+			if (target.HP==target.HT) {
+				target.resting = false;
 			}
 		}
 	}
@@ -218,11 +220,9 @@ public class ChaliceOfBlood extends Artifact {
 
 		if (isEquipped (Dungeon.hero)){
 			desc += "\n\n";
-			if (cursed)
-				desc += Messages.get(this, "desc_cursed");
-			else if (level() == 0)
+			if (level()==0)
 				desc += Messages.get(this, "desc_1");
-			else if (level() < levelCap)
+			else if (level()<levelCap)
 				desc += Messages.get(this, "desc_2");
 			else
 				desc += Messages.get(this, "desc_3");

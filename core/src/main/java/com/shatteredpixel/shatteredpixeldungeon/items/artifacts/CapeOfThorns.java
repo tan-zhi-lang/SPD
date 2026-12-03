@@ -21,15 +21,19 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
+import static com.shatteredpixel.shatteredpixeldungeon.算法.kw2;
+
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.watabou.utils.Random;
 
 public class CapeOfThorns extends Artifact {
 
@@ -38,108 +42,98 @@ public class CapeOfThorns extends Artifact {
 
 		levelCap = 10;
 
+		增强方式="物理防御";
 		charge = 0;
 		chargeCap = 100;
-		cooldown = 0;
 
-		defaultAction = "NONE"; //so it can be quickslotted
 	}
-
+	
+	@Override
+	public void charge(Hero target, float amount) {
+		if (target.buff(MagicImmune.class)!=null) return;
+		charge = Math.min(charge+amount*10,chargeCap);
+		updateQuickslot();
+	}
+	
+	@Override
+	public String desc() {
+		return Messages.get(this, "desc",Math.round((0.5f+level()*0.05f)*100)
+				,kw2(Dungeon.hero.最大护甲((1+level())/3f)))+stas();
+	}
+	
+	
 	@Override
 	protected ArtifactBuff passiveBuff() {
 		return new Thorns();
 	}
 	
-	@Override
-	public void charge(Hero target, float amount) {
-		if (cooldown == 0) {
-			charge += Math.round(4*amount);
-			updateQuickslot();
-		}
-		if (charge >= chargeCap){
-			target.buff(Thorns.class).proc(0, null, null);
-		}
-	}
-	
-	@Override
-	public String desc() {
-		String desc = Messages.get(this, "desc");
-		if (isEquipped( Dungeon.hero )) {
-			desc += "\n\n";
-			if (cooldown == 0)
-				desc += Messages.get(this, "desc_inactive");
-			else
-				desc += Messages.get(this, "desc_active");
-		}
-
-		return desc;
-	}
-
 	public class Thorns extends ArtifactBuff{
 
 		@Override
 		public boolean act(){
-			if (cooldown > 0) {
-				cooldown--;
-				if (cooldown == 0) {
-					GLog.w( Messages.get(this, "inert") );
-				}
-				updateQuickslot();
-			}
+			charge = Math.min(charge+10*RingOfEnergy.artifactChargeMultiplier(target)*(1+(Dungeon.符文("升级荆棘斗篷")?0.45f:0)),chargeCap);
+			updateQuickslot();
 			spend(TICK);
 			return true;
 		}
 
-		public int proc(int damage, Char attacker, Char defender){
-			if (cooldown == 0){
-				charge += damage*(0.5+level()*0.05);
-				if (charge >= chargeCap){
-					charge = 0;
-					cooldown = 10+level();
-					GLog.p( Messages.get(this, "radiating") );
+		public float proc(float damage, Char defender){
+				if(charge>=chargeCap){
+					if(defender!=null)
+					GLog.绿(Messages.get(this,"radiating",0,(1+level())/3f*Dungeon.hero.最大护甲));
+
+					float deflected=damage*(1-0.5f+level()*0.05f);
+
+					if(defender!=null){
+						Talent.onArtifactUsed(Dungeon.hero);
+					}
+					damage+=deflected;
+
+					if(defender!=null){
+						charge=0;
+						exp+=deflected;
+					}
 				}
-			}
 
-			if (cooldown != 0){
-				int deflected = Random.NormalIntRange(0, damage);
-				damage -= deflected;
-
-				if (attacker != null && Dungeon.level.adjacent(attacker.pos, defender.pos)) {
-					attacker.damage(deflected, this);
-				}
-
-				exp+= deflected;
-
-				if (exp >= (level()+1)*5 && level() < levelCap){
-					exp -= (level()+1)*5;
-					upgrade();
+				if(defender!=null&&exp>=(level()+1)*20&&level()<levelCap){
+					exp-=(level()+1)*20;
+					升级();
 					Catalog.countUse(CapeOfThorns.class);
-					GLog.p( Messages.get(this, "levelup") );
+					GLog.绿(Messages.get(this,"levelup"));
+				}
+				if(defender!=null)
+				updateQuickslot();
+
+			return damage;
+		}
+
+		public float proc(float damage, Char attacker, Char defender){
+				if (charge >= chargeCap){
+					GLog.绿(Messages.get(this,"radiating",Math.round((0.5f+level()*0.05f)*100)
+							,(1+level())/3f*Dungeon.hero.最大护甲));
+					float deflected = damage*(0.5f+level()*0.05f);
+					damage=0.5f-0.05f*level();
+					if (attacker != null) {
+						Talent.onArtifactUsed(Dungeon.hero);
+						attacker.damage(deflected, this);
+					}
+					charge = 0;
+					exp+= deflected;
 				}
 
-			}
+				if (exp >=(level()+1)*20&&level()<levelCap){
+					exp -=(level()+1)*20;
+					升级();
+					Catalog.countUse(CapeOfThorns.class);
+					GLog.绿(Messages.get(this,"levelup"));
+				}
 			updateQuickslot();
 			return damage;
 		}
 
 		@Override
-		public String desc() {
-			return Messages.get(this, "desc", dispTurns(cooldown));
-		}
-
-		@Override
 		public int icon() {
-			if (cooldown == 0)
-				return BuffIndicator.NONE;
-			else
 				return BuffIndicator.THORNS;
-		}
-
-		@Override
-		public void detach(){
-			cooldown = 0;
-			charge = 0;
-			super.detach();
 		}
 
 	}

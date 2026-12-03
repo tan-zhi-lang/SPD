@@ -1,0 +1,152 @@
+
+
+package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
+
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.替身保护;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.暗影替身;
+import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
+
+import java.util.ArrayList;
+
+public class 虫箭 extends Artifact {
+
+	{
+		image = ItemSpriteSheet.虫箭;
+
+		levelCap=10;
+		增强方式="暗影替身攻击";
+	}
+	protected static final String AC_USE1 = "USE1";
+	protected static final String AC_USE2 = "USE2";
+
+	@Override
+	public String defaultAction() {
+		if (召唤){
+			return AC_USE1;
+		} else {
+			return AC_USE2;
+		}
+	}
+	@Override
+	public ArrayList<String> actions(Hero hero) {
+		ArrayList<String> actions = super.actions( hero );
+		if(isEquipped(hero)){
+			if(召唤)
+			actions.add(AC_USE1);
+			else
+			actions.add(AC_USE2);
+		}
+		return actions;
+	}
+	@Override
+	public void execute( Hero hero, String action ) {
+
+		super.execute( hero, action );
+
+		if (action.equals(AC_USE1)&&isEquipped(hero)) {
+			if(召唤){
+				召唤=false;
+				GLog.绿("暗影替身正在保护你！");
+				SpellSprite.show(hero,SpellSprite.保护);
+				Buff.affect(hero,替身保护.class);
+			}
+		}
+		if (action.equals(AC_USE2)&&isEquipped(hero)) {
+			{
+				召唤=true;
+				GLog.n("你取消了暗影替身的保护！");
+
+				for (Mob m : Dungeon.level.mobs){
+					if (m instanceof 暗影替身 x){
+						x.destroy();
+						x.sprite.die();
+						break;
+					}
+				}
+				Buff.detach(hero,替身保护.class);
+			}
+		}
+	}
+
+
+	public void 经验升级(){
+		exp+=1;
+		if (exp >=(level()+1)*2&&level()<levelCap){
+			exp -=(level()+1)*2;
+			升级();
+			Catalog.countUse(虫箭.class);
+			GLog.绿(Messages.get(this,"levelup"));
+		}
+	}
+	@Override
+	public Item 升级() {
+		if (level()>=9)
+			image = ItemSpriteSheet.虫箭3;
+		else if (level()>=4)
+			image = ItemSpriteSheet.虫箭2;
+
+		return super.升级();
+	}
+	@Override
+	public void charge(Hero target, float amount) {
+		if (target.buff(MagicImmune.class)!=null) return;
+
+		//grants 5 turns of healing up-front, if hero isn't starving
+		if (target.isStarving()) return;
+
+		float healDelay =(10f - (1.33f+level()*0.667f))*1.5f;
+		healDelay /= amount;
+		float heal = 5f/healDelay;
+		//effectively 0.5/1/1.5/2/2.5 HP per turn at +0/+6/+8/+9/+10
+		if (Random.Float()<heal%1){
+			heal++;
+		}
+		if (heal >= 1f &&target.HP<target.HT) {
+			target.回血(Math.round(heal));
+			if (target.HP==target.HT) {
+				target.resting = false;
+			}
+		}
+	}
+
+	public boolean 召唤=true;
+	private static final String 召唤x=        "召唤";
+	@Override
+	public void storeInBundle( Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(召唤x,召唤);
+	}
+
+	@Override
+	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle(bundle);
+		召唤= bundle.getBoolean(召唤x);
+		if (level()>=9)
+			image = ItemSpriteSheet.虫箭3;
+		else if (level()>=4)
+			image = ItemSpriteSheet.虫箭2;
+	}
+
+
+	@Override
+	protected ArtifactBuff passiveBuff() {
+		return new 保护();
+	}
+
+	public class 保护 extends ArtifactBuff{
+
+	}
+
+}

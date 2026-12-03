@@ -72,7 +72,6 @@ public class TalismanOfForesight extends Artifact {
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
 		if (isEquipped( hero )
-				&& !cursed
 				&& hero.buff(MagicImmune.class) == null) {
 			actions.add(AC_SCRY);
 		}
@@ -86,8 +85,8 @@ public class TalismanOfForesight extends Artifact {
 		if (hero.buff(MagicImmune.class) != null) return;
 
 		if (action.equals(AC_SCRY)){
-			if (!isEquipped(hero))  GLog.i( Messages.get(Artifact.class, "need_to_equip") );
-			else if (charge < 5)    GLog.i( Messages.get(this, "low_charge") );
+			if (!isEquipped(hero))  GLog.i(Messages.get(Artifact.class,"need_to_equip"));
+			else if (charge < 5)    GLog.i(Messages.get(this,"low_charge"));
 			else                    GameScene.selectCell(scry);
 		}
 	}
@@ -99,7 +98,7 @@ public class TalismanOfForesight extends Artifact {
 	
 	@Override
 	public void charge(Hero target, float amount) {
-		if (cursed || target.buff(MagicImmune.class) != null) return;
+		if (target.buff(MagicImmune.class) != null) return;
 		if (charge < chargeCap){
 			partialCharge += 2*amount;
 			while (partialCharge >= 1f){
@@ -109,7 +108,7 @@ public class TalismanOfForesight extends Artifact {
 			if (charge >= chargeCap) {
 				charge = chargeCap;
 				partialCharge = 0;
-				GLog.p( Messages.get(TalismanOfForesight.class, "full_charge") );
+				GLog.绿(Messages.get(TalismanOfForesight.class,"full_charge"));
 			}
 			updateQuickslot();
 		}
@@ -119,20 +118,13 @@ public class TalismanOfForesight extends Artifact {
 	public String desc() {
 		String desc = super.desc();
 
-		if ( isEquipped( Dungeon.hero ) ){
-			if (!cursed) {
 				desc += "\n\n" + Messages.get(this, "desc_worn");
-
-			} else {
-				desc += "\n\n" + Messages.get(this, "desc_cursed");
-			}
-		}
 
 		return desc;
 	}
 
 	private float maxDist(){
-		return Math.min(5 + 2*level(), charge);
+		return Math.min(5 +2*level(),(charge-3)/1.08f);
 	}
 
 	public CellSelector.Listener scry = new CellSelector.Listener(){
@@ -142,7 +134,7 @@ public class TalismanOfForesight extends Artifact {
 			if (target != null && target != curUser.pos){
 
 				//enforces at least 2 tiles of distance
-				if (Dungeon.level.adjacent(target, curUser.pos)){
+				if (Dungeon.level.adjacent(target,curUser.pos)){
 					target += (target - curUser.pos);
 				}
 
@@ -210,7 +202,7 @@ public class TalismanOfForesight extends Artifact {
 					if (ch != null
 							&& (ch.alignment != Char.Alignment.NEUTRAL || ch instanceof Mimic)
 							&& ch.alignment != curUser.alignment){
-						Buff.append(curUser, CharAwareness.class, 5 + 2*level()).charID = ch.id();
+						Buff.新增(curUser, CharAwareness.class, 5 +2*level()).charID = ch.id();
 
 						artifactProc(ch, visiblyUpgraded(), (int)dist);
 
@@ -222,7 +214,7 @@ public class TalismanOfForesight extends Artifact {
 
 					Heap h = Dungeon.level.heaps.get(cell);
 					if (h != null){
-						Buff.append(curUser, HeapAwareness.class, 5 + 2*level()).pos = h.pos;
+						Buff.新增(curUser, HeapAwareness.class, 5 +2*level()).pos = h.pos;
 
 						if (!h.seen){
 							discoveredHeaps++;
@@ -236,11 +228,11 @@ public class TalismanOfForesight extends Artifact {
 				exp += 10*discoveredHeaps;
 				exp += 20*discoveredEnemies;
 				exp += 100*discoveredDoors;
-				if (exp >= 50 + 50*level() && level() < levelCap) {
-					exp -= 50 + 50*level();
-					upgrade();
+				if (exp >= 100 +50*level()&&level()<levelCap) {
+					exp -= 100 +50*level();
+					升级();
 					Catalog.countUse(TalismanOfForesight.class);
-					GLog.p( Messages.get(TalismanOfForesight.class, "levelup") );
+					GLog.绿(Messages.get(this,"levelup"));
 				}
 				updateQuickslot();
 
@@ -292,7 +284,6 @@ public class TalismanOfForesight extends Artifact {
 			spend( TICK );
 
 			if (charge < chargeCap
-					&& !cursed
 					&& target.buff(MagicImmune.class) == null
 					&& Regeneration.regenOn()) {
 				//fully charges in 1500 turns at +0, scaling to 750 turns at +10.
@@ -305,7 +296,7 @@ public class TalismanOfForesight extends Artifact {
 					charge++;
 					if (charge >= chargeCap) {
 						partialCharge = 0;
-						GLog.p(Messages.get(TalismanOfForesight.class, "full_charge"));
+						GLog.绿(Messages.get(TalismanOfForesight.class,"full_charge"));
 					}
 					updateQuickslot();
 				}
@@ -352,10 +343,9 @@ public class TalismanOfForesight extends Artifact {
 			}
 
 			if (smthFound
-					&& !cursed
 					&& target.buff(MagicImmune.class) == null){
 				if (!warn){
-					GLog.w( Messages.get(this, "uneasy") );
+					GLog.w(Messages.get(this,"uneasy"));
 					if (target instanceof Hero){
 						((Hero)target).interrupt();
 					}
@@ -367,7 +357,7 @@ public class TalismanOfForesight extends Artifact {
 		}
 
 		public void charge(int boost){
-			if (!cursed && target.buff(MagicImmune.class) == null) {
+			if ( target.buff(MagicImmune.class) == null) {
 				charge = Math.min((charge + boost), chargeCap);
 				updateQuickslot();
 			}
@@ -383,7 +373,8 @@ public class TalismanOfForesight extends Artifact {
 	}
 
 	public static class CharAwareness extends FlavourBuff {
-
+		//奥术感知
+//			Buff.新增(Dungeon.hero, TalismanOfForesight.CharAwareness.class, dur).charID = target.id();
 		public int charID;
 
 		private static final String CHAR_ID = "char_id";

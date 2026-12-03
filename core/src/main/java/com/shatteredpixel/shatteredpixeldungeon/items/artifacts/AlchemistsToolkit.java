@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.AlchemyScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
@@ -34,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.算法;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
@@ -48,6 +50,7 @@ public class AlchemistsToolkit extends Artifact {
 		defaultAction = AC_BREW;
 
 		levelCap = 10;
+		增强方式="使用此收集能量";
 		
 		charge = 0;
 		partialCharge = 0;
@@ -61,9 +64,9 @@ public class AlchemistsToolkit extends Artifact {
 	@Override
 	public ArrayList<String> actions( Hero hero ) {
 		ArrayList<String> actions = super.actions( hero );
-		if (isEquipped( hero ) && !cursed && hero.buff(MagicImmune.class) == null) {
+		if (isEquipped( hero ) &&  hero.buff(MagicImmune.class) == null) {
 			actions.add(AC_BREW);
-			if (level() < levelCap) {
+			if (level()<levelCap) {
 				actions.add(AC_ENERGIZE);
 			}
 		}
@@ -78,21 +81,19 @@ public class AlchemistsToolkit extends Artifact {
 		if (hero.buff(MagicImmune.class) != null) return;
 
 		if (action.equals(AC_BREW)){
-			if (!isEquipped(hero))              GLog.i( Messages.get(this, "need_to_equip") );
-			else if (cursed)                    GLog.w( Messages.get(this, "cursed") );
-			else if (warmUpDelay > 0)           GLog.w( Messages.get(this, "not_ready") );
+			if (!isEquipped(hero))              GLog.i(Messages.get(this,"need_to_equip"));
+			else if (warmUpDelay > 0)           GLog.w(Messages.get(this,"not_ready"));
 			else {
 				AlchemyScene.assignToolkit(this);
 				Game.switchScene(AlchemyScene.class);
 			}
 			
 		} else if (action.equals(AC_ENERGIZE)){
-			if (!isEquipped(hero))              GLog.i( Messages.get(this, "need_to_equip") );
-			else if (cursed)                    GLog.w( Messages.get(this, "cursed") );
-			else if (Dungeon.energy < 6)        GLog.w( Messages.get(this, "need_energy") );
+			if (!isEquipped(hero))              GLog.i(Messages.get(this,"need_to_equip"));
+			else if (Dungeon.energy < 6)        GLog.w(Messages.get(this,"need_energy",6));
 			else {
 
-				final int maxLevels = Math.min(levelCap - level(), Dungeon.energy/6);
+				final int maxLevels = Math.min(levelCap-level(),Dungeon.energy/6);
 
 				String[] options;
 				if (maxLevels > 1){
@@ -110,19 +111,19 @@ public class AlchemistsToolkit extends Artifact {
 						super.onSelect(index);
 
 						if (index == 0){
-							Dungeon.energy -= 6;
+							Dungeon.energy(-6);
 							Sample.INSTANCE.play(Assets.Sounds.DRINK);
 							Sample.INSTANCE.playDelayed(Assets.Sounds.PUFF, 0.5f);
-							Dungeon.hero.sprite.operate(Dungeon.hero.pos);
-							upgrade();
+							Dungeon.hero.sprite.operate();
+							升级();
 							Catalog.countUse(AlchemistsToolkit.class);
 						} else if (index == 1){
-							Dungeon.energy -= 6*maxLevels;
+							Dungeon.energy(-6*maxLevels);
 							Sample.INSTANCE.play(Assets.Sounds.DRINK);
 							Sample.INSTANCE.playDelayed(Assets.Sounds.PUFF, 0.5f);
-							Dungeon.hero.sprite.operate(Dungeon.hero.pos);
-							upgrade(maxLevels);
-							Catalog.countUses(AlchemistsToolkit.class, maxLevels);
+							Dungeon.hero.sprite.operate();
+							升级(maxLevels);
+							Catalog.countUses(AlchemistsToolkit.class,maxLevels);
 						}
 
 					}
@@ -145,7 +146,7 @@ public class AlchemistsToolkit extends Artifact {
 
 	@Override
 	public String status() {
-		if (isEquipped(Dungeon.hero) && warmUpDelay > 0 && !cursed){
+		if (isEquipped(Dungeon.hero) && warmUpDelay > 0){
 			return Messages.format( "%d%%", Math.max(0, 100 - (int)warmUpDelay) );
 		} else {
 			return super.status();
@@ -169,11 +170,11 @@ public class AlchemistsToolkit extends Artifact {
 	}
 
 	public int availableEnergy(){
-		return charge;
+		return Math.round(charge);
 	}
 
 	public int consumeEnergy(int amount){
-		int result = amount - charge;
+		int result = amount - Math.round(charge);
 		charge = Math.max(0, charge - amount);
 		Talent.onArtifactUsed(Dungeon.hero);
 		return Math.max(0, result);
@@ -184,24 +185,22 @@ public class AlchemistsToolkit extends Artifact {
 		String result = Messages.get(this, "desc");
 
 		if (isEquipped(Dungeon.hero)) {
-			if (cursed)                 result += "\n\n" + Messages.get(this, "desc_cursed");
-			else if (warmUpDelay > 0)   result += "\n\n" + Messages.get(this, "desc_warming");
-			else                        result += "\n\n" + Messages.get(this, "desc_hint");
+			if (warmUpDelay > 0)   result += "\n\n" + Messages.get(this, "desc_warming");
 		}
-		
+
 		return result;
 	}
 	
 	@Override
 	public boolean doEquip(Hero hero) {
 		if (super.doEquip(hero)){
-			warmUpDelay = 101f;
+			warmUpDelay = 100;
 			return true;
 		} else {
 			return false;
 		}
 	}
-	
+
 	private static final String WARM_UP = "warm_up";
 	
 	@Override
@@ -222,13 +221,14 @@ public class AlchemistsToolkit extends Artifact {
 		public boolean act() {
 
 			if (warmUpDelay > 0){
-				if (level() == 10){
+				if (level()==10){
 					warmUpDelay = 0;
-				} else if (warmUpDelay == 101){
-					warmUpDelay = 100f;
-				} else if (!cursed && target.buff(MagicImmune.class) == null) {
-					float turnsToWarmUp = (int) Math.pow(10 - level(), 2);
+				} else if ( target.buff(MagicImmune.class) == null) {
+					float turnsToWarmUp = (int) Math.pow(10-level(),2);
 					warmUpDelay -= 100 / turnsToWarmUp;
+					if(算法.isDebug()){
+						warmUpDelay -= 100f;
+					}
 				}
 				updateQuickslot();
 			}
@@ -238,13 +238,13 @@ public class AlchemistsToolkit extends Artifact {
 		}
 
 		public void gainCharge(float levelPortion) {
-			if (cursed || target.buff(MagicImmune.class) != null) return;
+			if (target.buff(MagicImmune.class) != null) return;
 
 			//generates 2 energy every hero level, +1 energy per toolkit level
 			//to a max of 12 energy per hero level
 			//This means that energy absorbed into the kit is recovered in 5 hero levels
-			float chargeGain = (2 + level()) * levelPortion;
-			chargeGain *= rechargeSpeedMultiplier(target);
+			float chargeGain =(2+level())*levelPortion;
+			chargeGain *= RingOfEnergy.artifactChargeMultiplier(target);
 			partialCharge += chargeGain;
 
 			//charge is in increments of 1 energy.
