@@ -1,42 +1,16 @@
-/*
- * Pixel Dungeon
- * Copyright (C) 2012-2015 Oleg Dolya
- *
- * Shattered Pixel Dungeon
- * Copyright (C) 2014-2026 Evan Debenham
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>
- */
-
 package com.shatteredpixel.shatteredpixeldungeon.actors.blobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
-import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
-import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 
@@ -60,7 +34,7 @@ public class VaultFlameTraps extends Blob {
 				if (afterTriggerCooldowns[i] > -1) {
 					if (curCooldowns[i] <= 0) {
 						curCooldowns[i] = afterTriggerCooldowns[i];
-					}
+				}
 					curCooldowns[i]--;
 					if (curCooldowns[i] <= 0) {
 						seed(Dungeon.level, i, triggersAfterCooldown[i]);
@@ -85,46 +59,45 @@ public class VaultFlameTraps extends Blob {
 				cell = i + j* Dungeon.level.width();
 				if (cur[cell] > 0) {
 
+					//similar to fire.burn(), but Tengu is immune, and hero loses score
 					Char ch = Actor.findChar( cell );
-					if (ch != null && !ch.isImmune(getClass())) {
-						if (ch == Dungeon.hero) {
-							Sample.INSTANCE.play(Assets.Sounds.BURNING);
-							SFXLastPlayed = ShatteredPixelDungeon.realTime;
-							if (Imp.Quest.hazardFreebies > 0){
-								Imp.Quest.hazardFreebies--;
-							} else {
-								Statistics.questScores[3] -= 100;
-							}
-						}
-
-						if (!ch.isImmune(Fire.class)) {
-							Buff.affect( ch, Burning.class ).reignite( ch, 4 );
-						}
-
-						Heap heap = Dungeon.level.heaps.get( cell );
-						if (heap != null) {
-							heap.burn();
-						}
-
-						Plant plant = Dungeon.level.plants.get( cell );
-						if (plant != null){
-							plant.wither();
-						}
-
+					if (ch == Dungeon.hero){
+						Sample.INSTANCE.play(Assets.Sounds.BURNING);
+						SFXLastPlayed = ShatteredPixelDungeon.realTime;
+						ch.sprite.showStatus(CharSprite.削弱红,"!!!");
+					}
+					/*if (ch != null && !ch.isImmune(Fire.class)) {
+						Buff.施加( ch, Burning.class ).reignite( ch );
 					}
 
-					if (Dungeon.level.heroFOV[cell]) {
+					Heap heap = Dungeon.level.heaps.get( cell );
+					if (heap != null) {
+						heap.burn();
+					}
+
+					Plant plant = Dungeon.level.plants.get( cell );
+					if (plant != null){
+						plant.wither();
+					}
+
+					if (Dungeon.level.flamable[cell]){
+						Dungeon.level.destroy( cell );
+
+						GameScene.updateMap( cell );
+					}*/
+
+					if (Dungeon.level.heroFOV[cell]){
 						CellEmitter.get(cell).start(ElmoParticle.FACTORY, 0.02f, 10);
 						playSfx = true;
 					}
-
 					off[cell] = cur[cell] - 1;
 					volume += off[cell];
 				} else {
 					off[cell] = 0;
+					}
+
 				}
 			}
-		}
 
 		if (playSfx && SFXLastPlayed +80 < ShatteredPixelDungeon.realTime) {
 			Sample.INSTANCE.play(Assets.Sounds.BURNING, 0.5f);

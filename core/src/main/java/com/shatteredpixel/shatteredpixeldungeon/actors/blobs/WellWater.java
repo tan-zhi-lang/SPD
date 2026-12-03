@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.blobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -58,12 +59,14 @@ public abstract class WellWater extends Blob {
 		Heap heap;
 		
 		if (pos == Dungeon.hero.pos && affectHero( Dungeon.hero )) {
-			
+
+			Badges.解锁逐姝();
 			clear(pos);
 			return true;
 			
 		} else if ((heap = Dungeon.level.heaps.get( pos )) != null) {
-			
+
+			Badges.解锁逐姝();
 			Item oldItem = heap.peek();
 			Item newItem = affectItem( oldItem, pos );
 			
@@ -71,9 +74,9 @@ public abstract class WellWater extends Blob {
 				
 				if (newItem == oldItem) {
 
-				} else if (oldItem.quantity() > 1) {
+				} else if (oldItem.quantity()>1) {
 
-					oldItem.quantity( oldItem.quantity() - 1 );
+					oldItem.数量减();
 					heap.drop( newItem );
 					
 				} else {
@@ -89,9 +92,9 @@ public abstract class WellWater extends Blob {
 				
 				int newPlace;
 				do {
-					newPlace = pos + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
+					newPlace = pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
 				} while (!Dungeon.level.passable[newPlace] && !Dungeon.level.avoid[newPlace]);
-				Dungeon.level.drop( heap.pickUp(), newPlace ).sprite.drop( pos );
+				Dungeon.level.drop( heap.pickUp(), newPlace ).sprite().drop( pos );
 				
 				return false;
 				
@@ -109,8 +112,10 @@ public abstract class WellWater extends Blob {
 	protected abstract Item affectItem( Item item, int pos );
 	
 	public static void affectCell( int cell ) {
-		
-		Class<?>[] waters = {WaterOfHealth.class, WaterOfAwareness.class};
+
+		Class<?>[] waters = {WaterOfHealth.class, WaterOfAwareness.class, 玄武之泉.class,
+				大力之泉.class,跃动之泉.class,智慧之泉.class,
+				天赋之泉.class, 幸运之泉.class};
 		
 		for (Class<?>waterClass : waters) {
 			WellWater water = (WellWater)Dungeon.level.blobs.get( waterClass );

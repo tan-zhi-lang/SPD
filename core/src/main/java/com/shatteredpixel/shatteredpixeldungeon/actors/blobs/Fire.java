@@ -26,10 +26,14 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Burning;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.FlameParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.魔法冰霜房间;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Firebloom;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Icecap;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 
@@ -98,6 +102,14 @@ public class Fire extends Blob {
 	
 	public static void burn( int pos ) {
 		Char ch = Actor.findChar( pos );
+		if (ch != null) {
+			if(Dungeon.符文("祖母辣椒油")){
+				if(ch instanceof Hero hero)
+					Dungeon.hero.回百分比血(0.075f);
+				else
+					ch.damage(Dungeon.hero.HT(0.075f),Burning.class);
+			}
+		}
 		if (ch != null && !ch.isImmune(Fire.class)) {
 			Buff.affect( ch, Burning.class ).reignite( ch );
 		}
@@ -107,8 +119,14 @@ public class Fire extends Blob {
 			heap.burn();
 		}
 
+		魔法冰霜房间.魔法冰霜 魔法冰霜 = (魔法冰霜房间.魔法冰霜)Dungeon.level.blobs.get(魔法冰霜房间.魔法冰霜.class);
+		if (魔法冰霜 != null && 魔法冰霜.volume > 0) {
+			魔法冰霜.clear( pos );
+		}
 		Plant plant = Dungeon.level.plants.get( pos );
 		if (plant != null){
+			if(plant instanceof Firebloom)return;
+			if(plant instanceof Icecap)return;
 			plant.wither();
 		}
 	}

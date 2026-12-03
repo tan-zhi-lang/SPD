@@ -39,6 +39,9 @@ public class Blob extends Actor {
 	}
 	
 	public int volume = 0;
+	public int volume(float x){
+		return Math.round(volume*x);
+	}
 	
 	public int[] cur;
 	protected int[] off;
@@ -48,6 +51,9 @@ public class Blob extends Actor {
 	public Rect area = new Rect();
 	
 	public boolean alwaysVisible = false;
+
+	public int borderColor = 0xFFFF5544;
+	public int evolveVersion = 0;
 
 	private static final String CUR		= "cur";
 	private static final String START	= "start";
@@ -107,7 +113,7 @@ public class Blob extends Actor {
 	}
 
 	protected ArrayList<Integer> cellsToFlagUpdate = new ArrayList<>();
-	
+
 	@Override
 	public boolean act() {
 		
@@ -130,6 +136,11 @@ public class Blob extends Actor {
 			}
 			cellsToFlagUpdate.clear();
 			
+			for (int i : cellsToFlagUpdate){
+				Dungeon.level.updateCellFlags(i);
+			}
+			cellsToFlagUpdate.clear();
+
 		} else {
 			if (!area.isEmpty()) {
 				area.setEmpty();
@@ -137,7 +148,8 @@ public class Blob extends Actor {
 				System.arraycopy(cur, 0, off, 0, cur.length);
 			}
 		}
-		
+
+		evolveVersion++;
 		return true;
 	}
 
@@ -214,12 +226,14 @@ public class Blob extends Actor {
 		volume += amount;
 
 		area.union(cell%level.width(), cell/level.width());
+		evolveVersion++;
 	}
-	
+
 	public void clear( int cell ) {
 		if (volume == 0) return;
 		volume -= cur[cell];
 		cur[cell] = 0;
+		evolveVersion++;
 	}
 
 	public void fullyClear(){
@@ -227,6 +241,7 @@ public class Blob extends Actor {
 		area.setEmpty();
 		cur = new int[Dungeon.level.length()];
 		off = new int[Dungeon.level.length()];
+		evolveVersion++;
 	}
 
 	public void onBuildFlagMaps( Level l ){
