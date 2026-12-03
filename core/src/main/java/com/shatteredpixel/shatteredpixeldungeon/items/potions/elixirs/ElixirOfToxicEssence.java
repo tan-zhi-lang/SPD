@@ -32,6 +32,7 @@ public class ElixirOfToxicEssence extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_TOXIC;
+		icon = ItemSpriteSheet.Icons.毒粹;
 	}
 	
 	@Override

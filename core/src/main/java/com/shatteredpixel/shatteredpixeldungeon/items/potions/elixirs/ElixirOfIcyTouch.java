@@ -32,6 +32,7 @@ public class ElixirOfIcyTouch extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_ICY;
+		icon = ItemSpriteSheet.Icons.晶触;
 	}
 	
 	@Override

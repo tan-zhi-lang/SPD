@@ -36,52 +36,58 @@ public class ElixirOfFeatherFall extends Elixir {
 
 	{
 		image = ItemSpriteSheet.ELIXIR_FEATHER;
+		icon = ItemSpriteSheet.Icons.羽落;
 
-		talentChance = 1/(float)Recipe.OUT_QUANTITY;
+		talentChance = 1;
 	}
 
 	@Override
 	public void apply(Hero hero) {
-		Buff.append(hero, FeatherBuff.class, FeatherBuff.DURATION);
+		Buff.新增(hero, FeatherBuff.class, FeatherBuff.DURATION);
 
 		hero.sprite.emitter().burst(Speck.factory(Speck.JET), 20);
-		GLog.p(Messages.get(this, "light"));
+		GLog.绿(Messages.get(this,"light"));
 	}
 
-	public static class FeatherBuff extends FlavourBuff {
+	public static class FeatherBuff extends FlavourBuff{
 		//does nothing, just waits to be triggered by chasm falling
 		{
-			type = buffType.POSITIVE;
+			type=buffType.POSITIVE;
 		}
-
+		
 		public void processFall(){
-			spend(-10f);
-			if (cooldown() <= 0) {
+			spend(-20f);
+			if(cooldown()<=0){
 				detach();
 			}
 		}
 
-		public static final float DURATION	= 50f;
-
 		@Override
-		public int icon() {
+		public void detach(){
+			if(target instanceof Hero hero&&hero.符文("羽落的宠爱"))new ElixirOfFeatherFall().collect();
+			super.detach();
+		}
+
+		public static final float DURATION=100;
+		
+		@Override
+		public int icon(){
 			return BuffIndicator.LEVITATION;
 		}
-
+		
 		@Override
-		public void tintIcon(Image icon) {
-			icon.hardlight(1f, 2f, 1.25f);
+		public void tintIcon(Image icon){
+			icon.hardlight(1f,2f,1.25f);
 		}
-
+		
 		@Override
-		public float iconFadePercent() {
-			return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+		public float iconFadePercent(){
+			return Math.max(0,(DURATION-visualcooldown())/DURATION);
 		}
 	}
 
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
 
-		private static final int OUT_QUANTITY = 1;
 
 		{
 			inputs =  new Class[]{PotionOfLevitation.class};
@@ -90,7 +96,6 @@ public class ElixirOfFeatherFall extends Elixir {
 			cost = 10;
 
 			output = ElixirOfFeatherFall.class;
-			outQuantity = OUT_QUANTITY;
 		}
 
 	}

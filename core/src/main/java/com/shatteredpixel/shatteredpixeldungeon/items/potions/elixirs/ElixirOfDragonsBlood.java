@@ -34,6 +34,7 @@ public class ElixirOfDragonsBlood extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_DRAGON;
+		icon = ItemSpriteSheet.Icons.龙血;
 	}
 	
 	@Override

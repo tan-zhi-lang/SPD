@@ -22,16 +22,18 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.potions.elixirs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Bee;
+import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
 
@@ -39,14 +41,15 @@ public class ElixirOfHoneyedHealing extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_HONEY;
+		icon = Dungeon.isChallenged(Challenges.NO_HEALING)?ItemSpriteSheet.Icons.毒粹:ItemSpriteSheet.Icons.圣愈;
 	}
 	
 	@Override
 	public void apply(Hero hero) {
 		PotionOfHealing.cure(hero);
 		PotionOfHealing.heal(hero);
-		Buff.affect(hero, Hunger.class).satisfy(Hunger.HUNGRY/2f);
-		Talent.onFoodEaten(hero, Hunger.HUNGRY/2f, this);
+		Buff.affect(hero, Hunger.class).吃饭(Hunger.HUNGRY/2f);
+		hero.sprite.showStatusWithIcon(CharSprite.增强绿,Integer.toString(Math.round(Hunger.HUNGRY/2f)),FloatingText.饥饿伤害);
 	}
 	
 	@Override
@@ -66,18 +69,21 @@ public class ElixirOfHoneyedHealing extends Elixir {
 			}
 		}
 	}
-
-	//lower values, as it's cheaper to make
+	@Override
+	public String desc(){
+		if(Dungeon.isChallenged(Challenges.NO_HEALING)&&isIdentified())return "你对此过敏，会中毒。";
+		return super.desc();
+	}
 	@Override
 	public int value() {
-		return quantity * 40;
+		return 40 * quantity;
 	}
-
+	
 	@Override
 	public int energyVal() {
-		return quantity * 8;
+		return 8 * quantity;
 	}
-
+	
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
 		
 		{

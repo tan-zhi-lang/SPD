@@ -25,13 +25,11 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.GooBlob;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
@@ -45,6 +43,7 @@ public class ElixirOfAquaticRejuvenation extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_AQUA;
+		icon = Dungeon.isChallenged(Challenges.NO_HEALING)?ItemSpriteSheet.Icons.毒粹:ItemSpriteSheet.Icons.水灵;
 	}
 	
 	@Override
@@ -52,10 +51,15 @@ public class ElixirOfAquaticRejuvenation extends Elixir {
 		if (Dungeon.isChallenged(Challenges.NO_HEALING)){
 			PotionOfHealing.pharmacophobiaProc(hero);
 		} else {
-			Buff.affect(hero, AquaHealing.class).set(Math.round(hero.HT * 1.5f));
+			Buff.affect(hero, AquaHealing.class).set(Math.round(hero.HT*1.5f));
 		}
 	}
-	
+
+	@Override
+	public String desc(){
+		if(Dungeon.isChallenged(Challenges.NO_HEALING)&&isIdentified())return "你对此过敏，会中毒。";
+		return super.desc();
+	}
 	public static class AquaHealing extends Buff {
 		
 		{
@@ -76,20 +80,19 @@ public class ElixirOfAquaticRejuvenation extends Elixir {
 		@Override
 		public boolean act() {
 			
-			if (!target.flying && Dungeon.level.water[target.pos] && target.HP < target.HT){
-				float healAmt = GameMath.gate( 1, target.HT/50f, left );
-				healAmt = Math.min(healAmt, target.HT - target.HP);
+			if (!target.flying && Dungeon.level.water[target.pos] &&target.HP<target.HT){
+				float healAmt = GameMath.gate(1,target.HT/50f,left);
+				healAmt = Math.min(healAmt,target.HT-target.HP);
 				if (Random.Float() < (healAmt % 1)){
 					healAmt = (float)Math.ceil(healAmt);
 				} else {
 					healAmt = (float)Math.floor(healAmt);
 				}
-				target.HP += (int)healAmt;
+				target.回血(healAmt);
 				left -= (int)healAmt;
-				target.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString((int)healAmt), FloatingText.HEALING );
-
-				if (target.HP >= target.HT) {
-					target.HP = target.HT;
+				
+				if (target.HP>=target.HT) {
+					target.HP= target.HT;
 					if (target instanceof Hero) {
 						((Hero) target).resting = false;
 					}
@@ -119,7 +122,7 @@ public class ElixirOfAquaticRejuvenation extends Elixir {
 
 		@Override
 		public float iconFadePercent() {
-			float max = Math.round(target.HT * 1.5f);
+			float max = Math.round(target.HT*1.5f);
 			return Math.max(0, (max - left) / max);
 		}
 

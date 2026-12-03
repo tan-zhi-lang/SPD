@@ -36,11 +36,12 @@ public class ElixirOfArcaneArmor extends Elixir {
 	
 	{
 		image = ItemSpriteSheet.ELIXIR_ARCANE;
+		icon = ItemSpriteSheet.Icons.抗魔;
 	}
 	
 	@Override
 	public void apply(Hero hero) {
-		Buff.affect(hero, ArcaneArmor.class).set(5 + hero.lvl/2, 80);
+		Buff.affect(hero, ArcaneArmor.class).set(5 + hero.lvl /1.5f, 80);
 	}
 	
 	public static class Recipe extends com.shatteredpixel.shatteredpixeldungeon.items.Recipe.SimpleRecipe {
