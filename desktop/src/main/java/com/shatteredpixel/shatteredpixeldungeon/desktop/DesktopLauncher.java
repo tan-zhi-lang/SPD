@@ -41,6 +41,9 @@ import com.watabou.utils.Point;
 
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Locale;
@@ -48,6 +51,12 @@ import java.util.Locale;
 public class DesktopLauncher {
 
 	public static void main (String[] args) {
+
+		//控制台按 UTF-8 输出，避免中文日志在 Windows 下乱码
+		try {
+			System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8"));
+			System.setErr(new PrintStream(new FileOutputStream(FileDescriptor.err), true, "UTF-8"));
+		} catch (Exception e) {}
 
 		if (!DesktopLaunchValidator.verifyValidJVMState(args)){
 			return;
