@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SacrificialFire;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
@@ -43,7 +44,7 @@ public class SacrificeRoom extends SpecialRoom {
 
 	@Override
 	public void paint(Level level) {
-		Painter.fill( level, this, Terrain.WALL );
+//		Painter.fill( level, this, Terrain.WALL );
 		Painter.fill( level, this, 1, Terrain.CHASM );
 
 		Point c = center();
@@ -79,28 +80,20 @@ public class SacrificeRoom extends SpecialRoom {
 		Blob.seed( level.pointToCell(c), 6 + Dungeon.depth * 4, SacrificialFire.class, level ).setPrize(prize(level));
 
 		door.set( Door.Type.EMPTY );
+		
+		level.addItemToSpawn( new PotionOfHealing().房间物品());
 	}
 
 	public static Item prize( Level level ) {
 
 		//1 floor set higher than normal
-		Weapon prize = Generator.randomWeapon( (Dungeon.depth / 5) + 1);
+		Weapon prize = Generator.randomWeapon( (Dungeon.相对层数() / 5) + 1);
 
 		if (Challenges.isItemBlocked(prize)){
 			return new Gold().random();
 		}
 
-		//always generate the curse to prevent parchment scrap from altering levelgen
-		Weapon.Enchantment curse = Weapon.Enchantment.randomCurse();
-
-		//if it isn't already cursed, give it a free upgrade
-		if (!prize.cursed){
-			prize.upgrade();
-			//curse the weapon, unless it has a glyph
-			if (!prize.hasGoodEnchant()){
-				prize.enchant(curse);
-			}
-		}
+		prize.升级();
 		prize.cursed = prize.cursedKnown = true;
 
 		return prize;

@@ -158,7 +158,7 @@ public class SentryRoom extends SpecialRoom {
 		Painter.set(level, treasurePos, Terrain.PEDESTAL);
 		level.drop( prize( level ), level.pointToCell(treasurePos) ).type = Heap.Type.CHEST;
 
-		level.addItemToSpawn(new PotionOfHaste());
+		level.addItemToSpawn(new PotionOfHaste().房间物品());
 
 		entrance.set( Door.Type.REGULAR );
 	}
@@ -176,20 +176,14 @@ public class SentryRoom extends SpecialRoom {
 
 		//1 floor set higher in probability, never cursed
 		switch (Random.Int(5)){
-			case 0: case 1: default:
-				prize = Generator.randomWeapon((Dungeon.depth / 5) + 1);
-				if (((Weapon)prize).hasCurseEnchant()){
-					((Weapon) prize).enchant(null);
-				}
-				break;
-			case 2:
-				prize = Generator.randomMissile((Dungeon.depth / 5) + 1);
+			case 0: case 1: case 2: default:
+				prize = Generator.randomWeapon((Dungeon.相对层数() / 5) + 1);
 				if (((Weapon)prize).hasCurseEnchant()){
 					((Weapon) prize).enchant(null);
 				}
 				break;
 			case 3: case 4:
-				prize = Generator.randomArmor((Dungeon.depth / 5) + 1);
+				prize = Generator.randomArmor((Dungeon.相对层数() / 5) + 1);
 				if (((Armor)prize).hasCurseGlyph()){
 					((Armor) prize).inscribe(null);
 				}
@@ -200,7 +194,7 @@ public class SentryRoom extends SpecialRoom {
 
 		//33% chance for an extra update.
 		if (Random.Int(3) == 0){
-			prize.upgrade();
+			prize.升级();
 		}
 
 		return prize;
@@ -249,7 +243,7 @@ public class SentryRoom extends SpecialRoom {
 				throwItems();
 			}
 
-			if (Dungeon.hero != null){
+			if (Dungeon.hero()){
 				if (fieldOfView[Dungeon.hero.pos]
 						&& Dungeon.level.map[Dungeon.hero.pos] == Terrain.EMPTY_SP
 						&& room.inside(Dungeon.level.cellToPoint(Dungeon.hero.pos))
@@ -293,10 +287,10 @@ public class SentryRoom extends SpecialRoom {
 				if (!Dungeon.hero.isAlive()) {
 					Badges.validateDeathFromEnemyMagic();
 					Dungeon.fail(this);
-					GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+					GLog.n(Messages.capitalize(Messages.get(Char.class,"kill",name())));
 				}
 			} else {
-				Dungeon.hero.sprite.showStatus( CharSprite.NEUTRAL,  Dungeon.hero.defenseVerb() );
+				Dungeon.hero.sprite.showStatus(CharSprite.中性黄,Dungeon.hero.defenseVerb());
 			}
 		}
 
@@ -315,12 +309,12 @@ public class SentryRoom extends SpecialRoom {
 		}
 
 		@Override
-		public int defenseSkill( Char enemy ) {
-			return INFINITE_EVASION;
+		public int defenseSkill(Char enemy) {
+			return Char.INFINITE;
 		}
 
 		@Override
-		public void damage( int dmg, Object src ) {
+		public void damage(float dmg, Object 来源) {
 			//do nothing
 		}
 

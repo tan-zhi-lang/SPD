@@ -74,23 +74,13 @@ public class CryptRoom extends SpecialRoom {
 	private static Item prize( Level level ) {
 		
 		//1 floor set higher than normal
-		Armor prize = Generator.randomArmor( (Dungeon.depth / 5) + 1);
+		Armor prize = Generator.randomArmor( (Dungeon.相对层数() / 5) + 1);
 		
 		if (Challenges.isItemBlocked(prize)){
 			return new Gold().random();
 		}
 
-		//always generate the curse to prevent parchment scrap from altering levelgen
-		Armor.Glyph curse = Armor.Glyph.randomCurse();
-
-		//if it isn't already cursed, give it a free upgrade
-		if (!prize.cursed){
-			prize.upgrade();
-			//curse the armor, unless it has a glyph
-			if (!prize.hasGoodGlyph()){
-				prize.inscribe(curse);
-			}
-		}
+		prize.升级();
 		prize.cursed = prize.cursedKnown = true;
 		
 		return prize;

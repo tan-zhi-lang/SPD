@@ -78,7 +78,6 @@ public class PitRoom extends SpecialRoom {
 					mainLoot = Generator.random(Random.oneOf(
 							Generator.Category.WEAPON,
 							Generator.Category.WEAPON,
-							Generator.Category.MISSILE,
 							Generator.Category.ARMOR,
 							Generator.Category.ARMOR));
 					break;
@@ -90,6 +89,7 @@ public class PitRoom extends SpecialRoom {
 		for (int i=0; i < n; i++) {
 			level.drop( prize( level ), remains ).setHauntedIfCursed();
 		}
+
 
 		level.drop( new CrystalKey( Dungeon.depth ), remains );
 	}

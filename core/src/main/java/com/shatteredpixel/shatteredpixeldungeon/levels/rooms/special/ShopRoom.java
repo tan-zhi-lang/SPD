@@ -24,8 +24,12 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.商士;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.商机;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.商鼠;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -33,6 +37,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Stylus;
 import com.shatteredpixel.shatteredpixeldungeon.items.Torch;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.MailArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
@@ -42,22 +48,35 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.宝物袋;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.SmallRation;
+import com.shatteredpixel.shatteredpixeldungeon.items.food.面包;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfPurity;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHaste;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfStrength;
+import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfInvisibility;
+import com.shatteredpixel.shatteredpixeldungeon.items.rings.六神之戒;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTransmutation;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfRemoveCurse;
-import com.shatteredpixel.shatteredpixeldungeon.items.spells.Alchemize;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfIdentify;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfAugmentation;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
+import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfIntuition;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.护甲修理工具包;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.海克斯秘卷;
+import com.shatteredpixel.shatteredpixeldungeon.items.用品.血药;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
+import com.shatteredpixel.shatteredpixeldungeon.高玩禁止;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
@@ -121,10 +140,19 @@ public class ShopRoom extends SpecialRoom {
 
 		int pos = level.pointToCell(center());
 
-		Mob shopkeeper = new Shopkeeper();
+		Mob shopkeeper = new 商鼠();
+		if(Dungeon.区域()==2)shopkeeper=new Shopkeeper();
+		if(Dungeon.区域()==3)shopkeeper=new 商机();
+		if(Dungeon.区域()==4)shopkeeper=new 商士();
+
 		shopkeeper.pos = pos;
 		level.mobs.add( shopkeeper );
 
+//		if(算法.isDebug()){
+//			Mob 交易NPC= new 交易NPC();
+//			交易NPC.pos=pos+1;
+//			level.mobs.add(交易NPC);
+//		}
 	}
 
 	protected void placeItems( Level level ){
@@ -228,74 +256,178 @@ public class ShopRoom extends SpecialRoom {
 
 		ArrayList<Item> itemsToSpawn = new ArrayList<>();
 
-		MeleeWeapon w;
-		MissileWeapon m;
+		Weapon w;
+		Armor a;
 		switch (Dungeon.depth) {
-		case 6: default:
-			w = (MeleeWeapon) Generator.random(Generator.wepTiers[1]);
-			m = (MissileWeapon) Generator.random(Generator.misTiers[1]);
-			itemsToSpawn.add( new LeatherArmor().identify(false) );
+		case 1: default:
+			w = (Weapon) Generator.random(Generator.wepTiers[0]);
+			a=new ClothArmor();
+			break;
+		case 6:
+			w = (Weapon) Generator.random(Generator.wepTiers[1]);
+			a=new LeatherArmor();
 			break;
 			
 		case 11:
-			w = (MeleeWeapon) Generator.random(Generator.wepTiers[2]);
-			m = (MissileWeapon) Generator.random(Generator.misTiers[2]);
-			itemsToSpawn.add( new MailArmor().identify(false) );
+			w = (Weapon) Generator.random(Generator.wepTiers[2]);
+			a=new MailArmor();
 			break;
 			
 		case 16:
-			w = (MeleeWeapon) Generator.random(Generator.wepTiers[3]);
-			m = (MissileWeapon) Generator.random(Generator.misTiers[3]);
-			itemsToSpawn.add( new ScaleArmor().identify(false) );
+			w = (Weapon) Generator.random(Generator.wepTiers[3]);
+			a=new ScaleArmor();
 			break;
 
 		case 20: case 21:
-			w = (MeleeWeapon) Generator.random(Generator.wepTiers[4]);
-			m = (MissileWeapon) Generator.random(Generator.misTiers[4]);
-			itemsToSpawn.add( new PlateArmor().identify(false) );
-			itemsToSpawn.add( new Torch() );
-			itemsToSpawn.add( new Torch() );
-			itemsToSpawn.add( new Torch() );
+			w = (Weapon) Generator.random(Generator.wepTiers[4]);
+			a = new PlateArmor();
+			if(!Dungeon.高玩禁止(高玩禁止.火把禁止)){
+				itemsToSpawn.add(new Torch());
+				itemsToSpawn.add(new Torch());
+				itemsToSpawn.add(new Torch());
+			}
 			break;
 		}
-		w.enchant(null);
-		w.cursed = false;
-		w.level(0);
-		w.identify(false);
-		itemsToSpawn.add(w);
-
-		m.enchant(null);
-		m.cursed = false;
-		m.level(0);
-		m.identify(false);
-		itemsToSpawn.add(m);
+		int n = 0;
+		if(Dungeon.更改玩法(更改玩法.鬼怨地牢)){
+			if (Random.Int(0,1)==0){
+				n++;
+				if(Random.Int(2)==0){
+					n++;
+					if(Random.Int(3)==0){
+						n++;
+						if(Random.Int(4)==0){
+							n++;
+							if(Random.Int(5)==0){
+								n++;
+							}
+						}
+					}
+				}
+			}
+		}else{
+			if(Random.Int(4)==0){
+				n++;
+				if(Random.Int(5)==0){
+					n++;
+				}
+			}
+		}
+		int n2 = 0;
+		if(Dungeon.更改玩法(更改玩法.鬼怨地牢)){
+			if (Random.Int(0,1)==0){
+				n2++;
+				if(Random.Int(2)==0){
+					n2++;
+					if(Random.Int(3)==0){
+						n2++;
+						if(Random.Int(4)==0){
+							n2++;
+							if(Random.Int(5)==0){
+								n2++;
+							}
+						}
+					}
+				}
+			}
+		}else{
+			if(Random.Int(4)==0){
+				n2++;
+				if(Random.Int(5)==0){
+					n2++;
+				}
+			}
+		}
+		if(Dungeon.相对层数()>3&&w!=null){
+			w.enchant(null);
+			w.cursed = false;
+			w.升级(n);
+			w.identify(true);
+			itemsToSpawn.add(w);
+		}
+		if(Dungeon.相对层数()>3&&a!=null){
+			a.inscribe(null);
+			a.cursed=false;
+			a.升级(n2);
+			a.identify(true);
+			itemsToSpawn.add(a);
+		}
 		
-		itemsToSpawn.add( TippedDart.randomTipped(2) );
-
-		itemsToSpawn.add( new Alchemize().quantity(Random.IntRange(2, 3)));
-
-		Bag bag = ChooseBag(Dungeon.hero.belongings);
-		if (bag != null) {
-			itemsToSpawn.add(bag);
+		if(Dungeon.更改玩法(更改玩法.循环周目)&&Dungeon.区域()==1){
+			itemsToSpawn.add(new 宝物袋());
+			Dungeon.LimitedDrops.杂物袋.drop();
+			itemsToSpawn.add(new ScrollHolder());
+			Dungeon.LimitedDrops.SCROLL_HOLDER.drop();
+			itemsToSpawn.add(new PotionBandolier());
+			Dungeon.LimitedDrops.POTION_BANDOLIER.drop();
+			itemsToSpawn.add(new MagicalHolster());
+			Dungeon.LimitedDrops.MAGICAL_HOLSTER.drop();
+		}else{
+			Bag bag=ChooseBag(Dungeon.hero.belongings);
+			if(bag!=null){
+				itemsToSpawn.add(bag);
+			}
 		}
 
-		itemsToSpawn.add( new PotionOfHealing() );
-		itemsToSpawn.add( Generator.randomUsingDefaults( Generator.Category.POTION ) );
-		itemsToSpawn.add( Generator.randomUsingDefaults( Generator.Category.POTION ) );
+		if(Dungeon.hero()&&!Dungeon.hero.heroClass(HeroClass.WARRIOR)) {
+			if(Dungeon.depth==3)
+				itemsToSpawn.add(new Waterskin());
+		}
 
+		if(Dungeon.符文("海克斯获取:贸易"))
+			itemsToSpawn.add( new 海克斯秘卷(true));
+
+		if(Dungeon.符文("黑市:潜力药剂"))
+		itemsToSpawn.add( new PotionOfStrength().quantity(2));
+
+		if(Dungeon.符文("黑市:升级卷轴"))
+		itemsToSpawn.add( new ScrollOfUpgrade().quantity(3));
+
+		if(Dungeon.符文("黑市:六神之戒"))
+		itemsToSpawn.add( new 六神之戒());
+
+		if(Dungeon.相对层数()>3)
+		itemsToSpawn.add( new Ankh() );
+
+
+		if(Dungeon.相对层数()>3){
+			itemsToSpawn.add(new 血药().quantity(3));
+
+			if(!Dungeon.更改玩法(更改玩法.简单模式))
+			itemsToSpawn.add( new 护甲修理工具包().quantity(1+Dungeon.区域()));
+
+			itemsToSpawn.add(new Stylus());
+			itemsToSpawn.add(new StoneOfAugmentation());
+
+			if(!Dungeon.更改玩法(更改玩法.简单模式))
+			itemsToSpawn.add( new StoneOfIntuition());
+		}
+
+		itemsToSpawn.add( new PotionOfHealing());
+		itemsToSpawn.add( new PotionOfPurity());
+		itemsToSpawn.add( new PotionOfInvisibility());
+		itemsToSpawn.add( new PotionOfHaste());
+
+		if(!Dungeon.更改玩法(更改玩法.简单模式))
 		itemsToSpawn.add( new ScrollOfIdentify() );
+
+		itemsToSpawn.add( new ScrollOfTransmutation() );
 		itemsToSpawn.add( new ScrollOfRemoveCurse() );
 		itemsToSpawn.add( new ScrollOfMagicMapping() );
 
-		for (int i=0; i < 2; i++)
-			itemsToSpawn.add( Random.Int(2) == 0 ?
-					Generator.randomUsingDefaults( Generator.Category.POTION ) :
-					Generator.randomUsingDefaults( Generator.Category.SCROLL ) );
+//		for (int i=0; i < 2; i++)
+//			itemsToSpawn.add( Random.Int(2) == 0 ?
+//					Generator.randomUsingDefaults( Generator.Category.POTION ) :
+//					Generator.randomUsingDefaults( Generator.Category.SCROLL ) );
 
 
-		itemsToSpawn.add( new SmallRation() );
-		itemsToSpawn.add( new SmallRation() );
-		
+		if(Dungeon.相对层数()>3){
+			itemsToSpawn.add(new 面包());
+			if(Random.Int(0,1)==0)
+			itemsToSpawn.add(new SmallRation());
+		}
+
+		if(Dungeon.相对层数()>3)
 		switch (Random.Int(4)){
 			case 0:
 				itemsToSpawn.add( new Bomb() );
@@ -308,9 +440,6 @@ public class ShopRoom extends SpecialRoom {
 				itemsToSpawn.add( new Honeypot() );
 				break;
 		}
-
-		itemsToSpawn.add( new Ankh() );
-		itemsToSpawn.add( new StoneOfAugmentation() );
 
 		TimekeepersHourglass hourglass = Dungeon.hero.belongings.getItem(TimekeepersHourglass.class);
 		if (hourglass != null && hourglass.isIdentified() && !hourglass.cursed){
@@ -335,24 +464,52 @@ public class ShopRoom extends SpecialRoom {
 		}
 
 		Item rare;
+		int l = 1;
+		if(Dungeon.更改玩法(更改玩法.鬼怨地牢)){
+			if (Random.Int(0,1)==0){
+				l++;
+				if(Random.Int(2)==0){
+					l++;
+					if(Random.Int(3)==0){
+						l++;
+						if(Random.Int(4)==0){
+							l++;
+							if(Random.Int(5)==0){
+								l++;
+							}
+						}
+					}
+				}
+			}
+		}else{
+			if(Random.Int(3)==0){
+				l++;
+				if(Random.Int(5)==0){
+					l++;
+				}
+			}
+		}
 		switch (Random.Int(10)){
 			case 0:
 				rare = Generator.random( Generator.Category.WAND );
-				rare.level( 0 );
+				rare.升级( l );
 				break;
 			case 1:
 				rare = Generator.random(Generator.Category.RING);
-				rare.level( 0 );
+				rare.升级( l );
 				break;
 			case 2:
 				rare = Generator.random( Generator.Category.ARTIFACT );
 				break;
 			default:
-				rare = new Stylus();
+				rare = Random.oneOf(Generator.randomArtifact(),
+									Generator.randomWand(),Generator.randomRing());
 		}
-		rare.cursed = false;
-		rare.cursedKnown = true;
-		itemsToSpawn.add( rare );
+		if(Dungeon.相对层数()>3&&rare!=null){
+			rare.cursed=false;
+			rare.identify(true);
+			itemsToSpawn.add(rare);
+		}
 
 		//use a new generator here to prevent items in shop stock affecting levelgen RNG (e.g. sandbags)
 		//we can use a random long for the seed as it will be the same long every time
@@ -367,7 +524,8 @@ public class ShopRoom extends SpecialRoom {
 
 		//generate a hashmap of all valid bags.
 		HashMap<Bag, Integer> bags = new HashMap<>();
-		if (!Dungeon.LimitedDrops.VELVET_POUCH.dropped()) bags.put(new VelvetPouch(), 1);
+		if (!Dungeon.LimitedDrops.VELVET_POUCH.dropped()) bags.put(new VelvetPouch(), 3);
+		if (!Dungeon.LimitedDrops.杂物袋.dropped()) bags.put(new 宝物袋(),2);//优先级
 		if (!Dungeon.LimitedDrops.SCROLL_HOLDER.dropped()) bags.put(new ScrollHolder(), 0);
 		if (!Dungeon.LimitedDrops.POTION_BANDOLIER.dropped()) bags.put(new PotionBandolier(), 0);
 		if (!Dungeon.LimitedDrops.MAGICAL_HOLSTER.dropped()) bags.put(new MagicalHolster(), 0);
@@ -395,7 +553,9 @@ public class ShopRoom extends SpecialRoom {
 
 		if (bestBag instanceof VelvetPouch){
 			Dungeon.LimitedDrops.VELVET_POUCH.drop();
-		} else if (bestBag instanceof ScrollHolder){
+		}else if (bestBag instanceof 宝物袋){
+			Dungeon.LimitedDrops.杂物袋.drop();
+		} else if (bestBag instanceof ScrollHolder) {
 			Dungeon.LimitedDrops.SCROLL_HOLDER.drop();
 		} else if (bestBag instanceof PotionBandolier){
 			Dungeon.LimitedDrops.POTION_BANDOLIER.drop();

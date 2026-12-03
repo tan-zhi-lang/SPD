@@ -104,7 +104,7 @@ public class ToxicGasRoom extends SpecialRoom {
 			level.drop(item, goldPositions.remove(0)).type = Heap.Type.CHEST;
 		}
 
-		level.addItemToSpawn(new PotionOfPurity());
+		level.addItemToSpawn(new PotionOfPurity().房间物品());
 
 		entrance().set( Door.Type.REGULAR );
 
@@ -166,7 +166,7 @@ public class ToxicGasRoom extends SpecialRoom {
 
 		@Override
 		public String desc() {
-			return Messages.get(this, "desc");
+			return Messages.get(this,"desc");
 		}
 
 		@Override

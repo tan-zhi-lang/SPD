@@ -69,11 +69,11 @@ public class CrystalVaultRoom extends SpecialRoom {
 			int neighbourIdx = Random.Int(PathFinder.CIRCLE8.length);
 			i1Pos = c + PathFinder.CIRCLE8[neighbourIdx];
 			i2Pos = c + PathFinder.CIRCLE8[(neighbourIdx+4)%8];
-		} while (level.adjacent(i1Pos, doorPos) || level.adjacent(i2Pos, doorPos));
+		} while (level.adjacent(i1Pos,doorPos)||level.adjacent(i2Pos,doorPos));
 
 		level.drop( i1, i1Pos ).type = Heap.Type.CRYSTAL_CHEST;
-		float altChance = 1/10f * RatSkull.exoticChanceMultiplier();
-		if (altChance > 0.1f) altChance = (altChance+0.1f)/2f; //rat skull is 1/2 as effective here
+		float altChance = 1/10f*RatSkull.弱();
+
 		altChance *= MimicTooth.mimicChanceMultiplier(); //mimic tooth has full effectiveness
 		if (Random.Float() < altChance){
 			level.mobs.add(Mimic.spawnAt(i2Pos, CrystalMimic.class, i2));
@@ -82,6 +82,7 @@ public class CrystalVaultRoom extends SpecialRoom {
 		}
 		Painter.set(level, i1Pos, Terrain.PEDESTAL);
 		Painter.set(level, i2Pos, Terrain.PEDESTAL);
+
 
 		level.addItemToSpawn( new CrystalKey( Dungeon.depth ) );
 		

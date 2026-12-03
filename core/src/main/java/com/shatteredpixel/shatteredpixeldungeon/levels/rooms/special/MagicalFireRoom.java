@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.painters.Painter;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.Room;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.EmptyRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Icecap;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
@@ -109,7 +110,8 @@ public class MagicalFireRoom extends SpecialRoom {
 				level.drop( prize( level ), pos );
 		}
 
-		level.addItemToSpawn(new PotionOfFrost());
+		level.addItemToSpawn(new PotionOfFrost().房间物品());
+		level.addItemToSpawn( new Icecap.Seed().房间物品());
 
 	}
 
@@ -274,8 +276,8 @@ public class MagicalFireRoom extends SpecialRoom {
 				for (int i=0; i < l.length(); i++) {
 					onUpdateCellFlags(l, i);
 				}
+				}
 			}
-		}
 
 		@Override
 		public void onUpdateCellFlags(Level l, int cell) {
