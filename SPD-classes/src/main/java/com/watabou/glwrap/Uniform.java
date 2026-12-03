@@ -46,6 +46,12 @@ public class Uniform {
 	public void value1f(float value) {
 		Gdx.gl.glUniform1f(location, value);
 	}
+
+	//sampler2D 之类的纹理单元 uniform 必须用 glUniform1i，
+	//用 glUniform1f 会被 GLES2 判为 INVALID_OPERATION，值完全不生效（仍是默认值 0）
+	public void value1i(int value) {
+		Gdx.gl.glUniform1i(location, value);
+	}
 	
 	public void value2f(float v1, float v2) {
 		Gdx.gl.glUniform2f(location, v1, v2);
