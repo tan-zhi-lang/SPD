@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.StartScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.WelcomeScene;
 import com.watabou.noosa.Game;
@@ -36,22 +37,26 @@ public class ShatteredPixelDungeon extends Game {
 	//rankings from v1.2.3 and older use a different score formula, so this reference is kept
 	public static final int v1_2_3 = 628;
 
-	//savegames from versions older than v3.1.1 are no longer supported, and data from them is ignored
-	public static final int v3_1_1 = 850;
-	public static final int v3_2_1 = 861; //last version for Android 4.4- and Java 8
-	public static final int v3_2_5 = 877;
-	public static final int v3_3_0 = 883;
+	//savegames from versions older than v2.5.4 are no longer supported, and data from them is ignored
+	public static final int v2_5_4 = 802;
 
-	//starting here we are doing 2 version codes per public update, so use code-1 to get both
+	public static final int v3_1_1 = 850;
+	public static final int v3_2_0 = 859;
+	public static final int v3_2_1 = 861; //last version for Android 4.4- and Java 8
 	public static final int v4_0_0 = 911;
+	public static final int v1_0_0 = 10_00_00;
 	
 	public ShatteredPixelDungeon( PlatformSupport platform ) {
 		super( sceneClass == null ? WelcomeScene.class : sceneClass, platform );
+//		super( sceneClass == null ? StartScene.class : sceneClass, platform );
+//
+//		com.watabou.utils.Bundle.addAlias(
+//				九龙拉管.class,
+//				"com.shatteredpixel.shatteredpixeldungeon.items.artifacts.九龙拉管" );
 
-		//pre-v3.3.0
-		com.watabou.utils.Bundle.addAlias(
-				com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey.class,
-				"com.shatteredpixel.shatteredpixeldungeon.items.keys.SkeletonKey" );
+//		com.watabou.utils.Bundle.addAlias(
+//				探魔符石.class,
+//				"com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfDisarming" );//拆除符石
 
 	}
 	
@@ -67,8 +72,10 @@ public class ShatteredPixelDungeon extends Game {
 		Sample.INSTANCE.enable( SPDSettings.soundFx() );
 		Sample.INSTANCE.volume( SPDSettings.SFXVol()*SPDSettings.SFXVol()/100f );
 
+		//BGM 不预载：Music.INSTANCE 播放时按需流式加载，预载全部曲目会拖慢冷启动
+		//Sample.INSTANCE.load( Assets.Music.allBGM );
 		Sample.INSTANCE.load( Assets.Sounds.all );
-		
+
 	}
 
 	@Override

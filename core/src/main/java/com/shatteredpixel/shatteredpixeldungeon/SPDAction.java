@@ -72,6 +72,7 @@ public class SPDAction extends GameAction {
 	public static final GameAction BAG_3        = new SPDAction("bag_3");
 	public static final GameAction BAG_4        = new SPDAction("bag_4");
 	public static final GameAction BAG_5        = new SPDAction("bag_5");
+	public static final GameAction BAG_6        = new SPDAction("bag_6");
 
 	public static final GameAction EXAMINE      = new SPDAction("examine");
 	public static final GameAction WAIT         = new SPDAction("wait");
@@ -116,7 +117,7 @@ public class SPDAction extends GameAction {
 		defaultBindings.put( Input.Keys.NUMPAD_3,       SPDAction.SE );
 		defaultBindings.put( Input.Keys.NUMPAD_5,       SPDAction.WAIT_OR_PICKUP );
 
-		defaultBindings.put( Input.Keys.F,              SPDAction.INVENTORY );
+		defaultBindings.put( Input.Keys.B,              SPDAction.INVENTORY );
 		defaultBindings.put( Input.Keys.I,              SPDAction.INVENTORY );
 		defaultBindings.put( Input.Keys.NUM_1,          SPDAction.QUICKSLOT_1 );
 		defaultBindings.put( Input.Keys.NUM_2,          SPDAction.QUICKSLOT_2 );
@@ -130,11 +131,12 @@ public class SPDAction extends GameAction {
 		defaultBindings.put( Input.Keys.F3,             SPDAction.BAG_3 );
 		defaultBindings.put( Input.Keys.F4,             SPDAction.BAG_4 );
 		defaultBindings.put( Input.Keys.F5,             SPDAction.BAG_5 );
+		defaultBindings.put( Input.Keys.F6,             SPDAction.BAG_6 );
 
 		defaultBindings.put( Input.Keys.E,              SPDAction.EXAMINE );
 		defaultBindings.put( Input.Keys.Z,              SPDAction.REST );
 
-		defaultBindings.put( Input.Keys.Q,              SPDAction.TAG_ATTACK );
+		defaultBindings.put( Input.Keys.F,              SPDAction.TAG_ATTACK );
 		defaultBindings.put( Input.Keys.TAB,            SPDAction.CYCLE);
 		defaultBindings.put( Input.Keys.X,              SPDAction.TAG_ACTION );
 		defaultBindings.put( Input.Keys.C,              SPDAction.TAG_LOOT );

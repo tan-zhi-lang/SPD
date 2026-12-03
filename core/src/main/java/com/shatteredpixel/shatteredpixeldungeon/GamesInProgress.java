@@ -142,7 +142,13 @@ public class GamesInProgress {
 		info.lastPlayed = Dungeon.lastPlayed;
 		
 		info.depth = Dungeon.depth;
-		info.challenges = Dungeon.challenges;
+		info.challenges = Dungeon.挑战表;
+		info.高玩禁用= Dungeon.高玩禁止表;
+		info.简易轻松= Dungeon.简易轻松表;
+		info.系统挂来= Dungeon.系统挂来表;
+		info.更改玩法= Dungeon.更改玩法表;
+		info.英雄强度= Dungeon.英雄强度;
+		info.怪物强度= Dungeon.怪物强度;
 
 		info.seed = Dungeon.seed;
 		info.customSeed = Dungeon.customSeedText;
@@ -150,17 +156,14 @@ public class GamesInProgress {
 		info.dailyReplay = Dungeon.dailyReplay;
 		
 		info.level = Dungeon.hero.lvl;
-		info.str = Dungeon.hero.STR;
-		info.strBonus = Dungeon.hero.STR() - Dungeon.hero.STR;
-		info.exp = Dungeon.hero.exp;
-		info.hp = Dungeon.hero.HP;
-		info.ht = Dungeon.hero.HT;
-		info.shld = Dungeon.hero.shielding();
+		info.exp = Dungeon.hero.经验;
 		info.heroClass = Dungeon.hero.heroClass;
+		info.heroClass蜕变 = Dungeon.hero.heroClass蜕变;
 		info.subClass = Dungeon.hero.subClass;
+		info.备注 = Dungeon.hero.备注;
+		info.名字 = Dungeon.hero.名字;
 		info.armorTier = Dungeon.hero.tier();
-		
-		info.goldCollected = Statistics.goldCollected;
+
 		info.maxDepth = Statistics.deepestFloor;
 
 		slotStates.put( slot, info );
@@ -179,7 +182,11 @@ public class GamesInProgress {
 
 		public int depth;
 		public int version;
-		public int challenges;
+		public boolean[] challenges;
+		public boolean[] 高玩禁用;
+		public boolean[] 简易轻松;
+		public boolean[] 系统挂来;
+		public boolean[] 更改玩法;
 
 		public long seed;
 		public String customSeed;
@@ -188,18 +195,17 @@ public class GamesInProgress {
 		public long lastPlayed;
 
 		public int level;
-		public int str;
-		public int strBonus;
 		public int exp;
-		public int hp;
-		public int ht;
-		public int shld;
 		public HeroClass heroClass;
+		public HeroClass heroClass蜕变;
 		public HeroSubClass subClass;
+		public String 备注="";
+		public String 名字="";
 		public int armorTier;
-		
-		public int goldCollected;
+
 		public int maxDepth;
+		public int 英雄强度;
+		public int 怪物强度;
 	}
 	
 	public static final Comparator<GamesInProgress.Info> levelComparator = new Comparator<GamesInProgress.Info>() {

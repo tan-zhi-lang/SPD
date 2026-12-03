@@ -22,20 +22,18 @@
 package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AscensionChallenge;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.MagicalHolster;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.宝物袋;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
-import com.shatteredpixel.shatteredpixeldungeon.items.quest.Pickaxe;
-import com.shatteredpixel.shatteredpixeldungeon.items.remains.RemainsItem;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.curses.Explosive;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.MeleeWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments.Explosive;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Pickaxe;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
@@ -52,7 +50,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.List;
 
 public class Badges {
@@ -65,149 +62,141 @@ public class Badges {
 	}
 
 	public enum Badge {
-		MASTERY_WARRIOR,
-		MASTERY_MAGE,
-		MASTERY_ROGUE,
-		MASTERY_HUNTRESS,
-		MASTERY_DUELIST,
-		MASTERY_CLERIC,
-		FOUND_RATMOGRIFY,
-
 		//bronze
+
+		//region 解锁英雄
 		UNLOCK_MAGE                 ( 1 ),
-		UNLOCK_ROGUE                ( 2 ),
+		解锁盗贼( 2 ),
 		UNLOCK_HUNTRESS             ( 3 ),
 		UNLOCK_DUELIST              ( 4 ),
 		UNLOCK_CLERIC               ( 5 ),
-		MONSTERS_SLAIN_1            ( 6 ),
-		MONSTERS_SLAIN_2            ( 7 ),
-		GOLD_COLLECTED_1            ( 8 ),
-		GOLD_COLLECTED_2            ( 9 ),
-		ITEM_LEVEL_1                ( 10 ),
-		LEVEL_REACHED_1             ( 11 ),
-		STRENGTH_ATTAINED_1         ( 12 ),
-		FOOD_EATEN_1                ( 13 ),
-		ITEMS_CRAFTED_1             ( 14 ),
-		BOSS_SLAIN_1                ( 15 ),
-		CATALOG_ONE_EQUIPMENT       ( 16, BadgeType.JOURNAL ),
-		DEATH_FROM_FIRE             ( 17 ),
-		DEATH_FROM_POISON           ( 18 ),
-		DEATH_FROM_GAS              ( 19 ),
-		DEATH_FROM_HUNGER           ( 20 ),
-		DEATH_FROM_FALLING          ( 21 ),
-		RESEARCHER_1                ( 22, BadgeType.JOURNAL ),
-		GAMES_PLAYED_1              ( 23, BadgeType.GLOBAL ),
-		HIGH_SCORE_1                ( 24 ),
+		解锁巫女               ( 6 ),
+		解锁重武               ( 7 ),
+		解锁镜魔               ( 8 ),
+		解锁道士               ( 9 ),
+		解锁行僧               ( 10 ),
+		解锁近卫               ( 11 ),
+		解锁兽灵               ( 12 ),
+		解锁机器               ( 13 ),
+		解锁女忍               ( 14 ),
+		解锁戒老               ( 15 ),
+		解锁逐姝               ( 16 ),
+		解锁狼卜               ( 17 ),
+		解锁学士               ( 18 ),
+		解锁灵猫               ( 19 ),
+		解锁鼠弟               ( 20 ),
+		解锁凌云               ( 21 ),
+		解锁血鬼               ( 22 ),
+		解锁来世(23 ),
+		//endregion
 
-		//silver
-		NO_MONSTERS_SLAIN           ( 32 ),
-		BOSS_SLAIN_REMAINS          ( 33 ),
-		MONSTERS_SLAIN_3            ( 34 ),
-		MONSTERS_SLAIN_4            ( 35 ),
-		GOLD_COLLECTED_3            ( 36 ),
-		GOLD_COLLECTED_4            ( 37 ),
-		ITEM_LEVEL_2                ( 38 ),
-		ITEM_LEVEL_3                ( 39 ),
-		LEVEL_REACHED_2             ( 40 ),
-		LEVEL_REACHED_3             ( 41 ),
-		STRENGTH_ATTAINED_2         ( 42 ),
-		STRENGTH_ATTAINED_3         ( 43 ),
-		FOOD_EATEN_2                ( 44 ),
-		FOOD_EATEN_3                ( 45 ),
-		ITEMS_CRAFTED_2             ( 46 ),
-		ITEMS_CRAFTED_3             ( 47 ),
-		BOSS_SLAIN_2                ( 48 ),
-		BOSS_SLAIN_3                ( 49 ),
-		CATALOG_POTIONS_SCROLLS     ( 50 ),
-		DEATH_FROM_ENEMY_MAGIC      ( 51 ),
-		DEATH_FROM_FRIENDLY_MAGIC   ( 52 ),
-		DEATH_FROM_SACRIFICE        ( 53 ),
-		BOSS_SLAIN_1_WARRIOR,
-		BOSS_SLAIN_1_MAGE,
-		BOSS_SLAIN_1_ROGUE,
-		BOSS_SLAIN_1_HUNTRESS,
-		BOSS_SLAIN_1_DUELIST,
-		BOSS_SLAIN_1_CLERIC,
-		BOSS_SLAIN_1_ALL_CLASSES    ( 54, BadgeType.GLOBAL ),
-		RESEARCHER_2                ( 55, BadgeType.JOURNAL ),
-		GAMES_PLAYED_2              ( 56, BadgeType.GLOBAL ),
-		HIGH_SCORE_2                ( 57 ),
+		//黄铜
+		MONSTERS_SLAIN_1(32),
+		MONSTERS_SLAIN_2(33),
+		GOLD_COLLECTED_1(34),
+		GOLD_COLLECTED_2(35),
+		ITEM_LEVEL_1(36),
+		LEVEL_REACHED_1(37),
+		STRENGTH_ATTAINED_1(38),
+		FOOD_EATEN_1(39),
+		ITEMS_CRAFTED_1(40),
+		BOSS_SLAIN_1(41),
+		CATALOG_ONE_EQUIPMENT(42, BadgeType.JOURNAL),
+		DEATH_FROM_FIRE(43),
+		DEATH_FROM_POISON(44),
+		DEATH_FROM_GAS(45),
+		DEATH_FROM_HUNGER(46),
+		DEATH_FROM_FALLING(47),
+		RESEARCHER_1(48, BadgeType.JOURNAL),
+		GAMES_PLAYED_1(49, BadgeType.GLOBAL),
+		HIGH_SCORE_1(50),
 
-		//gold
-		ENEMY_HAZARDS               ( 64 ),
-		PIRANHAS                    ( 65 ),
-		GRIM_WEAPON                 ( 66 ),
+		//silver 白银
+		NO_MONSTERS_SLAIN           (64),
+		BOSS_SLAIN_REMAINS          (65),
+		MONSTERS_SLAIN_3            (66),
+		MONSTERS_SLAIN_4            (67),
+		GOLD_COLLECTED_3            (68),
+		GOLD_COLLECTED_4            (69),
+		ITEM_LEVEL_2                (70),
+		ITEM_LEVEL_3                (71),
+		LEVEL_REACHED_2             (72),
+		LEVEL_REACHED_3             (73),
+		STRENGTH_ATTAINED_2         (74),
+		STRENGTH_ATTAINED_3         (75),
+		FOOD_EATEN_2                (76),
+		FOOD_EATEN_3                (77),
+		ITEMS_CRAFTED_2             (78),
+		ITEMS_CRAFTED_3             (79),
+		BOSS_SLAIN_2                (80),
+		BOSS_SLAIN_3                (81),
+
+		CATALOG_POTIONS_SCROLLS     (82),
+		DEATH_FROM_ENEMY_MAGIC      (83),
+		DEATH_FROM_FRIENDLY_MAGIC   (84),
+		DEATH_FROM_SACRIFICE        (85),
+		RESEARCHER_2                (86, BadgeType.JOURNAL),
+		GAMES_PLAYED_2              (87, BadgeType.GLOBAL),
+		HIGH_SCORE_2                (88),
+
+		//gold 黄金
+		ENEMY_HAZARDS               (104),
+		PIRANHAS                    (105),
+		GRIM_WEAPON                 (106),
 		BAG_BOUGHT_VELVET_POUCH,
 		BAG_BOUGHT_SCROLL_HOLDER,
 		BAG_BOUGHT_POTION_BANDOLIER,
 		BAG_BOUGHT_MAGICAL_HOLSTER,
-		ALL_BAGS_BOUGHT             ( 67 ),
-		MASTERY_COMBO               ( 68 ),
-		MONSTERS_SLAIN_5            ( 69 ),
-		GOLD_COLLECTED_5            ( 70 ),
-		ITEM_LEVEL_4                ( 71 ),
-		LEVEL_REACHED_4             ( 72 ),
-		STRENGTH_ATTAINED_4         ( 73 ),
-		STRENGTH_ATTAINED_5         ( 74 ),
-		FOOD_EATEN_4                ( 75 ),
-		FOOD_EATEN_5                ( 76 ),
-		ITEMS_CRAFTED_4             ( 77 ),
-		ITEMS_CRAFTED_5             ( 78 ),
-		BOSS_SLAIN_4                ( 79 ),
-		ALL_RARE_ENEMIES            ( 80, BadgeType.JOURNAL ), //no longer all, just 10 as of v3.1
-		DEATH_FROM_GRIM_TRAP        ( 81 ), //also disintegration traps
-		VICTORY                     ( 82 ),
-		BOSS_CHALLENGE_1            ( 83 ),
-		BOSS_CHALLENGE_2            ( 84 ),
-		RESEARCHER_3                ( 85, BadgeType.JOURNAL ),
-		GAMES_PLAYED_3              ( 86, BadgeType.GLOBAL ),
-		HIGH_SCORE_3                ( 87 ),
+		BAG_杂物袋,
+		ALL_BAGS_BOUGHT             (107),
+		MASTERY_COMBO               (108),
+		MONSTERS_SLAIN_5            (109),
+		GOLD_COLLECTED_5            (110),
+		ITEM_LEVEL_4                (111),
+		LEVEL_REACHED_4             (112),
+		STRENGTH_ATTAINED_4         (113),
+		STRENGTH_ATTAINED_5         (114),
+		FOOD_EATEN_4                (115),
+		FOOD_EATEN_5                (116),
+		ITEMS_CRAFTED_4             (117),
+		ITEMS_CRAFTED_5             (118),
+		BOSS_SLAIN_4                (119),
 
-		//platinum
-		MANY_BUFFS                  ( 96 ),
-		ITEM_LEVEL_5                ( 97 ),
-		LEVEL_REACHED_5             ( 98 ),
-		HAPPY_END                   ( 99 ),
-		VICTORY_RANDOM              ( 100 ),
-		HAPPY_END_REMAINS           ( 101 ),
-		RODNEY                      ( 102, BadgeType.JOURNAL ),
-		VICTORY_WARRIOR,
-		VICTORY_MAGE,
-		VICTORY_ROGUE,
-		VICTORY_HUNTRESS,
-		VICTORY_DUELIST,
-		VICTORY_CLERIC,
-		VICTORY_ALL_CLASSES         ( 103, BadgeType.GLOBAL ),
-		DEATH_FROM_ALL              ( 104, BadgeType.GLOBAL ),
-		BOSS_SLAIN_3_GLADIATOR,
-		BOSS_SLAIN_3_BERSERKER,
-		BOSS_SLAIN_3_WARLOCK,
-		BOSS_SLAIN_3_BATTLEMAGE,
-		BOSS_SLAIN_3_FREERUNNER,
-		BOSS_SLAIN_3_ASSASSIN,
-		BOSS_SLAIN_3_SNIPER,
-		BOSS_SLAIN_3_WARDEN,
-		BOSS_SLAIN_3_CHAMPION,
-		BOSS_SLAIN_3_MONK,
-		BOSS_SLAIN_3_PRIEST,
-		BOSS_SLAIN_3_PALADIN,
-		BOSS_SLAIN_3_ALL_SUBCLASSES ( 105, BadgeType.GLOBAL ),
-		BOSS_CHALLENGE_3            ( 106 ),
-		BOSS_CHALLENGE_4            ( 107 ),
-		RESEARCHER_4                ( 108, BadgeType.JOURNAL ),
-		GAMES_PLAYED_4              ( 109, BadgeType.GLOBAL ),
-		HIGH_SCORE_4                ( 110 ),
-		CHAMPION_1                  ( 111 ),
+		ALL_RARE_ENEMIES            (120, BadgeType.JOURNAL), // no longer all, just 10 as of v3.1
+		DEATH_FROM_GRIM_TRAP        (121), // also disintegration traps
+		VICTORY                     (122),
+		BOSS_CHALLENGE_1            (123),
+		BOSS_CHALLENGE_2            (124),
+		RESEARCHER_3                (125, BadgeType.JOURNAL),
+		GAMES_PLAYED_3              (126, BadgeType.GLOBAL),
+		HIGH_SCORE_3                (127),
 
-		//diamond
-		PACIFIST_ASCENT             ( 120 ),
-		TAKING_THE_MICK             ( 121 ), //This might be the most obscure game reference I've made
-		BOSS_CHALLENGE_5            ( 122 ),
-		RESEARCHER_5                ( 123, BadgeType.JOURNAL ),
-		GAMES_PLAYED_5              ( 124, BadgeType.GLOBAL ),
-		HIGH_SCORE_5                ( 125 ),
-		CHAMPION_2                  ( 126 ),
-		CHAMPION_3                  ( 127 );
+		//platinum 铂金
+		MANY_BUFFS                  (136),
+		ITEM_LEVEL_5                (137),
+		LEVEL_REACHED_5             (138),
+		HAPPY_END                   (139),
+		VICTORY_RANDOM              (140),
+		HAPPY_END_REMAINS           (141),
+		RODNEY                      (142, BadgeType.JOURNAL),
+
+		DEATH_FROM_ALL              (143, BadgeType.GLOBAL),
+		BOSS_CHALLENGE_3            (144),
+		BOSS_CHALLENGE_4            (145),
+		RESEARCHER_4                (146, BadgeType.JOURNAL),
+		GAMES_PLAYED_4              (147, BadgeType.GLOBAL),
+		HIGH_SCORE_4                (148),
+		CHAMPION_1                  (149),
+
+		// diamond 钻石
+		PACIFIST_ASCENT             (160),
+		TAKING_THE_MICK             (161), // This might be the most obscure game reference I've made
+		BOSS_CHALLENGE_5            (162),
+		RESEARCHER_5                (163, BadgeType.JOURNAL),
+		GAMES_PLAYED_5              (164, BadgeType.GLOBAL),
+		HIGH_SCORE_5                (165),
+		CHAMPION_2                  (166),
+		CHAMPION_3                  (167);
 
 		public boolean meta;
 
@@ -237,7 +226,7 @@ public class Badges {
 	}
 	
 	private static HashSet<Badge> global;
-	private static HashSet<Badge> local = new HashSet<>();
+	public static HashSet<Badge> local = new HashSet<>();
 	
 	private static boolean saveNeeded = false;
 
@@ -251,6 +240,7 @@ public class Badges {
 	
 	private static final HashSet<String> removedBadges = new HashSet<>();
 	static{
+		//no removed badges currently
 		//used only for save conversion since v2.5.0, actually removed in v4.0.0
 		removedBadges.add("ALL_WEAPONS_IDENTIFIED");
 		removedBadges.add("ALL_ARMOR_IDENTIFIED");
@@ -389,27 +379,27 @@ public class Badges {
 	public static void validateGoldCollected() {
 		Badge badge = null;
 		
-		if (!local.contains( Badge.GOLD_COLLECTED_1 ) && Statistics.goldCollected >= 250) {
+		if (!local.contains( Badge.GOLD_COLLECTED_1 ) && Statistics.goldCollected >= 50) {
 			if (badge != null) unlock(badge);
 			badge = Badge.GOLD_COLLECTED_1;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.GOLD_COLLECTED_2 ) && Statistics.goldCollected >= 1000) {
+		if (!local.contains( Badge.GOLD_COLLECTED_2 ) && Statistics.goldCollected >= 200) {
 			if (badge != null) unlock(badge);
 			badge = Badge.GOLD_COLLECTED_2;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.GOLD_COLLECTED_3 ) && Statistics.goldCollected >= 2500) {
+		if (!local.contains( Badge.GOLD_COLLECTED_3 ) && Statistics.goldCollected >= 500) {
 			if (badge != null) unlock(badge);
 			badge = Badge.GOLD_COLLECTED_3;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.GOLD_COLLECTED_4 ) && Statistics.goldCollected >= 7500) {
+		if (!local.contains( Badge.GOLD_COLLECTED_4 ) && Statistics.goldCollected >= 1500) {
 			if (badge != null) unlock(badge);
 			badge = Badge.GOLD_COLLECTED_4;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.GOLD_COLLECTED_5 ) && Statistics.goldCollected >= 15_000) {
+		if (!local.contains( Badge.GOLD_COLLECTED_5 ) && Statistics.goldCollected >= 3000) {
 			if (badge != null) unlock(badge);
 			badge = Badge.GOLD_COLLECTED_5;
 			local.add( badge );
@@ -421,26 +411,26 @@ public class Badges {
 	public static void validateLevelReached() {
 		Badge badge = null;
 		
-		if (!local.contains( Badge.LEVEL_REACHED_1 ) && Dungeon.hero.lvl >= 6) {
+		if (!local.contains( Badge.LEVEL_REACHED_1 ) && Dungeon.hero.lvl >= 2) {
 			badge = Badge.LEVEL_REACHED_1;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.LEVEL_REACHED_2 ) && Dungeon.hero.lvl >= 12) {
+		if (!local.contains( Badge.LEVEL_REACHED_2 ) && Dungeon.hero.lvl >= 6) {
 			if (badge != null) unlock(badge);
 			badge = Badge.LEVEL_REACHED_2;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.LEVEL_REACHED_3 ) && Dungeon.hero.lvl >= 18) {
+		if (!local.contains( Badge.LEVEL_REACHED_3 ) && Dungeon.hero.lvl >= 11) {
 			if (badge != null) unlock(badge);
 			badge = Badge.LEVEL_REACHED_3;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.LEVEL_REACHED_4 ) && Dungeon.hero.lvl >= 24) {
+		if (!local.contains( Badge.LEVEL_REACHED_4 ) && Dungeon.hero.lvl >= 21) {
 			if (badge != null) unlock(badge);
 			badge = Badge.LEVEL_REACHED_4;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.LEVEL_REACHED_5 ) && Dungeon.hero.lvl >= 30) {
+		if (!local.contains( Badge.LEVEL_REACHED_5 ) && Dungeon.hero.lvl >= 25) {
 			if (badge != null) unlock(badge);
 			badge = Badge.LEVEL_REACHED_5;
 			local.add( badge );
@@ -452,26 +442,26 @@ public class Badges {
 	public static void validateStrengthAttained() {
 		Badge badge = null;
 		
-		if (!local.contains( Badge.STRENGTH_ATTAINED_1 ) && Dungeon.hero.STR >= 12) {
+		if (!local.contains( Badge.STRENGTH_ATTAINED_1 ) && Dungeon.hero.strength() >= 12) {
 			badge = Badge.STRENGTH_ATTAINED_1;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.STRENGTH_ATTAINED_2 ) && Dungeon.hero.STR >= 14) {
+		if (!local.contains( Badge.STRENGTH_ATTAINED_2 ) && Dungeon.hero.strength() >= 14) {
 			if (badge != null) unlock(badge);
 			badge = Badge.STRENGTH_ATTAINED_2;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.STRENGTH_ATTAINED_3 ) && Dungeon.hero.STR >= 16) {
+		if (!local.contains( Badge.STRENGTH_ATTAINED_3 ) && Dungeon.hero.strength() >= 16) {
 			if (badge != null) unlock(badge);
 			badge = Badge.STRENGTH_ATTAINED_3;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.STRENGTH_ATTAINED_4 ) && Dungeon.hero.STR >= 18) {
+		if (!local.contains( Badge.STRENGTH_ATTAINED_4 ) && Dungeon.hero.strength() >= 18) {
 			if (badge != null) unlock(badge);
 			badge = Badge.STRENGTH_ATTAINED_4;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.STRENGTH_ATTAINED_5 ) && Dungeon.hero.STR >= 20) {
+		if (!local.contains( Badge.STRENGTH_ATTAINED_5 ) && Dungeon.hero.strength() >= 20) {
 			if (badge != null) unlock(badge);
 			badge = Badge.STRENGTH_ATTAINED_5;
 			local.add( badge );
@@ -572,31 +562,31 @@ public class Badges {
 			return;
 		}
 
-		if (item instanceof MeleeWeapon){
+		if (item instanceof Weapon){
 			validateDuelistUnlock();
 		}
 		
 		Badge badge = null;
-		if (!local.contains( Badge.ITEM_LEVEL_1 ) && item.level() >= 3) {
+		if (!local.contains( Badge.ITEM_LEVEL_1 ) &&item.level()>=3) {
 			badge = Badge.ITEM_LEVEL_1;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.ITEM_LEVEL_2 ) && item.level() >= 6) {
+		if (!local.contains( Badge.ITEM_LEVEL_2 ) &&item.level()>=6) {
 			if (badge != null) unlock(badge);
 			badge = Badge.ITEM_LEVEL_2;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.ITEM_LEVEL_3 ) && item.level() >= 9) {
+		if (!local.contains( Badge.ITEM_LEVEL_3 ) &&item.level()>=9) {
 			if (badge != null) unlock(badge);
 			badge = Badge.ITEM_LEVEL_3;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.ITEM_LEVEL_4 ) && item.level() >= 12) {
+		if (!local.contains( Badge.ITEM_LEVEL_4 ) &&item.level()>=12) {
 			if (badge != null) unlock(badge);
 			badge = Badge.ITEM_LEVEL_4;
 			local.add( badge );
 		}
-		if (!local.contains( Badge.ITEM_LEVEL_5 ) && item.level() >= 15) {
+		if (!local.contains( Badge.ITEM_LEVEL_5 ) &&item.level()>=15) {
 			if (badge != null) unlock(badge);
 			badge = Badge.ITEM_LEVEL_5;
 			local.add( badge );
@@ -616,6 +606,8 @@ public class Badges {
 			badge = Badge.BAG_BOUGHT_POTION_BANDOLIER;
 		} else if (bag instanceof MagicalHolster) {
 			badge = Badge.BAG_BOUGHT_MAGICAL_HOLSTER;
+		}else if (bag instanceof 宝物袋) {
+			badge = Badge.BAG_杂物袋;
 		}
 		
 		if (badge != null) {
@@ -626,7 +618,8 @@ public class Badges {
 				local.contains( Badge.BAG_BOUGHT_VELVET_POUCH ) &&
 				local.contains( Badge.BAG_BOUGHT_SCROLL_HOLDER ) &&
 				local.contains( Badge.BAG_BOUGHT_POTION_BANDOLIER ) &&
-				local.contains( Badge.BAG_BOUGHT_MAGICAL_HOLSTER )) {
+				local.contains( Badge.BAG_BOUGHT_MAGICAL_HOLSTER )&&
+				local.contains( Badge.BAG_杂物袋 )) {
 						
 					badge = Badge.ALL_BAGS_BOUGHT;
 					local.add( badge );
@@ -701,7 +694,7 @@ public class Badges {
 		//doesn't actually use catalogs, but triggers at the same time effectively
 		if (!local.contains(Badge.CATALOG_POTIONS_SCROLLS)
 				&& Potion.allKnown() && Scroll.allKnown()
-				&& Dungeon.hero != null && Dungeon.hero.isAlive()){
+				&& Dungeon.hero() && Dungeon.hero.isAlive()){
 			local.add(Badge.CATALOG_POTIONS_SCROLLS);
 			displayBadge(Badge.CATALOG_POTIONS_SCROLLS);
 		}
@@ -806,45 +799,9 @@ public class Badges {
 		}
 	}
 
-	private static LinkedHashMap<HeroClass, Badge> firstBossClassBadges = new LinkedHashMap<>();
-	static {
-		firstBossClassBadges.put(HeroClass.WARRIOR, Badge.BOSS_SLAIN_1_WARRIOR);
-		firstBossClassBadges.put(HeroClass.MAGE, Badge.BOSS_SLAIN_1_MAGE);
-		firstBossClassBadges.put(HeroClass.ROGUE, Badge.BOSS_SLAIN_1_ROGUE);
-		firstBossClassBadges.put(HeroClass.HUNTRESS, Badge.BOSS_SLAIN_1_HUNTRESS);
-		firstBossClassBadges.put(HeroClass.DUELIST, Badge.BOSS_SLAIN_1_DUELIST);
-		firstBossClassBadges.put(HeroClass.CLERIC, Badge.BOSS_SLAIN_1_CLERIC);
-	}
-
-	private static LinkedHashMap<HeroClass, Badge> victoryClassBadges = new LinkedHashMap<>();
-	static {
-		victoryClassBadges.put(HeroClass.WARRIOR, Badge.VICTORY_WARRIOR);
-		victoryClassBadges.put(HeroClass.MAGE, Badge.VICTORY_MAGE);
-		victoryClassBadges.put(HeroClass.ROGUE, Badge.VICTORY_ROGUE);
-		victoryClassBadges.put(HeroClass.HUNTRESS, Badge.VICTORY_HUNTRESS);
-		victoryClassBadges.put(HeroClass.DUELIST, Badge.VICTORY_DUELIST);
-		victoryClassBadges.put(HeroClass.CLERIC, Badge.VICTORY_CLERIC);
-	}
-
-	private static LinkedHashMap<HeroSubClass, Badge> thirdBossSubclassBadges = new LinkedHashMap<>();
-	static {
-		thirdBossSubclassBadges.put(HeroSubClass.BERSERKER, Badge.BOSS_SLAIN_3_BERSERKER);
-		thirdBossSubclassBadges.put(HeroSubClass.GLADIATOR, Badge.BOSS_SLAIN_3_GLADIATOR);
-		thirdBossSubclassBadges.put(HeroSubClass.BATTLEMAGE, Badge.BOSS_SLAIN_3_BATTLEMAGE);
-		thirdBossSubclassBadges.put(HeroSubClass.WARLOCK, Badge.BOSS_SLAIN_3_WARLOCK);
-		thirdBossSubclassBadges.put(HeroSubClass.ASSASSIN, Badge.BOSS_SLAIN_3_ASSASSIN);
-		thirdBossSubclassBadges.put(HeroSubClass.FREERUNNER, Badge.BOSS_SLAIN_3_FREERUNNER);
-		thirdBossSubclassBadges.put(HeroSubClass.SNIPER, Badge.BOSS_SLAIN_3_SNIPER);
-		thirdBossSubclassBadges.put(HeroSubClass.WARDEN, Badge.BOSS_SLAIN_3_WARDEN);
-		thirdBossSubclassBadges.put(HeroSubClass.CHAMPION, Badge.BOSS_SLAIN_3_CHAMPION);
-		thirdBossSubclassBadges.put(HeroSubClass.MONK, Badge.BOSS_SLAIN_3_MONK);
-		thirdBossSubclassBadges.put(HeroSubClass.PRIEST, Badge.BOSS_SLAIN_3_PRIEST);
-		thirdBossSubclassBadges.put(HeroSubClass.PALADIN, Badge.BOSS_SLAIN_3_PALADIN);
-	}
-	
 	public static void validateBossSlain() {
 		Badge badge = null;
-		switch (Dungeon.depth) {
+		switch (Dungeon.相对层数()) {
 		case 5:
 			badge = Badge.BOSS_SLAIN_1;
 			break;
@@ -864,48 +821,15 @@ public class Badges {
 			displayBadge( badge );
 			
 			if (badge == Badge.BOSS_SLAIN_1) {
-				badge = firstBossClassBadges.get(Dungeon.hero.heroClass);
-				if (badge == null) return;
 				local.add( badge );
 				unlock(badge);
 
-				boolean allUnlocked = true;
-				for (Badge b : firstBossClassBadges.values()){
-					if (!isUnlocked(b)){
-						allUnlocked = false;
-						break;
-					}
-				}
-				if (allUnlocked) {
-					
-					badge = Badge.BOSS_SLAIN_1_ALL_CLASSES;
-					if (!isUnlocked( badge )) {
-						displayBadge( badge );
-					}
-				}
 			} else if (badge == Badge.BOSS_SLAIN_3) {
-
-				badge = thirdBossSubclassBadges.get(Dungeon.hero.subClass);
-				if (badge == null) return;
 				local.add( badge );
 				unlock(badge);
-
-				boolean allUnlocked = true;
-				for (Badge b : thirdBossSubclassBadges.values()){
-					if (!isUnlocked(b)){
-						allUnlocked = false;
-						break;
-					}
-				}
-				if (allUnlocked) {
-					badge = Badge.BOSS_SLAIN_3_ALL_SUBCLASSES;
-					if (!isUnlocked( badge )) {
-						displayBadge( badge );
-					}
-				}
 			}
 
-			if (Statistics.qualifiedForBossRemainsBadge && Dungeon.hero.belongings.getItem(RemainsItem.class) != null){
+			if (Statistics.qualifiedForBossRemainsBadge){
 				badge = Badge.BOSS_SLAIN_REMAINS;
 				local.add( badge );
 				displayBadge( badge );
@@ -916,7 +840,7 @@ public class Badges {
 
 	public static void validateBossChallengeCompleted(){
 		Badge badge = null;
-		switch (Dungeon.depth) {
+		switch (Dungeon.相对层数()) {
 			case 5:
 				badge = Badge.BOSS_CHALLENGE_1;
 				break;
@@ -939,68 +863,38 @@ public class Badges {
 			displayBadge(badge);
 		}
 	}
-	
-	public static void validateMastery() {
-		
-		Badge badge = null;
-		switch (Dungeon.hero.heroClass) {
-			case WARRIOR:
-				badge = Badge.MASTERY_WARRIOR;
-				break;
-			case MAGE:
-				badge = Badge.MASTERY_MAGE;
-				break;
-			case ROGUE:
-				badge = Badge.MASTERY_ROGUE;
-				break;
-			case HUNTRESS:
-				badge = Badge.MASTERY_HUNTRESS;
-				break;
-			case DUELIST:
-				badge = Badge.MASTERY_DUELIST;
-				break;
-			case CLERIC:
-				badge = Badge.MASTERY_CLERIC;
-				break;
-		}
-		
-		unlock(badge);
-	}
 
-	public static void validateRatmogrify(){
-		unlock(Badge.FOUND_RATMOGRIFY);
-	}
-	
+
 	public static void validateMageUnlock(){
-		if (Statistics.upgradesUsed >= 1 && !isUnlocked(Badge.UNLOCK_MAGE)){
+		if (!isUnlocked(Badge.UNLOCK_MAGE)){
 			displayBadge( Badge.UNLOCK_MAGE );
 		}
 	}
-	
+
 	public static void validateRogueUnlock(){
-		if (Statistics.sneakAttacks >= 10 && !isUnlocked(Badge.UNLOCK_ROGUE)){
-			displayBadge( Badge.UNLOCK_ROGUE );
+		if (Statistics.sneakAttacks >= 5 && !isUnlocked(Badge.解锁盗贼)){
+			displayBadge( Badge.解锁盗贼);
 		}
 	}
 	
 	public static void validateHuntressUnlock(){
-		if (Statistics.thrownAttacks >= 10 && !isUnlocked(Badge.UNLOCK_HUNTRESS)){
+		if (Statistics.thrownAttacks >= 2 && !isUnlocked(Badge.UNLOCK_HUNTRESS)){
 			displayBadge( Badge.UNLOCK_HUNTRESS );
 		}
 	}
 
 	public static void validateDuelistUnlock(){
-		if (!isUnlocked(Badge.UNLOCK_DUELIST) && Dungeon.hero != null
-				&& Dungeon.hero.belongings.weapon instanceof MeleeWeapon
-				&& ((MeleeWeapon) Dungeon.hero.belongings.weapon).tier >= 2
-				&& ((MeleeWeapon) Dungeon.hero.belongings.weapon).STRReq() <= Dungeon.hero.STR()){
+		if (!isUnlocked(Badge.UNLOCK_DUELIST) && Dungeon.hero()
+				&& Dungeon.hero.belongings.weapon instanceof Weapon
+				&& (Dungeon.hero.belongings.weapon).tier() >= 2
+				&& (Dungeon.hero.belongings.weapon).strength() <= Dungeon.hero.strength()){
 
 			if (Dungeon.hero.belongings.weapon.isIdentified() &&
-					((MeleeWeapon) Dungeon.hero.belongings.weapon).STRReq() <= Dungeon.hero.STR()) {
+					(Dungeon.hero.belongings.weapon).strength() <= Dungeon.hero.strength()) {
 				displayBadge(Badge.UNLOCK_DUELIST);
 
 			} else if (!Dungeon.hero.belongings.weapon.isIdentified() &&
-					((MeleeWeapon) Dungeon.hero.belongings.weapon).STRReq(0) <= Dungeon.hero.STR()){
+					(Dungeon.hero.belongings.weapon).strength(0) <= Dungeon.hero.strength()){
 				displayBadge(Badge.UNLOCK_DUELIST);
 			}
 		}
@@ -1009,6 +903,96 @@ public class Badges {
 	public static void validateClericUnlock(){
 		if (!isUnlocked(Badge.UNLOCK_CLERIC)){
 			displayBadge( Badge.UNLOCK_CLERIC );
+		}
+	}
+	public static void 解锁巫女(){
+		if (!isUnlocked(Badge.解锁巫女)){
+			displayBadge( Badge.解锁巫女 );
+		}
+	}
+	public static void 解锁重武(){
+		if (Statistics.thrownAttacks >= 10 &&!isUnlocked(Badge.解锁重武)){
+			displayBadge( Badge.解锁重武 );
+		}
+	}
+	public static void 解锁镜魔(){
+		if (!isUnlocked(Badge.解锁镜魔)){
+			displayBadge( Badge.解锁镜魔 );
+		}
+	}
+	public static void 解锁道士(){
+		if (!isUnlocked(Badge.解锁道士)){
+			displayBadge( Badge.解锁道士 );
+		}
+	}
+	public static void 解锁行僧(){
+		if (!isUnlocked(Badge.解锁行僧)){
+			displayBadge( Badge.解锁行僧 );
+		}
+	}
+	public static void 解锁近卫(){
+		if (!isUnlocked(Badge.解锁近卫)){
+			displayBadge( Badge.解锁近卫 );
+		}
+	}
+	public static void 解锁兽灵(){
+		if (!isUnlocked(Badge.解锁兽灵)){
+			displayBadge( Badge.解锁兽灵 );
+		}
+	}
+	public static void 解锁机器(){
+		if (!isUnlocked(Badge.解锁机器)){
+			displayBadge( Badge.解锁机器 );
+		}
+	}
+	public static void 解锁女忍(){
+		if (!isUnlocked(Badge.解锁女忍)){
+			displayBadge( Badge.解锁女忍 );
+		}
+	}
+	public static void 解锁戒老(){
+		if (!isUnlocked(Badge.解锁戒老)){
+			displayBadge( Badge.解锁戒老 );
+		}
+	}
+	public static void 解锁逐姝(){
+		if (!isUnlocked(Badge.解锁逐姝)){
+			displayBadge( Badge.解锁逐姝 );
+		}
+	}
+	public static void 解锁狼卜(){
+		if (!isUnlocked(Badge.解锁狼卜)){
+			displayBadge( Badge.解锁狼卜 );
+		}
+	}
+	public static void 解锁学士(){
+		if (!isUnlocked(Badge.解锁学士)){
+			displayBadge( Badge.解锁学士 );
+		}
+	}
+	public static void 解锁灵猫(){
+		if (!isUnlocked(Badge.解锁灵猫)){
+			displayBadge( Badge.解锁灵猫 );
+		}
+	}
+	public static void 解锁鼠弟(){
+		if (!isUnlocked(Badge.解锁鼠弟)){
+			displayBadge( Badge.解锁鼠弟 );
+		}
+	}
+	public static void 解锁凌云(){
+		if (!isUnlocked(Badge.解锁凌云)){
+			displayBadge( Badge.解锁凌云 );
+		}
+	}
+	public static void 解锁血鬼(){
+		if (!isUnlocked(Badge.解锁血鬼)){
+			displayBadge( Badge.解锁血鬼 );
+		}
+	}
+	public static void 解锁来世(){
+		if (!isUnlocked(Badge.解锁来世)){
+			displayBadge( Badge.解锁来世);
 		}
 	}
 	
@@ -1025,38 +1009,26 @@ public class Badges {
 		Badge badge = Badge.VICTORY;
 		local.add( badge );
 		displayBadge( badge );
-
+		
 		//technically player can also not spend talent points if they want for some reason
 		if (Statistics.qualifiedForRandomVictoryBadge
-				&& Dungeon.hero.subClass != null
-				&& Dungeon.hero.armorAbility != null){
+			&& Dungeon.hero.subClass != null){
 			badge = Badge.VICTORY_RANDOM;
 			local.add( badge );
 			displayBadge( badge );
 		}
 
-		badge = victoryClassBadges.get(Dungeon.hero.heroClass);
-		if (badge == null) return;
+
 		local.add( badge );
 		unlock(badge);
 
-		boolean allUnlocked = true;
-		for (Badge b : victoryClassBadges.values()){
-			if (!isUnlocked(b)){
-				allUnlocked = false;
-				break;
-			}
-		}
-		if (allUnlocked){
-			badge = Badge.VICTORY_ALL_CLASSES;
-			displayBadge( badge );
-		}
 	}
 
 	public static void validateTakingTheMick(Object cause){
 		if ((cause == Dungeon.hero || cause instanceof Explosive.ExplosiveCurseBomb)
-				&& Dungeon.hero.belongings.attackingWeapon() instanceof Pickaxe
-				&& Dungeon.hero.belongings.attackingWeapon().level() >= 20){
+			&&
+				Dungeon.hero.belongings.weapon(Pickaxe.class)
+				&&Dungeon.hero.belongings.getItem(Pickaxe.class).level()>=10){
 			local.add( Badge.TAKING_THE_MICK );
 			displayBadge(Badge.TAKING_THE_MICK);
 		}
@@ -1146,7 +1118,7 @@ public class Badges {
 		local.add( Badge.HAPPY_END );
 		displayBadge( Badge.HAPPY_END );
 
-		if( Dungeon.hero.belongings.getItem(RemainsItem.class) != null ){
+		if( Statistics.qualifiedForBossRemainsBadge){
 			local.add( Badge.HAPPY_END_REMAINS );
 			displayBadge( Badge.HAPPY_END_REMAINS );
 		}
@@ -1175,16 +1147,19 @@ public class Badges {
 		displayBadge( badge );
 	}
 	
-	private static void displayBadge( Badge badge ) {
+	public static void displayBadge(Badge badge) {
 
-		if (badge == null || (badge.type != BadgeType.JOURNAL && !Dungeon.customSeedText.isEmpty())) {
+		if (badge == null ||badge.type == BadgeType.JOURNAL
+//							  && !Dungeon.customSeedText.isEmpty()
+							  //种子不能解锁勋章
+		) {
 			return;
 		}
 		
 		if (isUnlocked( badge )) {
 			
 			if (badge.type == BadgeType.LOCAL) {
-				GLog.h( Messages.get(Badges.class, "endorsed", badge.title()) );
+				GLog.黄(Messages.get(Badges.class,"endorsed",badge.title()));
 				GLog.newLine();
 			}
 			
@@ -1192,7 +1167,7 @@ public class Badges {
 			
 			unlock(badge);
 			
-			GLog.h( Messages.get(Badges.class, "new", badge.title() + " (" + badge.desc() + ")") );
+			GLog.黄(Messages.get(Badges.class,"new",badge.title()+" ("+badge.desc()+")"));
 			GLog.newLine();
 			PixelScene.showBadge( badge );
 		}
@@ -1214,7 +1189,11 @@ public class Badges {
 	}
 	
 	public static void unlock( Badge badge ){
-		if (!isUnlocked(badge) && (badge.type == BadgeType.JOURNAL || Dungeon.customSeedText.isEmpty())){
+		if (!isUnlocked(badge)
+//			&& badge.type != BadgeType.JOURNAL
+//								   || Dungeon.customSeedText.isEmpty()
+								   //种子不能解锁勋章
+		){
 			global.add( badge );
 			saveNeeded = true;
 		}
@@ -1357,39 +1336,6 @@ public class Badges {
 	//used for badges with completion progress that would otherwise be hard to track
 	public static String showCompletionProgress( Badge badge ){
 		if (isUnlocked(badge)) return null;
-
-		String result = "\n";
-
-		if (badge == Badge.BOSS_SLAIN_1_ALL_CLASSES){
-			for (HeroClass cls : HeroClass.values()){
-				result += "\n";
-				if (isUnlocked(firstBossClassBadges.get(cls)))  result += "_" + Messages.titleCase(cls.title()) + "_";
-				else                                            result += Messages.titleCase(cls.title());
-			}
-
-			return result;
-
-		} else if (badge == Badge.VICTORY_ALL_CLASSES) {
-
-			for (HeroClass cls : HeroClass.values()){
-				result += "\n";
-				if (isUnlocked(victoryClassBadges.get(cls)))    result += "_" + Messages.titleCase(cls.title()) + "_";
-				else                                            result += Messages.titleCase(cls.title());
-			}
-
-			return result;
-
-		} else if (badge == Badge.BOSS_SLAIN_3_ALL_SUBCLASSES){
-
-			for (HeroSubClass cls : HeroSubClass.values()){
-				if (cls == HeroSubClass.NONE) continue;
-				result += "\n";
-				if (isUnlocked(thirdBossSubclassBadges.get(cls)))   result += "_" + Messages.titleCase(cls.title()) + "_";
-				else                                                result += Messages.titleCase(cls.title()) ;
-			}
-
-			return result;
-		}
 
 		return null;
 	}

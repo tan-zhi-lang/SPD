@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon;
 
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -49,22 +48,52 @@ public class SPDSettings extends GameSettings {
 	
 	//Display
 	
-	public static final String KEY_FULLSCREEN	= "fullscreen"; //used to hide navbars on mobile
-	public static final String KEY_LANDSCAPE	= "force_landscape";
+	public static final String KEY_FULLSCREEN	= "fullscreen";
+	public static final String KEY_LANDSCAPE	= "landscape";
 	public static final String KEY_ZOOM			= "zoom";
 	public static final String KEY_BRIGHTNESS	= "brightness";
 	public static final String KEY_GRID 	    = "visual_grid";
 	public static final String KEY_CAMERA_FOLLOW= "camera_follow";
 	public static final String KEY_SCREEN_SHAKE = "screen_shake";
-	
+	public static final String 动画加快x = "动画加快";
+	public static final String 透明界面x = "透明界面";
+	public static final String 更多按钮x = "更多按钮";
+	public static final String 四舍五入x = "四舍五入";
+	public static final String 固定攻速x = "固定攻速";
+	public static final String 固定移速x = "固定移速";
+	public static final String 休息速度x = "休息速度";
+	public static final String 弹道速度x = "弹道速度";
+	public static final String 受伤打断x = "受伤打断";
+	public static final String 数值显示x = "数值显示";
+	public static final String 获取显示x = "获取显示";
+	public static final String 安全行走x = "安全行走";
+	public static final String 物品命名x = "物品命名";
+	public static final String 打断英雄x= "打断英雄";
+	public static final String 战斗快速x = "战斗快速";
+	public static final String 自动拾取x = "自动拾取";
+	public static final String 装备武器x = "装备武器";
+	public static final String 主要战技x = "主要战技";
+	public static final String 从不过节x = "从不过节";
+	public static final String 辅助格子x = "辅助格子";
+	public static final String 弹道辅助x = "弹道辅助";
+	public static final String 视野红绿x = "视野红绿";
+	public static final String 隐藏细节x = "隐藏细节";
+	public static final String 画面同步x = "画面同步";
+	public static final String 游戏帧率x = "游戏帧率";
+	public static final String 文字寿命x = "文字寿命";
+	public static final String 提示行数x = "提示行数";
+	public static final String 新手引导x= "新手引导";
+	public static final String 应对使用x= "应对使用";
+	public static final String 目标优先级x = "目标优先级";
+	public static final String 缓冲x = "缓冲";
 	public static void fullscreen( boolean value ) {
 		put( KEY_FULLSCREEN, value );
-		
+
 		ShatteredPixelDungeon.updateSystemUI();
 	}
-	
+
 	public static boolean fullscreen() {
-		return getBoolean( KEY_FULLSCREEN, true );
+		return getBoolean( KEY_FULLSCREEN, DeviceCompat.isDesktop());
 	}
 
 	public static void landscape( boolean value ){
@@ -84,47 +113,302 @@ public class SPDSettings extends GameSettings {
 		return getInt( KEY_ZOOM, 0 );
 	}
 	
-	public static void brightness( int value ) {
+	public static void 亮度(int value ) {
 		put( KEY_BRIGHTNESS, value );
 		GameScene.updateFog();
 	}
 	
-	public static int brightness() {
-		return getInt( KEY_BRIGHTNESS, 0, -2, 2 );
+	public static int 亮度() {
+		if(Dungeon.符文("怕光"))return 0;
+		return getInt( KEY_BRIGHTNESS, 0, 0, 3 );
 	}
 	
-	public static void visualGrid( int value ){
+	public static void 网格可视度(int value ){
 		put( KEY_GRID, value );
 		GameScene.updateMap();
 	}
 	
-	public static int visualGrid() {
-		return getInt( KEY_GRID, 0, -1, 2 );
+	public static int 网格可视度() {
+		if(Dungeon.符文("怕光"))return -1;
+		return getInt( KEY_GRID, 2, -1, 2 );
 	}
 
-	public static void cameraFollow( int value ){
+	public static void 镜头追踪强度(int value ){
 		put( KEY_CAMERA_FOLLOW, value );
 	}
 
-	public static int cameraFollow() {
+	public static int 镜头追踪强度() {
 		return getInt( KEY_CAMERA_FOLLOW, 4, 1, 4 );
 	}
 
-	public static void screenShake( int value ){
+	public static void 震屏强度(int value ){
 		put( KEY_SCREEN_SHAKE, value );
 	}
 
-	public static int screenShake() {
-		return getInt( KEY_SCREEN_SHAKE, 2, 0, 4 );
+	public static int 震屏强度() {
+		return getInt( KEY_SCREEN_SHAKE, 4, 0, 4 );
 	}
 	
+	public static void 动画加快(boolean value ){
+		put(动画加快x, value );
+	}
+
+	public static boolean 动画加快() {
+		if(Dungeon.符文("树懒转世"))return false;
+		return getBoolean(动画加快x, false );
+	}
+	public static void 透明界面(boolean value ){
+		put(透明界面x, value );
+	}
+
+	public static boolean 透明界面() {
+		return getBoolean(透明界面x, false );
+	}
+
+	public static void 更多按钮(boolean value ){
+		put(更多按钮x, value );
+	}
+
+	public static boolean 更多按钮() {
+		return getBoolean(更多按钮x, true );
+	}
+
+	public static void 四舍五入(boolean value ){
+		put(四舍五入x, value );
+	}
+
+	public static boolean 四舍五入() {
+		return getBoolean(四舍五入x, true );
+	}
+
+	public static float 加快(){
+		return 动画加快()?50f:1f;
+	}
+	public static void 固定攻速(int value ){
+		put(固定攻速x, value );
+	}
+
+	public static int 固定攻速() {
+		return getInt(固定攻速x, 5,1,5 );
+	}
+	public static void 固定移速(int value ){
+		put(固定移速x, value );
+	}
+
+	public static int 固定移速() {
+		return getInt(固定移速x, 5,1,5 );
+	}
+	public static void 休息速度(int value ){
+		put(休息速度x, value );
+	}
+
+	public static int 休息速度() {
+		return getInt(休息速度x, 1,1,5 );
+	}
+	public static void 弹道速度(int value ){
+		put(弹道速度x, value );
+	}
+
+	public static int 弹道速度() {
+		return getInt(弹道速度x, 3,1,5 );
+	}
+	public static int 弹道速度调整() {
+		int x=弹道速度();
+
+		return Math.round(x*(SPDSettings.加快()>1?1.75f:1)*switch(x){
+			case 1->10;
+			case 2->25;
+
+			default -> 40;
+			case 3->55;
+
+			case 4->70;
+			case 5->85;
+			case 6->100;
+			case 7->115;
+		});
+
+	}
+
+	public static void 受伤打断(int value ){
+		put(受伤打断x, value );
+	}
+
+	public static int 受伤打断() {
+		return getInt(受伤打断x, 1,1,4 );//15/30/45/60
+	}
+	public static void 数值显示(int value ){
+		put(数值显示x, value );
+	}
+
+	public static int 数值显示() {
+		int x=getInt(获取显示x, 1,1,10 );
+		if(Dungeon.更改玩法(更改玩法.塔防地牢))x=50;
+		return x;//10/20/30/40/50
+	}
+
+	public static void 获取显示(int value ){
+		put(获取显示x, value );
+	}
+
+	public static int 获取显示() {
+		int x=getInt(获取显示x, 1,1,10 );
+		if(Dungeon.更改玩法(更改玩法.塔防地牢))x=10;
+		return Math.round(x*2*算法.金额);//10/20/30/40/50/60/70/80/90/100
+	}
+
+	public static void 物品命名( boolean value ) {
+		put( 物品命名x, value );
+		
+	}
+	public static boolean 物品命名() {
+		return getBoolean( 物品命名x, false);
+	}
+	public static void 安全行走( boolean value ) {
+		put( 安全行走x, value );
+
+	}
+	public static boolean 安全行走() {
+		return getBoolean( 安全行走x, false);
+	}
+	public static void 打断英雄(boolean value) {
+		put(打断英雄x,value);
+		
+	}
+	public static boolean 打断英雄() {
+		if(Dungeon.更改玩法(更改玩法.塔防地牢))return false;
+		return getBoolean(打断英雄x,true);
+	}
+	public static void 战斗快速( boolean value ) {
+		put( 战斗快速x, value );
+		
+	}
+	public static boolean 战斗快速() {
+		return getBoolean( 战斗快速x, false);
+	}
+	public static void 自动拾取( boolean value ) {
+		put( 自动拾取x, value );
+		
+	}
+	public static boolean 自动拾取() {
+		return getBoolean( 自动拾取x, true);
+	}
+	public static void 装备武器( boolean value ) {
+		put( 装备武器x, value );
+		
+	}
+	public static boolean 装备武器() {
+		return getBoolean( 装备武器x, true);
+	}
+	public static void 主要战技( boolean value ) {
+		put( 主要战技x, value );
+		
+	}
+	public static boolean 主要战技() {
+		return getBoolean( 主要战技x, true);
+	}
+	public static void 从不过节( boolean value ) {
+		put( 从不过节x, value );
+		
+	}
+	public static boolean 从不过节() {
+		return getBoolean( 从不过节x, false);
+	}
+
+	public static void 目标优先级( int value ) {
+		put( 目标优先级x, value );
+	}
+	public static int 目标优先级() {
+		return getInt( 目标优先级x, 0 );
+	}
+	public static void 缓冲( int value ) {
+		put( 缓冲x, value );
+	}
+	public static int 缓冲() {
+		return getInt(缓冲x, 2,1,3 );
+	}
+	public static void 弹道辅助( boolean value ) {
+		put( 弹道辅助x, value );
+
+	}
+	public static boolean 弹道辅助() {
+		if(Dungeon.更改玩法(更改玩法.塔防地牢))return false;
+		return getBoolean( 弹道辅助x, true);
+	}
+	public static void 视野红绿( boolean value ) {
+		put( 视野红绿x, value );
+
+	}
+	public static boolean 视野红绿() {
+		return getBoolean( 视野红绿x, false);
+	}
+	public static void 辅助格子( boolean value ) {
+		put( 辅助格子x, value );
+
+	}
+	public static boolean 辅助格子() {
+		return getBoolean( 辅助格子x, true);
+	}
+	public static void 隐藏细节( boolean value ) {
+		put( 隐藏细节x, value );
+
+	}
+	public static boolean 隐藏细节() {
+		return getBoolean( 隐藏细节x, false);
+	}
+	public static void 画面同步(boolean value ){
+		put(画面同步x, value );
+	}
+	
+	public static boolean 画面同步() {
+		return getBoolean(画面同步x, true );
+	}
+
+	public static void 新手引导(boolean value){
+		put(新手引导x,value);
+	}
+
+	public static boolean 新手引导() {
+		return getBoolean(新手引导x,true);
+	}
+
+	public static void 应对使用(boolean value){
+		put(应对使用x,value);
+	}
+
+	public static boolean 应对使用() {
+		return getBoolean(应对使用x,true);
+	}
+	public static void 游戏帧率(int value ){
+		put(游戏帧率x, value );
+	}
+
+	public static int 游戏帧率() {
+		return getInt(游戏帧率x, 2,1,6 );
+	}
+
+	public static void 文字寿命(int value ){
+		put(文字寿命x, value );
+	}
+
+	public static int 文字寿命() {
+		return getInt(文字寿命x, 3,0,6 );
+	}
+
+	public static void 提示行数(int value ){
+		put(提示行数x, value );
+	}
+
+	public static int 提示行数() {
+		return getInt(提示行数x, 4,4,7 );
+	}
+
 	//Interface
 
-	public static final String KEY_UI_SIZE 	    = "full_ui";
-	public static final String KEY_SCALE		= "scale";
+	public static final String KEY_UI 	    = "key_ui";
+	public static final String KEY_SCALE		= "newscale";
 	public static final String KEY_QUICK_SWAP	= "quickslot_swapper";
-	public static final String KEY_FLIPTOOLBAR	= "flipped_ui";
-	public static final String KEY_FLIPTAGS 	= "flip_tags";
+
 	public static final String KEY_BARMODE		= "toolbar_mode";
 	public static final String KEY_SLOTWATERSKIN= "quickslot_waterskin";
 	public static final String KEY_SYSTEMFONT	= "system_font";
@@ -132,22 +416,12 @@ public class SPDSettings extends GameSettings {
 
 	public static final String KEY_GAMES_SORT    = "games_sort";
 
-	//0 = mobile, 1 = mixed (large without inventory in main UI), 2 = large
-	public static void interfaceSize( int value ){
-		put( KEY_UI_SIZE, value );
+	public static void interfaceSize( boolean value ){
+		put( KEY_UI, value );
 	}
 
-	public static int interfaceSize(){
-		int size = getInt( KEY_UI_SIZE, DeviceCompat.isDesktop() ? 2 : 0 );
-		if (size > 0){
-			//force mobile UI if there is not enough space for full UI
-			float wMin = Game.width / PixelScene.MIN_WIDTH_FULL;
-			float hMin = Game.height / PixelScene.MIN_HEIGHT_FULL;
-			if (Math.min(wMin, hMin) < 2*Game.density){
-				size = 0;
-			}
-		}
-		return size;
+	public static boolean interfaceSize(){
+		return getBoolean(KEY_UI,false);
 	}
 
 	public static void scale( int value ) {
@@ -157,29 +431,20 @@ public class SPDSettings extends GameSettings {
 	public static int scale() {
 		return getInt( KEY_SCALE, 0 );
 	}
-	
+
 	public static void quickSwapper(boolean value ){ put( KEY_QUICK_SWAP, value ); }
 	
-	public static boolean quickSwapper(){ return getBoolean( KEY_QUICK_SWAP, true); }
-	
-	public static void flipToolbar( boolean value) {
-		put(KEY_FLIPTOOLBAR, value );
-	}
-	
-	public static boolean flipToolbar(){ return getBoolean(KEY_FLIPTOOLBAR, false); }
-	
-	public static void flipTags( boolean value) {
-		put(KEY_FLIPTAGS, value );
-	}
-	
-	public static boolean flipTags(){ return getBoolean(KEY_FLIPTAGS, false); }
-	
+
+
 	public static void toolbarMode( String value ) {
 		put( KEY_BARMODE, value );
 	}
-	
+		public static boolean quickSwapper(){
+		return getBoolean( KEY_QUICK_SWAP, true);
+	}
+
 	public static String toolbarMode() {
-		return getString(KEY_BARMODE, PixelScene.landscape() ? "GROUP" : "SPLIT");
+		return getString(KEY_BARMODE,  "GROUP");
 	}
 
 	public static void quickslotWaterskin( boolean value ){
@@ -195,7 +460,8 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean systemFont(){
-		return getBoolean(KEY_SYSTEMFONT, Languages.requiresSmoothFont(language()));
+		return getBoolean(KEY_SYSTEMFONT,
+						  false);
 	}
 
 	public static void vibration(boolean value){
@@ -218,6 +484,11 @@ public class SPDSettings extends GameSettings {
 	
 	public static final String KEY_LAST_CLASS	= "last_class";
 	public static final String KEY_CHALLENGES	= "challenges";
+	public static final String 重命名英雄x	= "重命名英雄";
+	public static final String 高玩禁止x= "高玩禁止";
+	public static final String 简易轻松x= "简易轻松";
+	public static final String 系统挂来x= "系统挂来";
+	public static final String 更改玩法x= "更改玩法";
 	public static final String KEY_CUSTOM_SEED	= "custom_seed";
 	public static final String KEY_LAST_DAILY	= "last_daily";
 	public static final String KEY_INTRO		= "intro";
@@ -242,12 +513,60 @@ public class SPDSettings extends GameSettings {
 		return getInt( KEY_LAST_CLASS, 0, 0, 3 );
 	}
 	
-	public static void challenges( int value ) {
-		put( KEY_CHALLENGES, value );
+	public static void 重命名英雄( String value ) {
+		put( 重命名英雄x, value );
 	}
 	
-	public static int challenges() {
-		return getInt( KEY_CHALLENGES, 0, 0, Challenges.MAX_VALUE );
+	public static String 重命名英雄() {
+		return getString( 重命名英雄x, "");
+	}
+	//海克斯表式存储：每个开关一个 boolean 直接存取
+	public static void challenges( boolean[] 表 ) {
+		for (int idx : Challenges.MASKS) put( KEY_CHALLENGES+idx, 表[idx] );
+	}
+
+	public static boolean[] challenges() {
+		boolean[] t = new boolean[Challenges.MAX_CHALS+1];
+		for (int idx : Challenges.MASKS) t[idx] = getBoolean( KEY_CHALLENGES+idx, false );
+		return t;
+	}
+
+	public static void 高玩禁止(boolean[] 表) {
+		for (int idx : 高玩禁止.MASKS) put( 高玩禁止x+idx, 表[idx] );
+	}
+
+	public static boolean[] 高玩禁止() {
+		boolean[] t = new boolean[高玩禁止.MAX_CHALS+1];
+		for (int idx : 高玩禁止.MASKS) t[idx] = getBoolean( 高玩禁止x+idx, false );
+		return t;
+	}
+
+	public static void 简易轻松(boolean[] 表) {
+		for (int idx : 简易轻松.MASKS) put( 简易轻松x+idx, 表[idx] );
+	}
+
+	public static boolean[] 简易轻松() {
+		boolean[] t = new boolean[简易轻松.MAX_CHALS+1];
+		for (int idx : 简易轻松.MASKS) t[idx] = getBoolean( 简易轻松x+idx, false );
+		return t;
+	}
+	public static void 系统挂来(boolean[] 表) {
+		for (int idx : 系统挂来.MASKS) put( 系统挂来x+idx, 表[idx] );
+	}
+
+	public static boolean[] 系统挂来() {
+		boolean[] t = new boolean[系统挂来.MAX_CHALS+1];
+		for (int idx : 系统挂来.MASKS) t[idx] = getBoolean( 系统挂来x+idx, false );
+		return t;
+	}
+	public static void 更改玩法(boolean[] 表) {
+		for (int idx : 更改玩法.MASKS) put( 更改玩法x+idx, 表[idx] );
+	}
+
+	public static boolean[] 更改玩法() {
+		boolean[] t = new boolean[更改玩法.MAX_CHALS+1];
+		for (int idx : 更改玩法.MASKS) t[idx] = getBoolean( 更改玩法x+idx, idx == 更改玩法.简单模式 );
+		return t;
 	}
 
 	public static void customSeed( String value ){
@@ -281,7 +600,6 @@ public class SPDSettings extends GameSettings {
 	public static boolean victoryNagged() {
 		return getBoolean(KEY_VICTORY_NAGGED, false);
 	}
-
 	public static void vaultInjureWarns( int value ) {
 		put( KEY_VAULT_INJURE_WARNS, value );
 	}
@@ -289,7 +607,6 @@ public class SPDSettings extends GameSettings {
 	public static int vaultInjureWarns() {
 		return getInt(KEY_VAULT_INJURE_WARNS, 0);
 	}
-
 	//Input
 
 	public static final String KEY_CONTROLLER_SENS  = "controller_sens";
@@ -327,7 +644,7 @@ public class SPDSettings extends GameSettings {
 	public static boolean newsDefault = true;
 
 	public static boolean news(){
-		return getBoolean(KEY_NEWS, newsDefault);
+		return getBoolean(KEY_NEWS, false);
 	}
 
 	public static void updates(boolean value){
@@ -335,7 +652,7 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean updates(){
-		return getBoolean(KEY_UPDATES, true);
+		return getBoolean(KEY_UPDATES, false);
 	}
 
 	public static void betas(boolean value){

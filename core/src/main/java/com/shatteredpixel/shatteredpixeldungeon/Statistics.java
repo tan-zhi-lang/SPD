@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.SparseArray;
 
@@ -30,6 +31,7 @@ import java.util.HashSet;
 public class Statistics {
 
 	public static int goldCollected;
+	public static int energyc;
 	public static int deepestFloor;
 	public static int highestAscent;
 	public static int enemiesSlain;
@@ -60,6 +62,16 @@ public class Statistics {
 	public static int upgradesUsed;
 	public static int sneakAttacks;
 	public static int thrownAttacks;
+	public static int 物理防御;
+	public static Item item1;
+	public static Item item2;
+	public static Item item3;
+	public static Item item4;
+	public static Item item5;
+	public static Item item6;
+	public static Item item7;
+	public static Item item8;
+	public static Item item9;
 
 	public static int spawnersAlive;
 	
@@ -70,7 +82,6 @@ public class Statistics {
 	public static boolean qualifiedForBossRemainsBadge = false;
 	public static boolean qualifiedForBossChallengeBadge = false;
 	public static boolean qualifiedForRandomVictoryBadge = false;
-
 	public static boolean vaultInjureWarned = false;
 	
 	public static boolean amuletObtained = false;
@@ -80,6 +91,7 @@ public class Statistics {
 	public static void reset() {
 		
 		goldCollected	= 0;
+		energyc	= 0;
 		deepestFloor	= 0;
 		highestAscent	= 0;
 		enemiesSlain	= 0;
@@ -106,7 +118,16 @@ public class Statistics {
 		upgradesUsed    = 0;
 		sneakAttacks    = 0;
 		thrownAttacks   = 0;
-
+		物理防御   = 0;
+		item1 = null;
+		item2 = null;
+		item3 = null;
+		item4 = null;
+		item5 = null;
+		item6 = null;
+		item7 = null;
+		item8 = null;
+		item9 = null;
 		spawnersAlive   = 0;
 		
 		duration	    = 0;
@@ -125,6 +146,7 @@ public class Statistics {
 	}
 	
 	private static final String GOLD		= "score";
+	private static final String ENERGY		= "energy";
 	private static final String DEEPEST		= "maxDepth";
 	private static final String HIGHEST		= "maxAscent";
 	private static final String SLAIN		= "enemiesSlain";
@@ -150,6 +172,16 @@ public class Statistics {
 	private static final String UPGRADES	= "upgradesUsed";
 	private static final String SNEAKS		= "sneakAttacks";
 	private static final String THROWN		= "thrownAssists";
+	private static final String 物理防御x		= "物理防御";
+	private static final String ITEM1=        "item1";
+	private static final String ITEM2=        "item2";
+	private static final String ITEM3=        "item3";
+	private static final String ITEM4=        "item4";
+	private static final String ITEM5=        "item5";
+	private static final String ITEM6=        "item6";
+	private static final String ITEM7=        "item7";
+	private static final String ITEM8=        "item8";
+	private static final String ITEM9=        "item9";
 
 	private static final String ITEM_TYPES_DISCOVERED    = "item_types_discovered";
 
@@ -168,6 +200,7 @@ public class Statistics {
 	
 	public static void storeInBundle( Bundle bundle ) {
 		bundle.put( GOLD,		goldCollected );
+		bundle.put( ENERGY,		energyc );
 		bundle.put( DEEPEST,	deepestFloor );
 		bundle.put( HIGHEST,	highestAscent );
 		bundle.put( SLAIN,		enemiesSlain );
@@ -198,6 +231,8 @@ public class Statistics {
 		bundle.put( UPGRADES,   upgradesUsed );
 		bundle.put( SNEAKS,		sneakAttacks );
 		bundle.put( THROWN,     thrownAttacks);
+		bundle.put( 物理防御x,     物理防御);
+		//item1~9 不再随存档序列化，改由 未来空间器 全局文件统一保存（跨存档互通且不会复制物品）
 
 		bundle.put( SPAWNERS,	spawnersAlive );
 		
@@ -215,6 +250,7 @@ public class Statistics {
 	
 	public static void restoreFromBundle( Bundle bundle ) {
 		goldCollected	= bundle.getInt( GOLD );
+		energyc	= bundle.getInt( ENERGY );
 		deepestFloor	= bundle.getInt( DEEPEST );
 		highestAscent   = bundle.getInt( HIGHEST );
 		enemiesSlain	= bundle.getInt( SLAIN );
@@ -225,7 +261,11 @@ public class Statistics {
 		ankhsUsed		= bundle.getInt( ANKHS );
 
 		if (bundle.contains( ITEM_TYPES_DISCOVERED )) {
-			itemTypesDiscovered = new HashSet<>(Arrays.asList(bundle.getClassArray(ITEM_TYPES_DISCOVERED)));
+			itemTypesDiscovered = new HashSet<>();
+			for (Class<?> cl : bundle.getClassArray(ITEM_TYPES_DISCOVERED)){
+				//已删除/改名的类 Reflection.forName 会返回 null，过滤掉防止再次存档时 NPE
+				if (cl != null) itemTypesDiscovered.add(cl);
+			}
 		} else {
 			itemTypesDiscovered.clear();
 		}
@@ -235,9 +275,10 @@ public class Statistics {
 		treasureScore   = bundle.getInt( TRES_SCORE );
 		floorsExplored.clear();
 		for (int i = 1; i < 26; i++){
-			if (bundle.contains( FLR_EXPL+i )) {
-				floorsExplored.put(i, bundle.getFloat(FLR_EXPL + i));
+			if (bundle.contains( FLR_EXPL+i )){
+				floorsExplored.put(i, bundle.getFloat( FLR_EXPL+i ));
 			}
+
 		}
 		exploreScore    = bundle.getInt( EXPL_SCORE );
 		if (bundle.contains( BOSS_SCORES )) bossScores = bundle.getIntArray( BOSS_SCORES );
@@ -253,6 +294,8 @@ public class Statistics {
 		upgradesUsed    = bundle.getInt( UPGRADES );
 		sneakAttacks    = bundle.getInt( SNEAKS );
 		thrownAttacks   = bundle.getInt( THROWN );
+		物理防御   = bundle.getInt( 物理防御x );
+		//item1~9 不从存档恢复，由 未来空间器.loadGlobal() 统一加载（防止跨存档复制）
 
 		spawnersAlive   = bundle.getInt( SPAWNERS );
 		
@@ -269,7 +312,6 @@ public class Statistics {
 	}
 	
 	public static void preview( GamesInProgress.Info info, Bundle bundle ){
-		info.goldCollected  = bundle.getInt( GOLD );
 		info.maxDepth       = bundle.getInt( DEEPEST );
 	}
 

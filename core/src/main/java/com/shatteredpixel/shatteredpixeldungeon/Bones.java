@@ -21,22 +21,17 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
-import com.shatteredpixel.shatteredpixeldungeon.items.remains.RemainsItem;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.FileUtils;
-import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Iterator;
 
 public class Bones {
 
@@ -44,14 +39,14 @@ public class Bones {
 	
 	private static final String LEVEL	= "level";
 	private static final String BRANCH	= "branch";
-	private static final String ITEM	= "item";
 	private static final String HERO_CLASS	= "hero_class";
 
 	private static int depth = -1;
 	private static int branch = -1;
 
-	private static Item item;
-	private static HeroClass heroClass;
+	private static Item bone;
+	
+	public static ArrayList<Item> items = new ArrayList<>();
 
 	public static void leave() {
 
@@ -66,15 +61,13 @@ public class Bones {
 			depth = branch = -1;
 			return;
 		}
+		
+		bone = pickItem();
 
-		item = pickItem(Dungeon.hero);
-		heroClass = Dungeon.hero.heroClass;
 
 		Bundle bundle = new Bundle();
 		bundle.put( LEVEL, depth );
 		bundle.put( BRANCH, branch );
-		bundle.put( ITEM, item );
-		bundle.put( HERO_CLASS, heroClass );
 
 		try {
 			FileUtils.bundleToFile( BONES_FILE, bundle );
@@ -83,75 +76,21 @@ public class Bones {
 		}
 	}
 
-	private static Item pickItem(Hero hero){
+	private static Item pickItem(){
 		Item item = null;
 
 		//seeded runs don't leave items
 		//This is to prevent using specific seeds to transport items to regular runs
-		if (!Dungeon.customSeedText.isEmpty()){
-			return null;
-		}
+//		if (!Dungeon.customSeedText.isEmpty()){
+//			return null;
+//		}
 
-		if (Random.Int(3) != 0) {
-			switch (Random.Int(7)) {
-				case 0:
-					item = hero.belongings.weapon;
-					//if the hero has two weapons (champion), pick the stronger one
-					if (hero.belongings.secondWep != null &&
-							(item == null || hero.belongings.secondWep.trueLevel() > item.trueLevel())){
-						item = hero.belongings.secondWep;
-						break;
-					}
-					break;
-				case 1:
-					item = hero.belongings.armor;
-					break;
-				case 2:
-					item = hero.belongings.artifact;
-					break;
-				case 3:
-					item = hero.belongings.misc;
-					break;
-				case 4:
-					item = hero.belongings.ring;
-					break;
-				case 5: case 6:
-					item = Dungeon.quickslot.randomNonePlaceholder();
-					break;
-			}
-			if (item == null || !item.bones) {
-				return pickItem(hero);
-			}
-		} else {
-
-			Iterator<Item> iterator = hero.belongings.backpack.iterator();
-			Item curItem;
-			ArrayList<Item> items = new ArrayList<>();
-			while (iterator.hasNext()){
-				curItem = iterator.next();
-				if (curItem.bones) {
-					items.add(curItem);
-				}
-			}
-
-			//if there are few items, there is an increasingly high chance of leaving nothing
-			if (Random.Int(3) < items.size()) {
-				item = Random.element(items);
-				if (item.stackable){
-					item.quantity(Random.NormalIntRange(1, (item.quantity() + 1) / 2));
-					if (item.quantity() > 3){
-						item.quantity(3);
-					}
-				}
-			} else {
-				item = null;
-			}
-		}
-		
-		return item;
+		return Generator.random();
 	}
 
 	public static ArrayList<Item> get() {
+		
+		Badges.解锁来世();
 		//daily runs do not interact with remains
 		if (Dungeon.daily){
 			return null;
@@ -161,21 +100,10 @@ public class Bones {
 
 			try {
 				Bundle bundle = FileUtils.bundleFromFile(BONES_FILE);
+//				items =new ArrayList<Item>((Collection<? extends Item>)bundle.getCollection(ITEMS));
 
 				depth = bundle.getInt( LEVEL );
 				branch = bundle.getInt( BRANCH );
-				if (depth > 0) {
-					if (bundle.contains(ITEM)) {
-						item = (Item) bundle.get(ITEM);
-					} else {
-						item = null;
-					}
-					if (bundle.contains(HERO_CLASS)){
-						heroClass = bundle.getEnum(HERO_CLASS, HeroClass.class);
-					} else {
-						heroClass = null;
-					}
-				}
 
 				return get();
 
@@ -196,58 +124,51 @@ public class Bones {
 				depth = 0;
 
 				//challenged or seeded runs don't get items from prior runs
-				if (Dungeon.challenges != 0 || !Dungeon.customSeedText.isEmpty()){
-					item = null;
+				if (Challenges.activeChallenges() != 0 || !Dungeon.customSeedText.isEmpty()){
+					bone = null;
 				}
 
 				//Enforces artifact uniqueness
-				if (item instanceof Artifact){
-					if (Generator.removeArtifact(((Artifact)item).getClass())) {
+				if (bone instanceof Artifact){
+					if (Generator.removeArtifact(((Artifact)bone).getClass())) {
 						
 						//generates a new artifact of the same type, always +0
-						Artifact artifact = Reflection.newInstance(((Artifact)item).getClass());
+						Artifact artifact = Reflection.newInstance(((Artifact)bone).getClass());
 						
 						if (artifact != null){
 							artifact.cursed = true;
 							artifact.cursedKnown = true;
 						}
-
-						item = artifact;
+						
+						bone = artifact;
 						
 					} else {
-						item = new Gold(item.value());
+						bone = new Gold(bone.金币提升());
 					}
 				}
 
-				if (item != null) {
-					if (item.isUpgradable() && !(item instanceof MissileWeapon)) {
-						item.cursed = true;
-						item.cursedKnown = true;
+				if (bone != null) {
+					if (bone.isUpgradable() && !(bone instanceof Weapon)) {
+						bone.cursed = true;
+						bone.cursedKnown = true;
 					}
 
-					if (item.isUpgradable()) {
+					if (bone.isUpgradable()) {
 						//caps at +3
-						if (item.level() > 3) {
-							item.degrade(item.level() - 3);
+						if (bone.level()>3) {
+							bone.降级(bone.level()-3);
 						}
 						//thrown weapons are always IDed, otherwise set unknown
-						item.levelKnown = item instanceof MissileWeapon;
+						bone.levelKnown = bone instanceof Weapon;
 					}
-
-					item.reset();
+					
+					bone.reset();
 				}
 
 				ArrayList<Item> result = new ArrayList<>();
 
-				if (heroClass != null) {
-					result.add(RemainsItem.get(heroClass));
-					if (Dungeon.bossLevel()){
-						Statistics.qualifiedForBossRemainsBadge = true;
-					}
-				}
-
-				if (item != null) {
-					result.add(item);
+				if (bone != null) {
+					result.add(bone);
 				}
 
 				return result.isEmpty() ? null : result;

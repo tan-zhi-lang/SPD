@@ -26,18 +26,17 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 
 public class Challenges {
 
-	//Some of these internal IDs are outdated and don't represent what these challenges do
+	//常量=判定表下标(1~N)；MASKS 即常量表，存储为 boolean 表（见 SPDSettings/Dungeon）
 	public static final int NO_FOOD				= 1;
 	public static final int NO_ARMOR			= 2;
-	public static final int NO_HEALING			= 4;
-	public static final int NO_HERBALISM		= 8;
-	public static final int SWARM_INTELLIGENCE	= 16;
-	public static final int DARKNESS			= 32;
-	public static final int NO_SCROLLS		    = 64;
-	public static final int CHAMPION_ENEMIES	= 128;
-	public static final int STRONGER_BOSSES 	= 256;
+	public static final int NO_HEALING			= 3;
+	public static final int NO_HERBALISM		= 4;
+	public static final int SWARM_INTELLIGENCE	= 5;
+	public static final int DARKNESS			= 6;
+	public static final int NO_SCROLLS		    = 7;
+	public static final int CHAMPION_ENEMIES	= 8;
+	public static final int STRONGER_BOSSES 	= 9;
 
-	public static final int MAX_VALUE           = 511;
 	public static final int MAX_CHALS           = 9;
 
 	public static final String[] NAME_IDS = {
@@ -56,14 +55,24 @@ public class Challenges {
 			CHAMPION_ENEMIES, STRONGER_BOSSES, NO_FOOD, NO_ARMOR, NO_HEALING, NO_HERBALISM, SWARM_INTELLIGENCE, DARKNESS, NO_SCROLLS
 	};
 
+	//数 Dungeon 判定表里开了几个
 	public static int activeChallenges(){
-		return activeChallenges(Dungeon.challenges);
+		return activeChallenges(Dungeon.挑战表);
 	}
 
 	public static int activeChallenges(int mask){
 		int chCount = 0;
-		for (int ch : Challenges.MASKS){
-			if ((mask & ch) != 0) chCount++;
+		for (int idx : MASKS){
+			if (Dungeon.挑战表[idx]) chCount++;
+		}
+		return chCount;
+	}
+
+	//数任意 boolean 表里开了几个
+	public static int activeChallenges(boolean[] 表){
+		int chCount = 0;
+		for (int idx : MASKS){
+			if (表[idx]) chCount++;
 		}
 		return chCount;
 	}

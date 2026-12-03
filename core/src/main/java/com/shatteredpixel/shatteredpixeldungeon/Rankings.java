@@ -71,6 +71,8 @@ public enum Rankings {
 	public int lastRecord;
 	public int totalNumber;
 	public int wonNumber;
+	public int 来世金币;
+	public int 来世能量;
 
 	//The number of runs which are only present locally, not in the cloud
 	public int localTotal;
@@ -289,9 +291,10 @@ public enum Rankings {
 					}
 				}
 			}
+
 			if (!(item instanceof Trinket)
-					&& !(item instanceof EscapeCrystal)
-					&& !Dungeon.quickslot.contains(item)) {
+				 && !(item instanceof EscapeCrystal)
+				 && !Dungeon.quickslot.contains(item)) {
 				belongings.backpack.items.remove(item);
 			}
 		}
@@ -299,9 +302,9 @@ public enum Rankings {
 		//remove all buffs (ones tied to equipment will be re-applied)
 		for(Buff b : Dungeon.hero.buffs()){
 			//except Duelist's melee weapon charge buff
-			if (!(b instanceof MeleeWeapon.Charger)) {
-				Dungeon.hero.remove(b);
-			}
+//			if (!(b instanceof MeleeWeapon.Charger)) {
+			Dungeon.hero.remove(b);//排名可能显示充能数量
+			//			}
 		}
 
 		rec.gameData.put( HERO, Dungeon.hero );
@@ -322,7 +325,15 @@ public enum Rankings {
 		Potion.saveSelectively(handler, belongings.backpack.items);
 		//include potentially worn rings
 		if (belongings.misc != null)        belongings.backpack.items.add(belongings.misc);
-		if (belongings.ring != null)        belongings.backpack.items.add(belongings.ring);
+		if (belongings.misc2 != null)        belongings.backpack.items.add(belongings.misc2);
+		if (belongings.misc3 != null)        belongings.backpack.items.add(belongings.misc3);
+		if (belongings.misc4 != null)        belongings.backpack.items.add(belongings.misc4);
+		if (belongings.misc5 != null)        belongings.backpack.items.add(belongings.misc5);
+		if (belongings.misc6 != null)        belongings.backpack.items.add(belongings.misc6);
+		if (belongings.misc7 != null)        belongings.backpack.items.add(belongings.misc7);
+		if (belongings.misc8 != null)        belongings.backpack.items.add(belongings.misc8);
+		if (belongings.misc9 != null)        belongings.backpack.items.add(belongings.misc9);
+		if (belongings.misc10 != null)        belongings.backpack.items.add(belongings.misc10);
 		Ring.saveSelectively(handler, belongings.backpack.items);
 		rec.gameData.put( HANDLERS, handler);
 
@@ -330,7 +341,7 @@ public enum Rankings {
 		belongings.backpack.items = allItems;
 		
 		//save challenges
-		rec.gameData.put( CHALLENGES, Dungeon.challenges );
+		rec.gameData.put( CHALLENGES, Challenges.activeChallenges() );
 
 		rec.gameData.put( GAME_VERSION, Dungeon.initialVersion );
 
@@ -366,8 +377,7 @@ public enum Rankings {
 
 		Statistics.restoreFromBundle(data.getBundle(STATS));
 		
-		Dungeon.challenges = data.getInt(CHALLENGES);
-
+		
 		Dungeon.initialVersion = data.getInt(GAME_VERSION);
 
 		if (Dungeon.initialVersion <= ShatteredPixelDungeon.v1_2_3){
@@ -395,6 +405,8 @@ public enum Rankings {
 	public static final String LATEST_DAILY	        = "latest_daily";
 	public static final String DAILY_HISTORY_DATES  = "daily_history_dates";
 	public static final String DAILY_HISTORY_SCORES = "daily_history_scores";
+	public static final String 来世金币x = "来世金币";
+	public static final String 来世能量x = "来世能量";
 
 	public void save() {
 		Bundle bundle = new Bundle();
@@ -402,6 +414,8 @@ public enum Rankings {
 		bundle.put( LATEST, lastRecord );
 		bundle.put( TOTAL, totalNumber );
 		bundle.put( WON, wonNumber );
+		bundle.put( 来世金币x, 来世金币 );
+		bundle.put( 来世能量x, 来世能量 );
 
 		bundle.put(LATEST_DAILY, latestDaily);
 
@@ -453,6 +467,8 @@ public enum Rankings {
 					}
 				}
 			}
+			来世金币 = bundle.getInt( 来世金币x );
+			来世能量 = bundle.getInt( 来世能量x );
 
 			if (bundle.contains(LATEST_DAILY)){
 				latestDaily = (Record) bundle.get(LATEST_DAILY);
@@ -532,7 +548,8 @@ public enum Rankings {
 				return Messages.get(this, "something");
 			} else {
 				String result = Messages.get(cause, "rankings_desc", (Messages.get(cause, "name")));
-				if (result.contains(Messages.NO_TEXT_FOUND)){
+				if (result.contains("没找到")){
+//				if (result.contains(Messages.NO_TEXT_FOUND)){
 					return Messages.get(this, "something");
 				} else {
 					return result;

@@ -29,7 +29,7 @@ import com.watabou.utils.Random;
 import java.util.ArrayList;
 import java.util.Collection;
 
-public class QuickSlot {
+public class QuickSlot implements Bundlable {
 
 	/**
 	 * Slots contain objects which are also in a player's inventory. The one exception to this is when quantity is 0,
@@ -70,17 +70,36 @@ public class QuickSlot {
 	}
 
 	public Boolean isPlaceholder(int slot){
-		return getItem(slot) != null && getItem(slot).quantity() == 0;
+		if(getItem(slot) != null){
+			if(Dungeon.hero()&&Dungeon.hero.belongings.hasItem(getItem(slot).getClass())){
+				return true;
+			}else{
+				return false;
+			}
+//			return getItem(slot).数量()==0;
+		}
+		return false;
 	}
 
 	public Boolean isNonePlaceholder(int slot){
-		return getItem(slot) != null && getItem(slot).quantity() > 0;
+		if(getItem(slot) != null){
+			if(Dungeon.hero()&&Dungeon.hero.belongings.hasItem(getItem(slot).getClass())){
+				return true;
+			}else{
+				return false;
+			}
+//			return getItem(slot).数量()>0;
+		}
+		return false;
 	}
 
 	public void clearItem(Item item){
 		if (contains(item)) {
 			clearSlot(getSlot(item));
 		}
+	}
+	public void alphaItem(Item item,boolean 不显示){
+		item.alpha=不显示;
 	}
 
 	public boolean contains(Item item){
@@ -89,7 +108,8 @@ public class QuickSlot {
 
 	public void replacePlaceholder(Item item) {
 		for (int i = 0; i < SIZE; i++) {
-			if (isPlaceholder(i) && item.isSimilar(getItem(i))) {
+			//占位符的判定用数量==0，不能用isPlaceholder（那是按背包同类物品判定的，投掷物落地时同类不存在，会漏替换）
+			if (getItem(i) != null && getItem(i).quantity() == 0 && item.isSimilar(getItem(i))) {
 				setSlot(i, item);
 			}
 		}
@@ -121,6 +141,44 @@ public class QuickSlot {
 	private final String PLACEHOLDERS = "placeholders";
 	private final String PLACEMENTS = "placements";
 
+	private static final String SLOTS = "slots";
+	private static final String SLOT_PLACEMENTS = "slot_placements";
+
+	//整体存取全部快捷位物品（含占位符），占位符在背包物品恢复时会被 Item.restoreFromBundle 的快捷位索引覆盖回真身
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		ArrayList<Item> stored = new ArrayList<>(SIZE);
+		boolean[] placements = new boolean[SIZE];
+		for (int i = 0; i < SIZE; i++) {
+			if (slots[i] != null) {
+				stored.add(slots[i]);
+				placements[i] = true;
+			}
+		}
+		bundle.put(SLOTS, stored);
+		bundle.put(SLOT_PLACEMENTS, placements);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		slots = new Item[SIZE];
+		boolean[] placements = bundle.getBooleanArray(SLOT_PLACEMENTS);
+		if (placements == null || placements.length != SIZE) {
+			return; //旧存档无此数据，走原有的物品索引恢复
+		}
+		int i = 0;
+		for (Bundlable b : bundle.getCollection(SLOTS)) {
+			while (i < SIZE && !placements[i]) {
+				i++;
+			}
+			if (i >= SIZE) {
+				break;
+			}
+			slots[i] = (Item) b;
+			i++;
+		}
+	}
+
 	/**
 	 * Placements array is used as order is preserved while bundling, but exact index is not, so if we
 	 * bundle both the placeholders (which preserves their order) and an array telling us where the placeholders are,
@@ -132,7 +190,8 @@ public class QuickSlot {
 		boolean[] placements = new boolean[SIZE];
 
 		for (int i = 0; i < SIZE; i++) {
-			if (isPlaceholder(i)) {
+			//同replacePlaceholder：存档时按数量==0判定占位符，否则投掷物落地期间存档会丢快捷位
+			if (getItem(i) != null && getItem(i).quantity() == 0) {
 				placeholders.add(getItem(i));
 				placements[i] = true;
 			}
@@ -144,7 +203,6 @@ public class QuickSlot {
 	public void restorePlaceholders(Bundle bundle){
 		Collection<Bundlable> placeholders = bundle.getCollection(PLACEHOLDERS);
 		boolean[] placements = bundle.getBooleanArray( PLACEMENTS );
-
 		int i = 0;
 		for (Bundlable item : placeholders){
 			while (!placements[i]){
