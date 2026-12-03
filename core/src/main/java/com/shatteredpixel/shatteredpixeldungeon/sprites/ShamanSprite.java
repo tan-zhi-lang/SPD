@@ -117,16 +117,15 @@ public abstract class ShamanSprite extends MobSprite {
 			return 42;
 		}
 	}
-
 	public static class Vault extends ShamanSprite {
 		{
 			boltType = MagicMissile.SHAMAN_ELMO;
 		}
 
 		@Override
+		//TODO
 		protected int texOffset() {
-			return 63;
+			return 42;
 		}
 	}
-
 }

@@ -62,7 +62,7 @@ public class ScorpioSprite extends MobSprite {
 	
 	@Override
 	public void attack( int cell ) {
-		if (!Dungeon.level.adjacent( cell, ch.pos )) {
+		if (!Dungeon.level.adjacent(cell,ch.pos)) {
 			
 			cellToAttack = cell;
 			zap(cell);
@@ -93,7 +93,7 @@ public class ScorpioSprite extends MobSprite {
 	
 	public class ScorpioShot extends Item {
 		{
-			image = ItemSpriteSheet.FISHING_SPEAR;
+			image = ItemSpriteSheet.THROWING_SPIKE;
 		}
 	}
 }

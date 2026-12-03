@@ -119,6 +119,15 @@ public class GnollGeomancerSprite extends MobSprite {
 	}
 
 	@Override
+	public void 速度die() {
+		super.速度die();
+		if (earthArmor != null){
+			earthArmor.on = false;
+			earthArmor = null;
+		}
+	}
+
+	@Override
 	public void kill() {
 		super.kill();
 		if (earthArmor != null){

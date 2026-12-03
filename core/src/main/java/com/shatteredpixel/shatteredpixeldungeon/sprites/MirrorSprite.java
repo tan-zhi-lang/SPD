@@ -36,7 +36,7 @@ public class MirrorSprite extends MobSprite {
 	public MirrorSprite() {
 		super();
 		
-		texture( Dungeon.hero != null ? Dungeon.hero.heroClass.spritesheet() : HeroClass.WARRIOR.spritesheet() );
+		texture( Dungeon.hero() ? Dungeon.hero.heroClass.spritesheet() : HeroClass.WARRIOR.spritesheet() );
 		updateArmor( 0 );
 		idle();
 	}
@@ -48,7 +48,7 @@ public class MirrorSprite extends MobSprite {
 	}
 
 	@Override
-	public void bloodBurstA(PointF from, int damage) {
+	public void bloodBurstA(PointF from, float damage) {
 		//do nothing
 	}
 

@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.watabou.noosa.TextureFilm;
 
@@ -56,7 +57,8 @@ public class MimicSprite extends MobSprite {
 		advancedHiding.frames( frames, 0+c);
 
 		hiding = new Animation( 1, true );
-		hiding.frames( frames, 1+c, 1+c, 1+c, 1+c, 1+c, 2+c);
+		hiding.frames( frames, 0+c);
+//		hiding.frames( frames, 1+c, 1+c, 1+c, 1+c, 1+c, 2+c);
 
 		idle = new Animation( 5, true );
 		idle.frames( frames, 3+c, 3+c, 3+c, 4+c, 4+c );
@@ -89,7 +91,6 @@ public class MimicSprite extends MobSprite {
 			play(hiding);
 			visibleOutOfFFOV = false;
 		}
-		hideSleep();
 	}
 
 	@Override
@@ -151,4 +152,10 @@ public class MimicSprite extends MobSprite {
 		}
 	}
 
+	public static class 毒气 extends MimicSprite{
+		@Override
+		protected int texOffset() {
+			return 64;
+		}
+	}
 }

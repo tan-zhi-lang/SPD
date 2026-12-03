@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ElmoParticle;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -86,7 +87,7 @@ public class GooSprite extends MobSprite {
 	@Override
 	public void link(Char ch) {
 		super.link(ch);
-		if (ch.HP*2 <= ch.HT)
+		if (ch.HP*2<=ch.HT)
 			spray(true);
 	}
 
@@ -103,15 +104,17 @@ public class GooSprite extends MobSprite {
 		clearEmitters();
 		if (pumpUpEmitterDist > 0 && ch != null) {
 			lastPumpUpPos = ch.pos;
-			if (ch.fieldOfView == null || ch.fieldOfView.length != Dungeon.level.length()) {
+			if (ch.fieldOfView == null || ch.fieldOfView.length != Dungeon.level.length()){
 				ch.fieldOfView = new boolean[Dungeon.level.length()];
 				Dungeon.level.updateFieldOfView(ch, ch.fieldOfView);
 			}
 			for (int i = 0; i < Dungeon.level.length(); i++) {
 				if (ch.fieldOfView != null && ch.fieldOfView[i]
-						&& Dungeon.level.distance(i, ch.pos) <= pumpUpEmitterDist
-						&& new Ballistica(ch.pos, i, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == i
-						&& new Ballistica(i, ch.pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == ch.pos) {
+						&&Dungeon.level.distance(i,ch.pos)<=pumpUpEmitterDist
+						&& new Ballistica( ch.pos, i, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == i
+						&& new Ballistica( i, ch.pos, Ballistica.STOP_TARGET | Ballistica.STOP_SOLID | Ballistica.IGNORE_SOFT_SOLID).collisionPos == ch.pos){
+
+					GameScene.targetedCell(i);//危险点
 					Emitter e = CellEmitter.get(i);
 					e.pour(GooParticle.FACTORY, 0.04f);
 					pumpUpEmitters.add(e);

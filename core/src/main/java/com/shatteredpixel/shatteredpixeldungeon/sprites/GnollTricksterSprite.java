@@ -23,7 +23,9 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.ParalyticDart;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.mis.Dart;
+import com.shatteredpixel.shatteredpixeldungeon.items.涂药.电击药物;
 import com.watabou.noosa.MovieClip;
 import com.watabou.noosa.TextureFilm;
 import com.watabou.utils.Callback;
@@ -60,12 +62,15 @@ public class GnollTricksterSprite extends MobSprite {
 
 	@Override
 	public void attack( int cell ) {
-		if (!Dungeon.level.adjacent(cell, ch.pos)) {
+		if (!Dungeon.level.adjacent(cell,ch.pos)) {
 
 			((MissileSprite)parent.recycle( MissileSprite.class )).
-					reset( this, cell, new ParalyticDart(), new Callback() {
+					reset(this,cell,new Dart(),new Callback() {
 						@Override
 						public void call() {
+							if(Actor.hasfindChar(cell))
+							new 电击药物().触发(Actor.findChar(cell));
+
 							ch.onAttackComplete();
 						}
 					} );
