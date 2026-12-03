@@ -85,6 +85,7 @@ public class SecretChestChasmRoom extends SecretRoom {
 		p = new Point(left+1, top+1);
 		Painter.set(level, p, Terrain.EMPTY_SP);
 		if (chests > 0) {
+
 			level.drop(new GoldenKey(Dungeon.depth), level.pointToCell(p));
 			chests--;
 		}
@@ -92,6 +93,7 @@ public class SecretChestChasmRoom extends SecretRoom {
 		p.x = right-1;
 		Painter.set(level, p, Terrain.EMPTY_SP);
 		if (chests > 0) {
+
 			level.drop(new GoldenKey(Dungeon.depth), level.pointToCell(p));
 			chests--;
 		}
@@ -99,6 +101,7 @@ public class SecretChestChasmRoom extends SecretRoom {
 		p.y = bottom-1;
 		Painter.set(level, p, Terrain.EMPTY_SP);
 		if (chests > 0) {
+
 			level.drop(new GoldenKey(Dungeon.depth), level.pointToCell(p));
 			chests--;
 		}
@@ -106,11 +109,12 @@ public class SecretChestChasmRoom extends SecretRoom {
 		p.x = left+1;
 		Painter.set(level, p, Terrain.EMPTY_SP);
 		if (chests > 0) {
+
 			level.drop(new GoldenKey(Dungeon.depth), level.pointToCell(p));
 			chests--;
 		}
 		
-		level.addItemToSpawn(new PotionOfLevitation());
+		level.addItemToSpawn(new PotionOfLevitation().房间物品());
 		
 		entrance().set(Door.Type.HIDDEN);
 	}

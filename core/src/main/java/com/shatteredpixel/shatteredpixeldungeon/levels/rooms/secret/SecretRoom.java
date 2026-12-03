@@ -21,7 +21,10 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.secret;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.MagicWellRoom;
+import com.shatteredpixel.shatteredpixeldungeon.更改玩法;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -35,8 +38,14 @@ public abstract class SecretRoom extends SpecialRoom {
 	
 	
 	private static final ArrayList<Class<? extends SecretRoom>> ALL_SECRETS = new ArrayList<>( Arrays.asList(
-			SecretGardenRoom.class, SecretLaboratoryRoom.class, SecretLibraryRoom.class,
-			SecretLarderRoom.class, SecretWellRoom.class, SecretRunestoneRoom.class,
+			SecretGardenRoom.class,
+			SecretLaboratoryRoom.class,
+			炼金师卧室.class,
+			SecretLibraryRoom.class,
+			SecretLarderRoom.class,
+			SecretWellRoom.class,
+			SecretWellRoom.class,//新增
+			SecretRunestoneRoom.class,
 			SecretArtilleryRoom.class, SecretChestChasmRoom.class, SecretHoneypotRoom.class,
 			SecretHoardRoom.class, SecretMazeRoom.class, SecretSummoningRoom.class));
 	
@@ -61,9 +70,18 @@ public abstract class SecretRoom extends SpecialRoom {
 		runSecrets = new ArrayList<>(ALL_SECRETS);
 		Random.shuffle(runSecrets);
 		
+		if (Dungeon.更改玩法(更改玩法.简单模式)){
+			runSecrets.remove(SecretLaboratoryRoom.class);
+			runSecrets.remove(炼金师卧室.class);
+
+			runSecrets.remove(SecretWellRoom.class);
+			runSecrets.remove(MagicWellRoom.class);
+		}
+		
 	}
 	
 	public static int secretsForFloor(int depth){
+		
 		if (depth == 1) return 0;
 		
 		int region = depth/5;
