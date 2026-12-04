@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.quest;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
@@ -47,7 +49,7 @@ public class VaultBeacon extends Spell {
 		}
 	}
 
-	private static final ItemSprite.Glowing WHITE = new ItemSprite.Glowing( 0xFFFFFF );
+	private static final ItemSprite.Glowing WHITE = new ItemSprite.Glowing( 物品颜色.白 );
 
 	@Override
 	public ItemSprite.Glowing glowing() {

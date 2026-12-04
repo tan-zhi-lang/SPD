@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.spells;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -236,7 +238,7 @@ public class BeaconOfReturning extends Spell {
 		return desc;
 	}
 	
-	private static final ItemSprite.Glowing WHITE = new ItemSprite.Glowing( 0xFFFFFF );
+	private static final ItemSprite.Glowing WHITE = new ItemSprite.Glowing( 物品颜色.白 );
 	
 	@Override
 	public ItemSprite.Glowing glowing() {

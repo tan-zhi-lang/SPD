@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -306,7 +308,7 @@ public class LloydsBeacon extends Artifact {
 		return desc;
 	}
 	
-	private static final Glowing WHITE = new Glowing( 0xFFFFFF );
+	private static final Glowing WHITE = new Glowing( 物品颜色.白 );
 	
 	@Override
 	public Glowing glowing() {

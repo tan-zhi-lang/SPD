@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.spells;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
@@ -103,15 +105,15 @@ public class ReclaimTrap extends TargetedSpell {
 	}
 	
 	private static final ItemSprite.Glowing[] COLORS = new ItemSprite.Glowing[]{
-			new ItemSprite.Glowing( 0xFF0000 ),
-			new ItemSprite.Glowing( 0xFF8000 ),
-			new ItemSprite.Glowing( 0xFFFF00 ),
-			new ItemSprite.Glowing( 0x00FF00 ),
-			new ItemSprite.Glowing( 0x00FFFF ),
-			new ItemSprite.Glowing( 0x8000FF ),
-			new ItemSprite.Glowing( 0xFFFFFF ),
-			new ItemSprite.Glowing( 0x808080 ),
-			new ItemSprite.Glowing( 0x000000 )
+			new ItemSprite.Glowing( 物品颜色.红 ),
+			new ItemSprite.Glowing( 物品颜色.橙 ),
+			new ItemSprite.Glowing( 物品颜色.黄 ),
+			new ItemSprite.Glowing( 物品颜色.绿 ),
+			new ItemSprite.Glowing( 物品颜色.青 ),
+			new ItemSprite.Glowing( 物品颜色.亮紫 ),
+			new ItemSprite.Glowing( 物品颜色.白 ),
+			new ItemSprite.Glowing( 物品颜色.中灰 ),
+			new ItemSprite.Glowing( 物品颜色.黑 )
 	};
 	
 	@Override

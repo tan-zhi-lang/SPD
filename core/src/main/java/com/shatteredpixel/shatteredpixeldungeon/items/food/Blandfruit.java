@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.food;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -170,18 +172,18 @@ public class Blandfruit extends Food {
 
 		potionAttrib.image = ItemSpriteSheet.BLANDFRUIT;
 
-		if (potionAttrib instanceof PotionOfHealing)        potionGlow = new ItemSprite.Glowing( 0x2EE62E );
-		if (potionAttrib instanceof PotionOfStrength)       potionGlow = new ItemSprite.Glowing( 0xCC0022 );
-		if (potionAttrib instanceof PotionOfParalyticGas)   potionGlow = new ItemSprite.Glowing( 0x67583D );
-		if (potionAttrib instanceof PotionOfInvisibility)   potionGlow = new ItemSprite.Glowing( 0xD9D9D9 );
-		if (potionAttrib instanceof PotionOfLiquidFlame)    potionGlow = new ItemSprite.Glowing( 0xFF7F00 );
-		if (potionAttrib instanceof PotionOfFrost)          potionGlow = new ItemSprite.Glowing( 0x66B3FF );
-		if (potionAttrib instanceof PotionOfMindVision)     potionGlow = new ItemSprite.Glowing( 0x919999 );
-		if (potionAttrib instanceof PotionOfToxicGas)       potionGlow = new ItemSprite.Glowing( 0xA15CE5 );
-		if (potionAttrib instanceof PotionOfLevitation)     potionGlow = new ItemSprite.Glowing( 0x1B5F79 );
-		if (potionAttrib instanceof PotionOfPurity)         potionGlow = new ItemSprite.Glowing( 0xC152AA );
-		if (potionAttrib instanceof PotionOfExperience)     potionGlow = new ItemSprite.Glowing( 0x404040 );
-		if (potionAttrib instanceof PotionOfHaste)          potionGlow = new ItemSprite.Glowing( 0xCCBB00 );
+		if (potionAttrib instanceof PotionOfHealing)        potionGlow = new ItemSprite.Glowing( 物品颜色.亮绿 );
+		if (potionAttrib instanceof PotionOfStrength)       potionGlow = new ItemSprite.Glowing( 物品颜色.深红 );
+		if (potionAttrib instanceof PotionOfParalyticGas)   potionGlow = new ItemSprite.Glowing( 物品颜色.土棕 );
+		if (potionAttrib instanceof PotionOfInvisibility)   potionGlow = new ItemSprite.Glowing( 物品颜色.灰白 );
+		if (potionAttrib instanceof PotionOfLiquidFlame)    potionGlow = new ItemSprite.Glowing( 物品颜色.深橙 );
+		if (potionAttrib instanceof PotionOfFrost)          potionGlow = new ItemSprite.Glowing( 物品颜色.浅蓝 );
+		if (potionAttrib instanceof PotionOfMindVision)     potionGlow = new ItemSprite.Glowing( 物品颜色.蓝灰 );
+		if (potionAttrib instanceof PotionOfToxicGas)       potionGlow = new ItemSprite.Glowing( 物品颜色.浅紫 );
+		if (potionAttrib instanceof PotionOfLevitation)     potionGlow = new ItemSprite.Glowing( 物品颜色.深青 );
+		if (potionAttrib instanceof PotionOfPurity)         potionGlow = new ItemSprite.Glowing( 物品颜色.紫红 );
+		if (potionAttrib instanceof PotionOfExperience)     potionGlow = new ItemSprite.Glowing( 物品颜色.暗灰 );
+		if (potionAttrib instanceof PotionOfHaste)          potionGlow = new ItemSprite.Glowing( 物品颜色.暗黄 );
 
 		return this;
 	}

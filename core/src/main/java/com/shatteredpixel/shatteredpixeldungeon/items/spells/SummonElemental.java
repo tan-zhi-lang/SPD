@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.spells;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -134,10 +136,10 @@ public class SummonElemental extends Spell {
 
 	@Override
 	public ItemSprite.Glowing glowing() {
-		if (summonClass == Elemental.FireElemental.class)   return new ItemSprite.Glowing(0xFFBB33);
-		if (summonClass == Elemental.FrostElemental.class)  return new ItemSprite.Glowing(0x8EE3FF);
-		if (summonClass == Elemental.ShockElemental.class)  return new ItemSprite.Glowing(0xFFFF85);
-		if (summonClass == Elemental.ChaosElemental.class)  return new ItemSprite.Glowing(0xE3E3E3, 0.5f);
+		if (summonClass == Elemental.FireElemental.class)   return new ItemSprite.Glowing(物品颜色.杏黄);
+		if (summonClass == Elemental.FrostElemental.class)  return new ItemSprite.Glowing(物品颜色.淡蓝);
+		if (summonClass == Elemental.ShockElemental.class)  return new ItemSprite.Glowing(物品颜色.淡黄);
+		if (summonClass == Elemental.ChaosElemental.class)  return new ItemSprite.Glowing(物品颜色.银白, 0.5f);
 		return super.glowing();
 	}
 

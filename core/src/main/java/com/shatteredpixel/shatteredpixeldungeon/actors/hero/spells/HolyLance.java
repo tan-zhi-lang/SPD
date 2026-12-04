@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -161,7 +163,7 @@ public class HolyLance extends TargetedClericSpell {
 
 		@Override
 		public ItemSprite.Glowing glowing() {
-			return new ItemSprite.Glowing(0xFFFFFF, 0.1f);
+			return new ItemSprite.Glowing(物品颜色.白, 0.1f);
 		}
 
 		@Override

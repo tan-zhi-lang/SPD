@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -573,7 +575,7 @@ public abstract class Wand extends Item {
 	public ItemSprite.Glowing glowing() {
 		if (resinBonus == 0) return null;
 
-		return new ItemSprite.Glowing(0xFFFFFF, 1f/(float)resinBonus);
+		return new ItemSprite.Glowing(物品颜色.白, 1f/(float)resinBonus);
 	}
 
 	@Override
