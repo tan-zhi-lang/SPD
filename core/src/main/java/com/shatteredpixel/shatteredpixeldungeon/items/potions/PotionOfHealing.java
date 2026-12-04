@@ -42,6 +42,10 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 
 public class PotionOfHealing extends Potion {
 
+	//starts out healing 30 hp, equalizes with hero health total at level 11
+	private static final float 回血倍率	= 0.8f;
+	private static final int 回血定值	= 14;
+
 	{
 		icon = ItemSpriteSheet.Icons.POTION_HEALING;
 
@@ -55,13 +59,16 @@ public class PotionOfHealing extends Potion {
 		heal( hero );
 	}
 
+	public static int 回血量( Char ch ){
+		return (int)(回血倍率 * ch.HT + 回血定值);
+	}
+
 	public static void heal( Char ch ){
 		if (ch == Dungeon.hero && Dungeon.isChallenged(Challenges.NO_HEALING)){
 			pharmacophobiaProc(Dungeon.hero);
 		} else {
-			//starts out healing 30 hp, equalizes with hero health total at level 11
 			Healing healing = Buff.affect(ch, Healing.class);
-			healing.setHeal((int) (0.8f * ch.HT + 14), 0.25f, 0, true);
+			healing.setHeal(回血量(ch), 0.25f, 0, true);
 			if (ch == Dungeon.hero){
 				GLog.p( Messages.get(PotionOfHealing.class, "heal") );
 			}
@@ -83,6 +90,14 @@ public class PotionOfHealing extends Potion {
 		Buff.detach( ch, Drowsy.class );
 		Buff.detach( ch, Slow.class );
 		Buff.detach( ch, Vertigo.class);
+	}
+
+	@Override
+	public String 格值文本() {
+		if (!isKnown() || Dungeon.hero == null){
+			return null;
+		}
+		return Integer.toString( 回血量( Dungeon.hero ) );
 	}
 
 	@Override

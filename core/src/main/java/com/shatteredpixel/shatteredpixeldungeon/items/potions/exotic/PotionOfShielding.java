@@ -33,6 +33,10 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 
 public class PotionOfShielding extends ExoticPotion {
 	
+	//~75% of a potion of healing
+	private static final float 护盾倍率	= 0.6f;
+	private static final int 护盾定值	= 10;
+
 	{
 		icon = ItemSpriteSheet.Icons.POTION_SHIELDING;
 	}
@@ -44,9 +48,22 @@ public class PotionOfShielding extends ExoticPotion {
 		if (Dungeon.isChallenged(Challenges.NO_HEALING)){
 			PotionOfHealing.pharmacophobiaProc(hero);
 		} else {
-			//~75% of a potion of healing
-			Buff.affect(hero, Barrier.class).setShield((int) (0.6f * hero.HT + 10));
-			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString((int) (0.6f * hero.HT + 10)), FloatingText.SHIELDING );
+			int shield = shieldAmount(hero);
+			Buff.affect(hero, Barrier.class).setShield(shield);
+			hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(shield), FloatingText.SHIELDING );
 		}
 	}
+
+	public static int shieldAmount(Hero hero){
+		return (int)(护盾倍率 * hero.HT + 护盾定值);
+	}
+
+	@Override
+	public String 格值文本() {
+		if (!isKnown() || Dungeon.hero == null){
+			return null;
+		}
+		return Integer.toString( shieldAmount(Dungeon.hero) );
+	}
 }
+

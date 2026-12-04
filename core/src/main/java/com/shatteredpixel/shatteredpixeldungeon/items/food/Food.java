@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ItemSlot;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 
@@ -49,6 +50,9 @@ public class Food extends Item {
 	public static final String AC_EAT	= "EAT";
 	
 	public float energy = Hunger.HUNGRY;
+
+	/** 每点能量折算的回复量 */
+	private static final float 每点回血 = 0.1f;
 	
 	{
 		stackable = true;
@@ -126,6 +130,20 @@ public class Food extends Item {
 		Buff.affect(hero, Hunger.class).satisfy(foodVal);
 	}
 	
+	@Override
+	public String 格值文本() {
+		if (Dungeon.isChallenged(Challenges.NO_FOOD)) {
+			return Integer.toString( (int)energy );
+		} else {
+			return Integer.toString( (int)(energy * 每点回血) );
+		}
+	}
+
+	@Override
+	public int 格值颜色() {
+		return Dungeon.isChallenged(Challenges.NO_FOOD) ? 格值默认色 : ItemSlot.UPGRADED;
+	}
+
 	@Override
 	public boolean isUpgradable() {
 		return false;
