@@ -1122,6 +1122,31 @@ public class Hero extends Char {
 	// so that the hero spends a turn even if the fail to pick up an item
 	public boolean waitOrPickup = false;
 
+	//whether moving to a heap should pick it up (or open it) without another tap.
+	//standard heaps are skipped while enemies are in sight, unless the enemy interrupt setting is off
+	private boolean 可自动踩( Heap heap, int cell ) {
+
+		//standing on the cell, the player is acting deliberately
+		if (cell == pos) {
+			return true;
+		}
+
+		switch (heap.type) {
+			case HEAP:
+				return SPDSettings.自动拾取() && autoPickUpUnhindered();
+			case FOR_SALE:
+				return autoPickUpUnhindered();
+			default:
+				//chests and similar containers open as normal
+				return true;
+		}
+	}
+
+	//true when nothing in sight should stop the hero from picking items up by itself
+	private boolean autoPickUpUnhindered() {
+		return visibleEnemies.isEmpty() || !SPDSettings.新敌打断();
+	}
+
 	private boolean actPickUp( HeroAction.PickUp action ) {
 		int dst = action.dst;
 		if (pos == dst) {
@@ -1162,6 +1187,12 @@ public class Hero extends Char {
 					}
 					
 					curAction = null;
+
+					//keep clearing the heap while the setting is on, each item still costs its own pickup time
+					if (SPDSettings.自动拾取() && heap.type == Type.HEAP
+							&& heap.size() > 0 && autoPickUpUnhindered()) {
+						curAction = new HeroAction.PickUp( dst );
+					}
 				} else {
 
 					if (waitOrPickup) {
@@ -1770,7 +1801,10 @@ public class Hero extends Char {
 			if (resting){
 				Dungeon.observe();
 			}
-			interrupt();
+			//a newly spotted enemy only interrupts the current action if the setting is on
+			if (SPDSettings.新敌打断()) {
+				interrupt();
+			}
 		}
 
 		visibleEnemies = visible;
@@ -1974,11 +2008,7 @@ public class Hero extends Char {
 
 			curAction = new HeroAction.Mine( cell );
 
-		} else if (heap != null
-				//moving to an item doesn't auto-pickup when enemies are near...
-				&& (visibleEnemies.size() == 0 || cell == pos ||
-				//...but only for standard heaps. Chests and similar open as normal.
-				(heap.type != Type.HEAP && heap.type != Type.FOR_SALE))) {
+		} else if (heap != null && 可自动踩( heap, cell )) {
 
 			switch (heap.type) {
 			case HEAP:
