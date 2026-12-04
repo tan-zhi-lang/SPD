@@ -85,6 +85,8 @@ public class StatusPane extends Component {
 	private BitmapText level;
 
 	private BuffIndicator buffs;
+	private static final int 状态图标尺寸 = 10;
+	private static final int 状态图标间距 = 0;
 	private Compass compass;
 
 	private BusyIndicator busy;
@@ -257,6 +259,8 @@ public class StatusPane extends Component {
 		add( level );
 
 		buffs = new BuffIndicator( Dungeon.hero, large );
+		buffs.图标大小 = 状态图标尺寸;
+		buffs.图标间距 = 状态图标间距;
 		add( buffs );
 
 		busy = new BusyIndicator();
@@ -324,7 +328,7 @@ public class StatusPane extends Component {
 			heroInfoOnBar.setRect(heroInfo.right(), y + 19, 130, 20);
 
 			//little extra for 14th buff
-			buffs.setRect(x + 31, y, 142, 16);
+			buffs.setRect(x + 31, y - 12, 142, 16);
 
 			busy.x = x + bg.width + 1;
 			busy.y = y + bg.height - 9;
@@ -380,7 +384,7 @@ public class StatusPane extends Component {
 				饿条.y = 饿残影.y = y + 9;
 
 				饿文字.scale.set(PixelScene.align(0.5f));
-				饿文字.x = 饿条.x;
+				饿文字.x = 饿条.x + 2;
 				饿文字.y = 饿条.y + (饿条.height - (饿文字.baseLine()+饿文字.scale.y))/2f;
 				饿文字.y -= 0.001f; //prefer to be slightly higher
 				PixelScene.align(饿文字);
@@ -392,8 +396,7 @@ public class StatusPane extends Component {
 			if (buffBarRowAdjusts != null){
 				buffs.rowHeightAdjusts = buffBarRowAdjusts;
 			}
-			//饥饿条占住 y+7~y+15，图标下移让开，没有饥饿条时保持原版位置
-			buffs.setRect( x + heroPaneWidth + 1, 显示饥饿 ? y + 15 : y + 8, 55, 16 );
+			buffs.setRect( x + 31 + 1, (显示饥饿 ? y + 7 + 4 + 饿条.height() : y + 7) - 1, 50, 状态图标尺寸 );
 
 			busy.x = x + 1;
 			busy.y = y + 37;
