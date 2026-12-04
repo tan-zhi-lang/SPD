@@ -198,6 +198,9 @@ public class ItemSpriteSheet {
 	public static final int BROKEN_HILT     = MISC_CONSUMABLE +20;
 	public static final int TORN_PAGE       = MISC_CONSUMABLE +21;
 	public static final int TRINKET_CATA    = MISC_CONSUMABLE +22;
+	public static final int 海克斯秘卷     = MISC_CONSUMABLE +23; //海克斯系统图标（暂用空槽位，素材后续替换）
+	public static final int 海克斯移除器   = MISC_CONSUMABLE +24;
+	public static final int 海克斯卷轴     = MISC_CONSUMABLE +25;
 
 	static{
 		assignItemRect(ANKH, 8, 14);
@@ -227,6 +230,9 @@ public class ItemSpriteSheet {
 		assignItemRect(TORN_PAGE, 9, 11);
 
 		assignItemRect(TRINKET_CATA, 10, 9);
+		assignItemRect(海克斯秘卷, 10, 12);
+		assignItemRect(海克斯移除器, 10, 12);
+		assignItemRect(海克斯卷轴, 10, 12);
 	}
 	
 	private static final int BOMBS          =                               xy(1, 6);   //16 slots

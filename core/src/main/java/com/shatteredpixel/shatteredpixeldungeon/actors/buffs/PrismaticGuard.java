@@ -93,7 +93,7 @@ public class PrismaticGuard extends Buff {
 		}
 		
 		if (HP < maxHP() && Regeneration.regenOn()){
-			heal(0.1f);
+			HP += 0.1f; //guard 不是 Char，无 heal(float)；回血函数提交误替换，恢复上游写法
 		}
 		if (powerOfManyTurns > 0){
 			powerOfManyTurns--;
