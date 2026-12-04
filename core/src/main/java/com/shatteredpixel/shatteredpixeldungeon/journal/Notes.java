@@ -686,6 +686,24 @@ public class Notes {
 		return 5;
 	}
 
+	/** 按标题查找自定义备注（海克斯备注等），找不到返回 null */
+	public static CustomRecord findCustomRecord( String title ){
+		for (Record rec : records){
+			if (rec instanceof CustomRecord
+					&& ((CustomRecord) rec).title().equals(title)) {
+				return (CustomRecord) rec;
+			}
+		}
+		return null;
+	}
+
+	/** 文本备注：添加一条自定义备注（重复添加会因 ID 唯一而共存） */
+	public static void 备注(String t, String d){
+		CustomRecord note = new CustomRecord(t, d);
+		add(note);
+	}
+
+
 	private static final Comparator<Record> comparator = new Comparator<Record>() {
 		@Override
 		public int compare(Record r1, Record r2) {

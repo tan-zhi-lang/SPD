@@ -715,6 +715,20 @@ public class Dungeon {
 
 		}
 	}
+
+	/** 真保存游戏：全量落盘，失败静默（海克斯等物品入口使用） */
+	public static void 保存游戏(){
+		try {
+			Dungeon.saveAll();
+		} catch (
+				IOException e) {
+		}
+	}
+
+	/** 海克斯符文查询：等价 hero.符文(s) */
+	public static boolean 符文(String s){
+		return hero != null && hero.符文(s);
+	}
 	
 	public static void loadGame( int save ) throws IOException {
 		loadGame( save, true );

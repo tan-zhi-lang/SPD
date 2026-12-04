@@ -197,7 +197,9 @@ import com.watabou.utils.Random;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 public class Hero extends Char {
 
@@ -250,6 +252,49 @@ public class Hero extends Char {
 	//This list is maintained so that some logic checks can be skipped
 	// for enemies we know we aren't seeing normally, resulting in better performance
 	public ArrayList<Mob> mindVisionEnemies = new ArrayList<>();
+
+	//region 海克斯
+	/** 海克斯运行时状态: 名字 -> 编码值(等级*100+权重*10+拥有)，随存档持久化 */
+	public HashMap<String, Integer> 海克斯表 = new HashMap<>();
+	/** 海克斯逻辑实现;数据字段留在本类,兼容存档与外部直接访问 */
+	public final 海克斯系统 海克斯系统 = new 海克斯系统(this);
+
+	public void 写1级(String s,int 权重,int 获得){ 海克斯系统.写1级(s,权重,获得); }
+	public void 写1级(String s,int 权重){ 海克斯系统.写1级(s,权重); }
+	public void 写2级(String s,int 权重,int 获得){ 海克斯系统.写2级(s,权重,获得); }
+	public void 写2级(String s,int 权重){ 海克斯系统.写2级(s,权重); }
+	public void 写3级(String s,int 权重,int 获得){ 海克斯系统.写3级(s,权重,获得); }
+	public void 写3级(String s,int 权重){ 海克斯系统.写3级(s,权重); }
+	public void 海克斯重置(){ 海克斯系统.海克斯重置(); }
+	public void 分配海克斯(){ 海克斯系统.分配海克斯(); }
+	public String 海克斯描述(String 选择){ return 海克斯系统.海克斯描述(选择); }
+	public void 海克斯触发(String 选择){ 海克斯系统.海克斯触发(选择); }
+	public void 权重4海克斯(String ss){ 海克斯系统.权重4海克斯(ss); }
+	public void 权重3海克斯(String ss){ 海克斯系统.权重3海克斯(ss); }
+	public void 权重2海克斯(String ss){ 海克斯系统.权重2海克斯(ss); }
+	public void 权重1海克斯(String ss){ 海克斯系统.权重1海克斯(ss); }
+	public void 删除海克斯(String ss){ 海克斯系统.删除海克斯(ss); }
+	public void 选择海克斯(String ss){ 海克斯系统.选择海克斯(ss); }
+	public List<String> 随机海克斯(int 数量){ return 海克斯系统.随机海克斯(数量); }
+	public String 随机海克斯(){ return 海克斯系统.随机海克斯(); }
+	public String 选择随机海克斯(){ return 海克斯系统.选择随机海克斯(); }
+	public String 选择随机海克斯1(){ return 海克斯系统.选择随机海克斯1(); }
+	public String 选择随机海克斯2(){ return 海克斯系统.选择随机海克斯2(); }
+	public String 选择随机海克斯3(){ return 海克斯系统.选择随机海克斯3(); }
+	public String 随机海克斯(boolean 完全随机,int 随机等级){ return 海克斯系统.随机海克斯(完全随机,随机等级); }
+	public void 羁绊海克斯(){ 海克斯系统.羁绊海克斯(); }
+	public boolean 不能海克斯(String 随到){ return 海克斯系统.不能海克斯(随到); }
+	public boolean 是海克斯(String s){ return 海克斯系统.是海克斯(s); }
+	public int 海克斯级(String sl){ return 海克斯系统.海克斯级(sl); }
+	public int 海克斯权重(String sl){ return 海克斯系统.海克斯权重(sl); }
+	public int 拥有海克斯(){ return 海克斯系统.拥有海克斯(); }
+	public boolean 符文(String sn){ return 海克斯系统.符文(sn); }
+	public boolean 删除(String sn){ return 海克斯系统.删除(sn); }
+	public boolean 伪删除(String sn){ return 海克斯系统.伪删除(sn); }
+	public boolean 权重2(String sn){ return 海克斯系统.权重2(sn); }
+	public boolean 权重3(String sn){ return 海克斯系统.权重3(sn); }
+	public boolean 权重4(String sn){ return 海克斯系统.权重4(sn); }
+	//endregion
 
 	public Hero() {
 		super();
@@ -307,6 +352,7 @@ public class Hero extends Char {
 	private static final String LEVEL		= "lvl";
 	private static final String EXPERIENCE	= "exp";
 	private static final String HTBOOST     = "htboost";
+	private static final String 海克斯表x   = "海克斯表";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
@@ -330,9 +376,15 @@ public class Hero extends Char {
 		
 		bundle.put( HTBOOST, HTBoost );
 
+		Bundle 海克斯表r = new Bundle();
+		for(String s: 海克斯表.keySet()){
+			海克斯表r.put(s, 海克斯表.get(s));
+		}
+		bundle.put( 海克斯表x, 海克斯表r );
+
 		belongings.storeInBundle( bundle );
 	}
-	
+
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 
@@ -342,6 +394,15 @@ public class Hero extends Char {
 		HTBoost = bundle.getInt(HTBOOST);
 
 		super.restoreFromBundle( bundle );
+
+		if (bundle.contains(海克斯表x)){
+			Bundle replacements = bundle.getBundle(海克斯表x);
+			海克斯表.clear();
+			for (String s : replacements.getKeys()){
+				int i = replacements.getInt(s);
+				海克斯表.put(s, i);
+			}
+		}
 
 		heroClass = bundle.getEnum( CLASS, HeroClass.class );
 		subClass = bundle.getEnum( SUBCLASS, HeroSubClass.class );
