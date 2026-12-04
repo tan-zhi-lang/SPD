@@ -279,7 +279,18 @@ public class ItemSlot extends Button {
 		int trueLvl = item.visiblyUpgraded();
 		int buffedLvl = item.buffedVisiblyUpgraded();
 
-		if (trueLvl != 0 || buffedLvl != 0) {
+		String 格值 = item.格值文本();
+
+		if (格值 != null) {
+			level.text( 格值 );
+			level.measure();
+			int color = item.格值颜色();
+			if (color == Item.格值默认色) {
+				level.resetColor();
+			} else {
+				level.hardlight( color );
+			}
+		} else if (trueLvl != 0 || buffedLvl != 0) {
 			level.text( Messages.format( TXT_LEVEL, buffedLvl ) );
 			level.measure();
 			if (trueLvl == buffedLvl || buffedLvl <= 0) {

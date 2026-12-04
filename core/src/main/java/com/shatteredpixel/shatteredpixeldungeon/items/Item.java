@@ -665,6 +665,19 @@ public class Item implements Bundlable {
 		return quantity != 1 ? Integer.toString( quantity ) : null;
 	}
 
+	/** 附加数值颜色：表示使用默认文本色 */
+	public static final int 格值默认色 = -1;
+
+	/** 物品格右下角（原强化等级位置）显示的数值文本，null 表示不显示 */
+	public String 格值文本() {
+		return null;
+	}
+
+	/** {@link #格值文本()} 的高亮色，返回 {@link #格值默认色} 表示默认色 */
+	public int 格值颜色() {
+		return 格值默认色;
+	}
+
 	public static void updateQuickslot() {
 		GameScene.updateItemDisplays = true;
 	}
