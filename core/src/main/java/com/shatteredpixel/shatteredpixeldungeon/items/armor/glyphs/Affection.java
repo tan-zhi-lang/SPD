@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
@@ -33,7 +35,7 @@ import com.watabou.utils.Random;
 
 public class Affection extends Glyph {
 	
-	private static ItemSprite.Glowing PINK = new ItemSprite.Glowing( 0xFF4488 );
+	private static ItemSprite.Glowing PINK = new ItemSprite.Glowing( 物品颜色.粉 );
 	
 	@Override
 	public int proc( Armor armor, Char attacker, Char defender, int damage) {

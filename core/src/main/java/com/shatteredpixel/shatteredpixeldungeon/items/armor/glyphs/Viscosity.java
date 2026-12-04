@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -39,7 +41,7 @@ import com.watabou.utils.Bundle;
 
 public class Viscosity extends Glyph {
 	
-	private static ItemSprite.Glowing PURPLE = new ItemSprite.Glowing( 0x8844CC );
+	private static ItemSprite.Glowing PURPLE = new ItemSprite.Glowing( 物品颜色.紫 );
 	
 	@Override
 	public int proc( Armor armor, Char attacker, Char defender, int damage ) {

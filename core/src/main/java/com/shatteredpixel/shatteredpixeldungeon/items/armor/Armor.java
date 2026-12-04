@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.armor;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
@@ -777,7 +779,7 @@ public class Armor extends EquipableItem {
 		return glyph != null && glyph.curse();
 	}
 
-	private static ItemSprite.Glowing HOLY = new ItemSprite.Glowing( 0xFFFF00 );
+	private static ItemSprite.Glowing HOLY = new ItemSprite.Glowing( 物品颜色.黄 );
 
 	@Override
 	public ItemSprite.Glowing glowing() {
