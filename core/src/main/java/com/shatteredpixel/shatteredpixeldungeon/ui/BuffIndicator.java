@@ -149,6 +149,9 @@ public class BuffIndicator extends Component {
 
 	private boolean large = false;
 
+	public int 图标大小 = SIZE_SMALL;
+	public int 图标间距 = 1;
+
 	//in some cases we want to limit some rows but not all by just reducing width
 	public float[] rowWidthLimits = new float[9]; //0 = no limit
 	//sometimes we also need to slightly lower a row, to avoid having to cut off width
@@ -195,7 +198,7 @@ public class BuffIndicator extends Component {
 			}
 		}
 
-		int size = large ? SIZE_LARGE : SIZE_SMALL;
+		int size = large ? SIZE_LARGE : 图标大小;
 
 		//remove any icons no longer present
 		for (Buff buff : buffButtons.keySet().toArray(new Buff[0])){
@@ -226,7 +229,7 @@ public class BuffIndicator extends Component {
 		//add new icons
 		for (Buff buff : newBuffs) {
 			if (!buffButtons.containsKey(buff)) {
-				BuffButton icon = new BuffButton(buff, large);
+				BuffButton icon = new BuffButton(buff, large, size);
 				add(icon);
 				buffButtons.put( buff, icon );
 			}
@@ -249,17 +252,17 @@ public class BuffIndicator extends Component {
 			icon.topOffset = (row > 1 && !large) ? -1 : 0;
 			icon.updateIcon();
 			//button areas are slightly oversized, especially on small buttons
-			icon.setRect(x + pos * (size + 1), y + rowTop-icon.topOffset, size + 1, size + (large ? 0 : 5));
+			icon.setRect(x + pos * (size + 图标间距), y + rowTop-icon.topOffset, size + 图标间距, size + (large ? 0 : 5));
 			PixelScene.align(icon);
 			pos++;
 
 			lastIconRight = icon.right()-1;
 
 			//if we're out of overall width but have more height, or this row has hits its limit
-			if ((rowTop+2*size+2 <= height && (pos * (size + 1) + size > width))
-					|| (rowWidthLimits[row] != 0 && pos * (size + 1) + size > rowWidthLimits[row])){
+			if ((rowTop+2*size+2 <= height && (pos * (size + 图标间距) + size > width))
+					|| (rowWidthLimits[row] != 0 && pos * (size + 图标间距) + size > rowWidthLimits[row])){
 				row++;
-				rowTop += size+1 + rowHeightAdjusts[row];
+				rowTop += size+图标间距 + rowHeightAdjusts[row];
 				pos = 0;
 			}
 			total++;
@@ -322,11 +325,11 @@ public class BuffIndicator extends Component {
 		public Image grey; //only for small
 		public BitmapText text; //only for large
 
-		public BuffButton( Buff buff, boolean large ){
+		public BuffButton( Buff buff, boolean large, int displaySize ){
 			super( new BuffIcon(buff, large));
 			this.buff = buff;
 			this.large = large;
-
+			icon.scale.set((float)displaySize / icon.width, (float)displaySize / icon.height);
 			bringToFront(grey);
 			bringToFront(text);
 		}
@@ -343,10 +346,12 @@ public class BuffIndicator extends Component {
 
 		public void updateIcon(){
 			((BuffIcon)icon).refresh(buff);
-			//round up to the nearest pixel if <50% faded, otherwise round down
-			if (!large || buff.iconTextDisplay().isEmpty()) {
-				text.visible = false;
-				grey.visible = true;
+			String 显示文本 = iconText();
+			text.visible = !显示文本.isEmpty();
+			grey.visible = large ? 显示文本.isEmpty() : true;
+
+			if (grey.visible){
+				//round up to the nearest pixel if <50% faded, otherwise round down
 				float fadeHeight = GameMath.gate(0, buff.iconFadePercent(), 1) * icon.height();
 				float zoom = (camera() != null) ? camera().zoom : 1;
 				if (fadeHeight < icon.height() / 2f) {
@@ -354,16 +359,24 @@ public class BuffIndicator extends Component {
 				} else {
 					grey.scale.set(icon.width(), (float) Math.floor(zoom * fadeHeight) / zoom);
 				}
-			} else if (!buff.iconTextDisplay().isEmpty()) {
-				text.visible = true;
-				grey.visible = false;
+			}
+
+			if (text.visible){
 				if (buff.type == Buff.buffType.POSITIVE)        text.hardlight(CharSprite.POSITIVE);
 				else if (buff.type == Buff.buffType.NEGATIVE)   text.hardlight(CharSprite.NEGATIVE);
 				text.alpha(0.7f);
 
-				text.text(buff.iconTextDisplay());
+				text.text(显示文本);
 				text.measure();
 			}
+		}
+
+		private String iconText(){
+			String value = buff.iconTextDisplay();
+			if (!value.isEmpty()) return value;
+			float remaining = buff.visualcooldown();
+			if (Float.isInfinite(remaining) || remaining > 999) return "";
+			return remaining >= 10 ? String.valueOf(Math.round(remaining)) : Messages.decimalFormat("#.#", remaining);
 		}
 
 		@Override
@@ -372,13 +385,15 @@ public class BuffIndicator extends Component {
 			grey.x = icon.x = this.x + (large ? 0 : 1);
 			grey.y = icon.y = this.y + (large ? 0 : 2) + topOffset;
 
-			if (text.width > width()){
+			if (!large){
+				text.scale.set(PixelScene.align(0.75f));
+			} else if (text.width > width()){
 				text.scale.set(PixelScene.align(0.5f));
 			} else {
 				text.scale.set(1f);
 			}
 			text.x = this.x + width() - text.width() - 1;
-			text.y = this.y + width() - text.baseLine() - 2;
+			text.y = this.y + width() + (large ? 0 : 2) - text.baseLine() - 2;
 		}
 
 		@Override
