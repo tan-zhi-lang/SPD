@@ -177,10 +177,7 @@ public class Necromancer extends Mob {
 				Sample.INSTANCE.play( Assets.Sounds.RAY );
 			}
 			
-			mySkeleton.HP = Math.min(mySkeleton.HP + mySkeleton.HT/5, mySkeleton.HT);
-			if (mySkeleton.sprite.visible) {
-				mySkeleton.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( mySkeleton.HT/5 ), FloatingText.HEALING );
-			}
+			mySkeleton.回血显示(mySkeleton.HT/5);
 			
 		//otherwise give it adrenaline
 		} else if (mySkeleton.buff(Adrenaline.class) == null) {

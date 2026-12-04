@@ -107,7 +107,7 @@ public class Goo extends Mob {
 		}
 
 		if (!flying && Dungeon.level.water[pos] && HP < HT) {
-			HP += healInc;
+			heal(healInc);
 			Statistics.qualifiedForBossChallengeBadge = false;
 
 			LockedFloor lock = Dungeon.hero.buff(LockedFloor.class);

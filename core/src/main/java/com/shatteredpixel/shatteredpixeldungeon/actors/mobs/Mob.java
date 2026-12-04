@@ -949,8 +949,7 @@ public abstract class Mob extends Char {
 
 				if (Dungeon.hero.HP < Dungeon.hero.HT) {
 					int heal = (int)Math.ceil(restoration * 0.4f);
-					Dungeon.hero.HP = Math.min(Dungeon.hero.HT, Dungeon.hero.HP + heal);
-					Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
+					Dungeon.hero.回血显示(heal);
 				}
 			}
 		}
@@ -1103,8 +1102,7 @@ public abstract class Mob extends Char {
 				if(Dungeon.hero.heroClass == HeroClass.WARRIOR){
 					if (EXP>0&&Dungeon.hero.HP < Dungeon.hero.HT) {
 						int heal = EXP;
-						Dungeon.hero.HP = Math.min(Dungeon.hero.HT, Dungeon.hero.HP + heal);
-						Dungeon.hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
+						Dungeon.hero.回血显示(heal);
 					}
 				}
 				if (Dungeon.hero.hasTalent(Talent.LETHAL_MOMENTUM)
