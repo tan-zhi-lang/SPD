@@ -189,6 +189,59 @@ public abstract class Char extends Actor {
 	public Alignment alignment;
 	
 	public int viewDistance	= 8;
+
+	public int 视野() {
+		return viewDistance;
+	}
+
+	public static final int 最小感知 = 1;
+	public static final int 空手攻击 = 1;
+
+	public int 感知() {
+		return 最小感知;
+	}
+
+	public int 攻击范围() {
+		return 空手攻击;
+	}
+
+	//a sleeping enemy only wakes because of this char when it is at most this far away
+	public static final int 基础唤醒 = 4;
+
+	public int 唤醒范围() {
+		return 基础唤醒;
+	}
+
+	public boolean 在唤醒范围( Char target ) {
+		return 在范围内( 唤醒范围(), target );
+	}
+
+	//how far away from this char a search reveals hidden things
+	public static final int 基础搜索 = 1;
+
+	public int 搜索范围() {
+		return 基础搜索;
+	}
+
+	public boolean 在搜索范围( Char target ) {
+		return 在范围内( 搜索范围(), target );
+	}
+
+	public boolean 在范围内( int range, Char target ) {
+		return target != null && distance( target ) <= range;
+	}
+
+	public boolean 在感知内( Char target ) {
+		return 在范围内( 感知(), target );
+	}
+
+	public boolean 在攻击范围( Char target ) {
+		return 在范围内( 攻击范围(), target );
+	}
+
+	public boolean 在视野内( Char target ) {
+		return target != null && Dungeon.level.heroFOV[target.pos];
+	}
 	
 	public boolean[] fieldOfView = null;
 	

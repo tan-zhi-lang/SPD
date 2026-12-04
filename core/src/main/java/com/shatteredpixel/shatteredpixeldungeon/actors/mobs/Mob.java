@@ -1253,10 +1253,9 @@ public abstract class Mob extends Char {
 						float bestChance = detectionChance(ch);
 						//silent steps rogue talent, which also applies to rogue's shadow clone
 						if ((ch instanceof Hero || ch instanceof ShadowClone.ShadowAlly)
-								&& Dungeon.hero.hasTalent(Talent.SILENT_STEPS)){
-							if (distance(ch) >= 4 - Dungeon.hero.pointsInTalent(Talent.SILENT_STEPS)) {
-								bestChance = Float.POSITIVE_INFINITY;
-							}
+								&& Dungeon.hero.hasTalent(Talent.SILENT_STEPS)
+								&& !Dungeon.hero.在唤醒范围(ch)) {
+							bestChance = Float.POSITIVE_INFINITY;
 						}
 						//flying characters are naturally stealthy
 						if (ch.flying && distance(ch) >= 2){

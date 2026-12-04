@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Awareness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo;
@@ -59,6 +60,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MonkEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PhysicalEmpower;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Recharging;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Shadows;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Regeneration;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.SnipersMark;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TimeStasis;
@@ -134,6 +136,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfTenacity;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.Scroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfMagicMapping;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfChallenge;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.EyeOfNewt;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ThirteenLeafClover;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfLivingEarth;
@@ -1525,6 +1528,71 @@ public class Hero extends Char {
 	}
 	
 	@Override
+	public int 视野() {
+		float range = super.视野();
+		range *= 1f + 视野每点 * pointsInTalent(Talent.FARSIGHT);
+		range *= EyeOfNewt.visionRangeMultiplier();
+		if (buff(Blindness.class) != null || buff(Shadows.class) != null){
+			return 最小视野;
+		}
+		return Math.round(range);
+	}
+
+	//each Farsight point grants 25% more view range
+	public static final float 视野每点 = 0.25f;
+	public static final int 最小视野 = 1;
+
+	//bonus range from Seer Shot and Heightened Senses, plus Eye of Newt mind vision
+	public static final int 最小感知 = 1;
+	public static final int 感知每点 = 2;
+
+	@Override
+	public int 感知() {
+		int range = super.感知();
+		range += 感知每点 * pointsInTalent(Talent.SEER_SHOT);
+		range += pointsInTalent(Talent.HEIGHTENED_SENSES);
+		range += EyeOfNewt.mindVisionRange();
+		return range;
+	}
+
+	@Override
+	public int 攻击范围() {
+		KindOfWeapon weapon = belongings.attackingWeapon();
+		if (weapon == null){
+			return 空手攻击;
+		}
+		return weapon.reachFactor(this);
+	}
+
+	@Override
+	public int 唤醒范围() {
+		//each Silent Steps point shrinks the range at which the hero wakes sleeping enemies
+		int range = super.唤醒范围() - pointsInTalent(Talent.SILENT_STEPS);
+		return Math.max(最小唤醒, range);
+	}
+
+	public static final int 最小唤醒 = 1;
+
+	@Override
+	public int 搜索范围() {
+		if (buff(Foresight.class) != null){
+			return Foresight.DISTANCE;
+		}
+
+		int range = super.搜索范围();
+		if (heroClass == HeroClass.ROGUE){
+			range += 盗贼搜索;
+		}
+		if (hasTalent(Talent.WIDE_SEARCH)){
+			range += 宽搜加成;
+		}
+		return range;
+	}
+
+	public static final int 盗贼搜索 = 1;
+	public static final int 宽搜加成 = 1;
+
+	@Override
 	public float lifesteal() {
 		float lifesteal = super.lifesteal();
 
@@ -2538,10 +2606,6 @@ public class Hero extends Char {
 		
 		boolean smthFound = false;
 
-		boolean circular = pointsInTalent(Talent.WIDE_SEARCH) == 1;
-		int distance = heroClass == HeroClass.ROGUE ? 2 : 1;
-		if (hasTalent(Talent.WIDE_SEARCH)) distance++;
-		
 		boolean foresight = buff(Foresight.class) != null;
 		boolean foresightScan = foresight && !Dungeon.level.mapped[pos];
 
@@ -2549,10 +2613,8 @@ public class Hero extends Char {
 			Dungeon.level.mapped[pos] = true;
 		}
 
-		if (foresight) {
-			distance = Foresight.DISTANCE;
-			circular = true;
-		}
+		boolean circular = foresight || pointsInTalent(Talent.WIDE_SEARCH) == 1;
+		int distance = 搜索范围();
 
 		Point c = Dungeon.level.cellToPoint(pos);
 
