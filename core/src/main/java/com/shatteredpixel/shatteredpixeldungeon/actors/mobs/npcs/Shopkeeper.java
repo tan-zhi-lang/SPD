@@ -198,8 +198,9 @@ public class Shopkeeper extends NPC {
 	}
 
 	//shopkeepers are greedy!
+	//价格与区域挂钩，不再直接依赖层数
 	public static int sellPrice(Item item){
-		return item.value() * 5 * (Dungeon.depth / 5 + 1);
+		return item.value() * 5 * (Dungeon.区域()/5+1);
 	}
 	
 	public static WndBag sell() {

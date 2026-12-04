@@ -231,6 +231,10 @@ public class ShopRoom extends SpecialRoom {
 		MeleeWeapon w;
 		MissileWeapon m;
 		switch (Dungeon.depth) {
+		//3层商店不出售武器（含投掷）、防具、背包
+		case 3:
+			return 生成早店();
+
 		case 6: default:
 			w = (MeleeWeapon) Generator.random(Generator.wepTiers[1]);
 			m = (MissileWeapon) Generator.random(Generator.misTiers[1]);
@@ -272,12 +276,30 @@ public class ShopRoom extends SpecialRoom {
 		
 		itemsToSpawn.add( TippedDart.randomTipped(2) );
 
-		itemsToSpawn.add( new Alchemize().quantity(Random.IntRange(2, 3)));
-
+		//背包仅在非3层商店出售
 		Bag bag = ChooseBag(Dungeon.hero.belongings);
 		if (bag != null) {
 			itemsToSpawn.add(bag);
 		}
+
+		加常见货(itemsToSpawn);
+
+		return itemsToSpawn;
+	}
+
+	//3层商店：只卖消耗品等，不出售武器（含投掷）、防具、背包
+	protected static ArrayList<Item> 生成早店() {
+		ArrayList<Item> itemsToSpawn = new ArrayList<>();
+
+		加常见货(itemsToSpawn);
+
+		return itemsToSpawn;
+	}
+
+	//各商店通用的商品（药水、卷轴、食物、炸弹、稀有物等）
+	protected static void 加常见货(ArrayList<Item> itemsToSpawn) {
+
+		itemsToSpawn.add( new Alchemize().quantity(Random.IntRange(2, 3)));
 
 		itemsToSpawn.add( new PotionOfHealing() );
 		itemsToSpawn.add( Generator.randomUsingDefaults( Generator.Category.POTION ) );
@@ -359,8 +381,6 @@ public class ShopRoom extends SpecialRoom {
 		Random.pushGenerator(Random.Long());
 			Random.shuffle(itemsToSpawn);
 		Random.popGenerator();
-
-		return itemsToSpawn;
 	}
 
 	protected static Bag ChooseBag(Belongings pack){
