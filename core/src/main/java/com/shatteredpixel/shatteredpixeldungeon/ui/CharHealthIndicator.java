@@ -27,19 +27,16 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 
 public class CharHealthIndicator extends HealthBar {
 	
-	private static final int HEIGHT = 1;
+	//distance in pixels between the sprite top and the bar bottom
+	private static final int 条间距 = 1;
 	
 	private Char target;
 	
 	public CharHealthIndicator( Char c ){
 		target = c;
+		//set here rather than in createChildren, field initializers run after createChildren
+		设显示值( true );
 		GameScene.add(this);
-	}
-	
-	@Override
-	protected void createChildren() {
-		super.createChildren();
-		height = HEIGHT;
 	}
 	
 	@Override
@@ -48,14 +45,20 @@ public class CharHealthIndicator extends HealthBar {
 		
 		if (target != null && target.isAlive() && target.isActive() && target.sprite.visible) {
 			CharSprite sprite = target.sprite;
-			width = sprite.width()*(4/6f);
-			x = sprite.x + sprite.width()/6f;
-			y = sprite.y - 2;
+			width = sprite.width() * (5/6f);
+			x = sprite.x + sprite.width()/6f/2f;
+			y = sprite.y - 条间距 - height;
+			//always visible while the hero is aiming at this char, otherwise only when hurt
+			visible = 被瞄准() || target.HP < target.HT || target.shielding() > 0 || target.incomingDOT() > 0;
 			level( target );
-			visible = target.HP < target.HT || target.shielding() > 0 || target.incomingDOT() > 0;
 		} else {
 			visible = false;
 		}
+	}
+	
+	private boolean 被瞄准() {
+		TargetHealthIndicator aimed = TargetHealthIndicator.instance;
+		return aimed != null && aimed.target() == target;
 	}
 	
 	public void target( Char ch ) {

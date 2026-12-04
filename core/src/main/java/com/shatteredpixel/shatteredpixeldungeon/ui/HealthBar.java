@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.ui.Component;
 
@@ -34,10 +36,20 @@ public class HealthBar extends Component {
 	
 	private static final int HEIGHT	= 2;
 	
+	//the value text has to fit inside the 2px bar, so it is scaled down, see StatusPane
+	private static final float 文字缩放 = 0.3f;
+	private static final float 文字透明 = 0.6f;
+	
 	private ColorBlock Bg;
 	private ColorBlock Shld;
 	private ColorBlock Hp;
 	private ColorBlock Dot;
+	
+	private BitmapText 数值文本;
+	private String 已显示值 = "";
+	//not initialized on purpose: Component() runs createChildren() before field initializers,
+	//an initializer here would override a 设显示值() call made during construction
+	private boolean 显示数值;
 	
 	private float health;
 	private float shield;
@@ -56,6 +68,13 @@ public class HealthBar extends Component {
 
 		Dot = new ColorBlock( 1, 1, COLOR_DOT );
 		add( Dot );
+		
+		//drawn on top of the bar, only used if 显示数值 is enabled
+		数值文本 = new BitmapText( PixelScene.pixelFont );
+		数值文本.scale.set( 文字缩放 );
+		数值文本.alpha( 文字透明 );
+		数值文本.visible = false;
+		add( 数值文本 );
 		
 		height = HEIGHT;
 	}
@@ -98,6 +117,38 @@ public class HealthBar extends Component {
 			float max = Math.max(health + shield, c.HT);
 
 			level(health / max, (health + shield) / max, incomingDot / max);
+			
+			if (显示数值) 更新数值( c );
 		}
+	}
+	
+	//enables/disables the "current/max" HP text inside the bar
+	public void 设显示值( boolean value ) {
+		显示数值 = value;
+		if (!value) 数值文本.visible = false;
+	}
+	
+	//used when only the bar's state is needed and the bar itself is drawn elsewhere
+	protected void 设条可见( boolean value ) {
+		Bg.visible = Shld.visible = Hp.visible = Dot.visible = value;
+	}
+	
+	//shows current HP (including shielding) and the effective maximum, e.g. "24/40"
+	private void 更新数值( Char c ) {
+		int hp = c.HP + c.shielding();
+		int max = Math.max( hp, c.HT );
+		String value = hp + "/" + max;
+		
+		if (!value.equals( 已显示值 )) {
+			数值文本.text( value );
+			数值文本.measure();
+			已显示值 = value;
+		}
+		
+		数值文本.visible = visible;
+		数值文本.x = x + (width - 数值文本.width())/2f;
+		数值文本.y = y + (height - (数值文本.baseLine() + 数值文本.scale.y))/2f;
+		数值文本.y -= 0.001f; //prefer to be slightly higher
+		PixelScene.align( 数值文本 );
 	}
 }
