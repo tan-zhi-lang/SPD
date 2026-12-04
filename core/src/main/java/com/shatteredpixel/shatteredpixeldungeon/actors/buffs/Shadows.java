@@ -90,8 +90,7 @@ public class Shadows extends Invisibility {
 			
 			spend( TICK );
 			if(!Dungeon.isChallenged(Challenges.NO_FOOD)&& Random.Int(1)==0) {
-				target.HP = Math.min(Dungeon.hero.HT, Dungeon.hero.HP + 1);
-				target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(1), FloatingText.HEALING);
+				target.回血显示(1);
 			}
 			if (--left <= 0) {
 				detach();

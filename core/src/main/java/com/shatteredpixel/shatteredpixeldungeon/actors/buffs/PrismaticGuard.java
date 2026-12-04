@@ -93,7 +93,7 @@ public class PrismaticGuard extends Buff {
 		}
 		
 		if (HP < maxHP() && Regeneration.regenOn()){
-			HP += 0.1f;
+			heal(0.1f);
 		}
 		if (powerOfManyTurns > 0){
 			powerOfManyTurns--;
