@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.颜色标记;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -69,6 +70,17 @@ public class GameLog extends Component implements Signal.Listener<String> {
 					}
 
 					int color = CharSprite.DEFAULT;
+					String 颜色前缀 = null;
+					for (String 候选 : GLog.彩色前缀){
+						if (text.startsWith( 候选 )){
+							颜色前缀 = 候选;
+							break;
+						}
+					}
+					if (颜色前缀 != null) {
+						text = text.substring( 颜色前缀.length() );
+						color = 颜色标记.解析( 颜色前缀.trim() ).颜色();
+					} else
 					if (text.startsWith( GLog.POSITIVE )) {
 						text = text.substring( GLog.POSITIVE.length() );
 						color = CharSprite.POSITIVE;
@@ -76,14 +88,6 @@ public class GameLog extends Component implements Signal.Listener<String> {
 					if (text.startsWith( GLog.NEGATIVE )) {
 						text = text.substring( GLog.NEGATIVE.length() );
 						color = CharSprite.NEGATIVE;
-					} else
-					if (text.startsWith( GLog.WARNING )) {
-						text = text.substring( GLog.WARNING.length() );
-						color = CharSprite.WARNING;
-					} else
-					if (text.startsWith( GLog.HIGHLIGHT )) {
-						text = text.substring( GLog.HIGHLIGHT.length() );
-						color = CharSprite.NEUTRAL;
 					}
 
 					if (lastEntry != null && color == lastColor && lastEntry.nLines < maxLines) {

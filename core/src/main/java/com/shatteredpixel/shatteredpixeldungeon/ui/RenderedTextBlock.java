@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.颜色标记;
 import com.shatteredpixel.shatteredpixeldungeon.messages.ArabicUtils;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -42,6 +43,8 @@ public class RenderedTextBlock extends Component {
 	protected String text;
 	protected String[] tokens = null;
 	protected ArrayList<RenderedText> words = new ArrayList<>();
+	//与 words 一一对应，true 表示该词颜色来自正文标记，hardlight 不应覆盖
+	protected ArrayList<Boolean> 标记词 = new ArrayList<>();
 	protected boolean multiline = false;
 
 	private int size;
@@ -129,25 +132,38 @@ public class RenderedTextBlock extends Component {
 		
 		clear();
 		words = new ArrayList<>();
+		标记词 = new ArrayList<>();
 		boolean highlighting = false;
-		for (String str : tokens){
+		int 当前标记色 = 颜色标记.无色;
+		for (String str : 颜色标记.拆分(tokens)){
 
-			//if highlighting is enabled, '_' or '**' is used to toggle highlighting on or off
-			// the actual symbols are not rendered
-			if ((str.equals("_") || str.equals("**")) && highlightingEnabled){
+			if (str == null) continue;
+			颜色标记 命中 = 颜色标记.解析(str);
+
+			//if highlighting is enabled, '_' is used to toggle highlighting on or off
+			// the actual symbol is not rendered
+			if (str.equals(颜色标记.高亮) && highlightingEnabled){
 				highlighting = !highlighting;
+			} else if (命中 != null){
+				//同色标记成对出现，第二个标记关闭当前颜色
+				当前标记色 = (当前标记色 == 颜色标记.无色) ? 命中.颜色() : 颜色标记.无色;
 			} else if (str.equals("\n")){
 				words.add(NEWLINE);
+				标记词.add(false);
 			} else if (str.equals(" ")){
 				words.add(SPACE);
+				标记词.add(false);
 			} else {
 				RenderedText word = new RenderedText(str, size, ArabicUtils.containsARChars(str));
-				
+
+				boolean 已标记 = highlighting || 当前标记色 != 颜色标记.无色;
 				if (highlighting) word.hardlight(hightlightColor);
+				else if (当前标记色 != 颜色标记.无色) word.hardlight(当前标记色);
 				else if (color != -1) word.hardlight(color);
 				word.scale.set(zoom);
 				
 				words.add(word);
+				标记词.add(已标记);
 				add(word);
 				
 				if (height < word.height()) height = word.height();
@@ -166,7 +182,9 @@ public class RenderedTextBlock extends Component {
 
 	public synchronized void hardlight(int color){
 		this.color = color;
-		for (RenderedText word : words) {
+		for (int i = 0; i < words.size(); i++) {
+			if (i < 标记词.size() && 标记词.get(i)) continue;
+			RenderedText word = words.get(i);
 			if (word != null) word.hardlight( color );
 		}
 	}

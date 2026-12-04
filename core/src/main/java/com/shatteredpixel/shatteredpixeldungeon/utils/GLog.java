@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.utils;
 
+import com.shatteredpixel.shatteredpixeldungeon.颜色标记;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.Signal;
@@ -33,6 +34,23 @@ public class GLog {
 	public static final String NEGATIVE		= "-- ";
 	public static final String WARNING		= "** ";
 	public static final String HIGHLIGHT	= "@@ ";
+
+	public static final String 绿色 = 颜色标记.绿 + " ";
+	public static final String 红色 = 颜色标记.红 + " ";
+	public static final String 橙色 = 颜色标记.橙 + " ";
+	public static final String 黄色 = 颜色标记.黄 + " ";
+	public static final String 蓝色 = 颜色标记.蓝 + " ";
+	public static final String 粉色 = 颜色标记.粉 + " ";
+	public static final String 紫色 = 颜色标记.紫 + " ";
+	public static final String 灰色 = 颜色标记.灰 + " ";
+	public static final String 黑色 = 颜色标记.黑 + " ";
+	public static final String 棕色 = 颜色标记.棕 + " ";
+	public static final String 青色 = 颜色标记.青 + " ";
+	public static final String 靛色 = 颜色标记.靛 + " ";
+
+	public static final String[] 彩色前缀 = {
+			绿色, 红色, 橙色, 黄色, 蓝色, 粉色, 紫色, 灰色, 黑色, 棕色, 青色, 靛色
+	};
 
 	public static final String NEW_LINE	    = "\n";
 	
@@ -53,18 +71,70 @@ public class GLog {
 	}
 	
 	public static void p( String text, Object... args ) {
-		i( POSITIVE + text, args );
+		i( 黄色 + text, args );
 	}
 	
 	public static void n( String text, Object... args ) {
-		i( NEGATIVE + text, args );
+		i( 红色 + text, args );
 	}
 	
 	public static void w( String text, Object... args ) {
-		i( WARNING + text, args );
+		i( 绿色 + text, args );
 	}
 	
 	public static void h( String text, Object... args ) {
-		i( HIGHLIGHT + text, args );
+		i( 橙色 + text, args );
+	}
+
+	public static void 白( String text, Object... args ) {
+		i( text, args );
+	}
+
+	public static void 绿( String text, Object... args ) {
+		i( 绿色 + text, args );
+	}
+
+	public static void 红( String text, Object... args ) {
+		i( 红色 + text, args );
+	}
+
+	public static void 橙( String text, Object... args ) {
+		i( 橙色 + text, args );
+	}
+
+	public static void 黄( String text, Object... args ) {
+		i( 黄色 + text, args );
+	}
+
+	public static void 蓝( String text, Object... args ) {
+		i( 蓝色 + text, args );
+	}
+
+	public static void 粉( String text, Object... args ) {
+		i( 粉色 + text, args );
+	}
+
+	public static void 紫( String text, Object... args ) {
+		i( 紫色 + text, args );
+	}
+
+	public static void 灰( String text, Object... args ) {
+		i( 灰色 + text, args );
+	}
+
+	public static void 黑( String text, Object... args ) {
+		i( 黑色 + text, args );
+	}
+
+	public static void 棕( String text, Object... args ) {
+		i( 棕色 + text, args );
+	}
+
+	public static void 青( String text, Object... args ) {
+		i( 青色 + text, args );
+	}
+
+	public static void 靛( String text, Object... args ) {
+		i( 靛色 + text, args );
 	}
 }
