@@ -207,6 +207,20 @@ abstract public class Weapon extends KindOfWeapon {
 
 		return damage;
 	}
+
+	//fraction of the damage dealt with this weapon that is returned to the attacker as healing
+	public float lifesteal() {
+		return 0f;
+	}
+
+	//bonus crit chance and crit damage this weapon grants its attacker
+	public float 暴击率() {
+		return 0f;
+	}
+
+	public float 暴伤() {
+		return 0f;
+	}
 	
 	public void onHeroGainExp( float levelPercent, Hero hero ){
 		levelPercent *= Talent.itemIDSpeedFactor(hero, this);

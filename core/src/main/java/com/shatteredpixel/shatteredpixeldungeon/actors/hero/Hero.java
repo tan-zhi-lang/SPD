@@ -1525,6 +1525,47 @@ public class Hero extends Char {
 	}
 	
 	@Override
+	public float lifesteal() {
+		float lifesteal = super.lifesteal();
+
+		Weapon weapon = 手持武器();
+		if (weapon != null){
+			lifesteal += weapon.lifesteal();
+		}
+
+		return lifesteal;
+	}
+
+	@Override
+	public float 暴击率() {
+		float chance = super.暴击率();
+
+		Weapon weapon = 手持武器();
+		if (weapon != null){
+			chance += weapon.暴击率();
+		}
+
+		return chance;
+	}
+
+	@Override
+	public float 暴伤() {
+		float damage = super.暴伤();
+
+		Weapon weapon = 手持武器();
+		if (weapon != null){
+			damage += weapon.暴伤();
+		}
+
+		return damage;
+	}
+
+	private Weapon 手持武器() {
+		KindOfWeapon weapon = belongings.attackingWeapon();
+		return weapon instanceof Weapon ? (Weapon) weapon : null;
+	}
+
+	@Override
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
 

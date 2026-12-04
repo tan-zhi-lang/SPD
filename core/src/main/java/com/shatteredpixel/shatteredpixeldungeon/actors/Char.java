@@ -714,10 +714,56 @@ public abstract class Char extends Actor {
 	// atm attack is always post-armor and defence is already pre-armor
 	
 	public int attackProc( Char enemy, int damage ) {
+		if (enemy != null && damage > 0){
+			if (判暴击()){
+				damage = 算暴击( damage );
+			}
+
+			int healAmt = Math.round(damage * lifesteal());
+			if (healAmt > 0){
+				heal( healAmt );
+			}
+		}
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
 			buff.onAttackProc( enemy );
 		}
 		return damage;
+	}
+
+	//fraction of melee damage dealt that is returned to this char as healing, 0 = no lifesteal
+	public float lifesteal() {
+		return 0f;
+	}
+
+	//base crit chance and bonus crit damage, 0.45 = 145% total damage on a crit
+	public static final float 基础暴击 = 0.08f;
+	public static final float 基础暴伤 = 0.45f;
+
+	public float 暴击率() {
+		return 基础暴击;
+	}
+
+	public float 暴伤() {
+		return 基础暴伤;
+	}
+
+	public boolean 判暴击() {
+		float chance = 暴击率();
+		return chance > 0f && Random.Float() < chance;
+	}
+
+	public int 算暴击( int damage ) {
+		return Math.round( damage * (1f + 暴伤()) );
+	}
+
+	public void heal( int amount ) {
+		int healed = Math.min( amount, HT - HP );
+		if (healed <= 0) return;
+
+		HP += healed;
+		if (sprite != null){
+			sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( healed ), FloatingText.HEALING );
+		}
 	}
 	
 	public int defenseProc( Char enemy, int damage ) {
