@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.effects.DarkBlock;
 import com.shatteredpixel.shatteredpixeldungeon.effects.EmoIcon;
@@ -58,6 +59,7 @@ import com.watabou.utils.PointF;
 import com.watabou.utils.Random;
 
 import java.nio.Buffer;
+import java.util.HashMap;
 import java.util.HashSet;
 
 public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip.Listener {
@@ -72,6 +74,10 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public static final float DEFAULT_MOVE_INTERVAL = 0.1f;
 	private static float moveInterval = DEFAULT_MOVE_INTERVAL;
 	private static final float FLASH_INTERVAL	= 0.05f;
+
+	//frame interval used for action animations while the "no animation delay" setting is on
+	//must stay above zero, MovieClip cannot advance an animation with a zero delay
+	private static final float 快动作间隔 = 0.001f;
 
 	//the amount the sprite is raised from flat when viewed in a raised perspective
 	protected float perspectiveRaise    = 6 / 16f; //6 pixels
@@ -136,6 +142,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 
 	//used to prevent the actor associated with this sprite from acting until movement completes
 	public volatile boolean isMoving = false;
+
+	//original delays of animations currently sped up, so they can be restored later
+	private final HashMap<Animation, Float> 原动画延迟 = new HashMap<>();
 	
 	public CharSprite() {
 		super();
@@ -146,8 +155,30 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	public void play(Animation anim) {
 		//Shouldn't interrupt the dying animation
 		if (curAnim == null || curAnim != die) {
-			super.play(anim);
+			super.play( 动作加速( anim ) );
 		}
+	}
+
+	//speeds up attack/zap/operate animations when the setting is on, idle and other animations keep their delay
+	private Animation 动作加速( Animation anim ) {
+
+		if (anim == null) return null;
+
+		Float 原延迟 = 原动画延迟.remove( anim );
+		if (原延迟 != null) {
+			anim.delay = 原延迟;
+		}
+
+		if (SPDSettings.快动作() && 是动作动画( anim ) && anim.delay > 快动作间隔) {
+			原动画延迟.put( anim, anim.delay );
+			anim.delay = 快动作间隔;
+		}
+
+		return anim;
+	}
+
+	private boolean 是动作动画( Animation anim ) {
+		return anim == attack || anim == zap || anim == operate;
 	}
 	
 	//intended to be used for placing a character in the game world
