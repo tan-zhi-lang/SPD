@@ -775,7 +775,7 @@ public abstract class Char extends Actor {
 
 			int healAmt = Math.round(damage * lifesteal());
 			if (healAmt > 0){
-				heal( healAmt );
+				回血显示( healAmt );
 			}
 		}
 		for (ChampionEnemy buff : buffs(ChampionEnemy.class)){
@@ -810,12 +810,30 @@ public abstract class Char extends Actor {
 		return Math.round( damage * (1f + 暴伤()) );
 	}
 
-	public void heal( int amount ) {
-		int healed = Math.min( amount, HT - HP );
-		if (healed <= 0) return;
+	//multiplier on all healing this char receives, 1 = unchanged
+	public float 回血倍率() {
+		return 1f;
+	}
 
-		HP += healed;
-		if (sprite != null){
+	//restores HP (scaled by 回血倍率) and clamps it to max HP. A negative amount deals damage instead.
+	//Does not show a floating number, so callers that already display one keep doing so
+	public void heal( float amount ) {
+		amount *= 回血倍率();
+
+		if (amount > 0) {
+			HP = Math.min(HP + Math.round(amount), HT);
+		} else if (amount < 0) {
+			damage(Math.round(amount), this);
+		}
+	}
+
+	//heal() that also shows the amount actually restored as a floating number
+	public void 回血显示( float amount ) {
+		int 原血量 = HP;
+		heal( amount );
+		int healed = HP - 原血量;
+
+		if (healed > 0 && sprite != null){
 			sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( healed ), FloatingText.HEALING );
 		}
 	}
