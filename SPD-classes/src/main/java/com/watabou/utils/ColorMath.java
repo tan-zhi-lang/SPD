@@ -62,4 +62,22 @@ public class ColorMath {
 		return interpolate( a, b, Random.Float() );
 	}
 
+	public static int 彩虹( float hue ) {
+		hue -= (float) Math.floor( hue );
+		float h = hue * 6f;
+		int 扇区 = (int) h;
+		float f = h - 扇区;
+		float p = 1f - f;
+		int r, g, b;
+		switch (扇区) {
+			case 0:  r = 255; g = (int)(255 * f); b = 0;   break;
+			case 1:  r = (int)(255 * p); g = 255; b = 0;   break;
+			case 2:  r = 0;   g = 255; b = (int)(255 * f); break;
+			case 3:  r = 0;   g = (int)(255 * p); b = 255; break;
+			case 4:  r = (int)(255 * f); g = 0; b = 255;   break;
+			default: r = 255; g = 0; b = (int)(255 * p);   break;
+		}
+		return (r << 16) | (g << 8) | b;
+	}
+
 }
