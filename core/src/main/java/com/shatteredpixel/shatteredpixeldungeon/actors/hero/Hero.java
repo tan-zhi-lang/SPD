@@ -155,6 +155,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.MiningLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.levels.features.HighGrass;
 import com.shatteredpixel.shatteredpixeldungeon.levels.VaultLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
@@ -190,6 +191,7 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -1371,56 +1373,16 @@ public class Hero extends Char {
 							}
 						}
 
-						//1 hunger spent total
-						if (Dungeon.level.map[action.dst] == Terrain.WALL_DECO){
-							DarkGold gold = new DarkGold();
-							if (gold.doPickUp( Dungeon.hero )) {
-								DarkGold existing = Dungeon.hero.belongings.getItem(DarkGold.class);
-								if (existing != null && existing.quantity()%5 == 0){
-									if (existing.quantity() >= 40) {
-										GLog.p(Messages.get(DarkGold.class, "you_now_have", existing.quantity()));
-									} else {
-										GLog.i(Messages.get(DarkGold.class, "you_now_have", existing.quantity()));
-									}
-								}
-								spend(-Actor.TICK); //picking up the gold doesn't spend a turn here
-							} else {
-								Dungeon.level.drop( gold, pos ).sprite.drop();
-							}
-							PixelScene.shake(0.5f, 0.5f);
-							CellEmitter.center( action.dst ).burst( Speck.factory( Speck.STAR ), 7 );
-							Sample.INSTANCE.play( Assets.Sounds.EVOKE );
-							Level.set( action.dst, Terrain.EMPTY_DECO );
+						boolean 金币格 = Dungeon.level.map[action.dst] == Terrain.WALL_DECO;
 
-							//mining gold doesn't break crystals
+						if (!挖格( action.dst )){
+							ready();
+							return;
+						}
+
+						//mining gold doesn't break crystals
+						if (金币格){
 							crystalAdjacent = false;
-
-						//4 hunger spent total
-						} else if (Dungeon.level.map[action.dst] == Terrain.WALL){
-							buff(Hunger.class).affectHunger(-3);
-							PixelScene.shake(0.5f, 0.5f);
-							CellEmitter.get( action.dst ).burst( Speck.factory( Speck.ROCK ), 2 );
-							Sample.INSTANCE.play( Assets.Sounds.MINE );
-							Level.set( action.dst, Terrain.EMPTY_DECO );
-
-						//1 hunger spent total
-						} else if (Dungeon.level.map[action.dst] == Terrain.MINE_CRYSTAL){
-							Splash.at(action.dst, 0xFFFFFF, 5);
-							Sample.INSTANCE.play( Assets.Sounds.SHATTER );
-							Level.set( action.dst, Terrain.EMPTY );
-
-						//1 hunger spent total
-						} else if (Dungeon.level.map[action.dst] == Terrain.MINE_BOULDER){
-							Splash.at(action.dst, 0x555555, 5);
-							Sample.INSTANCE.play( Assets.Sounds.MINE, 0.6f );
-							Level.set( action.dst, Terrain.EMPTY_DECO );
-						}
-
-						for (int i : PathFinder.NEIGHBOURS9) {
-							Dungeon.level.discoverable[action.dst + i] = true;
-						}
-						for (int i : PathFinder.NEIGHBOURS9) {
-							GameScene.updateMap( action.dst+i );
 						}
 
 						if (crystalAdjacent){
@@ -2556,6 +2518,10 @@ public class Hero extends Char {
 		TalismanOfForesight.Foresight talisman = buff( TalismanOfForesight.Foresight.class );
 		boolean cursed = talisman != null && talisman.isCursed();
 
+		//搜索时顺手拾取、挖矿、踩草，跟随自动拾取设置，都不额外耗时
+		boolean 自动搜 = intentional && SPDSettings.自动拾取();
+		boolean[] reachable = 自动搜 ? 搜索可达() : null;
+
 		int[] rounding = ShadowCaster.rounding[distance];
 
 		int left, right;
@@ -2575,6 +2541,10 @@ public class Hero extends Char {
 			right = Math.min(Dungeon.level.width()-1, c.x + c.x - left);
 			left = Math.max(0, left);
 			for (curr = left + y * Dungeon.level.width(); curr <= right + y * Dungeon.level.width(); curr++){
+
+				if (自动搜) {
+					搜索动作( curr, reachable );
+				}
 
 				if ((foresight || fieldOfView[curr]) && curr != pos) {
 
@@ -2659,7 +2629,7 @@ public class Hero extends Char {
 					Buff.affect(this, Hunger.class).affectHunger(TIME_TO_SEARCH - HUNGER_FOR_SEARCH);
 				}
 			}
-			spendAndNext(TIME_TO_SEARCH);
+			spendAndNext( TIME_TO_SEARCH );
 			
 		}
 		
@@ -2678,6 +2648,145 @@ public class Hero extends Char {
 		}
 		
 		return smthFound;
+	}
+
+	//cells the hero could walk to right now, searching can only reach items it could walk to
+	private boolean[] 搜索可达() {
+
+		boolean[] reachable = new boolean[Dungeon.level.length()];
+		ArrayDeque<Integer> queue = new ArrayDeque<>();
+
+		reachable[pos] = true;
+		queue.add( pos );
+
+		while (!queue.isEmpty()) {
+			int cell = queue.poll();
+			for (int i : PathFinder.NEIGHBOURS4) {
+				int next = cell + i;
+				if (!Dungeon.level.insideMap( next ) || reachable[next]) continue;
+				if (!可搜到( next )) continue;
+				reachable[next] = true;
+				queue.add( next );
+			}
+		}
+
+		return reachable;
+	}
+
+	//whether the hero could currently stand on the given cell
+	private boolean 可搜到( int cell ) {
+
+		if (!Dungeon.level.passable[cell]) {
+			if (!flying) return false;
+			if (Dungeon.level.avoid[cell]) return false;
+		}
+
+		if (properties().contains( Property.LARGE ) && !Dungeon.level.openSpace[cell]) {
+			return false;
+		}
+
+		return Actor.findChar( cell ) == null;
+	}
+
+	//搜索格内顺手拾取、挖矿、踩草，都不额外耗时
+	private void 搜索动作( int cell, boolean[] reachable ) {
+
+		if (挖可搜格( cell )) return;
+
+		if (!reachable[cell]) return;
+
+		//only heaps the hero has already seen, and never shop stock
+		if (!Dungeon.level.visited[cell] && !Dungeon.level.mapped[cell]) return;
+
+		Heap heap = Dungeon.level.heaps.get( cell );
+		if (heap == null || heap.type != Type.HEAP) {
+			踩可搜草( cell );
+			return;
+		}
+
+		Item item = heap.peek();
+		if (!item.doPickUp( this )) {
+			踩可搜草( cell );
+			return;
+		}
+
+		heap.pickUp();
+		GLog.i( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) );
+	}
+
+	//踩踏搜索范围内已发现的草丛
+	private void 踩可搜草( int cell ) {
+
+		if (Dungeon.level.map[cell] != Terrain.HIGH_GRASS) return;
+
+		HighGrass.trample( Dungeon.level, cell );
+	}
+
+	//only walls the pickaxe could mine by hand are mined while searching
+	private boolean 挖可搜格( int cell ) {
+
+		if (!(Dungeon.level instanceof MiningLevel)) return false;
+		if (belongings.getItem( Pickaxe.class ) == null) return false;
+		if (!Dungeon.level.insideMap( cell )) return false;
+		if (!Dungeon.level.visited[cell] && !Dungeon.level.mapped[cell]) return false;
+
+		return 挖格( cell );
+	}
+
+	//applies the effects of mining a single tile, returns false if there is nothing to mine there
+	private boolean 挖格( int cell ) {
+
+		int tile = Dungeon.level.map[cell];
+
+		if (tile == Terrain.WALL_DECO){
+			DarkGold gold = new DarkGold();
+			if (gold.doPickUp( this )) {
+				DarkGold existing = belongings.getItem(DarkGold.class);
+				if (existing != null && existing.quantity()%5 == 0){
+					if (existing.quantity() >= 40) {
+						GLog.p(Messages.get(DarkGold.class, "you_now_have", existing.quantity()));
+					} else {
+						GLog.i(Messages.get(DarkGold.class, "you_now_have", existing.quantity()));
+					}
+				}
+				spend(-Actor.TICK); //picking up the gold doesn't spend a turn here
+			} else {
+				Dungeon.level.drop( gold, pos ).sprite.drop();
+			}
+			PixelScene.shake(0.5f, 0.5f);
+			CellEmitter.center( cell ).burst( Speck.factory( Speck.STAR ), 7 );
+			Sample.INSTANCE.play( Assets.Sounds.EVOKE );
+			Level.set( cell, Terrain.EMPTY_DECO );
+
+		} else if (tile == Terrain.WALL){
+			buff(Hunger.class).affectHunger(-3);
+			PixelScene.shake(0.5f, 0.5f);
+			CellEmitter.get( cell ).burst( Speck.factory( Speck.ROCK ), 2 );
+			Sample.INSTANCE.play( Assets.Sounds.MINE );
+			Level.set( cell, Terrain.EMPTY_DECO );
+
+		} else if (tile == Terrain.MINE_CRYSTAL){
+			Splash.at(cell, 0xFFFFFF, 5);
+			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
+			Level.set( cell, Terrain.EMPTY );
+
+		} else if (tile == Terrain.MINE_BOULDER){
+			Splash.at(cell, 0x555555, 5);
+			Sample.INSTANCE.play( Assets.Sounds.MINE, 0.6f );
+			Level.set( cell, Terrain.EMPTY_DECO );
+
+		} else {
+			return false;
+		}
+
+		for (int i : PathFinder.NEIGHBOURS9) {
+			Dungeon.level.discoverable[cell + i] = true;
+		}
+		for (int i : PathFinder.NEIGHBOURS9) {
+			GameScene.updateMap( cell + i );
+		}
+
+		return true;
 	}
 	
 	public void resurrect() {
