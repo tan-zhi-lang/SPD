@@ -117,7 +117,42 @@ public class SPDSettings extends GameSettings {
 	public static int screenShake() {
 		return getInt( KEY_SCREEN_SHAKE, 2, 0, 4 );
 	}
-	
+
+	//Gameplay
+
+	public static final String 快动作键	= "fast_action_anims";
+
+	public static void 快动作( boolean value ){
+		put( 快动作键, value );
+	}
+
+	//when enabled, attack/zap/operate animations play with no delay (idle and move are unaffected)
+	public static boolean 快动作(){
+		return getBoolean( 快动作键, true );
+	}
+
+	public static final String 打断键	= "interrupt_on_new_enemy";
+
+	public static void 新敌打断( boolean value ){
+		put( 打断键, value );
+	}
+
+	//when enabled, a newly spotted enemy interrupts the hero's current action (resting, searching, etc.)
+	public static boolean 新敌打断(){
+		return getBoolean( 打断键, true );
+	}
+
+	public static final String 拾取键	= "auto_pickup";
+
+	public static void 自动拾取( boolean value ){
+		put( 拾取键, value );
+	}
+
+	//when enabled, the hero picks up items on the floor by walking onto them
+	public static boolean 自动拾取(){
+		return getBoolean( 拾取键, true );
+	}
+
 	//Interface
 
 	public static final String KEY_UI_SIZE 	    = "full_ui";

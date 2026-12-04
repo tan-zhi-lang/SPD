@@ -943,6 +943,11 @@ public class Hero extends Char {
 			spendAndNext( TICK );
 			return false;
 		}
+
+		//站在物品堆上就顺手捡一件，走路经过的物品也能捡到
+		if (自动拾取()) {
+			return false;
+		}
 		
 		boolean actResult;
 		if (curAction == null) {
@@ -1190,6 +1195,26 @@ public class Hero extends Char {
 	// so that the hero spends a turn even if the fail to pick up an item
 	public boolean waitOrPickup = false;
 
+	//站在物品堆上时每回合顺手拾取一件，走过去经过的物品也能捡起来
+	private boolean 自动拾取() {
+
+		if (!SPDSettings.自动拾取()) return false;
+
+		//视野里有敌人就先不捡，除非关掉了发现敌人打断
+		if (!无敌人干扰自动拾取()) return false;
+
+		Heap heap = Dungeon.level.heaps.get( pos );
+		if (heap == null || heap.type != Type.HEAP) return false;
+
+		Item item = heap.peek();
+		if (!item.doPickUp( this )) return false;
+
+		heap.pickUp();
+		GLog.i( Messages.capitalize(Messages.get(this, "you_now_have", item.name())) );
+
+		return true;
+	}
+
 	//whether moving to a heap should pick it up (or open it) without another tap.
 	//standard heaps are skipped while enemies are in sight, unless the enemy interrupt setting is off
 	private boolean 可自动踩( Heap heap, int cell ) {
@@ -1201,9 +1226,9 @@ public class Hero extends Char {
 
 		switch (heap.type) {
 			case HEAP:
-				return SPDSettings.自动拾取() && autoPickUpUnhindered();
+				return SPDSettings.自动拾取() && 无敌人干扰自动拾取();
 			case FOR_SALE:
-				return autoPickUpUnhindered();
+				return 无敌人干扰自动拾取();
 			default:
 				//chests and similar containers open as normal
 				return true;
@@ -1211,7 +1236,7 @@ public class Hero extends Char {
 	}
 
 	//true when nothing in sight should stop the hero from picking items up by itself
-	private boolean autoPickUpUnhindered() {
+	private boolean 无敌人干扰自动拾取() {
 		return visibleEnemies.isEmpty() || !SPDSettings.新敌打断();
 	}
 
@@ -1255,12 +1280,6 @@ public class Hero extends Char {
 					}
 					
 					curAction = null;
-
-					//keep clearing the heap while the setting is on, each item still costs its own pickup time
-					if (SPDSettings.自动拾取() && heap.type == Type.HEAP
-							&& heap.size() > 0 && autoPickUpUnhindered()) {
-						curAction = new HeroAction.PickUp( dst );
-					}
 				} else {
 
 					if (waitOrPickup) {
