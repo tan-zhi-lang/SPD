@@ -65,6 +65,11 @@ public class Toolbar extends Component {
 	private Tool btnInventory;
 	private QuickslotTool[] btnQuick;
 	private SlotSwapTool btnSwap;
+
+	//toolbar.png lays the quickslot frames out as squares at a fixed stride, starting at 快捷框起
+	private static final int 快捷框起 = 72;
+	private static final int 快捷格宽 = 24;
+	private static final int 快捷格高 = 24;
 	
 	private PickedUpItem pickedUp;
 	
@@ -96,11 +101,12 @@ public class Toolbar extends Component {
 	@Override
 	protected void createChildren() {
 
-		add(btnSwap = new SlotSwapTool(128, 0, 21, 23));
+		//the swap tool reuses a quickslot frame so the whole row stays square and uniform
+		add(btnSwap = new SlotSwapTool(快捷框起 + 快捷格宽, 0, 快捷格宽, 快捷格高));
 
 		btnQuick = new QuickslotTool[QuickSlot.SIZE];
 		for (int i = 0; i < btnQuick.length; i++){
-			add( btnQuick[i] = new QuickslotTool(64, 0, 22, 24, i) );
+			add( btnQuick[i] = new QuickslotTool(快捷框起, 0, 快捷格宽, 快捷格高, i) );
 		}
 
 		//hidden button for quickslot selector keybind
@@ -195,7 +201,7 @@ public class Toolbar extends Component {
 			}
 		});
 		
-		add(btnWait = new Tool(24, 0, 20, 26) {
+		add(btnWait = new Tool(24, 0, 24, 24) {
 			@Override
 			protected void onClick() {
 				if (Dungeon.hero != null &&  Dungeon.hero.ready && !GameScene.cancel()) {
@@ -227,7 +233,7 @@ public class Toolbar extends Component {
 				return true;
 			}
 		});
-		btnWait.icon( 176, 0, 16, 16 );
+		btnWait.icon( 192, 0, 16, 16 );
 
 		//hidden button for rest keybind
 		add(new Button(){
@@ -284,7 +290,7 @@ public class Toolbar extends Component {
 			}
 		});
 		
-		add(btnSearch = new Tool(44, 0, 20, 26) {
+		add(btnSearch = new Tool(48, 0, 24, 24) {
 			@Override
 			protected void onClick() {
 				if (Dungeon.hero != null && Dungeon.hero.ready) {
@@ -314,9 +320,9 @@ public class Toolbar extends Component {
 				return true;
 			}
 		});
-		btnSearch.icon( 192, 0, 16, 16 );
+		btnSearch.icon( 208, 0, 16, 16 );
 		
-		add(btnInventory = new Tool(0, 0, 24, 26) {
+		add(btnInventory = new Tool(0, 0, 24, 24) {
 			private CurrencyIndicator ind;
 
 			private Image arrow;
@@ -388,7 +394,7 @@ public class Toolbar extends Component {
 				super.enable(value);
 			}
 		});
-		btnInventory.icon( 160, 0, 16, 16 );
+		btnInventory.icon( 176, 0, 16, 16 );
 
 		//hidden button for inventory selector keybind
 		add(new Button(){
@@ -526,9 +532,11 @@ public class Toolbar extends Component {
 
 		float right = width;
 
+		//quickslots have to fit next to the inventory/wait/search tools, so the threshold follows their real widths
+		int 工具栏宽 = (int)(btnInventory.width() + btnWait.width() + btnSearch.width());
 		int quickslotsToShow = 4;
-		if (PixelScene.uiCamera.width > 152) quickslotsToShow ++;
-		if (PixelScene.uiCamera.width > 170) quickslotsToShow ++;
+		if (PixelScene.uiCamera.width > 工具栏宽 + 快捷格宽 * 4) quickslotsToShow ++;
+		if (PixelScene.uiCamera.width > 工具栏宽 + 快捷格宽 * 5) quickslotsToShow ++;
 
 		int startingSlot;
 		if (SPDSettings.quickSwapper() && quickslotsToShow < 6){
@@ -562,15 +570,15 @@ public class Toolbar extends Component {
 			for(int i = endingSlot; i >= startingSlot; i--) {
 				if (i == endingSlot){
 					btnQuick[i].border(0, 2);
-					btnQuick[i].frame(106, 0, 19, 24);
+					btnQuick[i].frame(快捷框起 + 快捷格宽 * 2, 0, 快捷格宽, 快捷格高);
 				} else if (i == 0){
 					btnQuick[i].border(2, 1);
-					btnQuick[i].frame(86, 0, 20, 24);
+					btnQuick[i].frame(快捷框起, 0, 快捷格宽, 快捷格高);
 				} else {
 					btnQuick[i].border(0, 1);
-					btnQuick[i].frame(88, 0, 18, 24);
+					btnQuick[i].frame(快捷框起 + 快捷格宽, 0, 快捷格宽, 快捷格高);
 				}
-				btnQuick[i].setPos(right-btnQuick[i].width(), y+2);
+				btnQuick[i].setPos(right-btnQuick[i].width(), y);
 				right = btnQuick[i].left();
 			}
 
@@ -583,14 +591,14 @@ public class Toolbar extends Component {
 			if (i == startingSlot && !SPDSettings.flipToolbar() ||
 				i == endingSlot && SPDSettings.flipToolbar()){
 				btnQuick[i].border(0, 2);
-				btnQuick[i].frame(106, 0, 19, 24);
+				btnQuick[i].frame(快捷框起 + 快捷格宽 * 2, 0, 快捷格宽, 快捷格高);
 			} else if (i == startingSlot && SPDSettings.flipToolbar() ||
 					i == endingSlot && !SPDSettings.flipToolbar()){
 				btnQuick[i].border(2, 1);
-				btnQuick[i].frame(86, 0, 20, 24);
+				btnQuick[i].frame(快捷框起, 0, 快捷格宽, 快捷格高);
 			} else {
 				btnQuick[i].border(0, 1);
-				btnQuick[i].frame(88, 0, 18, 24);
+				btnQuick[i].frame(快捷框起 + 快捷格宽, 0, 快捷格宽, 快捷格高);
 			}
 		}
 
@@ -611,14 +619,14 @@ public class Toolbar extends Component {
 
 				float left = 0;
 
-				btnQuick[startingSlot].setPos(btnInventory.left() - btnQuick[startingSlot].width(), y + 2);
+				btnQuick[startingSlot].setPos(btnInventory.left() - btnQuick[startingSlot].width(), y);
 				for (int i = startingSlot+1; i <= endingSlot; i++) {
-					btnQuick[i].setPos(btnQuick[i-1].left() - btnQuick[i].width(), y + 2);
+					btnQuick[i].setPos(btnQuick[i-1].left() - btnQuick[i].width(), y);
 					shift = btnSearch.right() - btnQuick[i].left();
 				}
 
 				if (btnSwap.visible){
-					btnSwap.setPos(btnQuick[endingSlot].left() - (btnSwap.width()-2), y+3);
+					btnSwap.setPos(btnQuick[endingSlot].left() - (btnSwap.width()-2), y);
 					shift = btnSearch.right() - btnSwap.left();
 				}
 
@@ -638,14 +646,14 @@ public class Toolbar extends Component {
 				btnSearch.setPos(btnWait.left() - btnSearch.width(), y);
 				btnInventory.setPos(btnSearch.left() - btnInventory.width(), y);
 
-				btnQuick[startingSlot].setPos(btnInventory.left() - btnQuick[startingSlot].width(), y + 2);
+				btnQuick[startingSlot].setPos(btnInventory.left() - btnQuick[startingSlot].width(), y);
 				for (int i = startingSlot+1; i <= endingSlot; i++) {
-					btnQuick[i].setPos(btnQuick[i-1].left() - btnQuick[i].width(), y + 2);
+					btnQuick[i].setPos(btnQuick[i-1].left() - btnQuick[i].width(), y);
 					shift = -btnQuick[i].left();
 				}
 
 				if (btnSwap.visible){
-					btnSwap.setPos(btnQuick[endingSlot].left() - (btnSwap.width()-2), y+3);
+					btnSwap.setPos(btnQuick[endingSlot].left() - (btnSwap.width()-2), y);
 					shift = -btnSwap.left();
 				}
 				
@@ -671,11 +679,11 @@ public class Toolbar extends Component {
 			btnInventory.setPos( (right - btnInventory.right()), y);
 
 			for(int i = startingSlot; i <= endingSlot; i++) {
-				btnQuick[i].setPos( right - btnQuick[i].right(), y+2);
+				btnQuick[i].setPos( right - btnQuick[i].right(), y);
 			}
 
 			if (btnSwap.visible){
-				btnSwap.setPos( right - btnSwap.right(), y+3);
+				btnSwap.setPos( right - btnSwap.right(), y);
 			}
 
 		}
