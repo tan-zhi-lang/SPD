@@ -61,6 +61,7 @@ public class StatusPane extends Component {
 
 	private Image shieldHP;
 	private Image hp;
+	private Image 血残影; //血条残影：压暗的同色条，显示刚刚失去的血量
 	private Image Dot; //a visual darkening over HP and shield that shows total incoming DOT
 	private BitmapText hpText;
 	private Button heroInfoOnBar;
@@ -71,9 +72,13 @@ public class StatusPane extends Component {
 	//绿条：饥饿度，复用血条贴图改色，框架取自 FSPD 状态栏贴图
 	private NinePatch 饿条框;
 	private Image 饿条;
-	private Image starvingZone;
+	private Image 饿残影; //绿条残影
 	private BitmapText 饿文字;
 	private int 旧饥饿 = -1;
+
+	//两条条形图的缓冲值，主条即时、残影延迟收缩
+	private final 缓冲条 血缓冲 = new 缓冲条();
+	private final 缓冲条 饿缓冲 = new 缓冲条();
 
 	private int lastLvl = -1;
 
@@ -160,6 +165,12 @@ public class StatusPane extends Component {
 		compass = new Compass( Statistics.amuletObtained ? Dungeon.level.entrance() : Dungeon.level.exit() );
 		add( compass );
 
+		if (large)  血残影 = new Image(asset, 0, 103, 128, 9);
+		else        血残影 = new Image(asset, 0, 40, 50, 4);
+		血残影.hardlight(0x808080); //同色压暗
+		血残影.visible = false;
+		add(血残影);
+
 		if (large)  shieldHP = new Image(asset, 0, 112, 128, 9);
 		else        shieldHP = new Image(asset, 0, 44, 50, 4);
 		add(shieldHP);
@@ -183,26 +194,26 @@ public class StatusPane extends Component {
 				饿条框 = new NinePatch(asset, 64, 48, 12, 12, 2, 4, 3, 3);
 				add(饿条框);
 
+				饿残影 = new Image(asset, 0, 112, 128, 9);
+				饿残影.hardlight(0x196619); //0x33CC33 压暗
+				饿残影.visible = false;
+				add(饿残影);
+
 				饿条 = new Image(asset, 0, 112, 128, 9);
 				饿条.hardlight(0x33CC33);
 				add(饿条);
-
-				starvingZone = new Image(asset, 0, 112, 128, 9);
-				starvingZone.hardlight(0x000000);
-				starvingZone.alpha(0.30f);
-				add(starvingZone);
 			} else {
 				饿条框 = new NinePatch(asset, 0, 52, 53, 8, 1, 1, 1, 1);
 				add(饿条框);
 
+				饿残影 = new Image(asset, 0, 44, 50, 4);
+				饿残影.hardlight(0x196619); //0x33CC33 压暗
+				饿残影.visible = false;
+				add(饿残影);
+
 				饿条 = new Image(asset, 0, 44, 50, 4);
 				饿条.hardlight(0x33CC33);
 				add(饿条);
-
-				starvingZone = new Image(asset, 0, 44, 50, 4);
-				starvingZone.hardlight(0x000000);
-				starvingZone.alpha(0.30f);
-				add(starvingZone);
 			}
 
 			饿文字 = new BitmapText(PixelScene.pixelFont);
@@ -287,8 +298,8 @@ public class StatusPane extends Component {
 			exp.x = x + 30;
 			exp.y = y + 30;
 
-			hp.x = shieldHP.x = Dot.x = x + 30;
-			hp.y = shieldHP.y = Dot.y = y + 19;
+			hp.x = 血残影.x = shieldHP.x = Dot.x = x + 30;
+			hp.y = 血残影.y = shieldHP.y = Dot.y = y + 19;
 
 			hpText.x = hp.x + (128 - hpText.width())/2f;
 			hpText.y = hp.y + 1;
@@ -301,10 +312,8 @@ public class StatusPane extends Component {
 			if (显示饥饿) {
 				饿条框.x = x + 30;
 				饿条框.y = y + 6;
-				饿条.x = x + 30;
-				饿条.y = y + 8;
-				starvingZone.x = 饿条.x;
-				starvingZone.y = 饿条.y;
+				饿条.x = 饿残影.x = x + 30;
+				饿条.y = 饿残影.y = y + 8;
 
 				饿文字.x = 饿条.x + (饿条.width - 饿文字.width())/2f;
 				饿文字.y = 饿条.y + (饿条.height - (饿文字.baseLine()+饿文字.scale.y))/2f;
@@ -342,11 +351,12 @@ public class StatusPane extends Component {
 					hpCutout.y = y;
 				}
 				hp.frame(50-hpWidth, 40, 50, 4);
+				血残影.frame(50-hpWidth, 40, 50, 4);
 				shieldHP.frame(50-hpWidth, 44, 50, 4);
 			}
 
-			hp.x = shieldHP.x = Dot.x = hpleft;
-			hp.y = shieldHP.y = Dot.y = y + 2;
+			hp.x = 血残影.x = shieldHP.x = Dot.x = hpleft;
+			hp.y = 血残影.y = shieldHP.y = Dot.y = y + 2;
 
 			hpText.scale.set(PixelScene.align(0.5f));
 			hpText.x = hp.x + 1;
@@ -366,11 +376,8 @@ public class StatusPane extends Component {
 				饿条框.x = hpleft - 1;
 				饿条框.y = y + 7;
 
-				饿条.x = x + 29;
-				饿条.y = y + 9;
-
-				starvingZone.x = 饿条.x;
-				starvingZone.y = 饿条.y;
+				饿条.x = 饿残影.x = x + 29;
+				饿条.y = 饿残影.y = y + 9;
 
 				饿文字.scale.set(PixelScene.align(0.5f));
 				饿文字.x = 饿条.x;
@@ -434,8 +441,13 @@ public class StatusPane extends Component {
 			DOTPercent    /= excess;
 		}
 
-		hp.scale.x = healthPercent;
-		shieldHP.scale.x = healthPercent + shieldPercent;
+		//血条缓冲：主条即时，残影延迟收缩；盾条跟着主条走，免得回血时白条先窜出去
+		血缓冲.更新(healthPercent, Game.elapsed);
+		hp.scale.x = 血缓冲.主条();
+		血残影.scale.x = 血缓冲.残影();
+		血残影.visible = 血缓冲.残影可见();
+
+		shieldHP.scale.x = 血缓冲.主条() + shieldPercent;
 		Dot.scale.x = Math.min(DOTPercent, shieldHP.scale.x);
 		Dot.x = shieldHP.x + shieldHP.width() - Dot.width();
 
@@ -451,17 +463,19 @@ public class StatusPane extends Component {
 		}
 
 		if (显示饥饿) {
-			//绿条：显示饱食度（满格=吃饱），低于 HUNGRY 线的一段压暗表示进入饥饿
+			//绿条：显示饱食度（满格=吃饱）
 			int 饥饿等级 = (int) Hunger.STARVING;
 			Hunger hunger = Dungeon.hero.buff(Hunger.class);
 			if (hunger != null){
 				饥饿等级 -= hunger.hunger();
 			}
 			float 饥饿占比 = GameMath.gate(0f, 饥饿等级 / Hunger.STARVING, 1f);
-			饿条.scale.x = 饥饿占比;
-			float starvingStart = 1f - Hunger.HUNGRY / Hunger.STARVING;
-			starvingZone.x = 饿条.x;
-			starvingZone.scale.x = Math.max(0f, starvingStart - 饥饿占比);
+
+			//绿条缓冲：主条即时，残影延迟收缩
+			饿缓冲.更新(饥饿占比, Game.elapsed);
+			饿条.scale.x = 饿缓冲.主条();
+			饿残影.scale.x = 饿缓冲.残影();
+			饿残影.visible = 饿缓冲.残影可见();
 
 			if (旧饥饿 != 饥饿等级){
 				饿文字.text(饥饿等级 + "/" + (int) Hunger.STARVING);
@@ -469,7 +483,7 @@ public class StatusPane extends Component {
 				if (large) 饿文字.x = 饿条.x + (饿条.width - 饿文字.width())/2f;
 				else       饿文字.x = 饿条.x + 2;
 				旧饥饿 = 饥饿等级;
-		}
+			}
 		}
 
 		if (large) {
@@ -530,11 +544,12 @@ public class StatusPane extends Component {
 		avatar.alpha(value);
 		shieldHP.alpha(value);
 		hp.alpha(value);
+		血残影.alpha(value);
 		hpText.alpha(0.6f*value);
 		if (显示饥饿) {
 			饿条框.alpha(value);
 			饿条.alpha(value);
-			starvingZone.alpha(0.30f*value);
+			饿残影.alpha(value);
 			饿文字.alpha(0.6f*value);
 		}
 		exp.alpha(value);
