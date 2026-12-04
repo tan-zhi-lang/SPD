@@ -67,6 +67,7 @@ public class WndSettings extends WndTabbed {
 
 	private DisplayTab  display;
 	private UITab       ui;
+	private GameTab     game;
 	private InputTab    input;
 	private AudioTab    audio;
 
@@ -107,6 +108,20 @@ public class WndSettings extends WndTabbed {
 			}
 		});
 
+		game = new GameTab();
+		game.setSize(width, 0);
+		height = Math.max(height, game.height());
+		add( game );
+
+		add( new IconTab(Icons.get(Icons.CONTROLLER)){
+			@Override
+			protected void select(boolean value) {
+				super.select(value);
+				game.visible = game.active = value;
+				if (value) last_index = 2;
+			}
+		});
+
 		input = new InputTab();
 		input.setSize(width, 0);
 		height = Math.max(height, input.height());
@@ -124,7 +139,7 @@ public class WndSettings extends WndTabbed {
 				protected void select(boolean value) {
 					super.select(value);
 					input.visible = input.active = value;
-					if (value) last_index = 2;
+					if (value) last_index = 3;
 				}
 			});
 		}
@@ -141,7 +156,7 @@ public class WndSettings extends WndTabbed {
 			protected void select(boolean value) {
 				super.select(value);
 				audio.visible = audio.active = value;
-				if (value) last_index = 3;
+				if (value) last_index = 4;
 			}
 		});
 
@@ -582,6 +597,70 @@ public class WndSettings extends WndTabbed {
 			height = chkVibrate.bottom();
 		}
 
+	}
+
+	private static class GameTab extends Component {
+
+		RenderedTextBlock title;
+		ColorBlock sep1;
+		CheckBox 快动作勾选;
+		CheckBox 打断勾选;
+		CheckBox 拾取勾选;
+
+		@Override
+		protected void createChildren() {
+			title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
+			title.hardlight(TITLE_COLOR);
+			add(title);
+
+			sep1 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep1);
+
+			快动作勾选 = new CheckBox(Messages.get(this, "fast_action_anims")) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.快动作(checked());
+				}
+			};
+			快动作勾选.checked(SPDSettings.快动作());
+			add(快动作勾选);
+
+			打断勾选 = new CheckBox(Messages.get(this, "interrupt_on_new_enemy")) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.新敌打断(checked());
+				}
+			};
+			打断勾选.checked(SPDSettings.新敌打断());
+			add(打断勾选);
+
+			拾取勾选 = new CheckBox(Messages.get(this, "auto_pickup")) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					SPDSettings.自动拾取(checked());
+				}
+			};
+			拾取勾选.checked(SPDSettings.自动拾取());
+			add(拾取勾选);
+		}
+
+		@Override
+		protected void layout() {
+			title.setPos((width - title.width())/2, y + GAP);
+			sep1.size(width, 1);
+			sep1.y = title.bottom() + 3*GAP;
+
+			快动作勾选.setRect(0, sep1.y + 1 + GAP, width, BTN_HEIGHT);
+
+			打断勾选.setRect(0, 快动作勾选.bottom() + GAP, width, BTN_HEIGHT);
+
+			拾取勾选.setRect(0, 打断勾选.bottom() + GAP, width, BTN_HEIGHT);
+
+			height = 拾取勾选.bottom();
+		}
 	}
 
 	private static class InputTab extends Component{
