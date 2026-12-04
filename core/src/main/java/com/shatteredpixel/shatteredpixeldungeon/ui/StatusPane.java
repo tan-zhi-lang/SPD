@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDAction;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -111,8 +112,12 @@ public class StatusPane extends Component {
 		this.large = large;
 
 		//英雄带饥饿值时才显示绿条，此时换成多一行条形框架的贴图
-		显示饥饿 = true;
 
+		if(Dungeon.isChallenged(Challenges.NO_FOOD)) {
+			显示饥饿 = true;
+		}else{
+			显示饥饿 = false;
+		}
 		String asset = Assets.Interfaces.STATUS;
 
 		if (large)  bg = new NinePatch( asset, 0, 64, 41, 39, 33, 0, 4, 0 );
@@ -328,7 +333,7 @@ public class StatusPane extends Component {
 			heroInfoOnBar.setRect(heroInfo.right(), y + 19, 130, 20);
 
 			//little extra for 14th buff
-			buffs.setRect(x + 31, y - 12, 142, 16);
+			buffs.setRect(x + 31, y - (显示饥饿?12:0), 142, 16);
 
 			busy.x = x + bg.width + 1;
 			busy.y = y + bg.height - 9;
