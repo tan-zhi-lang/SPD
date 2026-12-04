@@ -67,6 +67,7 @@ public class ItemSpriteSheet {
 	public static final int MOB_HOLDER      = PLACEHOLDERS+16;
 	public static final int DOCUMENT_HOLDER = PLACEHOLDERS+17;
 	static{
+
 		assignItemRect(SOMETHING,       8,  13);
 		
 		assignItemRect(WEAPON_HOLDER,   14, 14);
@@ -87,6 +88,26 @@ public class ItemSpriteSheet {
 		assignItemRect(MOB_HOLDER,      15, 14);
 		assignItemRect(DOCUMENT_HOLDER, 10, 11);
 
+		assignItemRect(WEAPON_HOLDER,   14, 14);
+		assignItemRect(ARMOR_HOLDER,    14, 12);
+		assignItemRect(MISSILE_HOLDER,  15, 15);
+		assignItemRect(WAND_HOLDER,     14, 14);
+		assignItemRect(RING_HOLDER,     8,  10);
+		assignItemRect(ARTIFACT_HOLDER, 15, 15);
+		assignItemRect(TRINKET_HOLDER,  16, 11);
+		assignItemRect(FOOD_HOLDER,     15, 11);
+		assignItemRect(BOMB_HOLDER,     10, 13);
+		assignItemRect(POTION_HOLDER,   12, 14);
+		assignItemRect(SEED_HOLDER,     10, 10);
+		assignItemRect(SCROLL_HOLDER,   15, 14);
+		assignItemRect(STONE_HOLDER,    14, 12);
+		assignItemRect(ELIXIR_HOLDER,   12, 14);
+		assignItemRect(SPELL_HOLDER,    8,  16);
+		assignItemRect(MOB_HOLDER,      15, 14);
+		assignItemRect(DOCUMENT_HOLDER, 10, 11);
+
+
+		assignItemRect(SOMETHING,       8,  13);
 		assignItemRect(WEAPON_HOLDER,   14, 14);
 		assignItemRect(ARMOR_HOLDER,    14, 12);
 		assignItemRect(MISSILE_HOLDER,  15, 15);
