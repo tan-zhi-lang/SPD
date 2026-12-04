@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline;
@@ -35,7 +37,7 @@ import com.watabou.utils.Random;
 
 public class Corrupting extends Weapon.Enchantment {
 	
-	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 0x440066 );
+	private static ItemSprite.Glowing BLACK = new ItemSprite.Glowing( 物品颜色.暗紫 );
 	
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {

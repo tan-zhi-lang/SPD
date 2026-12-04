@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Poison;
@@ -32,7 +34,7 @@ import com.watabou.utils.Random;
 
 public class Venomous extends Weapon.Enchantment {
 
-	private static ItemSprite.Glowing PURPLE = new ItemSprite.Glowing( 0x4400AA );
+	private static ItemSprite.Glowing PURPLE = new ItemSprite.Glowing( 物品颜色.靛紫 );
 
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {

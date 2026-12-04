@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
@@ -31,7 +33,7 @@ import com.watabou.utils.Random;
 
 public class Vorpal extends Weapon.Enchantment {
 
-	private static ItemSprite.Glowing RED = new ItemSprite.Glowing( 0xAA6666 );
+	private static ItemSprite.Glowing RED = new ItemSprite.Glowing( 物品颜色.灰红 );
 
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {

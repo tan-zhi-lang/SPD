@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -43,9 +45,9 @@ import com.watabou.utils.Random;
 
 public class Crystal extends Weapon.Enchantment {
 
-	private static ItemSprite.Glowing LIGHT_BLUE = new ItemSprite.Glowing( 0x0088FF );
-	private static ItemSprite.Glowing FLAW = new ItemSprite.Glowing( 0x0088FF, 0.5f );
-	private static ItemSprite.Glowing CRACK = new ItemSprite.Glowing( 0x0088FF, 0.25f );
+	private static ItemSprite.Glowing LIGHT_BLUE = new ItemSprite.Glowing( 物品颜色.蓝 );
+	private static ItemSprite.Glowing FLAW = new ItemSprite.Glowing( 物品颜色.蓝, 0.5f );
+	private static ItemSprite.Glowing CRACK = new ItemSprite.Glowing( 物品颜色.蓝, 0.25f );
 
 	private float durability = 100;
 

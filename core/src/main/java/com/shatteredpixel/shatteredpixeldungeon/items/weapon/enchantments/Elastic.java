@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
@@ -32,7 +34,7 @@ import com.watabou.utils.Random;
 
 public class Elastic extends Weapon.Enchantment {
 	
-	private static ItemSprite.Glowing PINK = new ItemSprite.Glowing( 0xFF00FF );
+	private static ItemSprite.Glowing PINK = new ItemSprite.Glowing( 物品颜色.品红 );
 	
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage ) {
