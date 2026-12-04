@@ -143,39 +143,39 @@ public enum Icons {
 	}
 	
 	public static Image get( Icons type ) {
-		Image icon = new Image( Assets.Interfaces.ICONS );
+		Image icon = new 描边图标( Assets.Interfaces.ICONS );
 		switch (type) {
 
 			case ENTER:
-				icon.frame( icon.texture.uvRectBySize( 0, 0, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 1, 1, 14, 14 ) );
 				break;
 			case GOLD:
-				icon.frame( icon.texture.uvRectBySize( 17, 0, 17, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 18, 1, 15, 14 ) );
 				break;
 			case RANKINGS:
-				icon.frame( icon.texture.uvRectBySize( 34, 0, 17, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 35, 1, 15, 14 ) );
 				break;
 			case BADGES:
-				icon.frame( icon.texture.uvRectBySize( 51, 0, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 52, 1, 14, 14 ) );
 				break;
 			case NEWS:
-				icon.frame( icon.texture.uvRectBySize( 68, 0, 16, 15 ) );
+				icon.frame( icon.texture.uvRectBySize( 69, 1, 14, 13 ) );
 				break;
 			case CHANGES:
-				icon.frame( icon.texture.uvRectBySize( 85, 0, 15, 15 ) );
+				icon.frame( icon.texture.uvRectBySize( 86, 1, 13, 13 ) );
 				break;
 			case PREFS:
-				icon.frame( icon.texture.uvRectBySize( 102, 0, 14, 14 ) );
+				icon.frame( icon.texture.uvRectBySize( 103, 1, 12, 12 ) );
 				break;
 			case SHPX:
-				icon.frame( icon.texture.uvRectBySize( 119, 0, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 120, 1, 14, 14 ) );
 				break;
 			case JOURNAL:
-				icon.frame( icon.texture.uvRectBySize( 136, 0, 17, 15 ) );
+				icon.frame( icon.texture.uvRectBySize( 137, 1, 15, 13 ) );
 				break;
 
 			case EXIT:
-				icon.frame( icon.texture.uvRectBySize( 0, 16, 15, 11 ) );
+				icon.frame( icon.texture.uvRectBySize( 1, 17, 13, 9 ) );
 				break;
 			case DISPLAY:
 				if (!PixelScene.landscape()){
@@ -184,62 +184,62 @@ public enum Icons {
 					return get(DISPLAY_LAND);
 				}
 			case DISPLAY_PORT:
-				icon.frame( icon.texture.uvRectBySize( 16, 16, 12, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 17, 17, 10, 14 ) );
 				break;
 			case DISPLAY_LAND:
-				icon.frame( icon.texture.uvRectBySize( 32, 16, 16, 12 ) );
+				icon.frame( icon.texture.uvRectBySize( 33, 17, 14, 10 ) );
 				break;
 			case DATA:
-				icon.frame( icon.texture.uvRectBySize( 48, 16, 14, 15 ) );
+				icon.frame( icon.texture.uvRectBySize( 49, 17, 12, 13 ) );
 				break;
 			case AUDIO:
-				icon.frame( icon.texture.uvRectBySize( 64, 16, 14, 14 ) );
+				icon.frame( icon.texture.uvRectBySize( 65, 17, 12, 12 ) );
 				break;
 			case LANGS:
-				icon.frame( icon.texture.uvRectBySize( 80, 16, 14, 11 ) );
+				icon.frame( icon.texture.uvRectBySize( 81, 17, 12, 9 ) );
 				break;
 			case CONTROLLER:
-				icon.frame( icon.texture.uvRectBySize( 96, 16, 16, 12 ) );
+				icon.frame( icon.texture.uvRectBySize( 97, 17, 14, 10 ) );
 				break;
 			case KEYBOARD:
-				icon.frame( icon.texture.uvRectBySize( 112, 16, 15, 12 ) );
+				icon.frame( icon.texture.uvRectBySize( 113, 17, 13, 10 ) );
 				break;
 			case STATS:
-				icon.frame( icon.texture.uvRectBySize( 128, 16, 16, 13 ) );
+				icon.frame( icon.texture.uvRectBySize( 129, 17, 14, 11 ) );
 				break;
 			case CHALLENGE_GREY:
-				icon.frame( icon.texture.uvRectBySize( 144, 16, 15, 12 ) );
+				icon.frame( icon.texture.uvRectBySize( 145, 17, 14, 10 ) );
 				break;
 			case SCROLL_GREY:
-				icon.frame( icon.texture.uvRectBySize( 160, 16, 15, 14 ) );
+				icon.frame( icon.texture.uvRectBySize( 161, 17, 13, 12 ) );
 				break;
 			case SEED:
-				icon.frame( icon.texture.uvRectBySize( 176, 16, 15, 10 ) );
+				icon.frame( icon.texture.uvRectBySize( 177, 16, 13, 8 ) );
 				break;
 			case LEFTARROW:
-				icon.frame( icon.texture.uvRectBySize( 192, 16, 14, 9 ) );
+				icon.frame( icon.texture.uvRectBySize( 193, 17, 12, 7 ) );
 				break;
 			case RIGHTARROW:
-				icon.frame( icon.texture.uvRectBySize( 208, 16, 14, 9 ) );
+				icon.frame( icon.texture.uvRectBySize( 209, 17, 12, 7 ) );
 				break;
 			case CALENDAR:
-				icon.frame( icon.texture.uvRectBySize( 224, 16, 15, 12 ) );
+				icon.frame( icon.texture.uvRectBySize( 225, 17, 13, 10 ) );
 				break;
 			case CHEVRON:
-				icon.frame( icon.texture.uvRectBySize( 240, 16, 13, 10 ) );
+				icon.frame( icon.texture.uvRectBySize( 241, 17, 11, 8 ) );
 				break;
 			case SHUFFLE:
-				icon.frame(icon.texture.uvRectBySize( 240, 32, 15, 12 ) );
+				icon.frame(icon.texture.uvRectBySize( 241, 33, 13, 10 ) );
 				break;
 
 			case TARGET:
-				icon.frame( icon.texture.uvRectBySize( 0, 32, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 1, 33, 14, 14 ) );
 				break;
 			case INFO:
-				icon.frame( icon.texture.uvRectBySize( 16, 32, 14, 14 ) );
+				icon.frame( icon.texture.uvRectBySize( 17, 33, 12, 12 ) );
 				break;
 			case WARNING:
-				icon.frame( icon.texture.uvRectBySize( 32, 32, 14, 14 ) );
+				icon.frame( icon.texture.uvRectBySize( 33, 33, 12, 12 ) );
 				break;
 			case UNCHECKED:
 				icon.frame( icon.texture.uvRectBySize( 48, 32, 12, 12 ) );
@@ -260,82 +260,82 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 128, 32, 11, 11 ) );
 				break;
 			case CHALLENGE_COLOR:
-				icon.frame( icon.texture.uvRectBySize( 144, 32, 15, 12 ) );
+				icon.frame( icon.texture.uvRectBySize( 145, 33, 13, 10 ) );
 				break;
 			case SCROLL_COLOR:
-				icon.frame( icon.texture.uvRectBySize( 160, 32, 15, 14 ) );
+				icon.frame( icon.texture.uvRectBySize( 160, 33, 13, 12 ) );
 				break;
 			case COPY:
-				icon.frame( icon.texture.uvRectBySize( 176, 32, 13, 13 ) );
+				icon.frame( icon.texture.uvRectBySize( 177, 33, 11, 11 ) );
 				break;
 			case PASTE:
-				icon.frame( icon.texture.uvRectBySize( 192, 32, 13, 13 ) );
+				icon.frame( icon.texture.uvRectBySize( 193, 33, 11, 11 ) );
 				break;
 
 			case BACKPACK_LRG:
-				icon.frame( icon.texture.uvRectBySize( 0, 48, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 1, 49, 14, 14 ) );
 				break;
 			case TALENT:
-				icon.frame( icon.texture.uvRectBySize( 16, 48, 13, 13 ) );
+				icon.frame( icon.texture.uvRectBySize( 17, 49, 11, 11 ) );
 				break;
 			case MAGNIFY:
-				icon.frame( icon.texture.uvRectBySize( 32, 48, 14, 14 ) );
+				icon.frame( icon.texture.uvRectBySize( 33, 49, 12, 12 ) );
 				break;
 			case SNAKE:
-				icon.frame( icon.texture.uvRectBySize( 48, 48,  9, 13 ) );
+				icon.frame( icon.texture.uvRectBySize( 49, 49, 7, 11 ) );
 				break;
 			case BUFFS:
-				icon.frame( icon.texture.uvRectBySize( 64, 48, 16, 15 ) );
+				icon.frame( icon.texture.uvRectBySize( 65, 49, 14, 13 ) );
 				break;
 			case CATALOG:
-				icon.frame( icon.texture.uvRectBySize( 80, 48, 13, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 81, 49, 11, 14 ) );
 				break;
 			case ALCHEMY:
-				icon.frame( icon.texture.uvRectBySize( 96, 48, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 97, 49, 14, 14 ) );
 				break;
 			case GRASS:
-				icon.frame( icon.texture.uvRectBySize( 112, 48, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 113, 49, 14, 14 ) );
 				break;
 
 			case STAIRS:
-				icon.frame( icon.texture.uvRectBySize( 0, 64, 15, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 1, 65, 13, 14 ) );
 				break;
 			case STAIRS_CHASM:
-				icon.frame( icon.texture.uvRectBySize( 16, 64, 15, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 17, 65, 13, 14 ) );
 				break;
 			case STAIRS_WATER:
-				icon.frame( icon.texture.uvRectBySize( 32, 64, 15, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 33, 65, 13, 14 ) );
 				break;
 			case STAIRS_GRASS:
-				icon.frame( icon.texture.uvRectBySize( 48, 64, 15, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 49, 65, 13, 14 ) );
 				break;
 			case STAIRS_DARK:
-				icon.frame( icon.texture.uvRectBySize( 64, 64, 15, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 65, 65, 13, 14 ) );
 				break;
 			case STAIRS_LARGE:
-				icon.frame( icon.texture.uvRectBySize( 80, 64, 15, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 81, 65, 13, 14 ) );
 				break;
 			case STAIRS_TRAPS:
-				icon.frame( icon.texture.uvRectBySize( 96, 64, 15, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 97, 65, 13, 14 ) );
 				break;
 			case STAIRS_SECRETS:
-				icon.frame( icon.texture.uvRectBySize( 112, 64, 15, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 113, 65, 13, 14 ) );
 				break;
 			case WELL_HEALTH:
-				icon.frame( icon.texture.uvRectBySize( 128, 64, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 129, 65, 14, 14 ) );
 				break;
 			case WELL_AWARENESS:
-				icon.frame( icon.texture.uvRectBySize( 144, 64, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 145, 65, 14, 14 ) );
 				break;
 			case SACRIFICE_ALTAR:
-				icon.frame( icon.texture.uvRectBySize( 160, 64, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 161, 65, 14, 14 ) );
 				break;
 			case DISTANT_WELL:
-				icon.frame( icon.texture.uvRectBySize( 176, 64, 16, 16 ) );
+				icon.frame( icon.texture.uvRectBySize( 177, 65, 14, 14 ) );
 				break;
 
 			case SKULL:
-				icon.frame( icon.texture.uvRectBySize( 0, 80, 8, 8 ) );
+				icon.frame( icon.texture.uvRectBySize( 1, 81, 6, 6 ) );
 				break;
 			case BUSY:
 				icon.frame( icon.texture.uvRectBySize( 8, 80, 8, 8 ) );
@@ -356,37 +356,37 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 16, 88, 8, 8 ) );
 				break;
 			case DEPTH:
-				icon.frame( icon.texture.uvRectBySize( 32 + runTypeOfsX(), 80 + runTypeOfsY(), 6, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 32 + runTypeOfsX() + 1, 80 + runTypeOfsY() + 1, 4, 5 ) );
 				break;
 			case DEPTH_CHASM:
-				icon.frame( icon.texture.uvRectBySize( 40 + runTypeOfsX(), 80 + runTypeOfsY(), 7, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 40 + runTypeOfsX() + 1, 80 + runTypeOfsY() + 1, 5, 5 ) );
 				break;
 			case DEPTH_WATER:
-				icon.frame( icon.texture.uvRectBySize( 48 + runTypeOfsX(), 80 + runTypeOfsY(), 7, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 48 + runTypeOfsX() + 1, 80 + runTypeOfsY() + 1, 5, 5 ) );
 				break;
 			case DEPTH_GRASS:
-				icon.frame( icon.texture.uvRectBySize( 56 + runTypeOfsX(), 80 + runTypeOfsY(), 7, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 56 + runTypeOfsX() + 1, 80 + runTypeOfsY() + 1, 5, 5 ) );
 				break;
 			case DEPTH_DARK:
-				icon.frame( icon.texture.uvRectBySize( 64 + runTypeOfsX(), 80 + runTypeOfsY(), 7, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 64 + runTypeOfsX() + 1, 80 + runTypeOfsY() + 1, 5, 5 ) );
 				break;
 			case DEPTH_LARGE:
-				icon.frame( icon.texture.uvRectBySize( 72 + runTypeOfsX(), 80 + runTypeOfsY(), 7, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 72 + runTypeOfsX() + 1, 80 + runTypeOfsY() + 1, 5, 5 ) );
 				break;
 			case DEPTH_TRAPS:
-				icon.frame( icon.texture.uvRectBySize( 80 + runTypeOfsX(), 80 + runTypeOfsY(), 7, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 80 + runTypeOfsX() + 1, 80 + runTypeOfsY() + 1, 5, 5 ) );
 				break;
 			case DEPTH_SECRETS:
-				icon.frame( icon.texture.uvRectBySize( 88 + runTypeOfsX(), 80 + runTypeOfsY(), 7, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 88 + runTypeOfsX() + 1, 80 + runTypeOfsY() + 1, 5, 5 ) );
 				break;
 			case CHAL_COUNT:
-				icon.frame( icon.texture.uvRectBySize( 160, 80, 7, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 161, 81, 5, 5 ) );
 				break;
 			case COIN_SML:
-				icon.frame( icon.texture.uvRectBySize( 168, 80, 7, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 169, 81, 5, 5 ) );
 				break;
 			case ENERGY_SML:
-				icon.frame( icon.texture.uvRectBySize( 168, 88, 8, 7 ) );
+				icon.frame( icon.texture.uvRectBySize( 169, 89, 6, 5 ) );
 				break;
 			case BACKPACK:
 				icon.frame( icon.texture.uvRectBySize( 176, 80, 10, 10 ) );
@@ -408,13 +408,13 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 0, 96, 16, 13 ) );
 				break;
 			case ALEKS:
-				icon.frame( icon.texture.uvRectBySize( 16, 96, 16, 13 ) );
+				icon.frame( icon.texture.uvRectBySize( 17, 97, 14, 11 ) );
 				break;
 			case WATA:
-				icon.frame( icon.texture.uvRectBySize( 0, 112, 17, 12 ) );
+				icon.frame( icon.texture.uvRectBySize( 1, 113, 15, 10 ) );
 				break;
 			case PUMPKINVOLT:
-				icon.frame( icon.texture.uvRectBySize( 17, 112, 14, 15 ) );
+				icon.frame( icon.texture.uvRectBySize( 18, 113, 12, 13 ) );
 				break;
 
 			//large icons are scaled down to match game's size

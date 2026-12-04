@@ -74,6 +74,13 @@ public class ItemSprite extends MovieClip {
 	protected float shadowWidth     = 1f;
 	protected float shadowHeight    = 0.25f;
 	protected float shadowOffset    = 0.5f;
+
+	//描边开关，默认开启
+	public boolean outline = true;
+	//描边颜色（RGB），默认黑色
+	public int 描边色 = 0x000000;
+	//描边层：只绘制本体轮廓外的像素，不重复、不覆盖本体
+	private final 贴图描边 描边层 = new 贴图描边();
 	
 	public ItemSprite() {
 		this( ItemSpriteSheet.SOMETHING, null );
@@ -271,6 +278,12 @@ public class ItemSprite extends MovieClip {
 		emitter = null;
 	}
 
+	@Override
+	public void destroy() {
+		super.destroy();
+		描边层.销毁();
+	}
+
 	private float[] shadowMatrix = new float[16];
 
 	@Override
@@ -287,6 +300,14 @@ public class ItemSprite extends MovieClip {
 	public void draw() {
 		if (texture == null || (!dirty && buffer == null))
 			return;
+
+		//描边画在本体之前，只占用轮廓外那一圈像素
+		if (outline) {
+			描边层.颜色 = 描边色;
+			描边层.同步( this, frame );
+			updateMatrix();
+			描边层.绘制( this, camera(), matrix );
+		}
 
 		if (renderShadow) {
 			if (dirty) {
