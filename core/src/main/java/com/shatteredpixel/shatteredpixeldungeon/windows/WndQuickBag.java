@@ -82,7 +82,7 @@ public class WndQuickBag extends Window {
 
 		Collections.sort(items, quickBagComparator);
 
-		int btnWidth = 16;
+		int btnWidth = 20;
 		int btnHeight = 20;
 
 		//height of the toolbar and status pane, plus a little extra
