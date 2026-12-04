@@ -109,7 +109,7 @@ public class WelcomeScene extends PixelScene {
 		h -= insets.top + insets.bottom;
 
 		Image title = BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
-		add( title );
+//		add( title );
 
 		float topRegion = Math.max(title.height - 6, h*0.45f);
 
@@ -143,7 +143,7 @@ public class WelcomeScene extends PixelScene {
 		};
 		signs.x = title.x + (title.width() - signs.width())/2f;
 		signs.y = title.y;
-		add( signs );
+//		add( signs );
 		
 		StyledButton okay = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "continue")){
 			@Override
@@ -247,7 +247,7 @@ public class WelcomeScene extends PixelScene {
 		fb.y = y - fb.height();
 
 		align(fb);
-		add( fb );
+//		add( fb );
 	}
 
 	private void updateVersion(int previousVersion){

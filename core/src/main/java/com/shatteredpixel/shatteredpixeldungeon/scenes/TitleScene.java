@@ -105,7 +105,7 @@ public class TitleScene extends PixelScene {
 		h -= insets.top + insets.bottom;
 
 		title = BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
-		add( title );
+//		add( title );
 
 		float topRegion = Math.max(title.height - 6, h*0.45f);
 
@@ -121,6 +121,8 @@ public class TitleScene extends PixelScene {
 			leftFB = placeTorch(title.x + 16, title.y + 70);
 			rightFB = placeTorch(title.x + title.width - 16, title.y + 70);
 		}
+		leftFB.alpha(0);
+		rightFB.alpha(0);
 
 		signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
 			private float time = 0;
@@ -140,7 +142,7 @@ public class TitleScene extends PixelScene {
 		};
 		signs.x = title.x + (title.width() - signs.width())/2f;
 		signs.y = title.y;
-		add( signs );
+//		add( signs );
 
 		final Chrome.Type GREY_TR = Chrome.Type.GREY_BUTTON_TR;
 		
