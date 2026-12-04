@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
@@ -30,12 +32,14 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.ColorBlock;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.ColorMath;
 
 public class InventorySlot extends ItemSlot {
 
-	private static final int NORMAL		= 0x9953564D;
-	private static final int EQUIPPED	= 0x9991938C;
+	private static final int NORMAL		= 物品颜色.物品底色;
+	private static final int EQUIPPED	= 物品颜色.物品装备底色;
 
 	private ColorBlock bg;
 
@@ -87,18 +91,27 @@ public class InventorySlot extends ItemSlot {
 			bg.texture( TextureCache.createSolid( equipped ? EQUIPPED : NORMAL ) );
 			bg.resetColor();
 			if (item.cursed && item.cursedKnown) {
-				bg.ra = +0.3f;
-				bg.ga = -0.15f;
-				bg.ba = -0.15f;
+				bg.诅咒();
 			} else if (!item.isIdentified()) {
 				if ((item instanceof EquipableItem || item instanceof Wand) && item.cursedKnown){
-					bg.ba = +0.3f;
-					bg.ra = -0.1f;
+					bg.无诅咒();
 				} else {
-					bg.ra = +0.35f;
-					bg.ba = +0.35f;
+					bg.诅咒未知();
 				}
 			}
+
+			if (item.黑底色()) bg.黑色();
+			if (item.白底色()) bg.白色();
+			if (item.黄底色()) bg.黄色();
+			if (item.红底色()) bg.红色();
+			if (item.绿底色()) bg.绿色();
+			if (item.蓝底色()) bg.蓝色();
+			if (item.紫底色()) bg.紫色();
+			if (item.青底色()) bg.青色();
+			if (item.橙底色()) bg.橙色();
+			if (item.棕底色()) bg.棕色();
+			if (item.粉底色()) bg.粉色();
+			if (item.靛底色()) bg.靛色();
 
 			if (item.name() == null) {
 				enable( false );
@@ -114,6 +127,14 @@ public class InventorySlot extends ItemSlot {
 
 	public Item item(){
 		return item;
+	}
+
+	@Override
+	public void update() {
+		super.update();
+		if (item != null && item.彩底色()) {
+			bg.color(ColorMath.彩虹(Game.timeTotal / 2f));
+		}
 	}
 
 	@Override

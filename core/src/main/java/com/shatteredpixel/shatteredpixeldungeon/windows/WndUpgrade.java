@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
@@ -121,12 +123,12 @@ public class WndUpgrade extends Window {
 
 		// *** Sprites, showing item at current level and with +1 ***
 
-		ColorBlock bg1 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 0x9953564D);
+		ColorBlock bg1 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 物品颜色.物品底色);
 		bg1.x = COL_2 - ITEMSLOT_SIZE/2f;
 		bg1.y = message.bottom() + 2*GAP;
 		add(bg1);
 
-		ColorBlock bg2 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 0x9953564D);
+		ColorBlock bg2 = new ColorBlock(ITEMSLOT_SIZE, ITEMSLOT_SIZE, 物品颜色.物品底色);
 		bg2.x = COL_3 - ITEMSLOT_SIZE/2f;
 		bg2.y = message.bottom() + 2*GAP;
 		add(bg2);

@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
+import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -39,11 +40,13 @@ import com.watabou.glwrap.Vertexbuffer;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.Visual;
 import com.watabou.noosa.MovieClip;
 import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.PointF;
+import com.watabou.utils.ColorMath;
 import com.watabou.utils.Random;
 
 import java.nio.Buffer;
@@ -57,6 +60,8 @@ public class ItemSprite extends MovieClip {
 	public Heap heap;
 	
 	private Glowing glowing;
+	private Flare flare;
+	private Item 物品;
 	//FIXME: a lot of this emitter functionality isn't very well implemented.
 	//right now I want to ship 0.3.0, but should refactor in the future.
 	protected Emitter emitter;
@@ -206,7 +211,10 @@ public class ItemSprite extends MovieClip {
 	}
 
 	public ItemSprite view( Item item ){
-		view(item.image(), item.glowing());
+		Glowing g = item.第二光晕();
+		if (g == null) g = item.glowing();
+		view(item.image(), g);
+		物品 = item;
 		Emitter emitter = item.emitter();
 		if (emitter != null && parent != null) {
 			emitter.pos( this );
@@ -248,6 +256,7 @@ public class ItemSprite extends MovieClip {
 	public ItemSprite view( int image, Glowing glowing ) {
 		if (this.emitter != null) this.emitter.killAndErase();
 		emitter = null;
+		物品 = null;
 		frame( image );
 		glow( glowing );
 		return this;
@@ -265,12 +274,95 @@ public class ItemSprite extends MovieClip {
 	
 	public synchronized void glow( Glowing glowing ){
 		this.glowing = glowing;
-		if (glowing == null) resetColor();
+		if (glowing == null){
+			resetColor();
+			if (flare != null){
+				flare.killAndErase();
+				flare = null;
+			}
+		} else if (flare != null){
+			flare.color(glowing.color, true);
+		}
+	}
+
+	private void 同步光爆(){
+		if (parent == null) return;
+		if (flare == null){
+			flare = new Flare(6, SIZE);
+			flare.color(0xFFFFFF, true);
+			flare.angularSpeed = 90;
+		}
+		if (flare.parent != parent){
+			if (flare.parent != null){
+				flare.parent.erase(flare);
+			}
+			parent.addToBack(flare);
+		}
+		flare.point(center());
+		flare.visible = visible;
+
+		if (物品 != null && 物品.有光效()){
+			if (物品.彩光()){
+				彩虹流光(flare, 0.6f);
+			} else {
+				单色流光(flare, 物品);
+			}
+		} else if (glowing != null){
+			flare.color(glowing.color, true);
+		}
+	}
+
+	public static void 单色流光(Visual v, Item it){
+		float p = (Game.timeTotal % 2f) / 2f;
+		float t = 0.5f - 0.5f * (float)Math.cos( p * Math.PI * 2 );
+		if (it.白光())      { v.rm = v.gm = v.bm = 1f;   v.ra = v.ga = v.ba = 0.6f * t; }
+		else if (it.黑光()) { v.rm = v.gm = v.bm = 1f - 0.5f * t; v.ra = v.ga = v.ba = 0f; }
+		else if (it.黄光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0.6f * t; v.ga = 0.6f * t; v.ba = 0f; }
+		else if (it.青光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0f;   v.ga = 0.6f * t; v.ba = 0.6f * t; }
+		else if (it.紫光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0.6f * t; v.ga = 0f;   v.ba = 0.6f * t; }
+		else if (it.红光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0.6f * t; v.ga = 0f;   v.ba = 0f; }
+		else if (it.绿光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0f;   v.ga = 0.6f * t; v.ba = 0f; }
+		else if (it.蓝光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0f;   v.ga = 0f;   v.ba = 0.6f * t; }
+		else if (it.橙光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0.6f * t; v.ga = 0.3f * t; v.ba = 0f; }
+		else if (it.棕光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0.45f * t; v.ga = 0.25f * t; v.ba = 0.1f * t; }
+		else if (it.粉光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0.6f * t; v.ga = 0.2f * t; v.ba = 0.45f * t; }
+		else if (it.靛光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0.25f * t; v.ga = 0.1f * t; v.ba = 0.5f * t; }
+		else if (it.血金光()){ 血金随机( v ); }
+		else if (it.金光()) { v.rm = v.gm = v.bm = 1f;   v.ra = 0.6f * t; v.ga = 0.6f * t; v.ba = 0.3f * t; }
+		else if (it.暗金光()){ v.rm = v.gm = v.bm = 0.85f; v.ra = 0.35f * t; v.ga = 0.3f * t; v.ba = 0.1f * t; }
+		else if (it.白金光()){v.rm =v.gm =v.bm = 1f;v.ra =0.3f*t;v.ga =0.6f*t;v.ba =0.45f*t; }
+		else if (it.黑金光()){ v.rm = v.gm = v.bm = 0.85f; v.ra = 0.35f * t; v.ga = 0.3f * t; v.ba = 0.1f * t; }
+		else if (it.血光()) { v.rm = v.gm = v.bm = 0.8f; v.ra = 0.35f * t; v.ga = 0f;   v.ba = 0f; }
+	}
+
+	public static void 彩虹流光(Visual v, float 强度){
+		int c = ColorMath.彩虹( Game.timeTotal / 2f );
+		v.rm = v.gm = v.bm = 1f;
+		v.ra = ((c >> 16) & 0xFF) / 255f * 强度;
+		v.ga = ((c >> 8) & 0xFF) / 255f * 强度;
+		v.ba = (c & 0xFF) / 255f * 强度;
+	}
+
+	private static float 血金计时 = 0f;
+	private static boolean 血金红 = false;
+	private static void 血金随机( Visual v ){
+		血金计时 -= Game.elapsed;
+		if (血金计时 <= 0f){
+			血金计时 = 0.25f;
+			血金红 = Random.Float() < 0.5f;
+		}
+		v.rm = v.gm = v.bm = 1f;
+		if (血金红) { v.ra = 0.6f; v.ga = 0f; v.ba = 0f; }
+		else       { v.ra = v.ga = v.ba = 0.6f; }
 	}
 
 	@Override
 	public void kill() {
 		super.kill();
+		if (flare != null){
+			flare.killAndErase();
+			flare = null;
+		}
 		if (emitter != null) {
 			emitter.on = false;
 			emitter.autoKill = true;
@@ -402,6 +494,19 @@ public class ItemSprite extends MovieClip {
 			ra = glowing.red * value;
 			ga = glowing.green * value;
 			ba = glowing.blue * value;
+		}
+
+		if (visible && (glowing != null || (物品 != null && 物品.有光效()))) {
+			if (物品 != null){
+				if (物品.彩光()){
+					彩虹流光(this, 0.6f);
+				} else {
+					单色流光(this, 物品);
+				}
+			}
+			同步光爆();
+		} else if (flare != null){
+			flare.visible = false;
 		}
 	}
 

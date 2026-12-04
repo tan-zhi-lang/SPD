@@ -41,6 +41,8 @@ public class Gold extends Item {
 	{
 		image = ItemSpriteSheet.GOLD;
 		stackable = true;
+		黄底色 = true;
+		金光 = true;
 	}
 	
 	public Gold() {

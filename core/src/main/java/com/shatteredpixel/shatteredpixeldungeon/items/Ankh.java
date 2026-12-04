@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -106,7 +108,7 @@ public class Ankh extends Item {
 		blessed = true;
 	}
 
-	private static final Glowing WHITE = new Glowing( 0xFFFFCC );
+	private static final Glowing WHITE = new Glowing( 物品颜色.米白 );
 
 	@Override
 	public Glowing glowing() {

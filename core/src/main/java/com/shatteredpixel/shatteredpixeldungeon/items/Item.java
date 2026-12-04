@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -509,6 +510,97 @@ public class Item implements Bundlable {
 	}
 	
 	public ItemSprite.Glowing glowing() {
+		return null;
+	}
+
+	public boolean 白光 = false;
+	public boolean 黑光 = false;
+	public boolean 黄光 = false;
+	public boolean 青光 = false;
+	public boolean 紫光 = false;
+	public boolean 红光 = false;
+	public boolean 绿光 = false;
+	public boolean 蓝光 = false;
+	public boolean 橙光 = false;
+	public boolean 棕光 = false;
+	public boolean 粉光 = false;
+	public boolean 靛光 = false;
+	public boolean 彩光 = false;
+	public boolean 血金光 = false;
+	public boolean 金光 = false;
+	public boolean 暗金光 = false;
+	public boolean 白金光 = false;
+	public boolean 黑金光 = false;
+	public boolean 血光 = false;
+
+	public boolean 白光() { return 白光; }
+	public boolean 黑光() { return 黑光; }
+	public boolean 黄光() { return 黄光; }
+	public boolean 青光() { return 青光; }
+	public boolean 紫光() { return 紫光; }
+	public boolean 红光() { return 红光; }
+	public boolean 绿光() { return 绿光; }
+	public boolean 蓝光() { return 蓝光; }
+	public boolean 橙光() { return 橙光; }
+	public boolean 棕光() { return 棕光; }
+	public boolean 粉光() { return 粉光; }
+	public boolean 靛光() { return 靛光; }
+	public boolean 彩光() { return 彩光; }
+	public boolean 血金光() { return 血金光; }
+	public boolean 金光() { return 金光; }
+	public boolean 暗金光() { return 暗金光; }
+	public boolean 白金光() { return 白金光; }
+	public boolean 黑金光() { return 黑金光; }
+	public boolean 血光() { return 血光; }
+
+	//背包底色标记
+	public boolean 白底色 = false;
+	public boolean 黑底色 = false;
+	public boolean 黄底色 = false;
+	public boolean 青底色 = false;
+	public boolean 紫底色 = false;
+	public boolean 红底色 = false;
+	public boolean 绿底色 = false;
+	public boolean 蓝底色 = false;
+	public boolean 橙底色 = false;
+	public boolean 棕底色 = false;
+	public boolean 粉底色 = false;
+	public boolean 靛底色 = false;
+	public boolean 彩底色 = false;
+
+	public boolean 白底色() { return 白底色; }
+	public boolean 黑底色() { return 黑底色; }
+	public boolean 黄底色() { return 黄底色; }
+	public boolean 青底色() { return 青底色; }
+	public boolean 紫底色() { return 紫底色; }
+	public boolean 红底色() { return 红底色; }
+	public boolean 绿底色() { return 绿底色; }
+	public boolean 蓝底色() { return 蓝底色; }
+	public boolean 橙底色() { return 橙底色; }
+	public boolean 棕底色() { return 棕底色; }
+	public boolean 粉底色() { return 粉底色; }
+	public boolean 靛底色() { return 靛底色; }
+	public boolean 彩底色() { return 彩底色; }
+
+	public boolean 有光效() {
+		return 彩光 || 血金光 || 金光 || 暗金光 || 白金光 || 黑金光 || 血光
+				|| 白光 || 黑光 || 黄光 || 青光 || 紫光 || 红光 || 绿光
+				|| 蓝光 || 橙光 || 棕光 || 粉光 || 靛光;
+	}
+
+	public ItemSprite.Glowing 第二光晕() {
+		if (黑光) return new ItemSprite.Glowing(物品颜色.黑);
+		if (白光) return new ItemSprite.Glowing(物品颜色.白);
+		if (黄光) return new ItemSprite.Glowing(物品颜色.黄);
+		if (红光) return new ItemSprite.Glowing(物品颜色.暗红);
+		if (绿光) return new ItemSprite.Glowing(物品颜色.草绿);
+		if (蓝光) return new ItemSprite.Glowing(物品颜色.深蓝);
+		if (紫光) return new ItemSprite.Glowing(物品颜色.紫);
+		if (青光) return new ItemSprite.Glowing(物品颜色.天青);
+		if (橙光) return new ItemSprite.Glowing(物品颜色.橙红);
+		if (棕光) return new ItemSprite.Glowing(物品颜色.棕);
+		if (粉光) return new ItemSprite.Glowing(物品颜色.桃粉);
+		if (靛光) return new ItemSprite.Glowing(物品颜色.靛);
 		return null;
 	}
 
