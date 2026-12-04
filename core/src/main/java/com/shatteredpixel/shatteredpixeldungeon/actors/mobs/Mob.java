@@ -145,10 +145,68 @@ public abstract class Mob extends Char {
 		if (firstAdded) {
 			//modify health for ascension challenge if applicable, only on first add
 			float percent = HP / (float) HT;
-			HT = Math.round(HT * AscensionChallenge.statModifier(this));
+			HT = Math.round(HT * 血量倍率());
 			HP = Math.round(HT * percent);
 			firstAdded = false;
 		}
+	}
+
+	//stat multipliers for this mob, 1 = unchanged. Override these to rescale a mob without touching its base stats
+	public float 血量倍率() {
+		return AscensionChallenge.statModifier(this);
+	}
+
+	//multiplier on every point of damage this mob deals, incl. melee, spells and effects such as explosions.
+	//It is applied in Char.damage, so special mechanics do not need to apply it themselves
+	public float 攻击倍率() {
+		return 1f;
+	}
+
+	//multiplier on the damage the hero deals to this mob (attacks, wands, thrown items, abilities)
+	public float 英雄伤害() {
+		return 1f;
+	}
+
+	//whether a damage source counts as the hero's, subclasses can extend this for custom sources
+	protected boolean 英雄所致( Object src ) {
+		return src instanceof Hero
+				|| src instanceof Item
+				|| src instanceof ClericSpell
+				|| src instanceof ArmorAbility;
+	}
+
+	public float defenseFactor() {
+		return AscensionChallenge.statModifier(this);
+	}
+
+	public float accuracyFactor() {
+		return AscensionChallenge.statModifier(this);
+	}
+
+	public float evasionFactor() {
+		return AscensionChallenge.statModifier(this);
+	}
+
+	//higher = attacks faster (delay is divided by this)
+	public float 攻速倍率() {
+		return 1f;
+	}
+
+	public float 移速倍率() {
+		return AscensionChallenge.enemySpeedModifier(this);
+	}
+
+	//helpers for call sites in Char that may receive any kind of char
+	public static float 防御倍率( Char ch ) {
+		return ch instanceof Mob ? ((Mob) ch).defenseFactor() : AscensionChallenge.statModifier(ch);
+	}
+
+	public static float 命中倍率( Char ch ) {
+		return ch instanceof Mob ? ((Mob) ch).accuracyFactor() : AscensionChallenge.statModifier(ch);
+	}
+
+	public static float 闪避倍率( Char ch ) {
+		return ch instanceof Mob ? ((Mob) ch).evasionFactor() : AscensionChallenge.statModifier(ch);
 	}
 
 	private static final String STATE	= "state";
@@ -790,6 +848,7 @@ public abstract class Mob extends Char {
 	public float attackDelay() {
 		float delay = 1f;
 		if ( buff(Adrenaline.class) != null) delay /= 1.5f;
+		delay /= 攻速倍率();
 		return delay;
 	}
 	
@@ -901,7 +960,7 @@ public abstract class Mob extends Char {
 
 	@Override
 	public float speed() {
-		return super.speed() * AscensionChallenge.enemySpeedModifier(this);
+		return super.speed() * 移速倍率();
 	}
 
 	public final boolean surprisedBy( Char enemy ){
@@ -959,6 +1018,10 @@ public abstract class Mob extends Char {
 			}
 		}
 		
+		if (dmg > 0 && 英雄所致(src)){
+			dmg = Math.round(dmg * 英雄伤害());
+		}
+
 		super.damage( dmg, src );
 	}
 	
