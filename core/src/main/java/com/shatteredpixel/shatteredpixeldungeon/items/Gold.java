@@ -90,8 +90,16 @@ public class Gold extends Item {
 	
 	@Override
 	public Item random() {
-		quantity = Random.IntRange( 30 + Dungeon.depth * 10, 60 + Dungeon.depth * 20 );
+		//金币数量由 Gold 系数统一调整
+		quantity = (int)(Random.IntRange( 30 + Dungeon.depth * 10, 60 + Dungeon.depth * 20 ) * 金币系数());
 		return this;
 	}
+
+	//Gold 系数：调整生成的金币数量，当前固定为 0.2（即砍到五分之一）
+	public static float 金币系数(){
+		return 金币系数值;
+	}
+
+	private static final float 金币系数值 = 0.2f;
 
 }
