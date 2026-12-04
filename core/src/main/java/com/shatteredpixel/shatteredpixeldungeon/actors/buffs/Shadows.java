@@ -22,13 +22,17 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
+import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Random;
 
 public class Shadows extends Invisibility {
 	
@@ -85,7 +89,10 @@ public class Shadows extends Invisibility {
 		if (target.isAlive()) {
 			
 			spend( TICK );
-			
+			if(!Dungeon.isChallenged(Challenges.NO_FOOD)&& Random.Int(1)==0) {
+				target.HP = Math.min(Dungeon.hero.HT, Dungeon.hero.HP + 1);
+				target.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(1), FloatingText.HEALING);
+			}
 			if (--left <= 0) {
 				detach();
 				return true;

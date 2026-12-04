@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
@@ -66,6 +67,7 @@ public class Hunger extends Buff implements Hero.Doom {
 		if (Dungeon.level.locked
 				|| target.buff(WellFed.class) != null
 				|| SPDSettings.intro()
+				|| !Dungeon.isChallenged(Challenges.NO_FOOD)
 				|| target.buff(ScrollOfChallenge.ChallengeArena.class) != null){
 			spend(TICK);
 			return true;
@@ -140,6 +142,11 @@ public class Hunger extends Buff implements Hero.Doom {
 			BuffIndicator.refreshHero();
 			return;
 		}
+		if(!Dungeon.isChallenged(Challenges.NO_FOOD)) {
+			Healing healing = Buff.affect(target, Healing.class);
+			healing.setHeal((int)energy/10, 0.25f, 0);
+
+		}
 
 		float oldLevel = level;
 
@@ -176,13 +183,16 @@ public class Hunger extends Buff implements Hero.Doom {
 
 	@Override
 	public int icon() {
-		if (level < HUNGRY) {
-			return BuffIndicator.NONE;
-		} else if (level < STARVING) {
-			return BuffIndicator.HUNGER;
-		} else {
-			return BuffIndicator.STARVATION;
+		if(Dungeon.isChallenged(Challenges.NO_FOOD)) {
+			if (level < HUNGRY) {
+				return BuffIndicator.NONE;
+			} else if (level < STARVING) {
+				return BuffIndicator.HUNGER;
+			} else {
+				return BuffIndicator.STARVATION;
+			}
 		}
+		return BuffIndicator.NONE;
 	}
 
 	@Override
