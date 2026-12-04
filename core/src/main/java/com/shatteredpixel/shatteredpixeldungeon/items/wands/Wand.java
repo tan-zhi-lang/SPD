@@ -388,7 +388,6 @@ public abstract class Wand extends Item {
 	@Override
 	public int buffedLvl() {
 		int lvl = super.buffedLvl();
-
 		if (charger != null && charger.target != null) {
 
 			//inside staff, still need to apply degradation
@@ -400,6 +399,10 @@ public abstract class Wand extends Item {
 
 			if (charger.target.buff(ScrollEmpower.class) != null){
 				lvl += 2;
+			}
+			if(charger.target == Dungeon.hero&&
+					Dungeon.hero.heroClass == HeroClass.MAGE){
+				lvl++;
 			}
 
 			if (curCharges == 1 && charger.target instanceof Hero && ((Hero)charger.target).hasTalent(Talent.DESPERATE_POWER)){
