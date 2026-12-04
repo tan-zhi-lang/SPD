@@ -99,7 +99,7 @@ public class SPDSettings extends GameSettings {
 	}
 	
 	public static int visualGrid() {
-		return getInt( KEY_GRID, 0, -1, 2 );
+		return getInt( KEY_GRID, 2, -1, 2 );
 	}
 
 	public static void cameraFollow( int value ){
@@ -107,7 +107,7 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static int cameraFollow() {
-		return getInt( KEY_CAMERA_FOLLOW, 4, 1, 4 );
+		return getInt( KEY_CAMERA_FOLLOW, 3, 1, 4 );
 	}
 
 	public static void screenShake( int value ){
@@ -179,7 +179,7 @@ public class SPDSettings extends GameSettings {
 	}
 	
 	public static String toolbarMode() {
-		return getString(KEY_BARMODE, PixelScene.landscape() ? "GROUP" : "SPLIT");
+		return getString(KEY_BARMODE, PixelScene.landscape() ? "GROUP" : "CENTER");
 	}
 
 	public static void quickslotWaterskin( boolean value ){
@@ -325,7 +325,7 @@ public class SPDSettings extends GameSettings {
 		put(KEY_NEWS, value);
 	}
 
-	public static boolean newsDefault = true;
+	public static boolean newsDefault = false;
 
 	public static boolean news(){
 		return getBoolean(KEY_NEWS, newsDefault);
@@ -336,7 +336,7 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean updates(){
-		return getBoolean(KEY_UPDATES, true);
+		return getBoolean(KEY_UPDATES, false);
 	}
 
 	public static void betas(boolean value){
@@ -352,7 +352,7 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean WiFi(){
-		return getBoolean(KEY_WIFI, true);
+		return getBoolean(KEY_WIFI, false);
 	}
 
 	public static void newsLastRead(long lastRead){

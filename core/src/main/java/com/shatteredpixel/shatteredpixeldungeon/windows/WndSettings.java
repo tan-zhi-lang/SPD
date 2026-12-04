@@ -68,7 +68,6 @@ public class WndSettings extends WndTabbed {
 	private DisplayTab  display;
 	private UITab       ui;
 	private InputTab    input;
-	private DataTab     data;
 	private AudioTab    audio;
 
 	public static int last_index = 0;
@@ -130,19 +129,7 @@ public class WndSettings extends WndTabbed {
 			});
 		}
 
-		data = new DataTab();
-		data.setSize(width, 0);
-		height = Math.max(height, data.height());
-		add( data );
-
-		add( new IconTab(Icons.get(Icons.DATA)){
-			@Override
-			protected void select(boolean value) {
-				super.select(value);
-				data.visible = data.active = value;
-				if (value) last_index = 3;
-			}
-		});
+		//数据标签页（新闻/更新/测试版/仅Wi-Fi/备份）已隐藏
 
 		audio = new AudioTab();
 		audio.setSize(width, 0);
@@ -154,7 +141,7 @@ public class WndSettings extends WndTabbed {
 			protected void select(boolean value) {
 				super.select(value);
 				audio.visible = audio.active = value;
-				if (value) last_index = 4;
+				if (value) last_index = 3;
 			}
 		});
 
@@ -164,12 +151,8 @@ public class WndSettings extends WndTabbed {
 
 		layoutTabs();
 
-		if (tabs.size() == 5 && last_index >= 3){
-			//input tab isn't visible
-			select(last_index-1);
-		} else {
-			select(last_index);
-		}
+		//input tab may be hidden, so clamp the remembered index to the actual tab count
+		select(Math.min(last_index, tabs.size() - 1));
 
 	}
 
