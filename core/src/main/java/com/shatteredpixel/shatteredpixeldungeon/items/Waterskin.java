@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -39,6 +40,9 @@ import java.util.ArrayList;
 public class Waterskin extends Item {
 
 	private static final int MAX_VOLUME	= 20;
+
+	//each drop is worth 5% of total health
+	private static final float 每滴回血 = 0.05f;
 
 	private static final String AC_DRINK	= "DRINK";
 
@@ -90,8 +94,7 @@ public class Waterskin extends Item {
 				
 				float missingHealthPercent = 1f - (hero.HP / (float)hero.HT);
 
-				//each drop is worth 5% of total health
-				float dropsNeeded = missingHealthPercent / 0.05f;
+				float dropsNeeded = missingHealthPercent / 每滴回血;
 
 				//we are getting extra heal value, scale back drops needed accordingly
 				if (dropsNeeded > 1.01f && VialOfBlood.delayBurstHealing()){
@@ -106,7 +109,7 @@ public class Waterskin extends Item {
 					float missingShieldPercent = 1f - (curShield / (float)maxShield);
 					missingShieldPercent *= 0.2f*hero.pointsInTalent(Talent.SHIELDING_DEW);
 					if (missingShieldPercent > 0){
-						dropsNeeded += missingShieldPercent / 0.05f;
+						dropsNeeded += missingShieldPercent / 每滴回血;
 					}
 				}
 
@@ -191,6 +194,14 @@ public class Waterskin extends Item {
 	@Override
 	public String status() {
 		return Messages.format( TXT_STATUS, volume, MAX_VOLUME );
+	}
+
+	@Override
+	public String 格值文本() {
+		if (volume <= 0 || Dungeon.hero == null){
+			return null;
+		}
+		return Integer.toString( (int)(volume * 每滴回血 * Dungeon.hero.HT) );
 	}
 
 }
