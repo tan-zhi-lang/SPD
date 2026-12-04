@@ -343,13 +343,10 @@ public class ElementalBlast extends ArmorAbility {
 										} else {
 											shielding = 0;
 										}
-										mob.HP += healing;
+										mob.回血显示(healing);
 
 										mob.sprite.emitter().burst(Speck.factory(Speck.HEALING), 4);
 
-										if (healing > 0) {
-											mob.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(healing), FloatingText.HEALING);
-										}
 										if (shielding > 0){
 											mob.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(shielding), FloatingText.SHIELDING);
 										}
