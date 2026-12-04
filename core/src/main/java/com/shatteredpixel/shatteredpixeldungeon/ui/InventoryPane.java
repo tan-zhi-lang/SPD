@@ -80,11 +80,15 @@ public class InventoryPane extends Component {
 
 	private ArrayList<BagButton> bags;
 
-	public static final int WIDTH = 187;
-	public static final int HEIGHT = 82;
+	public static final int WIDTH = 132;
+	public static final int HEIGHT = 158;
 
-	private static final int SLOT_WIDTH = 17;
+	private static final int SLOT_WIDTH = 24;
 	private static final int SLOT_HEIGHT = 24;
+
+	private static final int 金币行高 = 10;
+	private static final int 背包键高 = 14;
+	private static final int 背包列数 = 5;
 
 	private WndBag.ItemSelector selector;
 
@@ -218,38 +222,44 @@ public class InventoryPane extends Component {
 			left = i.right()+1;
 		}
 
-		promptTxt.maxWidth((int) (width - (left - x) - bg.marginRight()));
-		if (promptTxt.height() > 10){
-			promptTxt.setPos(left, y + 2 + (12 - promptTxt.height()) / 2);
-		} else {
-			promptTxt.setPos(left, y + 4 + (10 - promptTxt.height()) / 2);
-		}
+		//gold and energy take the row right under the equipped slots
+		float top = y + 4 + SLOT_HEIGHT + 1;
 
-		goldTxt.x = left;
-		goldTxt.y = y+5.5f;
+		goldTxt.x = x + 4;
+		goldTxt.y = top + (金币行高 - goldTxt.height()) / 2f;
 		PixelScene.align(goldTxt);
 
 		gold.x = goldTxt.x + goldTxt.width() + 1;
-		gold.y = goldTxt.y;
+		gold.y = top + (金币行高 - gold.height()) / 2f;
+		PixelScene.align(gold);
 
-		energyTxt.x = gold.x + gold.width() + 2;
-		energyTxt.y = y+5.5f;
+		energyTxt.x = gold.x + gold.width() + 4;
+		energyTxt.y = top + (金币行高 - energyTxt.height()) / 2f;
 		PixelScene.align(energyTxt);
 
 		energy.x = energyTxt.x + energyTxt.width() + 1;
-		energy.y = energyTxt.y;
+		energy.y = top + (金币行高 - energy.height()) / 2f;
+		PixelScene.align(energy);
 
+		//the selector prompt uses the same row, as gold and energy are hidden while selecting
+		promptTxt.maxWidth((int) (width - 8));
+		promptTxt.setPos(x + 4, top + (金币行高 - promptTxt.height()) / 2f);
+
+		//bag buttons take the row under gold/energy
+		left = x + 4;
+		top += 金币行高 + 1;
 		for (BagButton b : bags){
-			b.setRect(left, y + 14, SLOT_WIDTH, 14);
+			b.setRect(left, top, SLOT_WIDTH, 背包键高);
 			left = b.right()+1;
 		}
 
 		left = x+4;
-		float top = y+4+SLOT_HEIGHT+1;
-		for (InventorySlot b : bagItems){
+		top += 背包键高 + 1;
+		for (int i = 0; i < bagItems.size(); i++){
+			InventorySlot b = bagItems.get(i);
 			b.setRect(left, top, SLOT_WIDTH, SLOT_HEIGHT);
 			left = b.right()+1;
-			if (left - x > width - 17){
+			if ((i + 1) % 背包列数 == 0){
 				left = x+4;
 				top += SLOT_HEIGHT+1;
 			}
