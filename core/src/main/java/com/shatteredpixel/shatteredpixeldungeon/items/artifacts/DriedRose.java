@@ -326,10 +326,7 @@ public class DriedRose extends Artifact {
 			}
 		} else if (ghost.HP < ghost.HT) {
 			int heal = Math.round((1 + level()/3f)*amount);
-			ghost.HP = Math.min( ghost.HT, ghost.HP + heal);
-			if (ghost.sprite != null) {
-				ghost.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
-			}
+			ghost.回血显示(heal);
 			updateQuickslot();
 		}
 	}
@@ -346,7 +343,7 @@ public class DriedRose extends Artifact {
 		
 		if (ghost != null){
 			ghost.updateRose();
-			ghost.HP = Math.min(ghost.HP+8, ghost.HT);
+			ghost.回血显示(8);
 		}
 
 		return super.upgrade();

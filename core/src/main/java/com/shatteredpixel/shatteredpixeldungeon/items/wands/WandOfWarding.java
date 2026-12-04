@@ -268,11 +268,11 @@ public class WandOfWarding extends Wand {
 					break;
 				case 4:
 					HT = 54;
-					HP += 19;
+					heal(19);
 					break;
 				case 5:
 					HT = 84;
-					HP += 30;
+					heal(30);
 					break;
 				case 6:
 					wandHeal(wandLevel);
@@ -331,7 +331,7 @@ public class WandOfWarding extends Wand {
 			if (tier <= 3){
 				totalZaps = (Math.max(0, totalZaps-heal));
 			} else {
-				HP = Math.min(HT, HP + heal);
+				heal(heal);
 			}
 			if (sprite != null) sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
 

@@ -108,10 +108,7 @@ public class Dewdrop extends Item {
 				Healing healing = Buff.affect(hero, Healing.class);
 				healing.setHeal(heal, 0, VialOfBlood.maxHealPerTurn(), true);
 			} else {
-				hero.HP += heal;
-				if (heal > 0){
-					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
-				}
+				hero.回血显示(heal);
 			}
 
 			if (shield > 0) {
