@@ -89,9 +89,7 @@ public class Shadows extends Invisibility {
 		if (target.isAlive()) {
 			
 			spend( TICK );
-			if(!Dungeon.isChallenged(Challenges.NO_FOOD)&& Random.Int(1)==0) {
-				target.回血显示(1);
-			}
+
 			if (--left <= 0) {
 				detach();
 				return true;

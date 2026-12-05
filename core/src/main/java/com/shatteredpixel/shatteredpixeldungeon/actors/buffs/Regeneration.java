@@ -79,6 +79,11 @@ public class Regeneration extends Buff {
 					}
 				}
 
+				if (target.buff(Shadows.class) != null){
+					delay /= 1.5f;
+				}
+				delay *= SaltCube.hungerGainMultiplier();
+
 				//salt cube is turned off while regen is disabled.
 				if (target.buff(LockedFloor.class) == null) {
 					delay /= SaltCube.healthRegenMultiplier();
