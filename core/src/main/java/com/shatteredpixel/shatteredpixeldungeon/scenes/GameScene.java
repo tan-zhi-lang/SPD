@@ -25,6 +25,9 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.楼梯监视;
+import com.shatteredpixel.shatteredpixeldungeon.ui.楼层标;
 import com.shatteredpixel.shatteredpixeldungeon.金手指效果;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
@@ -213,6 +216,8 @@ public class GameScene extends PixelScene {
 	private LootIndicator loot;
 	private ActionIndicator action;
 	private ResumeIndicator resume;
+	private 楼层标 上楼标;
+	private 楼层标 下楼标;
 
 	{
 		inGameScene = true;
@@ -508,6 +513,16 @@ public class GameScene extends PixelScene {
 		attack = new AttackIndicator();
 		attack.camera = uiCamera;
 		add( attack );
+
+		上楼标 = new 楼层标( 楼层标.方向.上 );
+		上楼标.camera = uiCamera;
+		add( 上楼标 );
+
+		下楼标 = new 楼层标( 楼层标.方向.下 );
+		下楼标.camera = uiCamera;
+		add( 下楼标 );
+
+		Buff.affect( Dungeon.hero, 楼梯监视.class );
 
 		log = new GameLog();
 		log.camera = uiCamera;
@@ -911,23 +926,31 @@ public class GameScene extends PixelScene {
 			tagLoot = loot.visible;
 			tagAction = action.visible;
 			tagResume = resume.visible;
+			tag上楼标 = 上楼标.visible;
+			tag下楼标 = 下楼标.visible;
 
 			layoutTags();
 
 		} else if (tagAttack != attack.active ||
 				tagLoot != loot.visible ||
 				tagAction != action.visible ||
-				tagResume != resume.visible) {
+				tagResume != resume.visible ||
+				tag上楼标 != 上楼标.visible ||
+				tag下楼标 != 下楼标.visible) {
 
 			boolean tagAppearing = (attack.active && !tagAttack) ||
 									(loot.visible && !tagLoot) ||
 									(action.visible && !tagAction) ||
-									(resume.visible && !tagResume);
+									(resume.visible && !tagResume) ||
+									(上楼标.visible && !tag上楼标) ||
+									(下楼标.visible && !tag下楼标);
 
 			tagAttack = attack.active;
 			tagLoot = loot.visible;
 			tagAction = action.visible;
 			tagResume = resume.visible;
+			tag上楼标 = 上楼标.visible;
+			tag下楼标 = 下楼标.visible;
 
 			//if a new tag appears, re-layout tags immediately
 			//otherwise, wait until the hero acts, so as to not suddenly change their position
@@ -961,6 +984,8 @@ public class GameScene extends PixelScene {
 	private boolean tagLoot      = false;
 	private boolean tagAction    = false;
 	private boolean tagResume    = false;
+	private boolean tag上楼标    = false;
+	private boolean tag下楼标    = false;
 
 	public static void layoutTags() {
 
@@ -1027,6 +1052,18 @@ public class GameScene extends PixelScene {
 		if (scene.tagResume) {
 			scene.resume.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
 			scene.resume.flip(tagsOnLeft);
+			pos = scene.resume.top();
+		}
+
+		if (scene.tag上楼标) {
+			scene.上楼标.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
+			scene.上楼标.flip(tagsOnLeft);
+			pos = scene.上楼标.top();
+		}
+
+		if (scene.tag下楼标) {
+			scene.下楼标.setRect( tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE );
+			scene.下楼标.flip(tagsOnLeft);
 		}
 	}
 	

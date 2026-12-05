@@ -136,7 +136,11 @@ public enum Icons {
 	CUBE_CODE,
 	PURIGRO,
 	ARCNOR,
-	ALASTAIR;
+	ALASTAIR,
+
+	//mod icons appended at the end, so vanilla indexes stay untouched
+	上楼,
+	下楼;
 
 	public Image get() {
 		return get( this );
@@ -441,6 +445,13 @@ public enum Icons {
 			case ALASTAIR:
 				icon.frame( icon.texture.uvRectBySize( 192, 96, 32, 32 ) );
 				icon.scale.set(PixelScene.align(0.49f));
+				break;
+
+			case 上楼:
+				icon.frame( icon.texture.uvRectBySize( 16, 128, 14, 15 ) );
+				break;
+			case 下楼:
+				icon.frame( icon.texture.uvRectBySize( 0, 128, 16, 16 ) );
 				break;
 
 		}
