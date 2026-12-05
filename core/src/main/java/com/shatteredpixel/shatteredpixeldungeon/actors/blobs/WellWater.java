@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.blobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -58,7 +59,8 @@ public abstract class WellWater extends Blob {
 		Heap heap;
 		
 		if (pos == Dungeon.hero.pos && affectHero( Dungeon.hero )) {
-			
+
+			Badges.解锁逐姝();
 			clear(pos);
 			return true;
 			
@@ -81,6 +83,7 @@ public abstract class WellWater extends Blob {
 				}
 				
 				heap.sprite.link();
+				Badges.解锁逐姝();
 				clear(pos);
 				
 				return true;

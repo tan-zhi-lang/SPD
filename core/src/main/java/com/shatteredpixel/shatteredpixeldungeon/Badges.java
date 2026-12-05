@@ -79,6 +79,26 @@ public class Badges {
 		UNLOCK_HUNTRESS             ( 3 ),
 		UNLOCK_DUELIST              ( 4 ),
 		UNLOCK_CLERIC               ( 5 ),
+
+		//FSPD新职业解锁勋章（图标接在原版badges.png扩展行，索引128起）
+		解锁巫女                    ( 128 ),
+		解锁重武                    ( 129 ),
+		解锁镜魔                    ( 130 ),
+		解锁道士                    ( 131 ),
+		解锁行僧                    ( 132 ),
+		解锁近卫                    ( 133 ),
+		解锁兽灵                    ( 134 ),
+		解锁机器                    ( 135 ),
+		解锁女忍                    ( 136 ),
+		解锁戒老                    ( 137 ),
+		解锁逐姝                    ( 138 ),
+		解锁狼卜                    ( 139 ),
+		解锁学士                    ( 140 ),
+		解锁灵猫                    ( 141 ),
+		解锁鼠弟                    ( 142 ),
+		解锁凌云                    ( 143 ),
+		解锁血鬼                    ( 144 ),
+		解锁来世                    ( 145 ),
 		MONSTERS_SLAIN_1            ( 6 ),
 		MONSTERS_SLAIN_2            ( 7 ),
 		GOLD_COLLECTED_1            ( 8 ),
@@ -1011,6 +1031,98 @@ public class Badges {
 			displayBadge( Badge.UNLOCK_CLERIC );
 		}
 	}
+
+	//FSPD新职业解锁勋章触发入口（女忍依赖苦无武器，暂未接入挂点）
+	public static void 解锁巫女(){
+		if (!isUnlocked(Badge.解锁巫女)){
+			displayBadge( Badge.解锁巫女 );
+		}
+	}
+	public static void 解锁重武(){
+		if (Statistics.物理防御 >= 10 && !isUnlocked(Badge.解锁重武)){
+			displayBadge( Badge.解锁重武 );
+		}
+	}
+	public static void 解锁镜魔(){
+		if (!isUnlocked(Badge.解锁镜魔)){
+			displayBadge( Badge.解锁镜魔 );
+		}
+	}
+	public static void 解锁道士(){
+		if (!isUnlocked(Badge.解锁道士)){
+			displayBadge( Badge.解锁道士 );
+		}
+	}
+	public static void 解锁行僧(){
+		if (!isUnlocked(Badge.解锁行僧)){
+			displayBadge( Badge.解锁行僧 );
+		}
+	}
+	public static void 解锁近卫(){
+		if (!isUnlocked(Badge.解锁近卫)){
+			displayBadge( Badge.解锁近卫 );
+		}
+	}
+	public static void 解锁兽灵(){
+		if (!isUnlocked(Badge.解锁兽灵)){
+			displayBadge( Badge.解锁兽灵 );
+		}
+	}
+	public static void 解锁机器(){
+		if (!isUnlocked(Badge.解锁机器)){
+			displayBadge( Badge.解锁机器 );
+		}
+	}
+	public static void 解锁女忍(){
+		if (!isUnlocked(Badge.解锁女忍)){
+			displayBadge( Badge.解锁女忍 );
+		}
+	}
+	public static void 解锁戒老(){
+		if (!isUnlocked(Badge.解锁戒老)){
+			displayBadge( Badge.解锁戒老 );
+		}
+	}
+	public static void 解锁逐姝(){
+		if (!isUnlocked(Badge.解锁逐姝)){
+			displayBadge( Badge.解锁逐姝 );
+		}
+	}
+	public static void 解锁狼卜(){
+		if (!isUnlocked(Badge.解锁狼卜)){
+			displayBadge( Badge.解锁狼卜 );
+		}
+	}
+	public static void 解锁学士(){
+		if (!isUnlocked(Badge.解锁学士)){
+			displayBadge( Badge.解锁学士 );
+		}
+	}
+	public static void 解锁灵猫(){
+		if (!isUnlocked(Badge.解锁灵猫)){
+			displayBadge( Badge.解锁灵猫 );
+		}
+	}
+	public static void 解锁鼠弟(){
+		if (!isUnlocked(Badge.解锁鼠弟)){
+			displayBadge( Badge.解锁鼠弟 );
+		}
+	}
+	public static void 解锁凌云(){
+		if (!isUnlocked(Badge.解锁凌云)){
+			displayBadge( Badge.解锁凌云 );
+		}
+	}
+	public static void 解锁血鬼(){
+		if (!isUnlocked(Badge.解锁血鬼)){
+			displayBadge( Badge.解锁血鬼 );
+		}
+	}
+	public static void 解锁来世(){
+		if (!isUnlocked(Badge.解锁来世)){
+			displayBadge( Badge.解锁来世 );
+		}
+	}
 	
 	public static void validateMasteryCombo( int n ) {
 		if (!local.contains( Badge.MASTERY_COMBO ) && n == 10) {
@@ -1214,6 +1326,7 @@ public class Badges {
 	}
 	
 	public static void unlock( Badge badge ){
+		if (badge == null) return; //新职业暂无精通/胜利勋章
 		if (!isUnlocked(badge) && (badge.type == BadgeType.JOURNAL || Dungeon.customSeedText.isEmpty())){
 			global.add( badge );
 			saveNeeded = true;
@@ -1362,6 +1475,7 @@ public class Badges {
 
 		if (badge == Badge.BOSS_SLAIN_1_ALL_CLASSES){
 			for (HeroClass cls : HeroClass.values()){
+				if (cls.是新职业()) continue; //新职业暂无对应勋章，不计入原版全职业进度
 				result += "\n";
 				if (isUnlocked(firstBossClassBadges.get(cls)))  result += "_" + Messages.titleCase(cls.title()) + "_";
 				else                                            result += Messages.titleCase(cls.title());
@@ -1372,6 +1486,7 @@ public class Badges {
 		} else if (badge == Badge.VICTORY_ALL_CLASSES) {
 
 			for (HeroClass cls : HeroClass.values()){
+				if (cls.是新职业()) continue; //新职业暂无对应勋章，不计入原版全职业进度
 				result += "\n";
 				if (isUnlocked(victoryClassBadges.get(cls)))    result += "_" + Messages.titleCase(cls.title()) + "_";
 				else                                            result += Messages.titleCase(cls.title());

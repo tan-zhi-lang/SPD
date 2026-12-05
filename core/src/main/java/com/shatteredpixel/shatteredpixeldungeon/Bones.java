@@ -152,6 +152,7 @@ public class Bones {
 	}
 
 	public static ArrayList<Item> get() {
+		Badges.解锁来世();
 		//daily runs do not interact with remains
 		if (Dungeon.daily){
 			return null;

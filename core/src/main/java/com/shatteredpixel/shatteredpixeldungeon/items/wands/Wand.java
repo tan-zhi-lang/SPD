@@ -755,6 +755,8 @@ public abstract class Wand extends Item {
 						}
 					}
 					
+					if (curWand.cursed) Badges.解锁巫女();
+
 					if (curWand.cursed){
 						if (!curWand.cursedKnown){
 							GLog.n(Messages.get(Wand.class, "curse_discover", curWand.name()));

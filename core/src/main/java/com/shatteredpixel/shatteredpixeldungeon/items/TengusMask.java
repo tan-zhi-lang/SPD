@@ -67,7 +67,13 @@ public class TengusMask extends Item {
 		super.execute( hero, action );
 
 		if (action.equals( AC_WEAR )) {
-			
+
+			//新职业暂无转职，面具不生效
+			if (hero.heroClass.是新职业()) {
+				GLog.p( Messages.get(this, "no_subclass") );
+				return;
+			}
+
 			curUser = hero;
 
 			GameScene.show( new WndChooseSubclass( this, hero ) );

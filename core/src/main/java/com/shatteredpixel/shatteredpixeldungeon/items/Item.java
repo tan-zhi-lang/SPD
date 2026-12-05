@@ -85,7 +85,9 @@ public class Item implements Bundlable {
 	private int level = 0;
 
 	public boolean levelKnown = false;
-	
+	public boolean 可升级 = true;
+	public boolean 已辨识 = false;
+
 	public boolean cursed;
 	public boolean cursedKnown;
 	
@@ -446,10 +448,11 @@ public class Item implements Bundlable {
 	}
 	
 	public boolean isUpgradable() {
-		return true;
+		return 可升级;
 	}
 	
 	public boolean isIdentified() {
+		if(已辨识)return 已辨识;
 		return levelKnown && cursedKnown;
 	}
 	

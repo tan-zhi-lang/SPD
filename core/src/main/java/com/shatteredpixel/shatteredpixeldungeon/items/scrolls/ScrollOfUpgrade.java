@@ -79,6 +79,7 @@ public class ScrollOfUpgrade extends InventoryScroll {
 
 	public Item upgradeItem( Item item ){
 		upgrade( curUser );
+		Badges.解锁学士();
 
 		Degrade.detach( curUser, Degrade.class );
 
