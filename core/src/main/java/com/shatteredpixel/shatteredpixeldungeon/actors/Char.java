@@ -1190,7 +1190,7 @@ public abstract class Char extends Actor {
 				icon = hitMissIcon;
 			}
 			hitMissIcon = -1;
-
+			if(dmg+shielded>0)
 			sprite.showStatusWithIcon(CharSprite.NEGATIVE, Integer.toString(dmg + shielded), icon);
 		}
 
