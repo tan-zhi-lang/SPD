@@ -769,8 +769,12 @@ public abstract class Char extends Actor {
 	public String defenseVerb() {
 		return Messages.get(this, "def_verb");
 	}
-	
-	public int drRoll() {
+
+    public HashSet<Class> immunities() {
+        return null;
+    }
+
+    public int drRoll() {
 		int dr = 0;
 
 		dr += Random.NormalIntRange( 0 , Barkskin.currentLevel(this) );
@@ -808,15 +812,20 @@ public abstract class Char extends Actor {
 	}
 
 	//base crit chance and bonus crit damage, 0.45 = 145% total damage on a crit
-	public static final float 基础暴击 = 0.08f;
-	public static final float 基础暴伤 = 0.45f;
 
 	public float 暴击率() {
-		return 基础暴击;
+		return 0.08f;
 	}
 
 	public float 暴伤() {
-		return 基础暴伤;
+		return 0.45f;
+	}
+
+	public float 根据生命() {
+		return (float)HP/HT;
+	}
+	public float 已损失生命() {
+		return (float)(HT-HP)/HT;
 	}
 
 	public boolean 判暴击() {
@@ -1563,6 +1572,8 @@ public abstract class Char extends Actor {
 		BOSS_MINION,
 		UNDEAD,
 		DEMONIC,
+		//FSPD：野兽类生物，供兽灵等职业判定
+		ANIMAL,
 		INORGANIC ( new HashSet<Class>(),
 				new HashSet<Class>( Arrays.asList(Bleeding.class, ToxicGas.class, Poison.class) )),
 		FIERY ( new HashSet<Class>( Arrays.asList(WandOfFireblast.class, Elemental.FireElemental.class)),

@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.QuickSlot;
+import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.ArmorAbility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.cleric.AscendedForm;
@@ -93,7 +94,7 @@ public enum HeroClass {
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
 	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
 
-	//FSPD新职业：暂无转职、特性与描述，裸装开局，解锁勋章已接入
+	//FSPD新职业：暂无转职与描述，职业被动已接入，裸装开局，解锁勋章已接入
 	巫女(),
 	重武(),
 	镜魔(),
@@ -162,6 +163,13 @@ public enum HeroClass {
 			case CLERIC:
 				initCleric( hero );
 				break;
+		}
+
+		//来世：继承上一局结束时的金币与能量
+		if (this == 来世){
+			Rankings.INSTANCE.load();
+			Dungeon.gold = Rankings.INSTANCE.来世金币;
+			Dungeon.energy = Rankings.INSTANCE.来世能量;
 		}
 
 		//禁挑：初始身上自带的被禁物品也换成随机物品

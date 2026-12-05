@@ -44,6 +44,8 @@ import com.watabou.utils.Random;
 public abstract class Shaman extends Mob {
 	
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		HP = HT = 35;
 		defenseSkill = 15;
 		

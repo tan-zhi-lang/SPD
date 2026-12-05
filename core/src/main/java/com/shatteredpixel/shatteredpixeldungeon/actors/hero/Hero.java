@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.重生怪物;
@@ -46,9 +47,11 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Chill;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Drowsy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Foresight;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.GreaterHaste;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HoldFast;
@@ -82,6 +85,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Smite;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Piranha;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Rat;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Snake;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -202,6 +207,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 
@@ -538,6 +544,108 @@ public class Hero extends Char {
 		}
 	}
 	
+	//region FSPD新职业被动（仅特性；物品、转职、天赋、护甲技能不在本次接入范围）
+
+
+	/** 已损失生命比例，取值 0~1 */
+	private float 已损生命(){
+		return HT > 0 ? Math.max(0f, 1f - HP / (float)HT) : 0f;
+	}
+
+	private boolean 新职业是( HeroClass 职业 ){
+		return heroClass == 职业;
+	}
+
+	/** 新职业提供的固定防御，并入 drRoll */
+	private int 新职业防御(){
+		int dr = 0;
+		if (新职业是(HeroClass.行僧) && belongings.armor() == null){
+			dr += 2;
+		}
+		if (新职业是(HeroClass.血鬼)){
+			dr += Math.round(HT * 0.05f);
+		}
+		return dr;
+	}
+
+	/** 新职业提供的暴击率加成，并入 暴击率() */
+	private float 新职业暴击率(){
+		float chance = 0;
+		if (新职业是(HeroClass.近卫)){
+			chance += 0.06f;
+		}
+		if (新职业是(HeroClass.狼卜)){
+			chance += 0.2f * 已损生命();
+		}
+		return chance;
+	}
+
+	/** 新职业提供的暴击伤害加成，并入 暴伤() */
+	private float 新职业暴伤(){
+		float bonus = 0;
+		if (新职业是(HeroClass.近卫)){
+			bonus += 0.05f;
+		}
+		if (新职业是(HeroClass.狼卜)){
+			bonus += 0.3f;
+		}
+		return bonus;
+	}
+
+	/** 新职业提供的吸血加成，并入 吸血() */
+	private float 新职业吸血(){
+		float bonus = 0;
+		if (新职业是(HeroClass.血鬼)){
+			bonus += 0.05f;
+		}
+		if (新职业是(HeroClass.狼卜)){
+			bonus += 0.08f * 已损生命();
+		}
+		return bonus;
+	}
+
+	/** 新职业提供的移速修正，并入 speed() */
+	private float 新职业移速( float speed ){
+		if (新职业是(HeroClass.机器) && Dungeon.level != null && Dungeon.level.water[pos]){
+			speed *= 0.7f;
+		}
+		if (新职业是(HeroClass.女忍)){
+			speed *= 1f + 0.15f * 已损生命();
+		}
+		return speed;
+	}
+
+	/** 新职业提供的受击减伤，在 defenseProc 里调用 */
+	private int 新职业减伤( Char enemy, int damage ){
+		if (damage <= 0){
+			return damage;
+		}
+		if (新职业是(HeroClass.狼卜)){
+			damage = Math.max(0, Math.round(damage * 0.7f));
+		}
+		if (新职业是(HeroClass.兽灵) && enemy != null && enemy.properties().contains(Char.Property.ANIMAL)){
+			damage = Math.max(0, Math.round(damage * 0.85f));
+		}
+		return damage;
+	}
+
+	/** 巫女：受伤时按伤害比例回复生命并获得经验 */
+	private void 巫女受击( int damage ){
+		if (!新职业是(HeroClass.巫女) || damage <= 0){
+			return;
+		}
+		int 回复 = Math.round(damage * 0.08f);
+		if (回复 > 0){
+			回血显示( 回复 );
+		}
+		int 经验 = Math.round(damage * 0.08f);
+		if (经验 > 0){
+			earnExp(经验, Hero.class);
+		}
+	}
+
+	//endregion
+
 	public boolean shoot( Char enemy, MissileWeapon wep ) {
 
 		attackTarget = enemy;
@@ -678,6 +786,13 @@ public class Hero extends Char {
 			}
 		}
 
+		if (新职业是(HeroClass.女忍)){
+			evasion *= 1.15f;
+		}
+		if (新职业是(HeroClass.凌云)){
+			evasion += 15;
+		}
+
 		return Math.max(1, Math.round(evasion));
 	}
 
@@ -711,6 +826,20 @@ public class Hero extends Char {
 	}
 
 	@Override
+	public HashSet<Class> immunities(){
+		HashSet<Class> immunes = super.immunities();
+		if (新职业是(HeroClass.重武)){
+			immunes.add(Chill.class);
+			immunes.add(Frost.class);
+		}
+		if (新职业是(HeroClass.机器)){
+			immunes.addAll(Char.Property.INORGANIC.immunities());
+			immunes.addAll(Char.Property.ELECTRIC.immunities());
+		}
+		return immunes;
+	}
+
+	@Override
 	public int drRoll() {
 		int dr = super.drRoll();
 
@@ -733,6 +862,8 @@ public class Hero extends Char {
 		if (buff(HoldFast.class) != null){
 			dr += buff(HoldFast.class).armorBonus();
 		}
+
+		dr += 新职业防御();
 		
 		return dr;
 	}
@@ -885,6 +1016,8 @@ public class Hero extends Char {
 
 		speed *= 重生怪物.移速倍率( this );
 
+		speed = 新职业移速( speed );
+
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
 
 		if (speed >= 2) Badges.解锁行僧();
@@ -945,6 +1078,10 @@ public class Hero extends Char {
 
 		float delay = 1f * 重生怪物.攻击延迟倍率( this );
 
+		if (新职业是(HeroClass.女忍)){
+			delay /= 1f + 0.25f * 已损生命();
+		}
+
 		if (!RingOfForce.fightingUnarmed(this)) {
 			
 			return delay * belongings.attackingWeapon().delayFactor( this );
@@ -971,6 +1108,9 @@ public class Hero extends Char {
 
 	@Override
 	public void spend( float time ) {
+		if (新职业是(HeroClass.来世)){
+			time *= 0.9f;
+		}
 		super.spend(time);
 	}
 
@@ -993,7 +1133,7 @@ public class Hero extends Char {
 	
 	@Override
 	public boolean act() {
-		
+
 		//calls to dungeon.observe will also update hero's local FOV.
 		fieldOfView = Dungeon.level.heroFOV;
 
@@ -1696,6 +1836,9 @@ public class Hero extends Char {
 		float range = super.视野范围();
 		range *= 1f + 0.25f * pointsInTalent(Talent.FARSIGHT);
 		range *= EyeOfNewt.visionRangeMultiplier();
+		if (新职业是(HeroClass.戒老) || 新职业是(HeroClass.狼卜)){
+			range /= 3f;
+		}
 		if (buff(Blindness.class) != null || buff(Shadows.class) != null){
 			range = 1;
 		}
@@ -1710,6 +1853,12 @@ public class Hero extends Char {
 		range += pointsInTalent(Talent.SEER_SHOT);
 		range += pointsInTalent(Talent.HEIGHTENED_SENSES);
 		range += EyeOfNewt.mindVisionRange();
+		if (新职业是(HeroClass.戒老)){
+			range += 视野范围() / 2;
+		}
+		if (新职业是(HeroClass.狼卜)){
+			range += 7;
+		}
 		return range;
 	}
 
@@ -1754,6 +1903,8 @@ public class Hero extends Char {
 			吸血 += weapon.吸血();
 		}
 
+		吸血 += 新职业吸血();
+
 		return 吸血;
 	}
 
@@ -1765,6 +1916,8 @@ public class Hero extends Char {
 		if (weapon != null){
 			chance += weapon.暴击率();
 		}
+
+		chance += 新职业暴击率();
 
 		return chance;
 	}
@@ -1778,6 +1931,8 @@ public class Hero extends Char {
 			damage += weapon.暴伤();
 		}
 
+		damage += 新职业暴伤();
+
 		return damage;
 	}
 
@@ -1789,6 +1944,13 @@ public class Hero extends Char {
 	@Override
 	public int attackProc( final Char enemy, int damage ) {
 		damage = super.attackProc( enemy, damage );
+
+		if (新职业是(HeroClass.重武)){
+			damage += drRoll();
+		}
+		if (新职业是(HeroClass.灵猫) && (enemy instanceof Rat || enemy instanceof Piranha)){
+			damage *= 2;
+		}
 
 		KindOfWeapon wep;
 		if (RingOfForce.fightingUnarmed(this) && !RingOfForce.unarmedGetsWeaponEnchantment(this)){
@@ -1883,6 +2045,8 @@ public class Hero extends Char {
 
 		damage = 重生怪物.减伤( this, enemy, damage );
 
+		damage = 新职业减伤( enemy, damage );
+
 		return super.defenseProc( enemy, damage );
 	}
 
@@ -1960,6 +2124,8 @@ public class Hero extends Char {
 		int effectiveDamage = preHP - postHP;
 
 		if (effectiveDamage <= 0) return;
+
+		巫女受击( effectiveDamage );
 
 		if (buff(Challenge.DuelParticipant.class) != null){
 			buff(Challenge.DuelParticipant.class).addDamage(effectiveDamage);
@@ -2284,6 +2450,10 @@ public class Hero extends Char {
 	
 	public void earnExp( int exp, Class source ) {
 
+		if (新职业是(HeroClass.逐姝)){
+			exp++;
+		}
+
 		//xp granted by ascension challenge is only for on-exp gain effects
 		if (source != AscensionChallenge.class) {
 			this.exp += exp;
@@ -2362,7 +2532,11 @@ public class Hero extends Char {
 		}
 		
 		if (levelUp) {
-			
+
+			if (新职业是(HeroClass.学士)){
+				回血显示( HT * 0.5f );
+			}
+
 			if (sprite != null) {
 				GLog.newLine();
 				GLog.p( Messages.get(this, "new_level") );
@@ -2447,6 +2621,14 @@ public class Hero extends Char {
 
 		Badges.解锁近卫();
 
+		//来世：记录本局结束时的金币与能量，供下局继承
+		if (新职业是(HeroClass.来世)){
+			Rankings.INSTANCE.load();
+			Rankings.INSTANCE.来世金币 = Dungeon.gold;
+			Rankings.INSTANCE.来世能量 = Dungeon.energy;
+			Rankings.INSTANCE.save();
+		}
+
 		curAction = null;
 
 		Ankh ankh = null;
@@ -2456,6 +2638,11 @@ public class Hero extends Char {
 			if (ankh == null || i.isBlessed()) {
 				ankh = i;
 			}
+		}
+
+		//狼卜：只用被祝福的重生十字架复活
+		if (新职业是(HeroClass.狼卜) && ankh != null && !ankh.isBlessed()){
+			ankh = null;
 		}
 
 		if (ankh != null) {
@@ -2606,6 +2793,9 @@ public class Hero extends Char {
 
 	@Override
 	public void move(int step, boolean travelling) {
+		if (新职业是(HeroClass.凌云)){
+			flying = true;
+		}
 		重生怪物.记录移动( this, step );
 		boolean wasHighGrass = Dungeon.level.map[step] == Terrain.HIGH_GRASS;
 

@@ -35,6 +35,8 @@ import com.watabou.utils.Random;
 public class Bat extends Mob {
 
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = BatSprite.class;
 		
 		HP = HT = 30;

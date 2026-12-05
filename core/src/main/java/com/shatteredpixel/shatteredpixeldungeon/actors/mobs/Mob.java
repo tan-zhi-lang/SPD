@@ -1082,6 +1082,8 @@ public abstract class Mob extends Char {
 	}
 	
 	@Override
+	//FSPD新职业击杀回复比例
+
 	public void die( Object cause ) {
 
 		if (cause == Chasm.class){
@@ -1104,6 +1106,15 @@ public abstract class Mob extends Char {
 						int heal = EXP;
 						Dungeon.hero.回血显示(heal);
 					}
+				}
+				//道士：击杀恶魔或亡灵回复生命
+				if (Dungeon.hero.heroClass == HeroClass.道士
+						&& (properties.contains(Char.Property.UNDEAD) || properties.contains(Char.Property.DEMONIC))){
+					Dungeon.hero.回血显示( Dungeon.hero.HT * 0.05f );
+				}
+				//镜魔：击杀敌人回复已损失生命
+				if (Dungeon.hero.heroClass == HeroClass.镜魔){
+					Dungeon.hero.回血显示( (Dungeon.hero.HT - Dungeon.hero.HP) * 0.08f );
 				}
 				if (Dungeon.hero.hasTalent(Talent.LETHAL_MOMENTUM)
 						&& Random.Float() < 0.34f + 0.33f* Dungeon.hero.pointsInTalent(Talent.LETHAL_MOMENTUM)){

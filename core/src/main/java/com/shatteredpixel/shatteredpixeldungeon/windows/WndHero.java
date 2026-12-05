@@ -180,8 +180,10 @@ public class WndHero extends WndTabbed {
 
 			statSlot( 颜色标记.黄("攻击"), hero.攻击合计() );
 			statSlot( 颜色标记.橙("防御"), hero.防御合计() );
-			statSlot( 颜色标记.红("命中"), hero.attackSkill(null) );
-			statSlot( 颜色标记.粉("闪避"), hero.defenseSkill(null) );
+			statSlot( 颜色标记.粉("命中"), hero.attackSkill(null) );
+			statSlot( 颜色标记.米("闪避"), hero.defenseSkill(null) );
+			statSlot( 颜色标记.高亮("暴击"), Math.round(hero.暴击率()*100) );
+			statSlot( 颜色标记.红("吸血"), Math.round(hero.吸血()*100) );
 			pos += GAP;
 
 //			statSlot( Messages.get(this, "gold"), Statistics.goldCollected );

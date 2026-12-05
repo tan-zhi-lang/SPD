@@ -29,6 +29,8 @@ import com.watabou.utils.Random;
 public class Gnoll extends Mob {
 	
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = GnollSprite.class;
 		
 		HP = HT = 12;

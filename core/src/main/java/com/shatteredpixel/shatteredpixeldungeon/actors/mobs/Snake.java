@@ -35,6 +35,8 @@ import com.watabou.utils.Random;
 public class Snake extends Mob {
 	
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = SnakeSprite.class;
 		
 		HP = HT = 4;

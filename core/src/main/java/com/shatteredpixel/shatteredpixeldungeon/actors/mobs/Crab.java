@@ -31,6 +31,8 @@ import com.watabou.utils.Random;
 public class Crab extends Mob {
 
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = CrabSprite.class;
 		
 		HP = HT = 15;

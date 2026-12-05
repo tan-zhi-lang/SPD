@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfChallenge;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SaltCube;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
@@ -94,7 +95,7 @@ public class Hunger extends Buff implements Hero.Doom {
 				}
 				hungerDelay /= SaltCube.hungerGainMultiplier();
 
-				float newLevel = level + (1f/hungerDelay);
+				float newLevel = level + (1f/hungerDelay) * 新职业饥饿倍率( hero );
 				if (newLevel >= STARVING) {
 
 					GLog.n( Messages.get(this, "onstarving") );
@@ -125,6 +126,24 @@ public class Hunger extends Buff implements Hero.Doom {
 		}
 
 		return true;
+	}
+
+	private static final float 狼卜饥饿倍率 = 0.5f;
+	private static final float 来世饥饿倍率 = 4f/3f;
+
+	/** FSPD新职业的饥饿消耗倍率 */
+	private static float 新职业饥饿倍率( Hero hero ){
+		switch (hero.heroClass){
+			case 机器:
+			case 凌云:
+				return 0f;
+			case 狼卜:
+				return 狼卜饥饿倍率;
+			case 来世:
+				return 来世饥饿倍率;
+			default:
+				return 1f;
+		}
 	}
 
 	public void satisfy( float energy ) {

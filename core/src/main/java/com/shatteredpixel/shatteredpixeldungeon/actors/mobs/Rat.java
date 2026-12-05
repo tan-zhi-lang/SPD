@@ -33,6 +33,8 @@ import com.watabou.utils.Random;
 public class Rat extends Mob {
 
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = RatSprite.class;
 		
 		HP = HT = 8;

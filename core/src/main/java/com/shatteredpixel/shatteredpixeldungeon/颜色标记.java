@@ -64,6 +64,9 @@ public final class 颜色标记 {
 
 	/** 高亮标记：颜色由渲染层决定（标题色），不在此表内 */
 	public static final String 高亮 = "_";
+	public static String 高亮(String 文本){
+		return 高亮+文本+高亮;
+	}
 
 	/** 未激活颜色 */
 	public static final int 无色 = -1;

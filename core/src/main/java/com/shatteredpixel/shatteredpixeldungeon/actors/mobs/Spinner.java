@@ -43,6 +43,8 @@ import com.watabou.utils.Random;
 public class Spinner extends Mob {
 
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = SpinnerSprite.class;
 
 		HP = HT = 50;

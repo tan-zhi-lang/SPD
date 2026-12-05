@@ -37,6 +37,8 @@ import com.watabou.utils.Random;
 public class Bee extends Mob {
 	
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = BeeSprite.class;
 		
 		viewDistance = 4;

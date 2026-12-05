@@ -42,6 +42,8 @@ import java.util.ArrayList;
 public class Swarm extends Mob {
 
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = SwarmSprite.class;
 		
 		HP = HT = 50;

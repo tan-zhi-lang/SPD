@@ -40,6 +40,8 @@ import com.watabou.utils.Random;
 public class Brute extends Mob {
 	
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = BruteSprite.class;
 		
 		HP = HT = 40;

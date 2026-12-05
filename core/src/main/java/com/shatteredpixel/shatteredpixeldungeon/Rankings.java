@@ -76,6 +76,10 @@ public enum Rankings {
 	public int localTotal;
 	public int localWon;
 
+	//FSPD来世：跨局继承的金币与能量
+	public int 来世金币;
+	public int 来世能量;
+
 	public Record latestDaily;
 	public Record latestDailyReplay = null; //not stored, only meant to be temp
 	public LinkedHashMap<Long, Integer> dailyScoreHistory = new LinkedHashMap<>();
@@ -396,12 +400,19 @@ public enum Rankings {
 	public static final String DAILY_HISTORY_DATES  = "daily_history_dates";
 	public static final String DAILY_HISTORY_SCORES = "daily_history_scores";
 
+	//FSPD来世：跨局继承的金币与能量
+	public static final String 来世金币x = "来世金币";
+	public static final String 来世能量x = "来世能量";
+
 	public void save() {
 		Bundle bundle = new Bundle();
 		bundle.put( RECORDS, records );
 		bundle.put( LATEST, lastRecord );
 		bundle.put( TOTAL, totalNumber );
 		bundle.put( WON, wonNumber );
+
+		bundle.put( 来世金币x, 来世金币 );
+		bundle.put( 来世能量x, 来世能量 );
 
 		bundle.put(LATEST_DAILY, latestDaily);
 
@@ -453,6 +464,9 @@ public enum Rankings {
 					}
 				}
 			}
+
+			来世金币 = bundle.getInt( 来世金币x );
+			来世能量 = bundle.getInt( 来世能量x );
 
 			if (bundle.contains(LATEST_DAILY)){
 				latestDaily = (Record) bundle.get(LATEST_DAILY);

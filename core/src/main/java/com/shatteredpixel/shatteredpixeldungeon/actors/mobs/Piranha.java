@@ -44,6 +44,8 @@ import com.watabou.utils.Random;
 public class Piranha extends Mob {
 	
 	{
+		properties.add(Char.Property.ANIMAL);
+
 		spriteClass = PiranhaSprite.class;
 
 		baseSpeed = 2f;
