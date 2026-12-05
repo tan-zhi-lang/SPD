@@ -10,18 +10,57 @@ import java.util.ArrayList;
 public final class 颜色标记 {
 
 	public static final String 红 = "**";
+	public static String 红(String 文本){
+		return 红+文本+红;
+	}
 	public static final String 橙 = "==";
+	public static String 橙(String 文本){
+		return 橙+文本+橙;
+	}
 	public static final String 黄 = "__";
+	public static String 黄(String 文本){
+		return 黄+文本+黄;
+	}
 	public static final String 绿 = "＋＋";
+	public static String 绿(String 文本){
+		return 绿+文本+绿;
+	}
 	public static final String 青 = "!!";
+	public static String 青(String 文本){
+		return 青+文本+青;
+	}
 	public static final String 蓝 = "@@";
+	public static String 蓝(String 文本){
+		return 蓝+文本+蓝;
+	}
 	public static final String 靛 = "??";
+	public static String 靛(String 文本){
+		return 靛+文本+靛;
+	}
 	public static final String 紫 = "##";
+	public static String 紫(String 文本){
+		return 紫+文本+紫;
+	}
 	public static final String 粉 = "^^";
+	public static String 粉(String 文本){
+		return 粉+文本+粉;
+	}
 	public static final String 棕 = ";;";
+	public static String 棕(String 文本){
+		return 棕+文本+棕;
+	}
 	public static final String 米 = ";;";
+	public static String 米(String 文本){
+		return 米+文本+米;
+	}
 	public static final String 灰 = "－－";
+	public static String 灰(String 文本){
+		return 灰+文本+灰;
+	}
 	public static final String 黑 = ",,";
+	public static String 黑(String 文本){
+		return 黑+文本+黑;
+	}
 
 	/** 高亮标记：颜色由渲染层决定（标题色），不在此表内 */
 	public static final String 高亮 = "_";
