@@ -102,6 +102,14 @@ abstract public class Weapon extends KindOfWeapon {
 	public float	DLY	= 1f;	// Speed modifier
 	public int      RCH = 1;    // Reach modifier (only applies to melee hits)
 
+	//FSPD：武器自身的六项属性，子类在初始化块里直接赋值
+	public float 吸血值	= 0f;	//造成伤害后回血的比例
+	public float 流血值	= 0f;	//命中后附加的流血强度上限
+	public float 冻结值	= 0f;	//命中后施加冻结的几率
+	public float 麻痹值	= 0f;	//命中后施加麻痹的几率
+	public float 伏击值	= 0f;	//偷袭未察觉目标时的额外伤害倍率
+	public float 魔法值	= 0f;	//命中后追加的魔法伤害
+
 	public enum Augment {
 		SPEED   (0.7f, 2/3f),
 		DAMAGE  (1.5f, 5/3f),
@@ -224,32 +232,32 @@ abstract public class Weapon extends KindOfWeapon {
 
 	//吸血：造成伤害后按此比例回血，0 = 不回血
 	public float 吸血() {
-		return 0f;
+		return 吸血值;
 	}
 
 	//流血：命中后附加的流血强度上限，实际按 0~该值 掷点，0 = 不流血
 	public float 流血() {
-		return 0f;
+		return 流血值;
 	}
 
 	//冻结：命中后施加冻结的几率，0 = 不冻结
 	public float 冻结() {
-		return 0f;
+		return 冻结值;
 	}
 
 	//麻痹：命中后施加麻痹的几率，0 = 不麻痹
 	public float 麻痹() {
-		return 0f;
+		return 麻痹值;
 	}
 
 	//伏击：目标未察觉时的额外伤害倍率，0 = 无加成
 	public float 伏击() {
-		return 0f;
+		return 伏击值;
 	}
 
 	//魔法：命中后追加的魔法伤害（不走护甲），0 = 不追加
 	public float 魔法() {
-		return 0f;
+		return 魔法值;
 	}
 
 	//统一结算六项武器属性，返回结算后的伤害

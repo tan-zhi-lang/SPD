@@ -44,11 +44,6 @@ public class 数值合计 {
 		return 最小 + 最大;
 	}
 
-	//掷点结果能取到的上界：可合计时是 0~合计值 的合计值，否则取两端里较大的那个
-	public static int 上界(int 最小, int 最大) {
-		return 可合计(最小, 最大) ? 合计(最小, 最大) : Math.max(最小, 最大);
-	}
-
 	//按 0~合计值 掷点，无法合计的区间维持原样
 	public static int 掷骰(int 最小, int 最大) {
 		if (!可合计(最小, 最大)) {

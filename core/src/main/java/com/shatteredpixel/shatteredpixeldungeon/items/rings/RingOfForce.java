@@ -70,9 +70,11 @@ public class RingOfForce extends Ring {
 		}
 	}
 
-	//FSPD：武装时力量戒指加成的取值上界，与 armedDamageBonus 的掷点范围一致
-	public static int 武装加成上界( Char ch, KindOfWeapon wep ){
-		return 数值合计.上界( 加成下限( ch ), 加成上限( ch, wep ) );
+	//FSPD：武装时力量戒指加成的合计值，只用于界面显示
+	public static int 武装加成合计( Char ch, KindOfWeapon wep ){
+		int min = 加成下限( ch );
+		int max = 加成上限( ch, wep );
+		return max >= min ? 数值合计.合计(min, max) : Math.max(min, max);
 	}
 
 	private static int 加成下限( Char ch ){
@@ -142,8 +144,8 @@ public class RingOfForce extends Ring {
 		}
 	}
 
-	//FSPD：徒手攻击的取值上界，口径与 damageRoll 的掷点范围一致
-	public static int 徒手攻击上界( Hero hero ){
+	//FSPD：徒手攻击的合计值，只用于界面显示
+	public static int 徒手攻击合计( Hero hero ){
 		//level can be 0 while still using a ring, so we specifically check for the presence of a ring of force
 		boolean usingForce = hero.buff(Force.class) != null;
 		if (hero.buff(SpiritForm.SpiritFormBuff.class) != null && hero.buff(SpiritForm.SpiritFormBuff.class).ring() instanceof RingOfForce){
@@ -156,14 +158,14 @@ public class RingOfForce extends Ring {
 		if (usingForce) {
 			int level = getBuffedBonus(hero, Force.class);
 			float tier = tier(hero.STR());
-			int dmg = 数值合计.上界(min(level, tier), max(level, tier));
+			int dmg = 数值合计.合计(min(level, tier), max(level, tier));
 			if (hero.buff(BrawlersStance.class) != null
 				&& hero.buff(BrawlersStance.class).active){
 				dmg += Math.round(3+tier+(level*((4+2*tier)/8f)));
 			}
 			return dmg;
 		} else {
-			return 数值合计.上界(1, Math.max(hero.STR()-8, 1));
+			return 数值合计.合计(1, Math.max(hero.STR()-8, 1));
 		}
 	}
 

@@ -722,7 +722,7 @@ public class Hero extends Char {
 		int dr = super.drRoll();
 
 		if (belongings.armor() != null) {
-			//FSPD：护甲抵挡按 0~合计值 掷点，与界面显示的单值一致
+			//FSPD：护甲抵挡按 0~合计值 掷点
 			int armDr = 数值合计.掷骰( belongings.armor().DRMin(), belongings.armor().DRMax());
 			if (STR() < belongings.armor().STRReq()){
 				armDr -= 力量不足减益*(belongings.armor().STRReq() - STR());
@@ -744,19 +744,19 @@ public class Hero extends Char {
 		return dr;
 	}
 
-	/** FSPD：防御合计（界面显示的单值），与 drRoll 的掷点范围一致，口径为各项上界之和 */
+	/** FSPD：防御合计，只用于界面显示，口径与 drRoll 的掷点上限一致 */
 	public int 防御合计() {
-		int dr = 数值合计.上界( 0, Barkskin.currentLevel( this ) );
+		int dr = Barkskin.currentLevel( this );
 
 		if (belongings.armor() != null) {
-			int armDr = 数值合计.上界( belongings.armor().DRMin(), belongings.armor().DRMax() );
+			int armDr = 数值合计.合计( belongings.armor().DRMin(), belongings.armor().DRMax() );
 			if (STR() < belongings.armor().STRReq()){
 				armDr -= 力量不足减益*(belongings.armor().STRReq() - STR());
 			}
 			if (armDr > 0) dr += armDr;
 		}
 		if (belongings.weapon() != null && !RingOfForce.fightingUnarmed(this))  {
-			//掷点范围是 0~防御因子，上界就是防御因子本身
+			//掷点范围是 0~防御因子，上限就是防御因子本身
 			int wepDr = belongings.weapon().defenseFactor( this );
 			if (STR() < ((Weapon)belongings.weapon()).STRReq()){
 				wepDr -= 力量不足减益*(((Weapon)belongings.weapon()).STRReq() - STR());
@@ -811,21 +811,21 @@ public class Hero extends Char {
 		return dmg;
 	}
 
-	/** FSPD：攻击合计（界面显示的单值），与 damageRoll 的掷点范围一致，口径为各项上界之和 */
+	/** FSPD：攻击合计，只用于界面显示，口径与 damageRoll 的掷点上限一致 */
 	public int 攻击合计() {
 		KindOfWeapon wep = belongings.attackingWeapon();
 		int dmg;
 
 		if (!RingOfForce.fightingUnarmed(this)) {
-			dmg = 数值合计.上界( wep.min(), wep.max() );
+			dmg = 数值合计.合计( wep.min(), wep.max() );
 
-			int forceDmg = RingOfForce.武装加成上界(this, wep);
+			int forceDmg = RingOfForce.武装加成合计(this, wep);
 			if (wep instanceof MeleeWeapon && ((MeleeWeapon) wep).augment != null){
 				forceDmg = ((MeleeWeapon) wep).augment.damageFactor(forceDmg);
 			}
 			dmg += forceDmg;
 		} else {
-			dmg = RingOfForce.徒手攻击上界(this);
+			dmg = RingOfForce.徒手攻击合计(this);
 			if (RingOfForce.unarmedGetsWeaponAugment(this)){
 				dmg = ((Weapon)belongings.attackingWeapon()).augment.damageFactor(dmg);
 			}
@@ -849,7 +849,7 @@ public class Hero extends Char {
 	}
 
 	//damage rolls that come from the hero can have their RNG influenced by clover
-	//FSPD：界面显示的是“合计值”，实际按 0~合计值 随机
+	//FSPD：英雄伤害按 0~合计值 掷点，十三叶草在 0 和 合计值 之间取
 	public static int heroDamageIntRange(int min, int max ){
 		if (!数值合计.可合计(min, max)) {
 			if (Random.Float() < ThirteenLeafClover.alterHeroDamageChance()){
