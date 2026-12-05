@@ -46,7 +46,6 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.particles.ShadowParticle
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
-import com.shatteredpixel.shatteredpixeldungeon.items.KingsCrown;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Viscosity;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.LloydsBeacon;
@@ -561,11 +560,7 @@ public class DwarfKing extends Mob {
 		Sample.INSTANCE.play( Assets.Sounds.国王死亡 );
 		}
 
-		if (pos == CityBossLevel.throne){
-			Dungeon.level.drop(new KingsCrown(), pos + Dungeon.level.width()).sprite.drop(pos);
-		} else {
-			Dungeon.level.drop(new KingsCrown(), pos).sprite.drop();
-		}
+		//国王的皇冠已取消掉落，护甲技能选择面板不再触发
 
 		Badges.validateBossSlain();
 		if (Statistics.qualifiedForBossChallengeBadge){

@@ -21,7 +21,6 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
-import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -40,7 +39,6 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.TalentsPane;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.ui.Component;
-import com.watabou.utils.DeviceCompat;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -48,9 +46,6 @@ import java.util.LinkedHashMap;
 public class WndHeroInfo extends WndTabbed {
 
 	private HeroInfoTab heroInfo;
-	private TalentInfoTab talentInfo;
-	private SubclassInfoTab subclassInfo;
-	private ArmorAbilityInfoTab abilityInfo;
 
 	private static int WIDTH = 120;
 	private static int MIN_HEIGHT = 125;
@@ -97,53 +92,11 @@ public class WndHeroInfo extends WndTabbed {
 			}
 		});
 
-		talentInfo = new TalentInfoTab(cl);
-		add(talentInfo);
-		talentInfo.setSize(WIDTH, MIN_HEIGHT);
-		finalHeight = (int)Math.max(finalHeight, talentInfo.height());
-
-		add( new IconTab( Icons.get(Icons.TALENT) ){
-			@Override
-			protected void select(boolean value) {
-				super.select(value);
-				talentInfo.visible = talentInfo.active = value;
-			}
-		});
-
-		if (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_2) || DeviceCompat.isDebug()) {
-			subclassInfo = new SubclassInfoTab(cl);
-			add(subclassInfo);
-			subclassInfo.setSize(WIDTH, MIN_HEIGHT);
-			finalHeight = (int)Math.max(finalHeight, subclassInfo.height());
-
-			add(new IconTab(new ItemSprite(ItemSpriteSheet.MASK, null)) {
-				@Override
-				protected void select(boolean value) {
-					super.select(value);
-					subclassInfo.visible = subclassInfo.active = value;
-				}
-			});
-		}
-
-		if (Badges.isUnlocked(Badges.Badge.BOSS_SLAIN_4) || DeviceCompat.isDebug()) {
-			abilityInfo = new ArmorAbilityInfoTab(cl);
-			add(abilityInfo);
-			abilityInfo.setSize(WIDTH, MIN_HEIGHT);
-			finalHeight = (int)Math.max(finalHeight, abilityInfo.height());
-
-			add(new IconTab(new ItemSprite(ItemSpriteSheet.CROWN, null)) {
-				@Override
-				protected void select(boolean value) {
-					super.select(value);
-					abilityInfo.visible = abilityInfo.active = value;
-				}
-			});
-		}
+		//天赋、职业、护甲技能三个介绍页签已隐藏
 
 		resize(WIDTH, finalHeight);
 
 		layoutTabs();
-		talentInfo.layout();
 
 		select(0);
 
@@ -152,7 +105,6 @@ public class WndHeroInfo extends WndTabbed {
 	@Override
 	public void offset(int xOffset, int yOffset) {
 		super.offset(xOffset, yOffset);
-		talentInfo.layout();
 	}
 
 	private static class HeroInfoTab extends Component {
@@ -177,7 +129,9 @@ public class WndHeroInfo extends WndTabbed {
 			}
 
 			if (cls.是新职业()) {
-				icons = new Image[0]; //新职业暂无特性图标
+				icons = new Image[]{
+						new ItemSprite(ItemSpriteSheet.BACKPACK),
+						new ItemSprite(ItemSpriteSheet.SCROLL_ISAZ)};
 			} else switch (cls){
 				case WARRIOR: default:
 					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.SEAL),

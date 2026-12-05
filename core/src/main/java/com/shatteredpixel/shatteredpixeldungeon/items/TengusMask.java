@@ -32,10 +32,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndChooseSubclass;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 
@@ -68,16 +66,9 @@ public class TengusMask extends Item {
 
 		if (action.equals( AC_WEAR )) {
 
-			//新职业暂无转职，面具不生效
-			if (hero.heroClass.是新职业()) {
-				GLog.p( Messages.get(this, "no_subclass") );
-				return;
-			}
-
-			curUser = hero;
-
-			GameScene.show( new WndChooseSubclass( this, hero ) );
-			
+			//转职面板已隐藏，面具不再生效
+			GLog.p( Messages.get(this, "no_subclass") );
+			return;
 		}
 	}
 	
