@@ -42,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barrier;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Barkskin;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
@@ -219,6 +220,9 @@ public class Hero extends Char {
 	private static final float TIME_TO_REST		    = 1f;
 	private static final float TIME_TO_SEARCH	    = 2f;
 	private static final float HUNGER_FOR_SEARCH	= 6f;
+
+	/** 力量不足时，每缺 1 点力量在抵挡上扣掉的数值 */
+	private static final int 力量不足减益 = 2;
 	
 	public HeroClass heroClass = HeroClass.ROGUE;
 	public HeroSubClass subClass = HeroSubClass.NONE;
@@ -721,14 +725,14 @@ public class Hero extends Char {
 			//FSPD：护甲抵挡按 0~合计值 掷点，与界面显示的单值一致
 			int armDr = 数值合计.掷骰( belongings.armor().DRMin(), belongings.armor().DRMax());
 			if (STR() < belongings.armor().STRReq()){
-				armDr -= 2*(belongings.armor().STRReq() - STR());
+				armDr -= 力量不足减益*(belongings.armor().STRReq() - STR());
 			}
 			if (armDr > 0) dr += armDr;
 		}
 		if (belongings.weapon() != null && !RingOfForce.fightingUnarmed(this))  {
 			int wepDr = Random.NormalIntRange( 0 , belongings.weapon().defenseFactor( this ) );
 			if (STR() < ((Weapon)belongings.weapon()).STRReq()){
-				wepDr -= 2*(((Weapon)belongings.weapon()).STRReq() - STR());
+				wepDr -= 力量不足减益*(((Weapon)belongings.weapon()).STRReq() - STR());
 			}
 			if (wepDr > 0) dr += wepDr;
 		}
@@ -737,6 +741,33 @@ public class Hero extends Char {
 			dr += buff(HoldFast.class).armorBonus();
 		}
 		
+		return dr;
+	}
+
+	/** FSPD：防御合计（界面显示的单值），与 drRoll 的掷点范围一致，口径为各项上界之和 */
+	public int 防御合计() {
+		int dr = 数值合计.上界( 0, Barkskin.currentLevel( this ) );
+
+		if (belongings.armor() != null) {
+			int armDr = 数值合计.上界( belongings.armor().DRMin(), belongings.armor().DRMax() );
+			if (STR() < belongings.armor().STRReq()){
+				armDr -= 力量不足减益*(belongings.armor().STRReq() - STR());
+			}
+			if (armDr > 0) dr += armDr;
+		}
+		if (belongings.weapon() != null && !RingOfForce.fightingUnarmed(this))  {
+			//掷点范围是 0~防御因子，上界就是防御因子本身
+			int wepDr = belongings.weapon().defenseFactor( this );
+			if (STR() < ((Weapon)belongings.weapon()).STRReq()){
+				wepDr -= 力量不足减益*(((Weapon)belongings.weapon()).STRReq() - STR());
+			}
+			if (wepDr > 0) dr += wepDr;
+		}
+
+		if (buff(HoldFast.class) != null){
+			dr += buff(HoldFast.class).armorBonus();
+		}
+
 		return dr;
 	}
 	
@@ -773,11 +804,48 @@ public class Hero extends Char {
 		if (heroClass != HeroClass.DUELIST
 				&& hasTalent(Talent.WEAPON_RECHARGING)
 				&& (buff(Recharging.class) != null || buff(ArtifactRecharge.class) != null)){
-			dmg = Math.round(dmg * (1.025f + .025f*pointsInTalent(Talent.WEAPON_RECHARGING)));
+			dmg = Math.round(dmg * 武器充能倍率());
 		}
 
 		if (dmg < 0) dmg = 0;
 		return dmg;
+	}
+
+	/** FSPD：攻击合计（界面显示的单值），与 damageRoll 的掷点范围一致，口径为各项上界之和 */
+	public int 攻击合计() {
+		KindOfWeapon wep = belongings.attackingWeapon();
+		int dmg;
+
+		if (!RingOfForce.fightingUnarmed(this)) {
+			dmg = 数值合计.上界( wep.min(), wep.max() );
+
+			int forceDmg = RingOfForce.武装加成上界(this, wep);
+			if (wep instanceof MeleeWeapon && ((MeleeWeapon) wep).augment != null){
+				forceDmg = ((MeleeWeapon) wep).augment.damageFactor(forceDmg);
+			}
+			dmg += forceDmg;
+		} else {
+			dmg = RingOfForce.徒手攻击上界(this);
+			if (RingOfForce.unarmedGetsWeaponAugment(this)){
+				dmg = ((Weapon)belongings.attackingWeapon()).augment.damageFactor(dmg);
+			}
+		}
+
+		//PhysicalEmpower 是出手时才结算的一次性增益，不计入常驻合计
+
+		dmg = Math.round(dmg * 武器充能倍率());
+
+		return Math.max(dmg, 0);
+	}
+
+	/** 武器充能天赋的伤害倍率，未生效时为 1 */
+	private float 武器充能倍率() {
+		if (heroClass != HeroClass.DUELIST
+				&& hasTalent(Talent.WEAPON_RECHARGING)
+				&& (buff(Recharging.class) != null || buff(ArtifactRecharge.class) != null)){
+			return 1.025f + .025f*pointsInTalent(Talent.WEAPON_RECHARGING);
+		}
+		return 1f;
 	}
 
 	//damage rolls that come from the hero can have their RNG influenced by clover
@@ -1703,7 +1771,7 @@ public class Hero extends Char {
 
 		Weapon weapon = 手持武器();
 		if (weapon != null){
-			lifesteal += weapon.lifesteal();
+			lifesteal += weapon.吸血();
 		}
 
 		return lifesteal;

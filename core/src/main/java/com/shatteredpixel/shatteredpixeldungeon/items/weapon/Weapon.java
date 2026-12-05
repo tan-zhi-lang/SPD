@@ -28,7 +28,11 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bleeding;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Frost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Paralysis;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -38,6 +42,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.rogue.Shad
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.BodyForm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.HolyWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.spells.Smite;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.MirrorImage;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
@@ -82,6 +87,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.utils.数值合计;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
@@ -179,6 +185,9 @@ abstract public class Weapon extends KindOfWeapon {
 			}
 		}
 
+		//武器自身的六项属性统一在这里结算，子类只需改数值
+		damage = 结算属性( attacker, defender, damage );
+
 		//do not progress toward ID in the specific case of a missile weapon with no parent using
 		// up it's last shot, as in this case there's nothing left to ID anyway
 		if (this instanceof MissileWeapon
@@ -211,6 +220,65 @@ abstract public class Weapon extends KindOfWeapon {
 	//fraction of the damage dealt with this weapon that is returned to the attacker as healing
 	public float lifesteal() {
 		return 0f;
+	}
+
+	//吸血：造成伤害后按此比例回血，0 = 不回血
+	public float 吸血() {
+		return 0f;
+	}
+
+	//流血：命中后附加的流血强度上限，实际按 0~该值 掷点，0 = 不流血
+	public float 流血() {
+		return 0f;
+	}
+
+	//冻结：命中后施加冻结的几率，0 = 不冻结
+	public float 冻结() {
+		return 0f;
+	}
+
+	//麻痹：命中后施加麻痹的几率，0 = 不麻痹
+	public float 麻痹() {
+		return 0f;
+	}
+
+	//伏击：目标未察觉时的额外伤害倍率，0 = 无加成
+	public float 伏击() {
+		return 0f;
+	}
+
+	//魔法：命中后追加的魔法伤害（不走护甲），0 = 不追加
+	public float 魔法() {
+		return 0f;
+	}
+
+	//统一结算六项武器属性，返回结算后的伤害
+	protected int 结算属性( Char attacker, Char defender, int damage ) {
+		if (defender == null || damage <= 0 || !defender.isAlive()){
+			return damage;
+		}
+
+		if (伏击() > 0f && defender instanceof Mob && ((Mob) defender).surprisedBy(attacker)){
+			damage = Math.round(damage * (1f + 伏击()));
+		}
+
+		if (魔法() > 0f && defender.buff(MagicImmune.class) == null){
+			defender.damage(Math.round(魔法()), this);
+		}
+
+		if (流血() > 0f && defender.isAlive()){
+			Buff.affect(defender, Bleeding.class).set(数值合计.掷骰(0f, 流血()));
+		}
+
+		if (冻结() > 0f && defender.isAlive() && Random.Float() < 冻结()){
+			Buff.affect(defender, Frost.class, Frost.DURATION);
+		}
+
+		if (麻痹() > 0f && defender.isAlive() && Random.Float() < 麻痹()){
+			Buff.affect(defender, Paralysis.class, Paralysis.DURATION);
+		}
+
+		return damage;
 	}
 
 	//bonus crit chance and crit damage this weapon grants its attacker

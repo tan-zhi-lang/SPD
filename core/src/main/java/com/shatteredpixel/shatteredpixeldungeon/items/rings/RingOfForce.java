@@ -58,15 +58,8 @@ public class RingOfForce extends Ring {
 	public class Force extends RingBuff {}
 	
 	public static int armedDamageBonus( Char ch, KindOfWeapon wep ){
-		int level = getBuffedBonus( ch, Force.class );
-		int min = level;
-		int max = level;
-		//scales from 1-1 to 1-3 bonus dmg per lvl, based on weapon tier
-		if (wep instanceof MeleeWeapon){
-			max = (int)(level * (((MeleeWeapon) wep).tier+1)/2f);
-		} else if (wep instanceof MissileWeapon){
-			max = (int)(level * (((MissileWeapon) wep).tier+1)/2f);
-		}
+		int min = 加成下限( ch );
+		int max = 加成上限( ch, wep );
 
 		if (max >= min) {
 			//FSPD：按 0~合计值 掷点
@@ -75,6 +68,27 @@ public class RingOfForce extends Ring {
 			//cursed, negative numbers, so max is lower
 			return Random.NormalIntRange(max, min);
 		}
+	}
+
+	//FSPD：武装时力量戒指加成的取值上界，与 armedDamageBonus 的掷点范围一致
+	public static int 武装加成上界( Char ch, KindOfWeapon wep ){
+		return 数值合计.上界( 加成下限( ch ), 加成上限( ch, wep ) );
+	}
+
+	private static int 加成下限( Char ch ){
+		return getBuffedBonus( ch, Force.class );
+	}
+
+	private static int 加成上限( Char ch, KindOfWeapon wep ){
+		int level = 加成下限( ch );
+		int max = level;
+		//scales from 1-1 to 1-3 bonus dmg per lvl, based on weapon tier
+		if (wep instanceof MeleeWeapon){
+			max = (int)(level * (((MeleeWeapon) wep).tier+1)/2f);
+		} else if (wep instanceof MissileWeapon){
+			max = (int)(level * (((MissileWeapon) wep).tier+1)/2f);
+		}
+		return max;
 	}
 
 	@Override
@@ -125,6 +139,31 @@ public class RingOfForce extends Ring {
 		} else {
 			//attack without any ring of force influence
 			return Hero.heroDamageIntRange(1, Math.max(hero.STR()-8, 1));
+		}
+	}
+
+	//FSPD：徒手攻击的取值上界，口径与 damageRoll 的掷点范围一致
+	public static int 徒手攻击上界( Hero hero ){
+		//level can be 0 while still using a ring, so we specifically check for the presence of a ring of force
+		boolean usingForce = hero.buff(Force.class) != null;
+		if (hero.buff(SpiritForm.SpiritFormBuff.class) != null && hero.buff(SpiritForm.SpiritFormBuff.class).ring() instanceof RingOfForce){
+			usingForce = true;
+		}
+		//and ignore that presence if using monk abilities
+		if (hero.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) != null){
+			usingForce = false;
+		}
+		if (usingForce) {
+			int level = getBuffedBonus(hero, Force.class);
+			float tier = tier(hero.STR());
+			int dmg = 数值合计.上界(min(level, tier), max(level, tier));
+			if (hero.buff(BrawlersStance.class) != null
+				&& hero.buff(BrawlersStance.class).active){
+				dmg += Math.round(3+tier+(level*((4+2*tier)/8f)));
+			}
+			return dmg;
+		} else {
+			return 数值合计.上界(1, Math.max(hero.STR()-8, 1));
 		}
 	}
 
