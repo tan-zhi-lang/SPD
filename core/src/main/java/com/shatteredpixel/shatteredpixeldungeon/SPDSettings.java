@@ -286,6 +286,26 @@ public class SPDSettings extends GameSettings {
 		return getInt( KEY_CHALLENGES, 0, 0, Challenges.MAX_VALUE );
 	}
 
+	//禁挑与金手指：和挑战同生命周期，只在新开一局时写入 Dungeon
+	public static final String KEY_禁挑	= "禁挑";
+	public static final String KEY_金手指	= "金手指";
+
+	public static void 禁挑表( int value ) {
+		put( KEY_禁挑, value );
+	}
+
+	public static int 禁挑表() {
+		return getInt( KEY_禁挑, 0, 0, 禁挑.全部开启值 );
+	}
+
+	public static void 金手指表( int value ) {
+		put( KEY_金手指, value );
+	}
+
+	public static int 金手指表() {
+		return getInt( KEY_金手指, 0, 0, 金手指.全部开启值 );
+	}
+
 	public static void customSeed( String value ){
 		put( KEY_CUSTOM_SEED, value );
 	}

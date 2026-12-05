@@ -180,6 +180,9 @@ public class Dungeon {
 	}
 
 	public static int challenges;
+	//禁挑/金手指：与 challenges 并列的独立开关组，位掩码，见 禁挑/金手指 类
+	public static int 禁挑;
+	public static int 金手指;
 	public static float mobsToChampion;
 
 	public static Hero hero;
@@ -234,6 +237,8 @@ public class Dungeon {
 
 		initialVersion = version = Game.versionCode;
 		challenges = SPDSettings.challenges();
+		禁挑 = SPDSettings.禁挑表();
+		金手指 = SPDSettings.金手指表();
 		mobsToChampion = 1;
 
 		Actor.clear();
@@ -606,6 +611,8 @@ public class Dungeon {
 	private static final String DAILY_REPLAY= "daily_replay";
 	private static final String LAST_PLAYED = "last_played";
 	private static final String CHALLENGES	= "challenges";
+	private static final String 禁挑存档键	= "禁挑";
+	private static final String 金手指存档键	= "金手指";
 	private static final String MOBS_TO_CHAMPION	= "mobs_to_champion";
 	private static final String HERO		= "hero";
 	private static final String DEPTH		= "depth";
@@ -633,6 +640,8 @@ public class Dungeon {
 			bundle.put( DAILY_REPLAY, dailyReplay );
 			bundle.put( LAST_PLAYED, lastPlayed = Game.realTime);
 			bundle.put( CHALLENGES, challenges );
+			bundle.put( 禁挑存档键, 禁挑 );
+			bundle.put( 金手指存档键, 金手指 );
 			bundle.put( MOBS_TO_CHAMPION, mobsToChampion );
 			bundle.put( HERO, hero );
 			bundle.put( DEPTH, depth );
@@ -754,6 +763,8 @@ public class Dungeon {
 		Toolbar.swappedQuickslots = false;
 
 		Dungeon.challenges = bundle.getInt( CHALLENGES );
+		Dungeon.禁挑 = bundle.getInt( 禁挑存档键 );
+		Dungeon.金手指 = bundle.getInt( 金手指存档键 );
 		Dungeon.mobsToChampion = bundle.getFloat( MOBS_TO_CHAMPION );
 		
 		Dungeon.level = null;
@@ -873,6 +884,8 @@ public class Dungeon {
 		info.depth = bundle.getInt( DEPTH );
 		info.version = bundle.getInt( VERSION );
 		info.challenges = bundle.getInt( CHALLENGES );
+		info.禁挑 = bundle.getInt( 禁挑存档键 );
+		info.金手指 = bundle.getInt( 金手指存档键 );
 		info.seed = bundle.getLong( SEED );
 		info.customSeed = bundle.getString( CUSTOM_SEED );
 		info.daily = bundle.getBoolean( DAILY );

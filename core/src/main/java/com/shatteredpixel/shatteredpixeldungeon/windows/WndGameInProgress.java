@@ -37,6 +37,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
+import com.shatteredpixel.shatteredpixeldungeon.禁挑;
+import com.shatteredpixel.shatteredpixeldungeon.金手指;
 import com.watabou.noosa.Game;
 
 import java.util.Locale;
@@ -84,6 +86,36 @@ public class WndGameInProgress extends Window {
 			add( btnChallenges );
 			
 			pos = btnChallenges.bottom() + GAP;
+		}
+
+		if (info.禁挑 > 0) {
+			RedButton btn禁挑 = new RedButton( 禁挑.标题 ) {
+				@Override
+				protected void onClick() {
+					Game.scene().add( new Wnd禁挑( info.禁挑, false ) );
+				}
+			};
+			btn禁挑.icon(Icons.get(Icons.CHALLENGE_COLOR));
+			float btnW = btn禁挑.reqWidth() + 2;
+			btn禁挑.setRect( (WIDTH - btnW)/2, pos, btnW , 18 );
+			add( btn禁挑 );
+
+			pos = btn禁挑.bottom() + GAP;
+		}
+
+		if (info.金手指 > 0) {
+			RedButton btn金手指 = new RedButton( 金手指.标题 ) {
+				@Override
+				protected void onClick() {
+					Game.scene().add( new Wnd金手指( info.金手指, false ) );
+				}
+			};
+			btn金手指.icon(Icons.get(Icons.SCROLL_COLOR));
+			float btnW = btn金手指.reqWidth() + 2;
+			btn金手指.setRect( (WIDTH - btnW)/2, pos, btnW , 18 );
+			add( btn金手指 );
+
+			pos = btn金手指.bottom() + GAP;
 		}
 		
 		pos += GAP;

@@ -143,6 +143,8 @@ public class GamesInProgress {
 		
 		info.depth = Dungeon.depth;
 		info.challenges = Dungeon.challenges;
+		info.禁挑 = Dungeon.禁挑;
+		info.金手指 = Dungeon.金手指;
 
 		info.seed = Dungeon.seed;
 		info.customSeed = Dungeon.customSeedText;
@@ -180,6 +182,8 @@ public class GamesInProgress {
 		public int depth;
 		public int version;
 		public int challenges;
+		public int 禁挑;
+		public int 金手指;
 
 		public long seed;
 		public String customSeed;

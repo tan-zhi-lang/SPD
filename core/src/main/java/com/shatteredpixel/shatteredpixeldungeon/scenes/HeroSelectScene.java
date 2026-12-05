@@ -29,6 +29,8 @@ import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.禁挑;
+import com.shatteredpixel.shatteredpixeldungeon.金手指;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -49,6 +51,8 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndKeyBindings;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndMessage;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTextInput;
+import com.shatteredpixel.shatteredpixeldungeon.windows.Wnd金手指;
+import com.shatteredpixel.shatteredpixeldungeon.windows.Wnd禁挑;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndVictoryCongrats;
 import com.watabou.gltextures.TextureCache;
@@ -845,6 +849,40 @@ public class HeroSelectScene extends PixelScene {
 			challengeButton.icon(Icons.get(SPDSettings.challenges() > 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
 			add(challengeButton);
 			buttons.add(challengeButton);
+
+			StyledButton 禁挑按钮 = new StyledButton(Chrome.Type.BLANK, 禁挑.标题, 6){
+				@Override
+				protected void onClick() {
+					ShatteredPixelDungeon.scene().addToFront(new Wnd禁挑(SPDSettings.禁挑表(), true) {
+						public void onBackPressed() {
+							super.onBackPressed();
+							icon(Icons.get(SPDSettings.禁挑表() != 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+							updateOptionsColor();
+						}
+					} );
+				}
+			};
+			禁挑按钮.leftJustify = true;
+			禁挑按钮.icon(Icons.get(SPDSettings.禁挑表() != 0 ? Icons.CHALLENGE_COLOR : Icons.CHALLENGE_GREY));
+			add(禁挑按钮);
+			buttons.add(禁挑按钮);
+
+			StyledButton 金手指按钮 = new StyledButton(Chrome.Type.BLANK, 金手指.标题, 6){
+				@Override
+				protected void onClick() {
+					ShatteredPixelDungeon.scene().addToFront(new Wnd金手指(SPDSettings.金手指表(), true) {
+						public void onBackPressed() {
+							super.onBackPressed();
+							icon(Icons.get(SPDSettings.金手指表() != 0 ? Icons.SCROLL_COLOR : Icons.SCROLL_GREY));
+							updateOptionsColor();
+						}
+					} );
+				}
+			};
+			金手指按钮.leftJustify = true;
+			金手指按钮.icon(Icons.get(SPDSettings.金手指表() != 0 ? Icons.SCROLL_COLOR : Icons.SCROLL_GREY));
+			add(金手指按钮);
+			buttons.add(金手指按钮);
 
 			int unlockedCount = 0;
 			for (HeroClass cls : HeroClass.values()){

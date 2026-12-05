@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.禁挑效果;
 import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -210,6 +211,12 @@ public class Item implements Bundlable {
 
 		if (quantity <= 0){
 			return true;
+		}
+
+		//禁挑：被禁物品进背包时换成随机物品（玩家初始物品也走这里）
+		Item 转换后 = 禁挑效果.生成( this );
+		if (转换后 != this) {
+			return 转换后.collect( container );
 		}
 
 		ArrayList<Item> items = container.items;

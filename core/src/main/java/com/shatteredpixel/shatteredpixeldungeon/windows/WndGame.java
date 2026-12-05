@@ -34,6 +34,8 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.TitleScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.禁挑;
+import com.shatteredpixel.shatteredpixeldungeon.金手指;
 import com.watabou.noosa.Game;
 
 import java.io.IOException;
@@ -71,6 +73,30 @@ public class WndGame extends Window {
 				}
 			} );
 			curBtn.icon(Icons.get(Icons.CHALLENGE_COLOR));
+		}
+
+		// 禁挑窗口
+		if (Dungeon.禁挑 > 0) {
+			addButton( curBtn = new RedButton( 禁挑.标题 ) {
+				@Override
+				protected void onClick() {
+					hide();
+					GameScene.show( new Wnd禁挑( Dungeon.禁挑, false ) );
+				}
+			} );
+			curBtn.icon(Icons.get(Icons.CHALLENGE_COLOR));
+		}
+
+		// 金手指窗口
+		if (Dungeon.金手指 > 0) {
+			addButton( curBtn = new RedButton( 金手指.标题 ) {
+				@Override
+				protected void onClick() {
+					hide();
+					GameScene.show( new Wnd金手指( Dungeon.金手指, false ) );
+				}
+			} );
+			curBtn.icon(Icons.get(Icons.SCROLL_COLOR));
 		}
 
 		// Restart
