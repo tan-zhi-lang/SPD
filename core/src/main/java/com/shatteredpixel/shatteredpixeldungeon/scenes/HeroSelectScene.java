@@ -94,6 +94,15 @@ public class HeroSelectScene extends PixelScene {
 
 	private RectF insets;
 
+	//FSPD多职业网格布局：横屏、竖屏均每行4格
+	private static final int 每行按钮数 = 4;
+	private static final int 按钮间距 = 1;
+	private static final int 按钮加宽 = 15;
+	private static final int 按钮加高 = 6;
+
+	private static final int 文字间距 = 5;
+	private static final int 简介加宽步长 = 10;
+
 	private static boolean heroWasRandomized = true;
 	private static boolean chalWasRandomized = false;
 
@@ -242,11 +251,6 @@ public class HeroSelectScene extends PixelScene {
 		if (landscape()){
 			float leftArea = Math.max(100, w/3f);
 			float uiHeight = Math.min(h-20, 300);
-			float uiSpacing = (uiHeight-120)/2f;
-
-			if (uiHeight >= 160) uiSpacing -= 5;
-			if (uiHeight >= 180) uiSpacing -= 6;
-
 			background.x += insets.left + leftArea/6f;
 
 			float fadeLeftScale = 47 * (leftArea - background.x)/leftArea;
@@ -255,34 +259,41 @@ public class HeroSelectScene extends PixelScene {
 			title.setPos(insets.left + (leftArea - title.width())/2f, (h-uiHeight)/2f);
 			align(title);
 
-			int btnWidth = HeroBtn.MIN_WIDTH + 15;
-			int btnHeight = HeroBtn.HEIGHT;
-			if (uiHeight >= 180){
-				btnHeight += 6;
-			}
+			startBtn.text(Messages.titleCase(Messages.get(this, "start")));
+			startBtn.setSize(startBtn.reqWidth()+8, 21);
+			startBtn.setPos(insets.left + (leftArea - startBtn.width())/2f, title.top() + uiHeight - startBtn.height());
+			align(startBtn);
 
-			int cols = (int)Math.ceil(heroBtns.size()/2f);
-			float curX = insets.left + (leftArea - btnWidth * cols + (cols-1))/2f;
-			float curY = title.bottom() + uiSpacing;
+			//按钮网格：水平、垂直居中于「左侧面板右缘 ~ 屏幕右缘」的区域
+			float 网格区左 = insets.left + leftArea;
+			float 网格区宽 = w - leftArea;
 
-			int count = 0;
-			for (StyledButton button : heroBtns){
+			int cols = 每行按钮数;
+			int rows = (heroBtns.size() + cols - 1) / cols;
+			int btnWidth = Math.min(HeroBtn.MIN_WIDTH + 按钮加宽, (int)((网格区宽 - (cols - 1)*按钮间距) / cols));
+			int btnHeight = HeroBtn.HEIGHT + (uiHeight >= 180 ? 按钮加高 : 0);
+			btnHeight = Math.max(HeroBtn.ICON_HEIGHT, Math.min(btnHeight, (int)((h - (rows - 1)*按钮间距) / rows)));
+
+			float 网格宽 = btnWidth*cols + (cols - 1)*按钮间距;
+			float 网格高 = btnHeight*rows + (rows - 1)*按钮间距;
+			float 网格左 = 网格区左 + (网格区宽 - 网格宽)/2f;
+			float 网格顶 = insets.top + (h - 网格高)/2f;
+			float curX = 网格左;
+			float curY = 网格顶;
+
+			for (int i = 0; i < heroBtns.size(); i++){
+				StyledButton button = heroBtns.get(i);
 				button.setRect(curX, curY, btnWidth, btnHeight);
 				align(button);
-				curX += btnWidth+1;
-				count++;
-				if (count >= (1+heroBtns.size())/2){
-					curX -= btnWidth*count + count;
-					curY += btnHeight+1;
-					if (heroBtns.size()%2 != 0){
-						curX += btnWidth/2f;
-					}
-					count = 0;
+				if ((i + 1) % cols == 0){
+					curX = 网格左;
+					curY += btnHeight + 按钮间距;
+				} else {
+					curX += btnWidth + 按钮间距;
 				}
 			}
 
 			heroName = renderTextBlock(9);
-			heroName.setPos(insets.left, heroBtns.get(heroBtns.size()-1).bottom()+5);
 			add(heroName);
 
 			if (uiHeight >= 160){
@@ -291,13 +302,13 @@ public class HeroSelectScene extends PixelScene {
 				heroDesc = renderTextBlock(5);
 			}
 			heroDesc.align(RenderedTextBlock.CENTER_ALIGN);
-			heroDesc.setPos(insets.left, heroName.bottom()+5);
 			add(heroDesc);
 
-			startBtn.text(Messages.titleCase(Messages.get(this, "start")));
-			startBtn.setSize(startBtn.reqWidth()+8, 21);
-			startBtn.setPos(insets.left + (leftArea - startBtn.width())/2f, title.top() + uiHeight - startBtn.height());
-			align(startBtn);
+			//英雄名与简介贴住开始按钮上方，选中英雄后再确定位置
+			heroName.setPos(insets.left, startBtn.top() - heroName.height());
+			heroDesc.setPos(insets.left, startBtn.top() - heroDesc.height());
+			align(heroName);
+			align(heroDesc);
 
 			btnFade = new IconButton(Icons.CHEVRON.get()){
 				@Override
@@ -325,18 +336,27 @@ public class HeroSelectScene extends PixelScene {
 		} else {
 			background.visible = false;
 
-			int btnWidth = HeroBtn.MIN_WIDTH;
+			int cols = 每行按钮数;
+			int rows = (heroBtns.size() + cols - 1) / cols;
+			int btnWidth = Math.min(HeroBtn.MIN_WIDTH + 按钮加宽, (int)((w - (cols - 1)*按钮间距) / cols));
+			int btnHeight = HeroBtn.HEIGHT;
+			float 网格宽 = btnWidth*cols + (cols - 1)*按钮间距;
+			float 网格高 = btnHeight*rows + (rows - 1)*按钮间距;
+			float 网格左 = insets.left + (w - 网格宽) / 2f;
+			//整体下移一个按钮高度，避开右上角的退出按钮
+			float 网格顶 = insets.top + HeroBtn.HEIGHT;
+			float curX = 网格左;
+			float curY = 网格顶;
 
-			float curX = insets.left + (w - btnWidth * heroBtns.size()) / 2f;
-			if (curX > 0) {
-				btnWidth += Math.min(curX / (heroBtns.size() / 2f), 15);
-				curX = insets.left + (w - btnWidth * heroBtns.size()) / 2f;
-			}
-			float curY = insets.top + h - HeroBtn.HEIGHT + 3;
-
-			for (StyledButton button : heroBtns) {
-				button.setRect(curX, curY, btnWidth, HeroBtn.HEIGHT + insets.bottom);
-				curX += btnWidth;
+			for (int i = 0; i < heroBtns.size(); i++) {
+				StyledButton button = heroBtns.get(i);
+				button.setRect(curX, curY, btnWidth, btnHeight);
+				if ((i + 1) % cols == 0){
+					curX = 网格左;
+					curY += btnHeight + 按钮间距;
+				} else {
+					curX += btnWidth + 按钮间距;
+				}
 			}
 
 			//add a darkening bar along bottom
@@ -349,9 +369,9 @@ public class HeroSelectScene extends PixelScene {
 				add(blocker);
 			}
 
-			title.setPos(insets.left + (w - title.width()) / 2f, insets.top + (h - HeroBtn.HEIGHT - title.height() - 4));
+			title.setPos(insets.left + (w - title.width()) / 2f, 网格顶 + 网格高 + 4);
 
-			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height-HeroBtn.HEIGHT-16, 20, 21);
+			btnOptions.setRect(heroBtns.get(0).left() + 16, 网格顶 + 网格高 - 16, 20, 21);
 			optionsPane.setPos(heroBtns.get(0).left(), 0);
 		}
 
@@ -432,18 +452,22 @@ public class HeroSelectScene extends PixelScene {
 
 			heroName.text(Messages.titleCase(cl.title()));
 			heroName.hardlight(Window.TITLE_COLOR);
-			heroName.setPos(insets.left + (leftPortion - heroName.width() - 20)/2f, heroName.top());
-			align(heroName);
 
 			heroDesc.text(cl.shortDesc());
 			heroDesc.maxWidth(80);
-			heroDesc.setPos(insets.left +(leftPortion - heroDesc.width())/2f, heroName.bottom() + 5);
-			align(heroDesc);
 
-			while(startBtn.top() < heroDesc.bottom()){
-				heroDesc.maxWidth(heroDesc.maxWidth()+10);
-				heroDesc.setPos(Math.max(insets.left, (leftPortion - heroDesc.width())/2f), heroName.bottom() + 5);
+			//英雄名与简介贴住开始按钮上方，简介过长时逐步加宽
+			heroDesc.setPos(Math.max(insets.left, (leftPortion - heroDesc.width())/2f), startBtn.top() - 文字间距 - heroDesc.height());
+			align(heroDesc);
+			heroName.setPos(insets.left + (leftPortion - heroName.width() - 20)/2f, heroDesc.top() - 文字间距 - heroName.height());
+			align(heroName);
+
+			while (heroName.top() < title.bottom() && heroDesc.maxWidth() < leftPortion){
+				heroDesc.maxWidth(heroDesc.maxWidth() + 简介加宽步长);
+				heroDesc.setPos(Math.max(insets.left, (leftPortion - heroDesc.width())/2f), startBtn.top() - 文字间距 - heroDesc.height());
 				align(heroDesc);
+				heroName.setPos(insets.left + (leftPortion - heroName.width() - 20)/2f, heroDesc.top() - 文字间距 - heroName.height());
+				align(heroName);
 			}
 
 			btnFade.visible = btnFade.active = true;
@@ -463,7 +487,7 @@ public class HeroSelectScene extends PixelScene {
 			startBtn.text(Messages.titleCase(cl.title()));
 			startBtn.setSize(startBtn.reqWidth() + 8, 21);
 
-			startBtn.setPos((Camera.main.width - startBtn.width())/2f, (Camera.main.height - insets.bottom - HeroBtn.HEIGHT + 2 - startBtn.height()));
+			startBtn.setPos((Camera.main.width - startBtn.width())/2f, (Camera.main.height - insets.bottom - startBtn.height() - HeroBtn.HEIGHT));
 			PixelScene.align(startBtn);
 
 			infoButton.visible = infoButton.active = true;
@@ -568,13 +592,14 @@ public class HeroSelectScene extends PixelScene {
 
 		private static final int MIN_WIDTH = 20;
 		private static final int HEIGHT = 24;
+		private static final int ICON_HEIGHT = 15;
 
 		HeroBtn ( HeroClass cl ){
 			super(Chrome.Type.GREY_BUTTON_TR, "");
 
 			this.cl = cl;
 
-			icon(new Image(cl.spritesheet(), 0, 90, 12, 15));
+			icon(new Image(cl.spritesheet(), 0, 90, 12, ICON_HEIGHT));
 
 		}
 

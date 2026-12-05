@@ -59,7 +59,9 @@ public class WndHeroInfo extends WndTabbed {
 	public WndHeroInfo( HeroClass cl ){
 
 		Image tabIcon;
-		switch (cl){
+		if (cl.是新职业()) {
+			tabIcon = new ItemSprite(ItemSpriteSheet.MASK, null); //新职业暂无代表物品
+		} else switch (cl){
 			case WARRIOR: default:
 				tabIcon = new ItemSprite(ItemSpriteSheet.SEAL, null);
 				break;
@@ -165,7 +167,7 @@ public class WndHeroInfo extends WndTabbed {
 			title.hardlight(TITLE_COLOR);
 			add(title);
 
-			String[] desc_entries = cls.desc().split("\n\n");
+			String[] desc_entries = cls.是新职业() ? new String[0] : cls.desc().split("\n\n");
 
 			info = new RenderedTextBlock[desc_entries.length];
 
@@ -174,7 +176,9 @@ public class WndHeroInfo extends WndTabbed {
 				add(info[i]);
 			}
 
-			switch (cls){
+			if (cls.是新职业()) {
+				icons = new Image[0]; //新职业暂无特性图标
+			} else switch (cls){
 				case WARRIOR: default:
 					icons = new Image[]{ new ItemSprite(ItemSpriteSheet.SEAL),
 							new BuffIcon(BuffIndicator.HEALING, true),

@@ -275,7 +275,8 @@ public class RankingsScene extends PixelScene {
 				add(level);
 			}
 			
-			classIcon.copy( Icons.get( rec.heroClass ) );
+			Image classImg = Icons.get( rec.heroClass );
+			if (classImg != null) classIcon.copy( classImg ); //新职业暂无代表物品图标
 			if (rec.heroClass == HeroClass.ROGUE){
 				//cloak of shadows needs to be brightened a bit
 				classIcon.brightness(2f);

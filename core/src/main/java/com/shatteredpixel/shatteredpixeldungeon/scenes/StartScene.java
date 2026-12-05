@@ -231,14 +231,17 @@ public class StartScene extends PixelScene {
 					depth = new BitmapText(PixelScene.pixelFont);
 					add(depth);
 					
-					classIcon = new Image(Icons.get(info.heroClass));
-					add(classIcon);
+					Image classImg = Icons.get(info.heroClass);
+					if (classImg != null) { //新职业暂无代表物品图标
+						classIcon = new Image(classImg);
+						add(classIcon);
+					}
 					level = new BitmapText(PixelScene.pixelFont);
 					add(level);
 				} else {
 					hero.copy(new Image(info.heroClass.spritesheet(), 0, 15*info.armorTier, 12, 15));
-					
-					classIcon.copy(Icons.get(info.heroClass));
+
+					if (classIcon != null) classIcon.copy(Icons.get(info.heroClass));
 				}
 
 				long diff = Game.realTime - info.lastPlayed;
@@ -313,12 +316,17 @@ public class StartScene extends PixelScene {
 						name.bottom()+2
 				);
 				
-				classIcon.x = x + width - 24 + (16 - classIcon.width())/2f;
-				classIcon.y = y + (height - classIcon.height())/2f;
-				align(classIcon);
-				
-				level.x = classIcon.x + (classIcon.width() - level.width()) / 2f;
-				level.y = classIcon.y + (classIcon.height() - level.height()) / 2f + 1;
+				if (classIcon != null) {
+					classIcon.x = x + width - 24 + (16 - classIcon.width())/2f;
+					classIcon.y = y + (height - classIcon.height())/2f;
+					align(classIcon);
+
+					level.x = classIcon.x + (classIcon.width() - level.width()) / 2f;
+					level.y = classIcon.y + (classIcon.height() - level.height()) / 2f + 1;
+				} else { //新职业无代表图标时，等级直接居右显示
+					level.x = x + width - 24 + (16 - level.width())/2f;
+					level.y = y + (height - level.height())/2f;
+				}
 				align(level);
 				
 				steps.x = x + width - 40 + (16 - steps.width())/2f;
