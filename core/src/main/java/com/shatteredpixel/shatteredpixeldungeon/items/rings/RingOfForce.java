@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.AttackIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.utils.数值合计;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
@@ -68,7 +69,8 @@ public class RingOfForce extends Ring {
 		}
 
 		if (max >= min) {
-			return Random.NormalIntRange(min, max);
+			//FSPD：按 0~合计值 掷点
+			return 数值合计.掷骰(min, max);
 		} else {
 			//cursed, negative numbers, so max is lower
 			return Random.NormalIntRange(max, min);
@@ -183,7 +185,8 @@ public class RingOfForce extends Ring {
 	@Override
 	public String upgradeStat2(int level) {
 		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return (level+1) + "-" + Math.abs(level+1) + "/" + (level+1) + "-" + 3*Math.abs(level+1);
+		//FSPD：只显示合计值
+		return Integer.toString((level+1) + 3*Math.abs(level+1));
 	}
 
 	@Override

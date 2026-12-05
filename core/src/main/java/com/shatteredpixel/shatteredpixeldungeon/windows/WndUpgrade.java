@@ -52,6 +52,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.ItemSlot;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.utils.数值合计;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.audio.Sample;
@@ -515,6 +516,10 @@ public class WndUpgrade extends Window {
 	}
 
 	private float fillFields(String title, String msg1, String msg2, float bottom){
+
+		//FSPD：区间只显示合计值
+		msg1 = 数值合计.合并文本区间(msg1);
+		msg2 = 数值合计.合并文本区间(msg2);
 
 		//the ~ symbol is more commonly used in Chinese
 		if (Messages.lang() == Languages.CHI_SMPL || Messages.lang() == Languages.CHI_TRAD){

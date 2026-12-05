@@ -26,6 +26,7 @@ import com.badlogic.gdx.utils.I18NBundle;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.utils.数值合计;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -35,6 +36,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IllegalFormatException;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /*
 	Simple wrapper class for libGDX I18NBundles.
@@ -159,13 +162,70 @@ public class Messages {
 	 * String Utility Methods
 	 */
 
+	//FSPD：文案模板中相邻的两个整数占位符，例如 “%1$d~%2$d”
+	private static final Pattern 数值区间占位符 = Pattern.compile("%(\\d+)\\$d\\s*~\\s*%(\\d+)\\$d");
+
 	public static String format( String format, Object...args ) {
 		try {
+			合并结果 结果 = 合并数值区间(format, args);
+			if (结果 != null) {
+				return String.format(locale(), 结果.模板, 结果.参数);
+			}
 			return String.format(locale(), format, args);
 		} catch (IllegalFormatException e) {
 			ShatteredPixelDungeon.reportException( new Exception("formatting error for the string: " + format, e) );
 			return format;
 		}
+	}
+
+	//FSPD：合并后的模板与参数
+	private static class 合并结果 {
+
+		final String 模板;
+		final Object[] 参数;
+
+		合并结果( String 模板, Object[] 参数 ) {
+			this.模板 = 模板;
+			this.参数 = 参数;
+		}
+	}
+
+	//FSPD：把“最小~最大”两个整数占位符合并成合计值，界面上只保留一个数字
+	private static 合并结果 合并数值区间( String 模板, Object[] 参数 ) {
+		if (模板 == null || 参数 == null || 参数.length == 0 || 模板.indexOf('~') < 0) {
+			return null;
+		}
+		Matcher 匹配器 = 数值区间占位符.matcher(模板);
+		if (!匹配器.find()) {
+			return null;
+		}
+		ArrayList<Object> 全部参数 = new ArrayList<>(Arrays.asList(参数));
+		StringBuffer 新模板 = new StringBuffer();
+		boolean 有合并 = false;
+		do {
+			Integer 最小 = 参数整数(参数, 匹配器.group(1));
+			Integer 最大 = 参数整数(参数, 匹配器.group(2));
+			if (最小 == null || 最大 == null) {
+				匹配器.appendReplacement(新模板, Matcher.quoteReplacement(匹配器.group()));
+			} else {
+				有合并 = true;
+				全部参数.add(数值合计.合计(最小, 最大));
+				匹配器.appendReplacement(新模板, Matcher.quoteReplacement("%" + 全部参数.size() + "$d"));
+			}
+		} while (匹配器.find());
+		if (!有合并) {
+			return null;
+		}
+		匹配器.appendTail(新模板);
+		return new 合并结果(新模板.toString(), 全部参数.toArray());
+	}
+
+	private static Integer 参数整数( Object[] 参数, String 序号 ) {
+		int 下标 = Integer.parseInt(序号) - 1;
+		if (下标 < 0 || 下标 >= 参数.length || !(参数[下标] instanceof Number)) {
+			return null;
+		}
+		return ((Number) 参数[下标]).intValue();
 	}
 
 	private static HashMap<String, DecimalFormat> formatters;

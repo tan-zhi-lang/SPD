@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfSharpshooting;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.utils.数值合计;
 import com.watabou.utils.Random;
 
 public class Tomahawk extends MissileWeapon {
@@ -76,7 +77,8 @@ public class Tomahawk extends MissileWeapon {
 		//currently 2-5.3, plus 0.33-1 per level
 		//increasing to 40% results in: 2.4-6.4, plus 0.4-1.2 per level
 		//maybe standardize that to 3-6 plus 0.5-1 per level
-		Buff.affect( defender, Bleeding.class ).set( augment.damageFactor(Random.NormalFloat(minBleed(), maxBleed())) );
+		//FSPD：流血按 0~合计值 掷点
+		Buff.affect( defender, Bleeding.class ).set( augment.damageFactor(数值合计.掷骰(minBleed(), maxBleed())) );
 		return super.proc( attacker, defender, damage );
 	}
 

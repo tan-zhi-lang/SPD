@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.utils.数值合计;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.BArray;
@@ -246,7 +247,8 @@ abstract public class KindOfWeapon extends EquipableItem {
 		if (owner instanceof Hero){
 			return Hero.heroDamageIntRange(min(), max());
 		} else {
-			return Random.NormalIntRange(min(), max());
+			//FSPD：非英雄的武器伤害同样按 0~合计值 掷点
+			return 数值合计.掷骰(min(), max());
 		}
 	}
 	

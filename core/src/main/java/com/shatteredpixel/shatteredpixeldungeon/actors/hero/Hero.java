@@ -179,6 +179,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StatusPane;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.utils.数值合计;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
@@ -714,7 +715,8 @@ public class Hero extends Char {
 		int dr = super.drRoll();
 
 		if (belongings.armor() != null) {
-			int armDr = Random.NormalIntRange( belongings.armor().DRMin(), belongings.armor().DRMax());
+			//FSPD：护甲抵挡按 0~合计值 掷点，与界面显示的单值一致
+			int armDr = 数值合计.掷骰( belongings.armor().DRMin(), belongings.armor().DRMax());
 			if (STR() < belongings.armor().STRReq()){
 				armDr -= 2*(belongings.armor().STRReq() - STR());
 			}
@@ -776,11 +778,20 @@ public class Hero extends Char {
 	}
 
 	//damage rolls that come from the hero can have their RNG influenced by clover
+	//FSPD：界面显示的是“合计值”，实际按 0~合计值 随机
 	public static int heroDamageIntRange(int min, int max ){
+		if (!数值合计.可合计(min, max)) {
+			if (Random.Float() < ThirteenLeafClover.alterHeroDamageChance()){
+				return ThirteenLeafClover.alterDamageRoll(min, max);
+			} else {
+				return Random.NormalIntRange(min, max);
+			}
+		}
+		int 合计 = 数值合计.合计(min, max);
 		if (Random.Float() < ThirteenLeafClover.alterHeroDamageChance()){
-			return ThirteenLeafClover.alterDamageRoll(min, max);
+			return ThirteenLeafClover.alterDamageRoll(0, 合计);
 		} else {
-			return Random.NormalIntRange(min, max);
+			return Random.NormalIntRange(0, 合计);
 		}
 	}
 	
