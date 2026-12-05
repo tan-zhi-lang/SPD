@@ -276,6 +276,27 @@ public class Assets {
 		public static final String HUNTRESS = "sprites/huntress.png";
 		public static final String DUELIST  = "sprites/duelist.png";
 		public static final String CLERIC   = "sprites/cleric.png";
+
+		//FSPD新职业行走图（暂无特性，仅接入选人/行走）
+		public static final String 巫女 = "sprites/hero/巫女.png";
+		public static final String 重武 = "sprites/hero/重武.png";
+		public static final String 镜魔 = "sprites/hero/镜魔.png";
+		public static final String 道士 = "sprites/hero/道士.png";
+		public static final String 行僧 = "sprites/hero/行僧.png";
+		public static final String 近卫 = "sprites/hero/近卫.png";
+		public static final String 兽灵 = "sprites/hero/兽灵.png";
+		public static final String 机器 = "sprites/hero/机器.png";
+		public static final String 女忍 = "sprites/hero/女忍.png";
+		public static final String 戒老 = "sprites/hero/戒老.png";
+		public static final String 逐姝 = "sprites/hero/逐姝.png";
+		public static final String 狼卜 = "sprites/hero/狼卜.png";
+		public static final String 学士 = "sprites/hero/学士.png";
+		public static final String 灵猫 = "sprites/hero/灵猫.png";
+		public static final String 鼠弟 = "sprites/hero/鼠弟.png";
+		public static final String 凌云 = "sprites/hero/凌云.png";
+		public static final String 血鬼 = "sprites/hero/血鬼.png";
+		public static final String 来世 = "sprites/hero/来世.png";
+
 		public static final String AVATARS  = "sprites/avatars.png";
 		public static final String PET      = "sprites/pet.png";
 		public static final String AMULET   = "sprites/amulet.png";

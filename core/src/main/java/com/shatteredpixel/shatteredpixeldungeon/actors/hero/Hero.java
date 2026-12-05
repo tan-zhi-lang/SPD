@@ -809,7 +809,9 @@ public class Hero extends Char {
 		}
 
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
-		
+
+		if (speed >= 2) Badges.解锁行僧();
+
 		return speed;
 		
 	}
@@ -1594,9 +1596,11 @@ public class Hero extends Char {
 		range *= 1f + 视野每点 * pointsInTalent(Talent.FARSIGHT);
 		range *= EyeOfNewt.visionRangeMultiplier();
 		if (buff(Blindness.class) != null || buff(Shadows.class) != null){
-			return 最小视野;
+			range = 最小视野;
 		}
-		return Math.round(range);
+		int result = Math.round(range);
+		if (result <= 1) Badges.解锁戒老();
+		return result;
 	}
 
 	//each Farsight point grants 25% more view range
@@ -1758,7 +1762,12 @@ public class Hero extends Char {
 	
 	@Override
 	public int defenseProc( Char enemy, int damage ) {
-		
+
+		if (enemy != null) {
+			Statistics.物理防御++;
+			Badges.解锁重武();
+		}
+
 		if (damage > 0 && subClass == HeroSubClass.BERSERKER){
 			Berserk berserk = Buff.affect(this, Berserk.class);
 			berserk.damage(damage);
@@ -2343,7 +2352,9 @@ public class Hero extends Char {
 
 	@Override
 	public void die( Object cause ) {
-		
+
+		Badges.解锁近卫();
+
 		curAction = null;
 
 		Ankh ankh = null;
@@ -2357,6 +2368,8 @@ public class Hero extends Char {
 
 		if (ankh != null) {
 			interrupt();
+
+			Badges.解锁狼卜();
 
 			if (ankh.isBlessed()) {
 				this.HP = HT / 4;

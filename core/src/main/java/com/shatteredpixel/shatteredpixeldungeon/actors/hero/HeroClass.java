@@ -89,7 +89,27 @@ public enum HeroClass {
 	ROGUE( HeroSubClass.ASSASSIN, HeroSubClass.FREERUNNER ),
 	HUNTRESS( HeroSubClass.SNIPER, HeroSubClass.WARDEN ),
 	DUELIST( HeroSubClass.CHAMPION, HeroSubClass.MONK ),
-	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN );
+	CLERIC( HeroSubClass.PRIEST, HeroSubClass.PALADIN ),
+
+	//FSPD新职业：暂无转职、特性与描述，裸装开局，解锁勋章已接入
+	巫女(),
+	重武(),
+	镜魔(),
+	道士(),
+	行僧(),
+	近卫(),
+	兽灵(),
+	机器(),
+	女忍(),
+	戒老(),
+	逐姝(),
+	狼卜(),
+	学士(),
+	灵猫(),
+	鼠弟(),
+	凌云(),
+	血鬼(),
+	来世();
 
 	private HeroSubClass[] subClasses;
 
@@ -265,10 +285,12 @@ public enum HeroClass {
 	}
 
 	public String desc(){
+		if (是新职业()) return ""; //新职业描述暂未编写
 		return Messages.get(HeroClass.class, name()+"_desc");
 	}
 
 	public String shortDesc(){
+		if (是新职业()) return ""; //新职业描述暂未编写
 		return Messages.get(HeroClass.class, name()+"_desc_short");
 	}
 
@@ -276,7 +298,13 @@ public enum HeroClass {
 		return subClasses;
 	}
 
+	//新职业以“无转职”为标记：特性、天赋、描述均暂未实现
+	public boolean 是新职业(){
+		return subClasses.length == 0;
+	}
+
 	public ArmorAbility[] armorAbilities(){
+		if (是新职业()) return new ArmorAbility[0]; //新职业暂无护甲技能
 		switch (this) {
 			case WARRIOR: default:
 				return new ArmorAbility[]{new HeroicLeap(), new Shockwave(), new Endure()};
@@ -307,10 +335,47 @@ public enum HeroClass {
 				return Assets.Sprites.DUELIST;
 			case CLERIC:
 				return Assets.Sprites.CLERIC;
+			case 巫女:
+				return Assets.Sprites.巫女;
+			case 重武:
+				return Assets.Sprites.重武;
+			case 镜魔:
+				return Assets.Sprites.镜魔;
+			case 道士:
+				return Assets.Sprites.道士;
+			case 行僧:
+				return Assets.Sprites.行僧;
+			case 近卫:
+				return Assets.Sprites.近卫;
+			case 兽灵:
+				return Assets.Sprites.兽灵;
+			case 机器:
+				return Assets.Sprites.机器;
+			case 女忍:
+				return Assets.Sprites.女忍;
+			case 戒老:
+				return Assets.Sprites.戒老;
+			case 逐姝:
+				return Assets.Sprites.逐姝;
+			case 狼卜:
+				return Assets.Sprites.狼卜;
+			case 学士:
+				return Assets.Sprites.学士;
+			case 灵猫:
+				return Assets.Sprites.灵猫;
+			case 鼠弟:
+				return Assets.Sprites.鼠弟;
+			case 凌云:
+				return Assets.Sprites.凌云;
+			case 血鬼:
+				return Assets.Sprites.血鬼;
+			case 来世:
+				return Assets.Sprites.来世;
 		}
 	}
 
 	public String splashArt(){
+		if (是新职业()) return Assets.Splashes.SEWERS; //新职业暂无专属splash，沿用FSPD做法
 		switch (this) {
 			case WARRIOR: default:
 				return Assets.Splashes.WARRIOR;
@@ -344,11 +409,49 @@ public enum HeroClass {
 				return Badges.isUnlocked(Badges.Badge.UNLOCK_DUELIST);
 			case CLERIC:
 				return Badges.isUnlocked(Badges.Badge.UNLOCK_CLERIC);
+			case 巫女:
+				return Badges.isUnlocked(Badges.Badge.解锁巫女);
+			case 重武:
+				return Badges.isUnlocked(Badges.Badge.解锁重武);
+			case 镜魔:
+				return Badges.isUnlocked(Badges.Badge.解锁镜魔);
+			case 道士:
+				return Badges.isUnlocked(Badges.Badge.解锁道士);
+			case 行僧:
+				return Badges.isUnlocked(Badges.Badge.解锁行僧);
+			case 近卫:
+				return Badges.isUnlocked(Badges.Badge.解锁近卫);
+			case 兽灵:
+				return Badges.isUnlocked(Badges.Badge.解锁兽灵);
+			case 机器:
+				return Badges.isUnlocked(Badges.Badge.解锁机器);
+			case 女忍:
+				return Badges.isUnlocked(Badges.Badge.解锁女忍);
+			case 戒老:
+				return Badges.isUnlocked(Badges.Badge.解锁戒老);
+			case 逐姝:
+				return Badges.isUnlocked(Badges.Badge.解锁逐姝);
+			case 狼卜:
+				return Badges.isUnlocked(Badges.Badge.解锁狼卜);
+			case 学士:
+				return Badges.isUnlocked(Badges.Badge.解锁学士);
+			case 灵猫:
+				return Badges.isUnlocked(Badges.Badge.解锁灵猫);
+			case 鼠弟:
+				return Badges.isUnlocked(Badges.Badge.解锁鼠弟);
+			case 凌云:
+				return Badges.isUnlocked(Badges.Badge.解锁凌云);
+			case 血鬼:
+				return Badges.isUnlocked(Badges.Badge.解锁血鬼);
+			case 来世:
+				return Badges.isUnlocked(Badges.Badge.解锁来世);
 		}
 	}
 	
 	public String unlockMsg() {
-		return shortDesc() + "\n\n" + Messages.get(HeroClass.class, name()+"_unlock");
+		String unlock = Messages.get(HeroClass.class, name()+"_unlock");
+		String shortDesc = shortDesc();
+		return shortDesc.isEmpty() ? unlock : shortDesc + "\n\n" + unlock;
 	}
 
 }

@@ -972,6 +972,8 @@ public enum Talent {
 			talents.add(new LinkedHashMap<>());
 		}
 
+		if (cls.是新职业()) return; //新职业暂无天赋
+
 		ArrayList<Talent> tierTalents = new ArrayList<>();
 
 		//tier 1

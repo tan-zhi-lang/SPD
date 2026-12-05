@@ -60,6 +60,7 @@ public class Statistics {
 	public static int upgradesUsed;
 	public static int sneakAttacks;
 	public static int thrownAttacks;
+	public static int 物理防御; //FSPD重武解锁计数：防御次数
 
 	public static int spawnersAlive;
 	
@@ -106,6 +107,7 @@ public class Statistics {
 		upgradesUsed    = 0;
 		sneakAttacks    = 0;
 		thrownAttacks   = 0;
+		物理防御        = 0;
 
 		spawnersAlive   = 0;
 		
@@ -150,6 +152,7 @@ public class Statistics {
 	private static final String UPGRADES	= "upgradesUsed";
 	private static final String SNEAKS		= "sneakAttacks";
 	private static final String THROWN		= "thrownAssists";
+	private static final String 物防键	= "physDef";
 
 	private static final String ITEM_TYPES_DISCOVERED    = "item_types_discovered";
 
@@ -198,6 +201,7 @@ public class Statistics {
 		bundle.put( UPGRADES,   upgradesUsed );
 		bundle.put( SNEAKS,		sneakAttacks );
 		bundle.put( THROWN,     thrownAttacks);
+		bundle.put( 物防键,   物理防御 );
 
 		bundle.put( SPAWNERS,	spawnersAlive );
 		
@@ -253,6 +257,7 @@ public class Statistics {
 		upgradesUsed    = bundle.getInt( UPGRADES );
 		sneakAttacks    = bundle.getInt( SNEAKS );
 		thrownAttacks   = bundle.getInt( THROWN );
+		物理防御        = bundle.getInt( 物防键 );
 
 		spawnersAlive   = bundle.getInt( SPAWNERS );
 		
