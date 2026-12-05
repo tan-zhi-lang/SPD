@@ -193,14 +193,14 @@ public abstract class Char extends Actor {
 	
 	public int viewDistance	= 8;
 
-	public int 视野() {
+	public int 视野范围() {
 		return viewDistance;
 	}
 
 	public static final int 最小感知 = 1;
 	public static final int 空手攻击 = 1;
 
-	public int 感知() {
+	public int 感知范围() {
 		return 最小感知;
 	}
 
@@ -234,16 +234,32 @@ public abstract class Char extends Actor {
 		return target != null && distance( target ) <= range;
 	}
 
-	public boolean 在感知内( Char target ) {
-		return 在范围内( 感知(), target );
+	/** 目标是否在本角色的感知范围内（按可走格的路径距离算，墙要绕路） */
+	public boolean 感知范围( Char 目标 ) {
+		if (目标 == null || Dungeon.level == null) {
+			return false;
+		}
+		int 范围 = 感知范围();
+		if (目标.pos < 0 || 目标.pos >= Dungeon.level.length()) {
+			return false;
+		}
+		PathFinder.buildDistanceMap( pos, Dungeon.level.passable, 范围 );
+		return PathFinder.distance[目标.pos] <= 范围;
 	}
 
 	public boolean 在攻击范围( Char target ) {
 		return 在范围内( 攻击范围(), target );
 	}
 
-	public boolean 在视野内( Char target ) {
-		return target != null && Dungeon.level.heroFOV[target.pos];
+	/** 目标是否在本角色的视野范围内（读本角色自己的 fieldOfView，英雄的即 heroFOV） */
+	public boolean 视野范围( Char 目标 ) {
+		if (目标 == null || fieldOfView == null) {
+			return false;
+		}
+		if (目标.pos < 0 || 目标.pos >= fieldOfView.length) {
+			return false;
+		}
+		return fieldOfView[目标.pos];
 	}
 	
 	public boolean[] fieldOfView = null;
@@ -775,7 +791,7 @@ public abstract class Char extends Actor {
 				damage = 算暴击( damage );
 			}
 
-			int healAmt = Math.round(damage * lifesteal());
+			int healAmt = Math.round(damage * 吸血());
 			if (healAmt > 0){
 				回血显示( healAmt );
 			}
@@ -787,7 +803,7 @@ public abstract class Char extends Actor {
 	}
 
 	//fraction of melee damage dealt that is returned to this char as healing, 0 = no lifesteal
-	public float lifesteal() {
+	public float 吸血() {
 		return 0f;
 	}
 

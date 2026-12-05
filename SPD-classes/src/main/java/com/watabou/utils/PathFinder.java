@@ -45,6 +45,32 @@ public class PathFinder {
 	public static int[] NEIGHBOURS8;
 	public static int[] NEIGHBOURS9;
 
+	//方形范围邻居表，范围1 即 NEIGHBOURS8，2~8 由 setMapSize 按当前宽度生成
+	public static int[] 范围2;
+	public static int[] 范围3;
+	public static int[] 范围4;
+	public static int[] 范围5;
+	public static int[] 范围6;
+	public static int[] 范围7;
+	public static int[] 范围8;
+
+	//八个方向的偏移量，以及八个卦位对应的单格偏移
+	public static int[] 八卦;
+	public static int 八卦开门;
+	public static int 八卦休门;
+	public static int 八卦生门;
+	public static int 八卦伤门;
+	public static int 八卦杜门;
+	public static int 八卦景门;
+	public static int 八卦死门;
+	public static int 八卦惊门;
+
+	//横竖直线上的偏移量
+	public static int[] 水平4;
+	public static int[] 垂直4;
+	public static int[] 水平32;
+	public static int[] 垂直32;
+
 	//similar to their equivalent neighbour arrays, but the order is clockwise.
 	//Useful for some logic functions, but is slower due to lack of array-access order.
 	public static int[] CIRCLE4;
@@ -70,8 +96,88 @@ public class PathFinder {
 		NEIGHBOURS8 = new int[]{-width-1, -width, -width+1, -1, +1, +width-1, +width, +width+1};
 		NEIGHBOURS9 = new int[]{-width-1, -width, -width+1, -1, 0, +1, +width-1, +width, +width+1};
 
+		范围2 = x格( width, 2 );
+		范围3 = x格( width, 3 );
+		范围4 = x格( width, 4 );
+		范围5 = x格( width, 5 );
+		范围6 = x格( width, 6 );
+		范围7 = x格( width, 7 );
+		范围8 = x格( width, 8 );
+
+		八卦 = new int[]{
+				-width * 3,
+				-width * 2 - 2, -width * 2 + 2,
+				-3, +3,
+				+width * 2 - 2, +width * 2 + 2,
+				+width * 3
+		};
+
+		水平4 = 水平( 4 );
+		垂直4 = 垂直( width, 4 );
+		水平32 = 水平( 32 );
+		垂直32 = 垂直( width, 32 );
+
+		八卦开门 = +width * 2 + 2;
+		八卦休门 = +width * 3;
+		八卦生门 = +width * 2 - 2;
+		八卦伤门 = -3;
+		八卦杜门 = -width * 2 - 2;
+		八卦景门 = -width * 3;
+		八卦死门 = -width * 2 + 2;
+		八卦惊门 = +3;
+
 		CIRCLE4 = new int[]{-width, +1, +width, -1};
 		CIRCLE8 = new int[]{-width-1, -width, -width+1, +1, +width+1, +width, +width-1, -1};
+	}
+
+	/** 以 0 为原点、半径 r 的横向直线偏移，不含 0 */
+	private static int[] 水平( int r ) {
+		int[] 偏移 = new int[2 * r];
+		int 下标 = 0;
+		for (int i = -r; i <= r; i++) {
+			if (i != 0) {
+				偏移[下标++] = i;
+			}
+		}
+		return 偏移;
+	}
+
+	/** 以 0 为原点、半径 r 的纵向直线偏移，不含 0 */
+	private static int[] 垂直( int w, int r ) {
+		int[] 偏移 = new int[2 * r];
+		int 下标 = 0;
+		for (int i = -r; i <= r; i++) {
+			if (i != 0) {
+				偏移[下标++] = i * w;
+			}
+		}
+		return 偏移;
+	}
+
+	/** 按半径取方形范围邻居表，范围外一律退回 NEIGHBOURS8 */
+	public static int[] x范围( int 范围 ) {
+		switch (范围) {
+			case 2:  return 范围2;
+			case 3:  return 范围3;
+			case 4:  return 范围4;
+			case 5:  return 范围5;
+			case 6:  return 范围6;
+			case 7:  return 范围7;
+			case 8:  return 范围8;
+			default: return NEIGHBOURS8;
+		}
+	}
+
+	/** 以 (0,0) 为中心、边长 2*range+1 的方形范围内所有格子偏移，含 0 */
+	public static int[] x格( int width, int range ) {
+		int[] 偏移 = new int[(2 * range + 1) * (2 * range + 1)];
+		int 下标 = 0;
+		for (int i = -range; i <= range; i++) {
+			for (int j = -range; j <= range; j++) {
+				偏移[下标++] = i * width + j;
+			}
+		}
+		return 偏移;
 	}
 
 	public static Path find( int from, int to, boolean[] passable ) {

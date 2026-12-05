@@ -1699,30 +1699,22 @@ public class Hero extends Char {
 	}
 	
 	@Override
-	public int 视野() {
-		float range = super.视野();
-		range *= 1f + 视野每点 * pointsInTalent(Talent.FARSIGHT);
+	public int 视野范围() {
+		float range = super.视野范围();
+		range *= 1f + 0.25f * pointsInTalent(Talent.FARSIGHT);
 		range *= EyeOfNewt.visionRangeMultiplier();
 		if (buff(Blindness.class) != null || buff(Shadows.class) != null){
-			range = 最小视野;
+			range = 1;
 		}
 		int result = Math.round(range);
 		if (result <= 1) Badges.解锁戒老();
 		return result;
 	}
 
-	//each Farsight point grants 25% more view range
-	public static final float 视野每点 = 0.25f;
-	public static final int 最小视野 = 1;
-
-	//bonus range from Seer Shot and Heightened Senses, plus Eye of Newt mind vision
-	public static final int 最小感知 = 1;
-	public static final int 感知每点 = 2;
-
 	@Override
-	public int 感知() {
-		int range = super.感知();
-		range += 感知每点 * pointsInTalent(Talent.SEER_SHOT);
+	public int 感知范围() {
+		int range = super.感知范围();
+		range += pointsInTalent(Talent.SEER_SHOT);
 		range += pointsInTalent(Talent.HEIGHTENED_SENSES);
 		range += EyeOfNewt.mindVisionRange();
 		return range;
@@ -1741,10 +1733,8 @@ public class Hero extends Char {
 	public int 唤醒范围() {
 		//each Silent Steps point shrinks the range at which the hero wakes sleeping enemies
 		int range = super.唤醒范围() - pointsInTalent(Talent.SILENT_STEPS);
-		return Math.max(最小唤醒, range);
+		return Math.max(1, range);
 	}
-
-	public static final int 最小唤醒 = 1;
 
 	@Override
 	public int 搜索范围() {
@@ -1754,27 +1744,24 @@ public class Hero extends Char {
 
 		int range = super.搜索范围();
 		if (heroClass == HeroClass.ROGUE){
-			range += 盗贼搜索;
+			range += 1;
 		}
 		if (hasTalent(Talent.WIDE_SEARCH)){
-			range += 宽搜加成;
+			range += 1;
 		}
 		return range;
 	}
 
-	public static final int 盗贼搜索 = 1;
-	public static final int 宽搜加成 = 1;
-
 	@Override
-	public float lifesteal() {
-		float lifesteal = super.lifesteal();
+	public float 吸血() {
+		float 吸血 = super.吸血();
 
 		Weapon weapon = 手持武器();
 		if (weapon != null){
-			lifesteal += weapon.吸血();
+			吸血 += weapon.吸血();
 		}
 
-		return lifesteal;
+		return 吸血;
 	}
 
 	@Override

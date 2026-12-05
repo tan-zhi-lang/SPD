@@ -25,7 +25,7 @@ public final class 透视眼 {
 	/** 视野半径：开着透视眼时给 64 格 */
 	public static int 视野( Char 角色 ) {
 		if (角色 == null) return 0;
-		return 生效( 角色 ) ? 格数 : 角色.视野();
+		return 生效( 角色 ) ? 格数 : 角色.视野范围();
 	}
 
 	/** 视线遮挡：开着透视眼时谁都不挡；其余角色原样返回 */
