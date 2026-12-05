@@ -521,6 +521,7 @@ public class DM300 extends Mob {
 	}
 
 	public void supercharge(){
+		Sample.INSTANCE.play( Assets.Sounds.故障警报 );
 		supercharged = true;
 		((CavesBossLevel)Dungeon.level).activatePylon();
 		pylonsActivated++;
@@ -540,6 +541,7 @@ public class DM300 extends Mob {
 
 	public void loseSupercharge(){
 		supercharged = false;
+		Sample.INSTANCE.play( Assets.Sounds.故障警报 );
 		((DM300Sprite)sprite).updateChargeState(false);
 
 		//adjust turns since last ability to prevent DM immediately using an ability when charge ends

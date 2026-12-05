@@ -87,6 +87,12 @@ public class RipperDemon extends Mob {
 		return super.drRoll() + Random.NormalIntRange(0, 4);
 	}
 
+	@Override
+	public int defenseProc( Char enemy, int damage ) {
+		Sample.INSTANCE.play( Assets.Sounds.恶魔受伤 );
+		return super.defenseProc( enemy, damage );
+	}
+
 	private static final String LAST_ENEMY_POS = "last_enemy_pos";
 	private static final String LEAP_POS = "leap_pos";
 	private static final String LEAP_CD = "leap_cd";

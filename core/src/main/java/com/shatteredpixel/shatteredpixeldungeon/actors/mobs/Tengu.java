@@ -238,6 +238,7 @@ public class Tengu extends Mob {
 	}
 	
 	private void jump() {
+		Sample.INSTANCE.play( Assets.Sounds.忍术 );
 		
 		//in case tengu hasn't had a chance to act yet
 		if (fieldOfView == null || fieldOfView.length != Dungeon.level.length()){

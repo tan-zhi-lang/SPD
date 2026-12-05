@@ -229,6 +229,31 @@ public class Assets {
 		public static final String MINE    = "sounds/mine.mp3";
 		public static final String 海克斯  = "sounds/海克斯.mp3";
 
+		//FSPD 怪物与首领音效
+		public static final String BAT = "sounds/bat.mp3";
+		public static final String RAT = "sounds/rat.mp3";
+		public static final String 螃蟹 = "sounds/螃蟹.mp3";
+		public static final String 怪物叫 = "sounds/怪物叫.mp3";
+		public static final String 尸群 = "sounds/尸群.mp3";
+		public static final String 鱼叫 = "sounds/鱼叫.mp3";
+		public static final String 恶魔受伤 = "sounds/恶魔受伤.mp3";
+		public static final String 蟑螂 = "sounds/蟑螂.mp3";
+		public static final String 骷髅 = "sounds/骷髅.mp3";
+		public static final String 蛇叫 = "sounds/蛇叫.mp3";
+		public static final String 蜘蛛叫 = "sounds/蜘蛛叫.mp3";
+		public static final String 苍蝇 = "sounds/苍蝇.mp3";
+		public static final String 鬼叫 = "sounds/鬼叫.mp3";
+		public static final String 蠕虫 = "sounds/蠕虫.mp3";
+		public static final String 矮人愤怒 = "sounds/矮人愤怒.mp3";
+		public static final String 我的王冠 = "sounds/我的王冠.mp3";
+		public static final String 国王死亡 = "sounds/国王死亡.mp3";
+		public static final String 古神 = "sounds/古神.mp3";
+		public static final String 我看见你了 = "sounds/我看见你了.mp3";
+		public static final String 汝之希望皆为虚妄 = "sounds/汝之希望皆为虚妄.mp3";
+		public static final String 故障警报 = "sounds/故障警报.mp3";
+		public static final String 忍术 = "sounds/忍术.mp3";
+		public static final String 攻击格挡 = "sounds/攻击格挡.mp3";
+
 		public static final String[] all = new String[]{
 				CLICK, BADGE, GOLD,
 
@@ -240,7 +265,9 @@ public class Assets {
 				DESCEND, EAT, READ, LULLABY, DRINK, SHATTER, ZAP, LIGHTNING, LEVELUP, DEATH,
 				CHALLENGE, CURSED, TRAP, EVOKE, TOMB, ALERT, MELD, BOSS, BLAST, PLANT, RAY, BEACON,
 				TELEPORT, CHARMS, MASTERY, PUFF, ROCKS, BURNING, FALLING, GHOST, SECRET, BONES,
-				BEE, DEGRADE, MIMIC, DEBUFF, CHARGEUP, GAS, CHAINS, SCAN, SHEEP, MINE, 海克斯
+				BEE, DEGRADE, MIMIC, DEBUFF, CHARGEUP, GAS, CHAINS, SCAN, SHEEP, MINE, 海克斯,
+
+				BAT, RAT, 螃蟹, 怪物叫, 尸群, 鱼叫, 恶魔受伤, 蟑螂, 骷髅, 蛇叫, 蜘蛛叫, 苍蝇, 鬼叫, 蠕虫, 矮人愤怒, 我的王冠, 国王死亡, 古神, 我看见你了, 汝之希望皆为虚妄, 故障警报, 忍术, 攻击格挡
 		};
 	}
 

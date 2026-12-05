@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -28,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SnakeSprite;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Random;
 
 public class Snake extends Mob {
@@ -53,6 +55,12 @@ public class Snake extends Mob {
 	@Override
 	public int attackSkill( Char target ) {
 		return 10;
+	}
+
+	@Override
+	public int attackProc( Char enemy, int damage ) {
+		Sample.INSTANCE.play( Assets.Sounds.蛇叫 );
+		return super.attackProc( enemy, damage );
 	}
 
 	private static int dodges = 0;

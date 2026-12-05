@@ -205,7 +205,7 @@ public class DwarfKing extends Mob {
 				if (summonsMade < 6){
 					if (summonsMade == 0) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_1"));
 					}
 					summonSubject(3, DKGhoul.class);
@@ -216,7 +216,7 @@ public class DwarfKing extends Mob {
 				} else if (shielding() <= 300 && summonsMade < 12){
 					if (summonsMade == 6) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_2"));
 					}
 					summonSubject(3, DKGhoul.class);
@@ -232,7 +232,7 @@ public class DwarfKing extends Mob {
 				} else if (shielding() <= 150 && summonsMade < 18) {
 					if (summonsMade == 12) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_3"));
 						summonSubject(3, DKWarlock.class);
 						summonSubject(3, DKMonk.class);
@@ -256,7 +256,7 @@ public class DwarfKing extends Mob {
 				if (summonsMade < 4) {
 					if (summonsMade == 0) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_1"));
 					}
 					summonSubject(3, DKGhoul.class);
@@ -266,7 +266,7 @@ public class DwarfKing extends Mob {
 				} else if (shielding() <= 200 && summonsMade < 8) {
 					if (summonsMade == 4) {
 						sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-						Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+						Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 						yell(Messages.get(this, "wave_2"));
 					}
 					if (summonsMade == 7) {
@@ -279,7 +279,7 @@ public class DwarfKing extends Mob {
 					return true;
 				} else if (shielding() <= 100 && summonsMade < 12) {
 					sprite.centerEmitter().start(Speck.factory(Speck.SCREAM), 0.4f, 2);
-					Sample.INSTANCE.play(Assets.Sounds.CHALLENGE);
+					Sample.INSTANCE.play(Assets.Sounds.矮人愤怒);
 					yell(Messages.get(this, "wave_3"));
 					summonSubject(4, DKWarlock.class);
 					summonSubject(4, DKMonk.class);
@@ -489,6 +489,7 @@ public class DwarfKing extends Mob {
 		}
 
 		if (phase == 1) {
+			Sample.INSTANCE.play( Assets.Sounds.我的王冠 );
 			int dmgTaken = preHP - HP;
 			abilityCooldown -= dmgTaken/8f;
 			summonCooldown -= dmgTaken/8f;
@@ -520,7 +521,7 @@ public class DwarfKing extends Mob {
 			phase = 3;
 			summonsMade = 1; //monk/warlock on 3rd summon
 			sprite.centerEmitter().start( Speck.factory( Speck.SCREAM ), 0.4f, 2 );
-			Sample.INSTANCE.play( Assets.Sounds.CHALLENGE );
+			Sample.INSTANCE.play( Assets.Sounds.矮人愤怒 );
 			yell(  Messages.get(this, "enraged", Dungeon.hero.name()) );
 			BossHealthBar.bleed(true);
 			Game.runOnRenderThread(new Callback() {
@@ -557,6 +558,7 @@ public class DwarfKing extends Mob {
 				Dungeon.level.drop(i, CityBossLevel.throne + Dungeon.level.width());
 			}
 			h.destroy();
+		Sample.INSTANCE.play( Assets.Sounds.国王死亡 );
 		}
 
 		if (pos == CityBossLevel.throne){

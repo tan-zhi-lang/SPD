@@ -163,4 +163,10 @@ public class Skeleton extends Mob {
 		return super.drRoll() + Random.NormalIntRange(0, 5);
 	}
 
+	@Override
+	public int defenseProc( Char enemy, int damage ) {
+		Sample.INSTANCE.play( Assets.Sounds.骷髅 );
+		return super.defenseProc( enemy, damage );
+	}
+
 }

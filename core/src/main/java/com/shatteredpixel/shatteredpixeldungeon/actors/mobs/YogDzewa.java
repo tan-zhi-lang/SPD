@@ -361,6 +361,7 @@ public class YogDzewa extends Mob {
 		//but the very last fist to die does trigger the final phase
 		if (phase == 4 && findFist() == null){
 			yell(Messages.get(this, "hope"));
+		Sample.INSTANCE.play( Assets.Sounds.汝之希望皆为虚妄 );
 			summonCooldown = -15; //summon a burst of minions!
 			phase = 5;
 			BossHealthBar.bleed(true);
@@ -409,6 +410,7 @@ public class YogDzewa extends Mob {
 		}
 
 		if (phase < 4 && HP <= HT - 300*phase){
+		Sample.INSTANCE.play( Assets.Sounds.古神 );
 
 			phase++;
 
@@ -554,6 +556,7 @@ public class YogDzewa extends Mob {
 		if (!BossHealthBar.isAssigned()) {
 			BossHealthBar.assignBoss(this);
 			yell(Messages.get(this, "notice"));
+			Sample.INSTANCE.play( Assets.Sounds.我看见你了 );
 			for (Char ch : Actor.chars()){
 				if (ch instanceof DriedRose.GhostHero){
 					((DriedRose.GhostHero) ch).sayBoss();
@@ -667,6 +670,12 @@ public class YogDzewa extends Mob {
 		@Override
 		public int drRoll() {
 			return super.drRoll() + Random.NormalIntRange(0, 4);
+		}
+
+		@Override
+		public int attackProc( Char enemy, int damage ) {
+			Sample.INSTANCE.play( Assets.Sounds.蠕虫 );
+			return super.attackProc( enemy, damage );
 		}
 
 	}
