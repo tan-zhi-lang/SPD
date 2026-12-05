@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
+import com.shatteredpixel.shatteredpixeldungeon.重生怪物;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
@@ -42,6 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Berserk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Charm;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Combo;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Drowsy;
@@ -652,6 +654,7 @@ public class Hero extends Char {
 		float evasion = defenseSkill;
 		
 		evasion *= RingOfEvasion.evasionMultiplier( this );
+		evasion *= 重生怪物.闪避倍率( this );
 
 		if (buff(Talent.LiquidAgilEVATracker.class) != null){
 			if (pointsInTalent(Talent.LIQUID_AGILITY) == 1){
@@ -819,6 +822,8 @@ public class Hero extends Char {
 			speed *= (2f + 0.25f*pointsInTalent(Talent.GROWING_POWER));
 		}
 
+		speed *= 重生怪物.移速倍率( this );
+
 		speed = AscensionChallenge.modifyHeroSpeed(speed);
 
 		if (speed >= 2) Badges.解锁行僧();
@@ -848,6 +853,11 @@ public class Hero extends Char {
 			return true;
 		}
 
+		//精英属性可能带额外的近战距离
+		for (ChampionEnemy 精英 : buffs(ChampionEnemy.class)) {
+			if (精英.canAttackWithExtraReach( enemy )) return true;
+		}
+
 		KindOfWeapon wep = Dungeon.hero.belongings.attackingWeapon();
 
 		if (wep != null){
@@ -872,7 +882,7 @@ public class Hero extends Char {
 			return 0;
 		}
 
-		float delay = 1f;
+		float delay = 1f * 重生怪物.攻击延迟倍率( this );
 
 		if (!RingOfForce.fightingUnarmed(this)) {
 			
@@ -1786,7 +1796,9 @@ public class Hero extends Char {
 			break;
 		default:
 		}
-		
+
+		damage = 重生怪物.命中后( this, enemy, damage );
+
 		return damage;
 	}
 	
@@ -1820,7 +1832,9 @@ public class Hero extends Char {
 		if (rockArmor != null) {
 			damage = rockArmor.absorb(damage);
 		}
-		
+
+		damage = 重生怪物.减伤( this, enemy, damage );
+
 		return super.defenseProc( enemy, damage );
 	}
 
@@ -2544,6 +2558,7 @@ public class Hero extends Char {
 
 	@Override
 	public void move(int step, boolean travelling) {
+		重生怪物.记录移动( this, step );
 		boolean wasHighGrass = Dungeon.level.map[step] == Terrain.HIGH_GRASS;
 
 		super.move( step, travelling);

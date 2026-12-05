@@ -49,6 +49,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.abilities.warrior.Sh
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.禁挑效果;
+import com.shatteredpixel.shatteredpixeldungeon.金手指效果;
 import com.shatteredpixel.shatteredpixeldungeon.items.Waterskin;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.ClothArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.CloakOfShadows;
@@ -165,6 +166,9 @@ public enum HeroClass {
 
 		//禁挑：初始身上自带的被禁物品也换成随机物品
 		禁挑效果.清理初始物品( hero );
+
+		//金手指：挂上本局常驻的作弊效果
+		金手指效果.开局( hero );
 
 		if (SPDSettings.quickslotWaterskin()) {
 			for (int s = 0; s < QuickSlot.SIZE; s++) {

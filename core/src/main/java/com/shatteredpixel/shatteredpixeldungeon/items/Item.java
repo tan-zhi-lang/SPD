@@ -26,6 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.禁挑效果;
 import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
+import com.shatteredpixel.shatteredpixeldungeon.无限物品;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -327,6 +328,12 @@ public class Item implements Bundlable {
 	}
 	
 	public final Item detach( Bag container ) {
+		
+		//金手指「无限资源」：消耗品用掉后背包里的原件不动，交给调用方一份复制品
+		if (无限物品.受保护( this )) {
+			updateQuickslot();
+			return 无限物品.复制( this );
+		}
 		
 		if (quantity <= 0) {
 			

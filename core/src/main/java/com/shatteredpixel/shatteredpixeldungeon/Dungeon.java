@@ -922,7 +922,7 @@ public class Dungeon {
 
 	//default to recomputing based on the hero's current view range, in case vision just shrank/grew
 	public static void observe(){
-		int dist = Dungeon.hero.视野();
+		int dist = 透视眼.视野( Dungeon.hero );
 
 		if (Dungeon.hero.buff(MagicalSight.class) != null){
 			dist = Math.max( dist, MagicalSight.DISTANCE );

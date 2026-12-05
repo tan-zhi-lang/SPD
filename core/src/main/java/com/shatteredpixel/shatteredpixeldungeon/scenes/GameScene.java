@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
+import com.shatteredpixel.shatteredpixeldungeon.金手指效果;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.Rankings;
@@ -1575,6 +1576,18 @@ public class GameScene extends PixelScene {
 				align(uiCamera, (restart.camera.height - restart.height()) / 2 + 8 - offset)
 		);
 		scene.add(restart);
+
+		//金手指：无限回档
+		StyledButton 回档 = 金手指效果.回档按钮( restart );
+		if (回档 != null) {
+			回档.camera = uiCamera;
+			回档.setSize( Math.max(80, 回档.reqWidth()), 20 );
+			回档.setPos(
+						align(uiCamera, (uiCamera.width - 回档.width()) / 2),
+						restart.top() - 22
+				);
+			scene.add( 回档 );
+		}
 
 		StyledButton menu = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(WndKeyBindings.class, "menu"), 9){
 			@Override
