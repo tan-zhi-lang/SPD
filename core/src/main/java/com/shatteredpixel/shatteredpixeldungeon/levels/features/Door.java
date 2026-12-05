@@ -38,7 +38,17 @@ public class Door {
 
 		if (Dungeon.level.heroFOV[pos]) {
 			Dungeon.observe();
-			Sample.INSTANCE.play( Assets.Sounds.OPEN );
+			if (Dungeon.区域() == Dungeon.区域_大厅){
+				Sample.INSTANCE.play( Assets.Sounds.地狱门 );
+			} else if (Dungeon.区域() == Dungeon.区域_城市){
+				Sample.INSTANCE.play( Assets.Sounds.石门 );
+			} else if (Dungeon.区域() == Dungeon.区域_矿洞){
+				Sample.INSTANCE.play( Assets.Sounds.洞穴门 );
+			} else if (Dungeon.区域() == Dungeon.区域_监狱){
+				Sample.INSTANCE.play( Assets.Sounds.监狱门 );
+			} else {
+				Sample.INSTANCE.play( Assets.Sounds.木门 );
+			}
 		}
 	}
 

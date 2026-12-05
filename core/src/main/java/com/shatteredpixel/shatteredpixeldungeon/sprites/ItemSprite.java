@@ -460,8 +460,22 @@ public class ItemSprite extends MovieClip {
 
 					if (Dungeon.level.water[heap.pos]) {
 						Sample.INSTANCE.play( Assets.Sounds.WATER, 0.8f, Random.Float( 1f, 1.45f ) );
+					} else if (Dungeon.level.map[heap.pos] == Terrain.REGION_DECO) {
+						if (Dungeon.区域() == Dungeon.区域_城市){
+							Sample.INSTANCE.play( Assets.Sounds.地毯, 1, Random.Float( 0.96f, 1.05f ) );
+						}
 					} else if (Dungeon.level.map[heap.pos] == Terrain.EMPTY_SP) {
-						Sample.INSTANCE.play( Assets.Sounds.STURDY, 0.8f, Random.Float( 1.16f, 1.25f ) );
+						if (Dungeon.区域() == Dungeon.区域_大厅){
+							Sample.INSTANCE.play( Assets.Sounds.瓷砖, 0.8f, Random.Float( 1.16f, 1.25f ) );
+						} else if (Dungeon.区域() == Dungeon.区域_城市){
+							Sample.INSTANCE.play( Assets.Sounds.瓷砖, 0.8f, Random.Float( 1.16f, 1.25f ) );
+						} else if (Dungeon.区域() == Dungeon.区域_矿洞){
+							Sample.INSTANCE.play( Assets.Sounds.金属板, 0.8f, Random.Float( 1.16f, 1.25f ) );
+						} else if (Dungeon.区域() == Dungeon.区域_监狱){
+							Sample.INSTANCE.play( Assets.Sounds.金属网, 0.8f, Random.Float( 1.16f, 1.25f ) );
+						} else {
+							Sample.INSTANCE.play( Assets.Sounds.STURDY, 0.8f, Random.Float( 1.16f, 1.25f ) );
+						}
 					} else if (Dungeon.level.map[heap.pos] == Terrain.GRASS
 							|| Dungeon.level.map[heap.pos] == Terrain.EMBERS
 							|| Dungeon.level.map[heap.pos] == Terrain.FURROWED_GRASS){

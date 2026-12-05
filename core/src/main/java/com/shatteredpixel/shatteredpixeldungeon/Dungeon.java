@@ -440,6 +440,12 @@ public class Dungeon {
 
 	//FSPD 区域：基于相对层数 scalingDepth() 计算，1~5（正常层数）或 6（飞升）
 	//depth 1-5 为区域1，6-10 为区域2，依此类推
+	public static final int 区域_下水道 = 1;
+	public static final int 区域_监狱   = 2;
+	public static final int 区域_矿洞   = 3;
+	public static final int 区域_城市   = 4;
+	public static final int 区域_大厅   = 5;
+
 	public static int 区域(){
 		return scalingDepth() / 5 + 1;
 	}

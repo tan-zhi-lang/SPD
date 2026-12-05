@@ -254,6 +254,26 @@ public class Assets {
 		public static final String 忍术 = "sounds/忍术.mp3";
 		public static final String 攻击格挡 = "sounds/攻击格挡.mp3";
 
+		//FSPD 区域地板音效（1-5 区按地形区分）
+		public static final String 金属网 = "sounds/金属网.mp3";
+		public static final String 金属板 = "sounds/金属板.mp3";
+		public static final String 地毯 = "sounds/地毯.mp3";
+		public static final String 瓷砖 = "sounds/瓷砖.mp3";
+
+		//FSPD 区域门音效
+		public static final String 木门 = "sounds/木门.mp3";
+		public static final String 监狱门 = "sounds/监狱门.mp3";
+		public static final String 洞穴门 = "sounds/洞穴门.mp3";
+		public static final String 石门 = "sounds/石门.mp3";
+		public static final String 地狱门 = "sounds/地狱门.mp3";
+
+		//FSPD 护甲换甲音效（按材质）
+		public static final String 布甲 = "sounds/布甲.mp3";
+		public static final String 皮甲 = "sounds/皮甲.mp3";
+		public static final String 链甲 = "sounds/链甲.mp3";
+		public static final String 鳞甲 = "sounds/鳞甲.mp3";
+		public static final String 板甲 = "sounds/板甲.mp3";
+
 		public static final String[] all = new String[]{
 				CLICK, BADGE, GOLD,
 
@@ -267,7 +287,13 @@ public class Assets {
 				TELEPORT, CHARMS, MASTERY, PUFF, ROCKS, BURNING, FALLING, GHOST, SECRET, BONES,
 				BEE, DEGRADE, MIMIC, DEBUFF, CHARGEUP, GAS, CHAINS, SCAN, SHEEP, MINE, 海克斯,
 
-				BAT, RAT, 螃蟹, 怪物叫, 尸群, 鱼叫, 恶魔受伤, 蟑螂, 骷髅, 蛇叫, 蜘蛛叫, 苍蝇, 鬼叫, 蠕虫, 矮人愤怒, 我的王冠, 国王死亡, 古神, 我看见你了, 汝之希望皆为虚妄, 故障警报, 忍术, 攻击格挡
+				BAT, RAT, 螃蟹, 怪物叫, 尸群, 鱼叫, 恶魔受伤, 蟑螂, 骷髅, 蛇叫, 蜘蛛叫, 苍蝇, 鬼叫, 蠕虫, 矮人愤怒, 我的王冠, 国王死亡, 古神, 我看见你了, 汝之希望皆为虚妄, 故障警报, 忍术, 攻击格挡,
+
+				金属网, 金属板, 地毯, 瓷砖,
+
+				木门, 监狱门, 洞穴门, 石门, 地狱门,
+
+				布甲, 皮甲, 链甲, 鳞甲, 板甲
 		};
 	}
 

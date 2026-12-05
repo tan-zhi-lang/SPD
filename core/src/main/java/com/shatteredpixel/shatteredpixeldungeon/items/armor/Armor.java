@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.armor;
 import com.shatteredpixel.shatteredpixeldungeon.物品颜色;
 
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -78,6 +79,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -88,6 +90,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 public class Armor extends EquipableItem {
+
+	//FSPD 换甲音效，子类按材质覆盖
+	protected String 换甲 = Assets.Sounds.布甲;
 
 	protected static final String AC_DETACH       = "DETACH";
 	
@@ -298,6 +303,17 @@ public class Armor extends EquipableItem {
 			return false;
 			
 		}
+	}
+
+	@Override
+	protected float timeToEquip( Hero hero ) {
+		换甲();
+		return super.timeToEquip( hero );
+	}
+
+	//FSPD 换甲音效，子类按材质覆盖
+	public void 换甲(){
+		Sample.INSTANCE.play( 换甲 );
 	}
 
 	@Override

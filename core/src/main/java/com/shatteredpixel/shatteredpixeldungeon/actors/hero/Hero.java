@@ -2621,8 +2621,22 @@ public class Hero extends Char {
 		if (!flying && travelling) {
 			if (Dungeon.level.water[pos]) {
 				Sample.INSTANCE.play( Assets.Sounds.WATER, 1, Random.Float( 0.8f, 1.25f ) );
+			} else if (Dungeon.level.map[pos] == Terrain.REGION_DECO) {
+				if (Dungeon.区域() == Dungeon.区域_城市){
+					Sample.INSTANCE.play( Assets.Sounds.地毯, 1, Random.Float( 0.96f, 1.05f ) );
+				}
 			} else if (Dungeon.level.map[pos] == Terrain.EMPTY_SP) {
-				Sample.INSTANCE.play( Assets.Sounds.STURDY, 1, Random.Float( 0.96f, 1.05f ) );
+				if (Dungeon.区域() == Dungeon.区域_大厅){
+					Sample.INSTANCE.play( Assets.Sounds.瓷砖, 0.8f, Random.Float( 1.16f, 1.25f ) );
+				} else if (Dungeon.区域() == Dungeon.区域_城市){
+					Sample.INSTANCE.play( Assets.Sounds.瓷砖, 1, Random.Float( 0.96f, 1.05f ) );
+				} else if (Dungeon.区域() == Dungeon.区域_矿洞){
+					Sample.INSTANCE.play( Assets.Sounds.金属板, 1, Random.Float( 0.96f, 1.05f ) );
+				} else if (Dungeon.区域() == Dungeon.区域_监狱){
+					Sample.INSTANCE.play( Assets.Sounds.金属网, 1, Random.Float( 0.96f, 1.05f ) );
+				} else {
+					Sample.INSTANCE.play( Assets.Sounds.STURDY, 1, Random.Float( 0.96f, 1.05f ) );
+				}
 			} else if (Dungeon.level.map[pos] == Terrain.GRASS
 					|| Dungeon.level.map[pos] == Terrain.EMBERS
 					|| Dungeon.level.map[pos] == Terrain.FURROWED_GRASS){
